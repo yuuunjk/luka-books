@@ -552,6 +552,16 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 #filters .fgrp{display:contents !important;}
 #filters .fchip{padding:5px 7.5px !important;font-size:11.5px !important;white-space:nowrap;flex:0 0 auto;}
 #filters .fchip .n{font-size:10.5px !important;}
+
+/* v2.4.0: 상단 세로/가로 보기 선택 */
+.layout-seg{display:inline-flex;background:#fff;border:1px solid #E5D7C6;border-radius:999px;padding:2px;gap:2px;}
+.layout-seg button{border:none;background:transparent;color:#726152;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;}
+.layout-seg button.on{background:#E8F4FA;color:#205B86;}
+body.lay-portrait .wrap{max-width:460px !important;margin:0 auto !important;}
+body.lay-portrait .hero{grid-template-columns:1fr !important;}
+body.lay-portrait .grid,body.lay-portrait .board,body.lay-portrait .split{grid-template-columns:1fr !important;}
+body.lay-portrait .cards4,body.lay-portrait .kpi-grid{grid-template-columns:repeat(2,1fr) !important;}
+body.lay-landscape .wrap{max-width:1160px !important;}
 </style>
 </head>
 <body>
@@ -567,6 +577,10 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
       </div>
     </div>
     <div class="top-actions">
+      <div class="layout-seg" id="layoutSeg" role="group" aria-label="화면 방향">
+        <button type="button" data-lay="portrait">📱 세로</button>
+        <button type="button" data-lay="landscape">🖥️ 가로</button>
+      </div>
       <button type="button" class="sync-pill" id="syncOpenBtn" title="여러 기기 구글 시트 동기화">☁️ <span id="syncBtnTxt">동기화</span></button>
       <div class="today-pill"><span class="pill-emoji" aria-hidden="true">📅</span> <b id="todayLabel">오늘</b></div>
     </div>
@@ -703,7 +717,7 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 </div>
 
 <!-- ============ 스캔/입력 모달 ============ -->
-<div style="text-align:center;padding:14px 0 8px;font-size:11.5px;color:#AE9A88;font-weight:700;">루카의 책장 v2.3.4</div>
+<div style="text-align:center;padding:14px 0 8px;font-size:11.5px;color:#AE9A88;font-weight:700;">루카의 책장 v2.4.0</div>
 
 <div class="overlay" id="overlay" hidden>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -2269,6 +2283,36 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     navigator.serviceWorker.register("sw.js").catch(() => {});
   });
 }
+
+  // v2.4.0: 세로/가로 선택
+  var LAY_KEY = 'luka.bookshelf.layout.v1';
+  function applyLayout(mode){
+    document.body.classList.remove('lay-portrait', 'lay-landscape');
+    if(mode === 'portrait' || mode === 'landscape'){
+      document.body.classList.add('lay-' + mode);
+      localStorage.setItem(LAY_KEY, mode);
+    } else {
+      localStorage.removeItem(LAY_KEY);
+    }
+    document.querySelectorAll('#layoutSeg button').forEach(function(b){
+      b.classList.toggle('on', b.dataset.lay === mode);
+    });
+    try{
+      if(screen.orientation && screen.orientation.lock && (mode === 'portrait' || mode === 'landscape')){
+        screen.orientation.lock(mode).catch(function(){});
+      }
+    }catch(e){}
+  }
+  var seg = document.getElementById('layoutSeg');
+  if(seg){
+    seg.addEventListener('click', function(e){
+      var b = e.target.closest('[data-lay]');
+      if(!b) return;
+      applyLayout(b.dataset.lay);
+    });
+    var savedLay = localStorage.getItem(LAY_KEY) || (window.innerWidth < 760 ? 'portrait' : 'landscape');
+    applyLayout(savedLay);
+  }
 </script>
 
 </body>
