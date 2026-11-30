@@ -573,8 +573,8 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
   <div class="calcbar card" id="calcBar">
     <span class="cb-lbl">📊 통계 기준</span>
     <div class="cb-seg" id="comicSeg" role="group" aria-label="통계 계산 기준">
-      <button class="on" type="button" data-comic="in" aria-pressed="true">💬 만화 포함</button>
-      <button type="button" data-comic="out" aria-pressed="false">📖 만화 빼고</button>
+      <button type="button" data-comic="in" aria-pressed="false">💬 만화 포함</button>
+      <button class="on" type="button" data-comic="out" aria-pressed="true">📖 만화 빼고</button>
     </div>
     <span class="cb-note" id="comicNote"></span>
   </div>
@@ -1453,7 +1453,7 @@ const ui = {
   genre: "all",
   st: { done: false, reading: false },
   q: "",
-  hideComic: false,
+  hideComic: true,
   expanded: false,
   editing: null,
   draft: null,
