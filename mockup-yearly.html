@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face{font-family:'BusanDandiGothic';src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/부산단디고딕L.woff2') format('woff2');font-weight:300;}
+  @font-face{font-family:'BusanDandiGothic';src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/부산단디고딕M.woff2') format('woff2');font-weight:500;}
+  @font-face{font-family:'BusanDandiGothic';src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/부산단디고딕B.woff2') format('woff2');font-weight:700;}
+  *{box-sizing:border-box;font-family:'BusanDandiGothic',sans-serif;word-break:keep-all;}
+  body{margin:0;background:#FBF4EA;padding:18px;color:#3F3227;}
+  .card{max-width:440px;margin:0 auto;background:#FFFDF9;border:1.5px solid #EDE0CE;border-radius:22px;padding:18px;box-shadow:0 6px 20px rgba(130,95,55,.06);}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .yr-row{display:flex;align-items:center;gap:8px;}
+  .yr{font-size:20px;font-weight:700;}
+  .pill-tot{background:#EFEAF8;color:#5D4788;font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:999px;}
+  .nav{display:flex;gap:12px;color:#7C6B5C;font-size:16px;font-weight:700;}
+  .sub{font-size:12.5px;color:#6E5E4F;margin-top:8px;line-height:1.5;}
+  .b-ko{color:#2E6495;font-weight:700;} .b-en{color:#D45643;font-weight:700;}
+  .seg{display:inline-flex;background:#F3EBE0;border-radius:999px;padding:3px;margin:12px 0;}
+  .seg span{padding:5px 14px;border-radius:999px;font-size:12.5px;font-weight:700;color:#7A6A5B;}
+  .seg span.on{background:#fff;color:#3F3227;box-shadow:0 2px 6px rgba(0,0,0,.06);}
+  .grid12{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .mcard{background:#FFFCF6;border:1.5px solid #EEE2D2;border-radius:14px;padding:10px 10px 9px;}
+  .mcard.cur{border-color:#C7B8E8;box-shadow:0 0 0 1px #E3DAF6;}
+  .mtop{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+  .mn{font-size:12.5px;color:#7D6D5E;font-weight:600;}
+  .mv{font-size:14px;font-weight:700;color:#3F3227;}
+  .mv.empty{color:#C9BCAC;}
+  .bar{height:7px;border-radius:999px;background:#F0EAE1;overflow:hidden;display:flex;}
+  .ko{background:#3A78C9;height:100%;}
+  .en{background:#E86452;height:100%;}
+  .leg{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#7A6A5B;margin:12px 0;}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:999px;margin-right:4px;}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .kpi{background:#FFFCF6;border:1.5px solid #EEE2D2;border-radius:14px;padding:11px 8px;text-align:center;}
+  .kv{font-size:17px;font-weight:700;color:#3F3227;}
+  .kl{font-size:11px;color:#867667;margin-top:3px;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <div class="yr-row"><span class="yr">2026년</span><span class="pill-tot">총 142권 · 12,840쪽</span></div>
+    <div class="nav"><span>‹</span><span>›</span></div>
+  </div>
+  <div class="sub">한글 94권 · 영어 48권 · 쪽수 한글 <span class="b-ko">9,120쪽</span> · 영어 <span class="b-en">3,720쪽</span></div>
+  <div class="seg"><span class="on">권수</span><span>쪽수</span></div>
+  <div class="grid12">
+    <div class="mcard"><div class="mtop"><span class="mn">1월</span><span class="mv empty">-</span></div><div class="bar"></div></div>
+    <div class="mcard"><div class="mtop"><span class="mn">2월</span><span class="mv empty">-</span></div><div class="bar"></div></div>
+    <div class="mcard"><div class="mtop"><span class="mn">3월</span><span class="mv empty">-</span></div><div class="bar"></div></div>
+    <div class="mcard"><div class="mtop"><span class="mn">4월</span><span class="mv empty">-</span></div><div class="bar"></div></div>
+    <div class="mcard"><div class="mtop"><span class="mn">5월</span><span class="mv">8권</span></div><div class="bar"><div class="ko" style="width:14%"></div><div class="en" style="width:8%"></div></div></div>
+    <div class="mcard"><div class="mtop"><span class="mn">6월</span><span class="mv">15권</span></div><div class="bar"><div class="ko" style="width:28%"></div><div class="en" style="width:16%"></div></div></div>
+    <div class="mcard"><div class="mtop"><span class="mn">7월</span><span class="mv">18권</span></div><div class="bar"><div class="ko" style="width:34%"></div><div class="en" style="width:18%"></div></div></div>
+    <div class="mcard"><div class="mtop"><span class="mn">8월</span><span class="mv">21권</span></div><div class="bar"><div class="ko" style="width:38%"></div><div class="en" style="width:24%"></div></div></div>
+    <div class="mcard"><div class="mtop"><span class="mn">9월</span><span class="mv">26권</span></div><div class="bar"><div class="ko" style="width:45%"></div><div class="en" style="width:28%"></div></div></div>
+    <div class="mcard"><div class="mtop"><span class="mn">10월</span><span class="mv">25권</span></div><div class="bar"><div class="ko" style="width:42%"></div><div class="en" style="width:30%"></div></div></div>
+    <div class="mcard cur"><div class="mtop"><span class="mn">11월</span><span class="mv">29권</span></div><div class="bar"><div class="ko" style="width:52%"></div><div class="en" style="width:34%"></div></div></div>
+    <div class="mcard"><div class="mtop"><span class="mn">12월</span><span class="mv empty">-</span></div><div class="bar"></div></div>
+  </div>
+  <div class="leg">
+    <div><span class="dot" style="background:#3A78C9"></span>한글 &nbsp;<span class="dot" style="background:#E86452"></span>영어</div>
+    <div>월을 누르면 그 달 기록 보기</div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="kv">98일</div><div class="kl">1년 중 읽은 날</div></div>
+    <div class="kpi"><div class="kv">11월</div><div class="kl">가장 많이 읽은 달</div></div>
+    <div class="kpi"><div class="kv">11월 24일</div><div class="kl">가장 많이 읽은 날</div></div>
+  </div>
+</div>
+</body>
+</html>
