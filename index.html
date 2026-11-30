@@ -1396,17 +1396,6 @@ const ui = {
   cam: { stream: null, detector: null, timer: null, zxing: null, active: false, loading: false }
 };
 
-// 보기 설정(만화 빼고)는 기기에만 기억해 둔다 — 기록 데이터와는 별개
-const PREF_KEY = "luka_bookshelf_pref";
-function loadPref() {
-  try {
-    const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
-    if (p && typeof p.hideComic === "boolean") ui.hideComic = p.hideComic;
-  } catch (e) {}
-}
-function savePref() {
-  try { localStorage.setItem(PREF_KEY, JSON.stringify({ hideComic: ui.hideComic })); } catch (e) {}
-}
 
 /* =========================================================
    모달 · 스캔
@@ -2010,7 +1999,6 @@ function bindEvents() {
     const next = b.dataset.comic === "out";
     if (next === ui.hideComic) return;
     ui.hideComic = next;
-    savePref();
     renderAll();
     toast(ui.hideComic ? "학습만화는 빼고 세어 볼게요 📖" : "학습만화도 함께 세어 볼게요 💬");
   });
@@ -2042,7 +2030,6 @@ function bindEvents() {
    시작
    ========================================================= */
 loadStore();
-loadPref();
 bindEvents();
 renderAll();
 
