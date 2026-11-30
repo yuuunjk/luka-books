@@ -1,15 +1,15 @@
 /* 루카의 책장 · 오프라인 캐시 (앱 껍데기만 저장, 책 조회 API는 항상 네트워크) */
-const VERSION = "luka-bookshelf-v4";
+const VERSION = "luka-bookshelf-v5";
 const CORE = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./assets/PretendardVariable.woff2",
-  "./icon-180.png",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./icon-maskable-192.png",
-  "./icon-maskable-512.png"
+  "./icon-180.png?v=5",
+  "./icon-192.png?v=5",
+  "./icon-512.png?v=5",
+  "./icon-maskable-192.png?v=5",
+  "./icon-maskable-512.png?v=5"
 ];
 
 self.addEventListener("install", event => {
