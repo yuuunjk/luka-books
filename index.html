@@ -758,7 +758,7 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 </div>
 
 <!-- ============ 스캔/입력 모달 ============ -->
-<div style="text-align:center;padding:14px 0 8px;font-size:11.5px;color:#AE9A88;font-weight:700;">루카의 책장 v2.5.2</div>
+<div style="text-align:center;padding:14px 0 8px;font-size:11.5px;color:#AE9A88;font-weight:700;">루카의 책장 v2.5.3</div>
 
 <div class="overlay" id="overlay" hidden>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -884,6 +884,47 @@ const pad2 = n => String(n).padStart(2, "0");
 const isoLocal = d => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
 const parseD = s => { const p = String(s || "").split("-").map(Number); return new Date(p[0], (p[1] || 1) - 1, p[2] || 1); };
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+/* 날짜 문자열을 로컬 기준 `YYYY-MM-DD`로 맞춘다.
+   기기 연동(구글 시트)에서 날짜가 `2026-11-25T15:00:00.000Z`·`2026. 11. 26.`·`Thu Nov 26 2026 …`
+   같은 모양으로 와도 오늘 날짜로 덮어쓰지 않고 원래 날짜를 그대로 지킨다. 해석할 수 없으면 빈 문자열. */
+function parseSyncDate(v) {
+  if (v == null) return "";
+  if (v instanceof Date) return isNaN(v.getTime()) ? "" : isoLocal(v);
+  const s = String(v).trim();
+  if (!s) return "";
+  const ymd = (y, m, d) => {
+    y = Number(y); m = Number(m); d = Number(d);
+    if (!(y >= 1000 && y <= 9999) || !(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return "";
+    const dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return "";
+    return isoLocal(dt);
+  };
+  // 1) 앞이 `YYYY-MM-DD`·`YYYY.MM.DD`·`YYYY/MM/DD` 인 경우 → 그 앞 날짜를 그대로 쓴다
+  const hit = s.match(/^(\d{4})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})(?!\d)/);
+  if (hit) {
+    // 시간대(`Z`·`+09:00`)가 붙은 ISO 타임스탬프는 실제 시각으로 풀어 로컬 날짜로 바꾼다
+    // (예: `2026-11-25T15:00:00.000Z` → 한국 시간 2026-11-26)
+    const tz = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(s.slice(hit[0].length).trim());
+    if (tz) {
+      const dt = new Date(s);
+      if (!isNaN(dt.getTime())) return isoLocal(dt);
+    }
+    const own = ymd(hit[1], hit[2], hit[3]);
+    if (own) return own;
+  }
+  // 2) 구글 시트의 날짜 일련번호(1900 체계)가 숫자로만 올 때
+  if (/^\d{5}(\.\d+)?$/.test(s)) {
+    const n = Number(s);
+    if (n >= 20000 && n <= 80000) {
+      const dt = new Date(1899, 11, 30 + Math.floor(n));
+      if (!isNaN(dt.getTime())) return isoLocal(dt);
+    }
+  }
+  // 3) `Thu Nov 26 2026 …` 같은 JS Date 문자열 등 그 밖의 형식
+  const d2 = new Date(s);
+  if (!isNaN(d2.getTime())) return isoLocal(d2);
+  return "";
+}
 const fmt = n => Number(n || 0).toLocaleString("ko-KR");
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const isKo = s => /[가-힣]/.test(String(s || ""));
@@ -911,7 +952,7 @@ let storageOK = true;
 
 function normRecord(r) {
   if (!r || typeof r !== "object" || typeof r.title !== "string") return null;
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(r.date || "") ? r.date : isoLocal(new Date());
+  const date = parseSyncDate(r.date) || todayISO();
   return {
     id: String(r.id || ("r" + Math.random().toString(36).slice(2, 10))),
     title: String(r.title).slice(0, 90),
@@ -1848,7 +1889,7 @@ function fillForm() {
   $("totalPages").value = d.total > 0 ? d.total : "";
   $("pvIsbn").textContent = d.isbn ? "ISBN " + d.isbn : "ISBN 없음";
   $("pvCover").innerHTML = (d.cover ? '<img src="' + esc(d.cover) + '" alt="" onerror="this.remove()">' : "") + '<span class="ph">📖</span>';
-  $("readDate").value = d.date || todayISO();
+  $("readDate").value = parseSyncDate(d.date) || todayISO();
   updateDateLabel();
   setLang(d.lang, false);
   setGenre(d.genre);
@@ -1890,7 +1931,7 @@ function showFill(src, opts) {
 }
 
 function updateDateLabel() {
-  const v = $("readDate").value || todayISO();
+  const v = parseSyncDate($("readDate").value) || todayISO();
   const d = parseD(v);
   $("dfDate").textContent = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일";
   $("dfDay").textContent = DAY_LONG[d.getDay()];
@@ -1949,7 +1990,7 @@ function onSave() {
   }
   const total = totalNow();
   const reading = $("chReading").classList.contains("on");
-  const dateVal = $("readDate").value || todayISO();
+  const dateVal = parseSyncDate($("readDate").value) || todayISO();
 
   let pages;
   if (reading) {
@@ -1969,7 +2010,7 @@ function onSave() {
     status: reading ? "reading" : "done",
     lang: ui.draft.lang === "en" ? "en" : "ko",
     genre: GENRE_MAP[ui.draft.genre] ? ui.draft.genre : "etc",
-    date: /^\d{4}-\d{2}-\d{2}$/.test(dateVal) ? dateVal : todayISO(),
+    date: dateVal,
     cover: ui.draft.cover || "",
     createdAt: Date.now(),
     updatedAt: Date.now(),
@@ -2004,7 +2045,7 @@ function openEdit(id) {
     lang: r.lang, genre: r.genre, subjects: []
   }, { found: true, id: r.id });
   ui.langTouched = true;
-  $("readDate").value = r.date;
+  $("readDate").value = parseSyncDate(r.date) || todayISO();
   updateDateLabel();
   setStatus(r.status);
   $("readPages").value = r.pages || 1;
@@ -2112,6 +2153,7 @@ function bindEvents() {
     try { if (typeof inp.showPicker === "function") inp.showPicker(); } catch (e) {}
   });
   $("readDate").addEventListener("change", updateDateLabel);
+  $("readDate").addEventListener("input", updateDateLabel);
 
   document.querySelectorAll(".lp").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang, true)));
   $("gchips").innerHTML = GENRES.map(g =>
