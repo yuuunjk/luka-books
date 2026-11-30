@@ -727,6 +727,19 @@ input::placeholder,textarea::placeholder{color:#e5e5e5 !important;opacity:1 !imp
 <div class="toast" id="toast" hidden></div>
 <noscript><p style="text-align:center;padding:20px">이 책장을 쓰려면 브라우저의 자바스크립트를 켜 주세요.</p></noscript>
 
+<div class="sync-modal-bg" id="syncModal" hidden>
+  <div class="sync-card" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+    <h3 id="syncTitle">☁️ 여러 기기 책장 동기화</h3>
+    <p id="syncDesc">구글 시트 Apps Script 주소(.../exec)를 한 번만 넣으면 태블릿·엄마 폰·아빠 폰 책장이 실시간으로 같이 보여요.</p>
+    <input class="sync-in" id="syncUrlIn" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="동기화 웹앱 주소">
+    <div class="sync-btns">
+      <button type="button" id="syncReloadBtn">🔄 웹앱 새로고침</button>
+      <button type="button" id="syncNowBtn">☁️ 지금 동기화</button>
+      <button type="button" id="syncCloseBtn">닫기</button>
+      <button type="button" class="pri" id="syncSaveBtn">저장 후 동기화</button>
+    </div>
+  </div>
+</div>
 <script>
 'use strict';
 /* =========================================================
@@ -2164,18 +2177,5 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 }
 </script>
 
-<div class="sync-modal-bg" id="syncModal" hidden>
-  <div class="sync-card" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
-    <h3 id="syncTitle">☁️ 여러 기기 책장 동기화</h3>
-    <p id="syncDesc">구글 시트 Apps Script 주소(.../exec)를 한 번만 넣으면 태블릿·엄마 폰·아빠 폰 책장이 실시간으로 같이 보여요.</p>
-    <input class="sync-in" id="syncUrlIn" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="동기화 웹앱 주소">
-    <div class="sync-btns">
-      <button type="button" id="syncReloadBtn">🔄 웹앱 새로고침</button>
-      <button type="button" id="syncNowBtn">☁️ 지금 동기화</button>
-      <button type="button" id="syncCloseBtn">닫기</button>
-      <button type="button" class="pri" id="syncSaveBtn">저장 후 동기화</button>
-    </div>
-  </div>
-</div>
 </body>
 </html>
