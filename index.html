@@ -73,18 +73,6 @@ button{font-family:inherit}
 .today-pill b{color:var(--ink);font-weight:850}
 .top-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .pill-emoji{font-size:12px}
-.btn-install{
-  display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;
-  border:1.5px solid #F5C9B2;background:linear-gradient(160deg,#FFF4E6,#FFE1CE);
-  color:#C9583E;border-radius:999px;padding:8px 14px;font-family:inherit;
-  font-size:12.5px;font-weight:850;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;
-  box-shadow:0 4px 12px rgba(224,140,100,.16);
-  transition:transform .12s ease,box-shadow .12s ease,background .12s ease;
-}
-.btn-install:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(224,140,100,.24)}
-.btn-install:active{transform:translateY(1px) scale(.99)}
-.btn-install.done{background:var(--sage-soft);border-color:#C9E3D1;color:#4C866A;box-shadow:none;cursor:default}
-.btn-install.done:hover{transform:none;box-shadow:none}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 
@@ -310,25 +298,6 @@ button{font-family:inherit}
 .x{width:32px;height:32px;border-radius:50%;border:0;background:#F8EDE0;color:#8E7360;font-size:14px;font-weight:800;cursor:pointer;flex:0 0 auto}
 .x:hover{background:#F2E0CF}
 
-/* ---------- 📲 앱 설치 안내 ---------- */
-.inst-preview{display:flex;flex-direction:column;align-items:center;gap:2px;margin:2px 0 12px}
-.inst-preview img{width:88px;height:88px;border-radius:23px;margin-bottom:7px;
-  box-shadow:0 10px 22px rgba(190,140,95,.24),0 0 0 1px #fff inset}
-.inst-preview .ip-name{font-size:13.5px;font-weight:850;letter-spacing:-.03em}
-.inst-preview .ip-sub{font-size:11px;font-weight:650;color:var(--ink-3)}
-.inst-lead{margin:0 0 13px;font-size:12.5px;line-height:1.62;color:var(--ink-2);font-weight:600;text-align:center}
-.ig{border:1px solid var(--line);background:#FFFBF4;border-radius:18px;padding:12px 14px;margin-bottom:9px}
-.ig.is-this{border-color:#F5C9B2;background:#FFF6EC;box-shadow:0 6px 16px rgba(224,140,100,.12)}
-.ig-head{display:flex;align-items:center;gap:7px;margin-bottom:6px}
-.ig-ico{font-size:15px;line-height:1}
-.ig-head h4{margin:0;font-size:12.5px;font-weight:850;letter-spacing:-.025em}
-.ig-badge{margin-left:auto;background:#FCE3D3;color:#C9583E;font-size:10px;font-weight:850;padding:3px 8px;border-radius:999px}
-.ig ol{margin:0;padding-left:17px;font-size:11.5px;line-height:1.6;color:var(--ink-2);font-weight:600}
-.ig ol li{margin:1px 0}
-.ig ol b{color:var(--ink);font-weight:800}
-.inst-foot{margin:3px 0 0;font-size:11px;line-height:1.55;color:var(--ink-3);font-weight:650;text-align:center}
-.inst-foot b{color:var(--ink-2);font-weight:800}
-
 .camera{position:relative;height:210px;border-radius:22px;overflow:hidden;background:radial-gradient(120% 100% at 50% 0%, #4B4038 0%, #2E2723 100%);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 .cam-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#1E1916}
 .cam-video.on{display:block}
@@ -444,7 +413,6 @@ button{font-family:inherit}
   .brand p{display:none}
   .today-pill{padding:6px 9px;font-size:10.5px;gap:5px}
   .top-actions{gap:6px}
-  .btn-install{padding:7px 10px;font-size:11px;gap:4px}
   .pill-emoji{display:none}
   .hero{padding:16px 15px;border-radius:22px}
   .hero h2{font-size:20px}
@@ -480,7 +448,6 @@ button{font-family:inherit}
   .brand-icon{width:38px;height:38px;border-radius:13px;font-size:20px}
   .brand h1{font-size:16.5px}
   .today-pill{padding:6px 8px;font-size:10px}
-  .btn-install{padding:6px 9px;font-size:10.5px}
   .tile-v{font-size:20px}
   .wbar-val{font-size:10px}
   .g-legend{grid-template-columns:1fr}
@@ -504,7 +471,6 @@ button{font-family:inherit}
     </div>
     <div class="top-actions">
       <div class="today-pill"><span class="pill-emoji" aria-hidden="true">📅</span> <b id="todayLabel">오늘</b></div>
-      <button class="btn-install" id="installBtn" type="button" aria-haspopup="dialog">📲 앱 설치</button>
     </div>
   </header>
 
@@ -692,66 +658,6 @@ button{font-family:inherit}
       <button class="save-btn" id="btnSave" type="button">책장에 담기</button>
       <button class="ghost-link" id="btnAgain" type="button">다른 책 담기</button>
     </div>
-  </div>
-</div>
-
-<!-- ============ 📲 앱 설치 안내 ============ -->
-<div class="overlay" id="installOverlay" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="installTitle">
-    <div class="sheet-head">
-      <h3 id="installTitle">📲 홈 화면에 담기</h3>
-      <button class="x" id="btnInstallClose" aria-label="닫기" type="button">✕</button>
-    </div>
-
-    <div class="inst-preview">
-      <img src="icon-192.png?v=2" alt="루카의 책장 앱 아이콘" width="88" height="88">
-      <span class="ip-name">루카의 책장</span>
-      <span class="ip-sub">홈 화면에 담으면 눌러서 바로 열려요</span>
-    </div>
-
-    <p class="inst-lead">아이콘을 홈 화면에 두면 주소를 치지 않아도 되고, 화면도 앱처럼 꽉 차게 나와요.</p>
-
-    <section class="ig" id="igSamsung">
-      <div class="ig-head">
-        <span class="ig-ico" aria-hidden="true">🌐</span>
-        <h4>갤럭시 · 삼성 인터넷</h4>
-        <span class="ig-badge" hidden>이 기기</span>
-      </div>
-      <ol>
-        <li>오른쪽 위 <b>≡ 메뉴</b>를 열어요.</li>
-        <li><b>현재 페이지 추가</b> → <b>홈 화면</b>을 골라요.</li>
-        <li><b>추가</b>를 누르면 책장 아이콘이 생겨요.</li>
-      </ol>
-    </section>
-
-    <section class="ig" id="igChrome">
-      <div class="ig-head">
-        <span class="ig-ico" aria-hidden="true">🟢</span>
-        <h4>갤럭시 · 크롬</h4>
-        <span class="ig-badge" hidden>이 기기</span>
-      </div>
-      <ol>
-        <li>오른쪽 위 <b>⋮ 점 세 개</b>를 눌러요.</li>
-        <li><b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 눌러요.</li>
-        <li><b>설치</b>를 누르면 끝!</li>
-      </ol>
-    </section>
-
-    <section class="ig" id="igIos">
-      <div class="ig-head">
-        <span class="ig-ico" aria-hidden="true">🍎</span>
-        <h4>아이폰 · 사파리</h4>
-        <span class="ig-badge" hidden>이 기기</span>
-      </div>
-      <ol>
-        <li>아래쪽 <b>공유 버튼</b>(□↑)을 눌러요.</li>
-        <li>목록을 내려 <b>홈 화면에 추가</b>를 눌러요.</li>
-        <li>오른쪽 위 <b>추가</b>를 누르면 끝!</li>
-      </ol>
-    </section>
-
-    <p class="inst-foot">컴퓨터에서는 주소창 오른쪽의 <b>설치</b> 아이콘을 누르면 돼요.</p>
-    <button class="save-btn" id="btnInstallDone" type="button">닫기</button>
   </div>
 </div>
 
@@ -1868,79 +1774,6 @@ function clearSamples() {
 }
 
 /* =========================================================
-   📲 앱 설치
-   beforeinstallprompt 가 잡힌 브라우저(안드로이드 크롬·삼성 인터넷·PC)는
-   버튼을 누를 때 바로 기본 설치 창을 띄우고, 이벤트가 없는 브라우저
-   (아이폰 사파리·이미 설치된 환경)는 기기별로 담는 방법을 알려 준다.
-   ========================================================= */
-let installPrompt = null;
-let installDone = false;
-const standaloneMq = window.matchMedia ? window.matchMedia("(display-mode: standalone)") : null;
-const isStandaloneApp = () => (standaloneMq && standaloneMq.matches) || window.navigator.standalone === true || installDone;
-
-function updateInstallBtn() {
-  const b = $("installBtn");
-  if (!b) return;
-  const done = isStandaloneApp();
-  b.classList.toggle("done", done);
-  b.textContent = done ? "✅ 설치됨" : "📲 앱 설치";
-  b.setAttribute("aria-label", done ? "앱으로 설치되어 있어요" : "앱 설치 방법 보기");
-}
-
-function markInstallDevice() {
-  const ua = navigator.userAgent || "";
-  const isIOS = /iP(hone|ad|od)/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const isSamsung = /SamsungBrowser/i.test(ua);
-  const isAndroid = /Android/i.test(ua);
-  const id = isIOS ? "igIos" : (isSamsung ? "igSamsung" : (isAndroid ? "igChrome" : null));
-  if (!id) return;                      // 컴퓨터에서는 강조하지 않는다
-  const card = $(id);
-  if (!card) return;
-  card.classList.add("is-this");
-  const badge = card.querySelector(".ig-badge");
-  if (badge) badge.hidden = false;
-}
-
-function openInstallGuide() {
-  markInstallDevice();
-  const o = $("installOverlay");
-  o.hidden = false;
-  o.querySelector(".sheet").scrollTop = 0;
-}
-
-function closeInstallGuide() {
-  $("installOverlay").hidden = true;
-}
-
-async function onInstallClick() {
-  if (isStandaloneApp()) {
-    toast("이미 앱으로 열리고 있어요 📲");
-    return;
-  }
-  const p = installPrompt;
-  if (p && typeof p.prompt === "function") {
-    installPrompt = null;
-    let accepted = false;
-    try {
-      p.prompt();                       // 브라우저 기본 설치 창
-      /* 기본 창이 뜨지 않는 환경도 있어서 2.5초 안에 대답이 없으면 안내로 넘어간다 */
-      const choice = await Promise.race([
-        p.userChoice || Promise.resolve(null),
-        new Promise(r => setTimeout(() => r({ outcome: "timeout" }), 2500))
-      ]);
-      accepted = !!choice && choice.outcome === "accepted";
-    } catch (err) { /* 프롬프트를 못 쓰면 안내로 넘어간다 */ }
-    if (accepted) {
-      installDone = true;
-      updateInstallBtn();
-      toast("홈 화면에 담았어요 🌱");
-      return;
-    }
-  }
-  openInstallGuide();
-}
-
-/* =========================================================
    이벤트 연결
    ========================================================= */
 function bindEvents() {
@@ -2026,31 +1859,6 @@ function bindEvents() {
 
   $("btnMore").addEventListener("click", () => { ui.expanded = !ui.expanded; renderList(); });
   $("btnClearSample").addEventListener("click", clearSamples);
-
-  /* 📲 앱 설치 */
-  $("installBtn").addEventListener("click", onInstallClick);
-  $("btnInstallClose").addEventListener("click", closeInstallGuide);
-  $("btnInstallDone").addEventListener("click", closeInstallGuide);
-  $("installOverlay").addEventListener("click", e => { if (e.target === $("installOverlay")) closeInstallGuide(); });
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && !$("installOverlay").hidden) closeInstallGuide();
-  });
-  window.addEventListener("beforeinstallprompt", e => {
-    e.preventDefault();
-    installPrompt = e;
-    updateInstallBtn();
-  });
-  window.addEventListener("appinstalled", () => {
-    installPrompt = null;
-    installDone = true;
-    updateInstallBtn();
-    if (!$("installOverlay").hidden) closeInstallGuide();
-  });
-  if (standaloneMq) {
-    if (standaloneMq.addEventListener) standaloneMq.addEventListener("change", updateInstallBtn);
-    else if (standaloneMq.addListener) standaloneMq.addListener(updateInstallBtn);
-  }
-  updateInstallBtn();
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && ui.cam.active) stopCamera();
