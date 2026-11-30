@@ -241,13 +241,13 @@ button{font-family:inherit}
 .g-title{font-size:12.5px;font-weight:850;letter-spacing:-.02em;display:flex;align-items:center;gap:6px}
 .g-sub{font-size:10.5px;font-weight:750;color:var(--ink-3);background:#FBF1E4;padding:3px 8px;border-radius:999px}
 .g-body{display:flex;align-items:center;gap:16px}
-.donut{width:72px;height:72px;border-radius:50%;position:relative;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);background:#F1E4D4}
-.donut::after{content:"";position:absolute;inset:14px;background:var(--card);border-radius:50%;box-shadow:0 1px 5px rgba(190,140,95,.16)}
-.donut .hole{position:absolute;inset:0;display:grid;place-items:center;z-index:1;text-align:center}
-.donut .hole b{font-size:16px;font-weight:850;letter-spacing:-.04em;line-height:1;display:block}
-.donut .hole span{font-size:9px;font-weight:800;color:var(--ink-3);display:block;margin-top:2px}
-.g-legend{list-style:none;margin:0;padding:0;flex:1;min-width:0;max-width:470px;display:grid;grid-template-columns:auto auto;justify-content:start;gap:5px 20px}
-.g-legend li{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--ink-2);min-width:0}
+.donut{width:104px;height:104px;border-radius:50%;position:relative;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);background:#F1E4D4}
+.donut::after{content:"";position:absolute;inset:18px;background:var(--card);border-radius:50%;box-shadow:0 1px 5px rgba(190,140,95,.16)}
+.donut .hole{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1;text-align:center;pointer-events:none}
+.donut .hole b{font-size:20px;font-weight:850;letter-spacing:-.03em;line-height:1.05;display:block}
+.donut .hole span{font-size:11px;font-weight:800;color:var(--ink-3);display:block;margin-top:2px}
+.g-legend{list-style:none;margin:0;padding:0;flex:1;min-width:0;max-width:470px;display:grid;grid-template-columns:auto auto;justify-content:start;gap:7px 22px}
+.g-legend li{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink-2);min-width:0}
 .g-legend li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .g-legend li b{font-size:11px;color:var(--ink);font-weight:850;flex:0 0 auto;margin-left:2px}
 .g-legend li .pc{font-size:10px;color:var(--ink-3);font-weight:750;flex:0 0 auto;text-align:left}
@@ -465,8 +465,8 @@ button{font-family:inherit}
   .day{height:33px;border-radius:9px;font-size:10.5px}
   .cal{border-spacing:3px}
   .g-body{gap:13px}
-  .donut{width:68px;height:68px}
-  .donut::after{inset:14px}
+  .donut{width:92px;height:92px}
+  .donut::after{inset:16px}
   .g-legend{gap:5px 10px}
   .recent{padding:16px 13px 10px}
   .calcbar{padding:8px 11px;border-radius:18px;gap:7px}
@@ -912,7 +912,7 @@ function renderPaws() {
   const today = todayISO();
   for (let i = 6; i >= 0; i--) {
     const d = addDays(new Date(), -i), ds = isoLocal(d);
-    const has = store.records.some(r => r.date === ds);
+    const has = statRecords().some(r => r.date === ds);
     html += '<div class="wp ' + (has ? "on" : "") + " " + (ds === today ? "today" : "") + '">' +
       "<span>" + (has ? "🐾" : "·") + "</span><b>" + DAY_SHORT[d.getDay()] + "</b></div>";
   }
@@ -1086,7 +1086,7 @@ function renderGenre() {
 }
 
 function sortedRecords() {
-  return store.records.slice().sort((a, b) => {
+  return statRecords().slice().sort((a, b) => {
     if (a.date !== b.date) return a.date < b.date ? 1 : -1;
     return (b.createdAt || 0) - (a.createdAt || 0);
   });
