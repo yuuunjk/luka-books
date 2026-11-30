@@ -1146,7 +1146,12 @@ function matchList(r, dim) {
   return true;
 }
 
-function listRows() { return sortedRecords().filter(r => matchList(r)); }
+function listRows() {
+  const base = ui.genre === "comic"
+    ? store.records.slice().sort((a, b) => a.date === b.date ? b.createdAt - a.createdAt : (a.date < b.date ? 1 : -1))
+    : sortedRecords();
+  return base.filter(r => matchList(r));
+}
 
 function syncFilterChips() {
   document.querySelectorAll("#filters .fchip[data-f]").forEach(b => b.classList.toggle("on", b.dataset.f === ui.lang));
