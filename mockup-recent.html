@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>최근 읽은 책 정리 시안 2종</title>
+<style>
+  @font-face{font-family:'BusanDandiGothic';src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/부산단디고딕M.woff2') format('woff2');font-weight:500;}
+  @font-face{font-family:'BusanDandiGothic';src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/부산단디고딕B.woff2') format('woff2');font-weight:700;}
+  *{box-sizing:border-box;font-family:'BusanDandiGothic','Pretendard',sans-serif;}
+  body{margin:0;padding:24px;background:#FFF7EB;color:#3E3228;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1200px;margin:0 auto;}
+  .card{background:#FFFDF9;border:1.5px solid #F0E3D1;border-radius:22px;padding:20px;box-shadow:0 6px 18px rgba(170,120,75,.07);}
+  .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .ttl{font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px;}
+  .pill{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:#FBF0E2;color:#8D6D54;}
+  .pill.rec{background:#E8F4E5;color:#3F7334;}
+  .search-row{display:flex;gap:8px;margin-bottom:14px;}
+  .sbox{flex:1;background:#FAF3E9;border:1px solid #ECDFCE;border-radius:12px;padding:8px 12px;font-size:13px;color:#9B8674;}
+  .fbtn{background:#F5E9D8;border:none;border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:700;color:#6E5744;}
+  .item{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #F2E7D8;}
+  .item:last-child{border-bottom:none;}
+  .thumb{width:40px;height:52px;border-radius:8px;background:#F3E5D3;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .info{flex:1;min-width:0;}
+  .bttl{font-size:14.5px;font-weight:700;color:#3A2D22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bsub{font-size:12px;color:#8D7866;margin-top:4px;display:flex;align-items:center;gap:6px;}
+  .tag{font-size:11px;padding:2px 7px;border-radius:999px;background:#F6ECE0;color:#7B634F;font-weight:700;}
+  .pg{font-size:12.5px;font-weight:700;color:#C86446;white-space:nowrap;}
+  .edit{font-size:13px;color:#9B8674;padding:6px;border-radius:8px;background:#FAF3E9;}
+  /* 2안 */
+  .chips{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+  .chip{font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:#F8EFE2;color:#7A6452;}
+  .chip.on{background:#E87A54;color:#fff;}
+  .dgrp{font-size:12px;font-weight:700;color:#A18976;margin:12px 0 4px;padding-bottom:4px;border-bottom:1px dashed #EBDCCB;}
+</style>
+</head>
+<body>
+  <div class="grid">
+    <!-- 1안 -->
+    <div class="card">
+      <div class="hd">
+        <div class="ttl">📖 최근 읽은 책 · 1안 미니멀</div>
+        <span class="pill rec">추천 · 필터 접힘</span>
+      </div>
+      <div class="search-row">
+        <div class="sbox">🔍 제목·지은이로 찾기</div>
+        <div class="fbtn">필터 ▾</div>
+      </div>
+      <div class="item">
+        <div class="thumb">📘</div>
+        <div class="info">
+          <div class="bttl">나는 빛나는 3학년이야</div>
+          <div class="bsub"><span>11/30</span>·<span>곽유진</span><span class="tag">동화</span></div>
+        </div>
+        <span class="pg">119쪽</span>
+        <span class="edit">✏️</span>
+      </div>
+      <div class="item">
+        <div class="thumb">📗</div>
+        <div class="info">
+          <div class="bttl">Not All Londoners Wear Hats</div>
+          <div class="bsub"><span>11/28</span>·<span>Alice Grainger</span><span class="tag">영어</span></div>
+        </div>
+        <span class="pg">64쪽</span>
+        <span class="edit">✏️</span>
+      </div>
+      <div class="item">
+        <div class="thumb">📙</div>
+        <div class="info">
+          <div class="bttl">왕가리 마타이 (새싹 인물전 65)</div>
+          <div class="bsub"><span>11/25</span>·<span>남찬숙</span><span class="tag">역사</span></div>
+        </div>
+        <span class="pg">76쪽</span>
+        <span class="edit">✏️</span>
+      </div>
+    </div>
+
+    <!-- 2안 -->
+    <div class="card">
+      <div class="hd">
+        <div class="ttl">📖 최근 읽은 책 · 2안 날짜별 묶음</div>
+        <span class="pill">칩 1줄 · 날짜 그룹</span>
+      </div>
+      <div class="chips">
+        <span class="chip on">전체 5</span>
+        <span class="chip">한글 4</span>
+        <span class="chip">영어 1</span>
+        <span class="chip">읽는 중 0</span>
+      </div>
+      <div class="dgrp">11월 30일 (오늘) · 1권</div>
+      <div class="item">
+        <div class="thumb">📘</div>
+        <div class="info">
+          <div class="bttl">나는 빛나는 3학년이야</div>
+          <div class="bsub"><span>곽유진</span>·<span>동화</span>·<span>119쪽</span></div>
+        </div>
+        <span class="edit">✏️</span>
+      </div>
+      <div class="dgrp">11월 28일 · 2권</div>
+      <div class="item">
+        <div class="thumb">📗</div>
+        <div class="info">
+          <div class="bttl">Not All Londoners Wear Hats</div>
+          <div class="bsub"><span>Alice Grainger</span>·<span>영어</span>·<span>64쪽</span></div>
+        </div>
+        <span class="edit">✏️</span>
+      </div>
+      <div class="item">
+        <div class="thumb">📙</div>
+        <div class="info">
+          <div class="bttl">왕가리 마타이 (새싹 인물전 65)</div>
+          <div class="bsub"><span>남찬숙</span>·<span>역사</span>·<span>76쪽</span></div>
+        </div>
+        <span class="edit">✏️</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

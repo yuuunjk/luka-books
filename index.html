@@ -515,6 +515,17 @@ button{font-family:inherit}
 /* placeholder tone */
 input::placeholder,textarea::placeholder{color:#e5e5e5 !important;opacity:1 !important;}
 body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sans-serif !important;}
+
+/* v2.2.1: 최근 읽은 책 2안 (날짜별 묶음 + 핵심 칩 1줄 + 2줄 깔끔 카드) */
+#gFilters, #filters .fchip[data-s="done"]{display:none !important;}
+#filters{margin-top:6px;}
+.r-dgrp{list-style:none;font-size:12px;font-weight:700;color:#9B8470;margin:14px 0 4px;padding-bottom:4px;border-bottom:1px dashed #EBDCCB;}
+.r-dgrp:first-child{margin-top:4px;}
+.rlist .book{padding:10px 4px;gap:11px;}
+.rlist .b-titlerow{gap:6px;}
+.rlist .b-sub{font-size:12px;color:#8D7866;margin-top:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.rlist .b-sub .gtag{font-size:11px;padding:1px 7px;border-radius:999px;background:#F6ECE0;color:#7B634F;font-weight:700;}
+.rlist .b-sub .rdg{color:#C86446;font-weight:700;}
 </style>
 </head>
 <body>
@@ -525,7 +536,7 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
     <div class="brand">
       <div class="brand-icon">📚</div>
       <div>
-        <h1>루카의 책장 <span style="display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 8px;border-radius:999px;background:#EAF2FB;color:#2E6495;font-size:11.5px;font-weight:800;">v2.2.0</span></h1>
+        <h1>루카의 책장 <span style="display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 8px;border-radius:999px;background:#EAF2FB;color:#2E6495;font-size:11.5px;font-weight:800;">v2.2.1</span></h1>
         <p>한 장씩, 마음이 자라는 곳</p>
       </div>
     </div>
@@ -1189,34 +1200,39 @@ function renderList() {
   }
 
   const shown = (filtering || ui.expanded) ? rows : rows.slice(0, LIST_LIMIT);
-  const curYear = String(new Date().getFullYear());
-  el.innerHTML = shown.map(r => {
-    const g = GENRE_MAP[r.genre] || GENRE_MAP.etc;
-    const done = r.status === "done";
-    const total = r.total > 0 ? r.total : 0;
-    const pct = total > 0 ? clamp(Math.round(r.pages / total * 100), 0, 100) : (done ? 100 : 35);
-    const dateLabel = r.date.slice(0, 4) === curYear ? r.date.slice(5, 7) + "." + r.date.slice(8, 10) : r.date.slice(2, 4) + "." + r.date.slice(5, 7) + "." + r.date.slice(8, 10);
-    const amount = total > 0
-      ? fmt(r.pages) + " / " + fmt(total) + "쪽"
-      : (r.pages > 0 ? fmt(r.pages) + (done ? "쪽 완독" : "쪽 읽었어요") : "");
-    return '<li class="book" data-id="' + esc(r.id) + '">' +
-      '<div class="cover" style="background:linear-gradient(160deg,' + g.c + '44,' + g.c + '22)">' +
-        (r.cover ? '<img src="' + esc(r.cover) + '" alt="" loading="lazy" onerror="this.remove()">' : "") +
-        '<span class="ph">📖</span></div>' +
-      '<div class="b-main">' +
-        '<div class="b-titlerow"><h4>' + esc(r.title) + "</h4>" +
-          '<span class="lchip ' + r.lang + '">' + (r.lang === "ko" ? "한글책" : "영어책") + "</span>" +
-          '<span class="gchip-b" style="background:' + g.c + '22;color:' + g.c + '">' + g.n + "</span></div>" +
-        '<p class="by">' + esc(r.author || "지은이 미상") + "</p>" +
-        '<div class="pbar ' + (done ? "full" : "") + '"><i style="width:' + (done ? 100 : pct) + '%"></i></div>' +
-        '<div class="b-meta"><span class="' + (done ? "done" : "") + '">' + (done ? "⭐ 완독" : "📖 읽는 중") + "</span>" +
-          (amount ? "<span>·</span><span>" + amount + "</span>" : "") + "</div>" +
-      "</div>" +
-      '<div class="b-side"><time>' + dateLabel + "</time>" +
-        '<div class="acts"><button type="button" data-act="edit" title="수정" aria-label="수정">✏️</button>' +
-        '<button type="button" data-act="del" title="삭제" aria-label="삭제">🗑️</button></div></div>' +
-    "</li>";
-  }).join("");
+  const todayStr = todayISO();
+  const dateGroups = new Map();
+  shown.forEach(r => {
+    if (!dateGroups.has(r.date)) dateGroups.set(r.date, []);
+    dateGroups.get(r.date).push(r);
+  });
+  let listHtml = "";
+  dateGroups.forEach((items, dt) => {
+    const pd = parseD(dt);
+    const dTitle = (pd.getMonth() + 1) + "월 " + pd.getDate() + "일" + (dt === todayStr ? " (오늘)" : " (" + DAY_SHORT[pd.getDay()] + ")");
+    listHtml += '<li class="r-dgrp">' + dTitle + " · " + items.length + "권</li>";
+    items.forEach(r => {
+      const g = GENRE_MAP[r.genre] || GENRE_MAP.etc;
+      const done = r.status === "done";
+      const total = r.total > 0 ? r.total : 0;
+      const amount = total > 0 ? (done ? fmt(total) + "쪽" : fmt(r.pages) + "/" + fmt(total) + "쪽") : (r.pages > 0 ? fmt(r.pages) + "쪽" : "");
+      listHtml += '<li class="book" data-id="' + esc(r.id) + '">' +
+        '<div class="cover" style="background:linear-gradient(160deg,' + g.c + '44,' + g.c + '22)">' +
+          (r.cover ? '<img src="' + esc(r.cover) + '" alt="" loading="lazy" onerror="this.remove()">' : "") +
+          '<span class="ph">📖</span></div>' +
+        '<div class="b-main">' +
+          '<div class="b-titlerow"><h4>' + esc(r.title) + '</h4></div>' +
+          '<div class="b-sub"><span>' + esc(r.author || "지은이 미상") + '</span><span>·</span>' +
+            '<span class="gtag">' + (GENRE_SHORT[r.genre] || g.n) + '</span>' +
+            (amount ? '<span>·</span><span>' + amount + '</span>' : '') +
+            (!done ? '<span class="rdg">· 읽는 중</span>' : '') + '</div>' +
+        '</div>' +
+        '<div class="b-side"><div class="acts"><button type="button" data-act="edit" title="수정" aria-label="수정">✏️</button>' +
+          '<button type="button" data-act="del" title="삭제" aria-label="삭제">🗑️</button></div></div>' +
+      '</li>';
+    });
+  });
+  el.innerHTML = listHtml;
 
   if (filtering) {
     more.hidden = true;
