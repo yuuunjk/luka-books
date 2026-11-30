@@ -72,6 +72,18 @@ button{font-family:inherit}
 }
 .today-pill b{color:var(--ink);font-weight:850}
 .top-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.sync-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#FFFDF7;color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.sync-pill.on{background:#ECFDF3;border-color:#B7E4C7;color:#1D6F42}
+.sync-pill.err{background:#FFF1F0;border-color:#F5B7B1;color:#B03A2E}
+.sync-modal-bg{position:fixed;inset:0;z-index:1200;background:rgba(40,30,20,.36);display:flex;align-items:center;justify-content:center;padding:18px}
+.sync-modal-bg[hidden]{display:none !important}
+.sync-card{width:100%;max-width:420px;background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 18px 44px rgba(40,30,20,.18)}
+.sync-card h3{font-size:18px;font-weight:900;margin:0 0 6px}
+.sync-card p{font-size:13px;color:var(--muted,#7A6A58);margin:0 0 14px;line-height:1.45}
+.sync-in{width:100%;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);font-family:inherit;font-size:13.5px;margin-bottom:10px}
+.sync-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.sync-btns button{border:1px solid var(--line);background:#FFFDF7;padding:9px 14px;border-radius:12px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.sync-btns button.pri{background:#F5B82E;border-color:#E5A81E;color:#2D2106}
 .pill-emoji{font-size:12px}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
@@ -499,6 +511,7 @@ input::placeholder,textarea::placeholder{color:#e5e5e5 !important;opacity:1 !imp
       </div>
     </div>
     <div class="top-actions">
+      <button type="button" class="sync-pill" id="syncOpenBtn" title="여러 기기 구글 시트 동기화">☁️ <span id="syncBtnTxt">동기화</span></button>
       <div class="today-pill"><span class="pill-emoji" aria-hidden="true">📅</span> <b id="todayLabel">오늘</b></div>
     </div>
   </header>
@@ -778,6 +791,8 @@ function normRecord(r) {
     date: date,
     cover: typeof r.cover === "string" ? r.cover : "",
     createdAt: Number(r.createdAt) || Date.now(),
+    updatedAt: Number(r.updatedAt) || Number(r.createdAt) || Date.now(),
+    deleted: !!r.deleted,
     sample: !!r.sample
   };
 }
@@ -815,7 +830,8 @@ function todayISO() { return isoLocal(new Date()); }
 const flatQ = s => String(s == null ? "" : s).toLowerCase().replace(/[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ]/g, "");
 // 통계용 기록 — `만화 빼고`가 켜지면 학습만화(genre === "comic")를 통계 집계에서만 빼고 원본은 그대로 둔다
 function statRecords() {
-  return ui.hideComic ? store.records.filter(r => r.genre !== "comic") : store.records;
+  const alive = store.records.filter(r => !r.deleted);
+  return ui.hideComic ? alive.filter(r => r.genre !== "comic") : alive;
 }
 function rangeRecords(kind) {
   const today = todayISO();
@@ -1802,6 +1818,8 @@ function onSave() {
     date: /^\d{4}-\d{2}-\d{2}$/.test(dateVal) ? dateVal : todayISO(),
     cover: ui.draft.cover || "",
     createdAt: Date.now(),
+    updatedAt: Date.now(),
+    deleted: false,
     sample: false
   };
 
@@ -1845,7 +1863,12 @@ function onDelete(id) {
   const r = store.records.find(x => x.id === id);
   if (!r) return;
   if (!confirm("'" + r.title + "' 기록을 지울까요?")) return;
-  store.records = store.records.filter(x => x.id !== id);
+  if (r.sample) {
+    store.records = store.records.filter(x => x.id !== id);
+  } else {
+    r.deleted = true;
+    r.updatedAt = Date.now();
+  }
   saveStore();
   renderAll();
   toast("기록을 지웠어요");
@@ -2032,9 +2055,103 @@ function bindEvents() {
 /* =========================================================
    시작
    ========================================================= */
+
+const SYNC_URL_KEY = "luka.bookshelf.syncUrl.v1";
+let syncBusy = false;
+let syncTimer = null;
+function getSyncUrl() { try { return (localStorage.getItem(SYNC_URL_KEY) || "").trim(); } catch (e) { return ""; } }
+function setSyncUrl(u) { try { if (u) localStorage.setItem(SYNC_URL_KEY, u); else localStorage.removeItem(SYNC_URL_KEY); } catch (e) {} }
+function updateSyncBadge(state) {
+  const btn = $("syncOpenBtn"), txt = $("syncBtnTxt");
+  if (!btn || !txt) return;
+  const url = getSyncUrl();
+  btn.classList.remove("on", "err");
+  if (!url) { txt.textContent = "기기 연동"; return; }
+  if (state === "syncing") { txt.textContent = "동기화 중…"; return; }
+  if (state === "err") { btn.classList.add("err"); txt.textContent = "연동 오류"; return; }
+  btn.classList.add("on"); txt.textContent = "동기화됨";
+}
+async function syncBooks(silent) {
+  const url = getSyncUrl();
+  if (!url || syncBusy) return;
+  syncBusy = true;
+  updateSyncBadge("syncing");
+  try {
+    const payload = store.records.filter(r => !r.sample);
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "sync", records: payload })
+    });
+    const data = await res.json();
+    if (!data || !data.ok || !Array.isArray(data.records)) throw new Error((data && data.error) || "sync_failed");
+    const samples = store.records.filter(r => r.sample);
+    store.records = data.records.map(normRecord).filter(Boolean).concat(samples);
+    localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, records: store.records }));
+    renderAll();
+    updateSyncBadge("ok");
+    if (!silent) toast("책장을 동기화했어요 ☁️");
+  } catch (e) {
+    console.warn("sync failed", e);
+    updateSyncBadge("err");
+    if (!silent) toast("동기화 주소를 다시 확인해 주세요");
+  } finally {
+    syncBusy = false;
+  }
+}
+function queueSync() {
+  if (!getSyncUrl()) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => syncBooks(true), 350);
+}
+const _origSaveStore = saveStore;
+saveStore = function() {
+  const ok = _origSaveStore();
+  if (ok) queueSync();
+  return ok;
+};
+function bindSyncUI() {
+  const m = $("syncModal"), inp = $("syncUrlIn");
+  $("syncOpenBtn").addEventListener("click", () => {
+    inp.value = getSyncUrl();
+    m.hidden = false;
+  });
+  $("syncCloseBtn").addEventListener("click", () => { m.hidden = true; });
+  m.addEventListener("click", e => { if (e.target === m) m.hidden = true; });
+  $("syncSaveBtn").addEventListener("click", async () => {
+    const v = inp.value.trim();
+    if (v && !/^https:\/\/script\.google\.com\//.test(v)) {
+      toast("구글 Apps Script 주소(https://script.google.com/...)를 넣어 주세요");
+      return;
+    }
+    setSyncUrl(v);
+    updateSyncBadge();
+    m.hidden = true;
+    if (v) await syncBooks(false);
+    else toast("기기 연동을 해제했어요");
+  });
+  $("syncNowBtn").addEventListener("click", () => syncBooks(false));
+  $("syncReloadBtn").addEventListener("click", async () => {
+    try {
+      if ("caches" in window) {
+        const ks = await caches.keys();
+        await Promise.all(ks.filter(k => k.indexOf("luka-bookshelf") === 0).map(k => caches.delete(k)));
+      }
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.update().catch(() => {})));
+      }
+    } catch (e) {}
+    location.replace(location.pathname + "?v=" + Date.now());
+  });
+}
+
 loadStore();
 bindEvents();
+bindSyncUI();
 renderAll();
+updateSyncBadge();
+if (getSyncUrl()) setTimeout(() => syncBooks(true), 300);
 
 if (!storageOK) {
   setTimeout(() => toast("이 브라우저에서는 기록이 저장되지 않을 수 있어요"), 900);
@@ -2046,5 +2163,19 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   });
 }
 </script>
+
+<div class="sync-modal-bg" id="syncModal" hidden>
+  <div class="sync-card" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+    <h3 id="syncTitle">☁️ 여러 기기 책장 동기화</h3>
+    <p id="syncDesc">구글 시트 Apps Script 주소(.../exec)를 한 번만 넣으면 태블릿·엄마 폰·아빠 폰 책장이 실시간으로 같이 보여요.</p>
+    <input class="sync-in" id="syncUrlIn" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="동기화 웹앱 주소">
+    <div class="sync-btns">
+      <button type="button" id="syncReloadBtn">🔄 웹앱 새로고침</button>
+      <button type="button" id="syncNowBtn">☁️ 지금 동기화</button>
+      <button type="button" id="syncCloseBtn">닫기</button>
+      <button type="button" class="pri" id="syncSaveBtn">저장 후 동기화</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
