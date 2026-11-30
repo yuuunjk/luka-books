@@ -532,6 +532,15 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .week-paws .wp.on{background:#E87A54 !important;border-color:#E87A54 !important;color:#fff !important;}
 .week-paws .wp.on span,.week-paws .wp.on b{color:#fff !important;filter:none !important;}
 .week-paws .wp.today:not(.on){border-color:#E87A54 !important;color:#E87A54 !important;background:#FFF7F2 !important;}
+
+/* v2.3.0: 최근 읽은 책 날짜 선택 검색 */
+.r-search-row{display:flex;align-items:center;gap:8px;}
+.r-search-row .r-search{flex:1;min-width:0;}
+.r-dpill{position:relative;display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:12px;background:#FAF3E9;border:1px solid #ECDFCE;font-size:12.5px;font-weight:700;color:#6E5744;cursor:pointer;white-space:nowrap;}
+.r-dpill.on{background:#FFF0E6;border-color:#E87A54;color:#C85D3B;}
+.r-dpill input[type="date"]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;}
+.r-dclr{background:#EFE2D2;border:none;border-radius:999px;width:22px;height:22px;font-size:11px;font-weight:800;color:#6E5744;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.r-dclr[hidden]{display:none !important;}
 </style>
 </head>
 <body>
@@ -542,7 +551,7 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
     <div class="brand">
       <div class="brand-icon">📚</div>
       <div>
-        <h1>루카의 책장 <span style="display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 8px;border-radius:999px;background:#EAF2FB;color:#2E6495;font-size:11.5px;font-weight:800;">v2.2.4</span></h1>
+        <h1>루카의 책장 <span style="display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 8px;border-radius:999px;background:#EAF2FB;color:#2E6495;font-size:11.5px;font-weight:800;">v2.3.0</span></h1>
         <p>한 장씩, 마음이 자라는 곳</p>
       </div>
     </div>
@@ -650,10 +659,17 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
         <span class="r-count">이번 달 <span id="rCount">0</span>권</span>
       </div>
       <div class="r-tools" id="rTools">
-        <div class="r-search">
-          <span class="rs-ico" aria-hidden="true">🔍</span>
-          <input id="rSearch" type="search" autocomplete="off" placeholder="제목이나 지은이로 찾기" aria-label="최근 읽은 책 검색">
-          <button class="rsx" id="rSearchClear" type="button" hidden aria-label="검색어 지우기">✕</button>
+        <div class="r-search-row">
+          <div class="r-search">
+            <span class="rs-ico" aria-hidden="true">🔍</span>
+            <input id="rSearch" type="search" autocomplete="off" placeholder="제목이나 지은이로 찾기" aria-label="최근 읽은 책 검색">
+            <button class="rsx" id="rSearchClear" type="button" hidden aria-label="검색어 지우기">✕</button>
+          </div>
+          <label class="r-dpill" id="rDatePill" title="날짜로 찾기">
+            <span id="rDateTxt">🗓️ 날짜</span>
+            <input type="date" id="rDateFilter" aria-label="읽은 날짜로 찾기">
+          </label>
+          <button class="r-dclr" id="rDateClear" type="button" hidden aria-label="날짜 필터 지우기">✕</button>
         </div>
         <div class="frow" id="filters">
           <button class="fchip on" data-f="all" type="button">전체 <span class="n" id="nAll">0</span></button>
@@ -1140,6 +1156,7 @@ function isFiltering() {
 function matchList(r, dim) {
   const q = flatQ(ui.q);
   if (q && !flatQ(r.title + " " + (r.author || "")).includes(q)) return false;
+  if (ui.date && r.date !== ui.date) return false;
   if (dim !== "lang" && ui.lang !== "all" && r.lang !== ui.lang) return false;
   if (dim !== "genre" && ui.genre !== "all" && r.genre !== ui.genre) return false;
   if (dim !== "status" && (ui.st.done || ui.st.reading) && !ui.st[r.status]) return false;
@@ -1164,10 +1181,16 @@ function syncFilterChips() {
   const cc = document.querySelector("#filters .fchip[data-c=\"comic\"]");
   if (cc) { const on = ui.genre === "comic"; cc.classList.toggle("on", on); cc.setAttribute("aria-pressed", on ? "true" : "false"); }
   $("rSearchClear").hidden = !ui.q;
+  const dp = $("rDatePill"), dt = $("rDateTxt"), dc = $("rDateClear");
+  if (dp && dt && dc) {
+    dp.classList.toggle("on", !!ui.date);
+    dt.textContent = ui.date ? "🗓️ " + ui.date.slice(2).replace(/-/g, ".") : "🗓️ 날짜";
+    dc.hidden = !ui.date;
+  }
 }
 
 function resetListFilters() {
-  ui.q = ""; $("rSearch").value = "";
+  ui.q = ""; $("rSearch").value = ""; ui.date = ""; $("rDateFilter").value = "";
   ui.lang = "all"; ui.genre = "all"; ui.st = { done: false, reading: false }; ui.expanded = false;
   renderList();
 }
@@ -1467,7 +1490,7 @@ const ui = {
   lang: "all",
   genre: "all",
   st: { done: false, reading: false },
-  q: "",
+  q: "", date: "",
   hideComic: true,
   expanded: false,
   editing: null,
@@ -2077,6 +2100,12 @@ function bindEvents() {
     renderList();
   });
   $("rSearch").addEventListener("search", e => { ui.q = e.target.value; renderList(); });
+    $("rDateFilter").addEventListener("change", e => {
+    ui.date = e.target.value || ""; ui.expanded = false; renderList();
+  });
+  $("rDateClear").addEventListener("click", () => {
+    ui.date = ""; $("rDateFilter").value = ""; ui.expanded = false; renderList();
+  });
   $("rSearchClear").addEventListener("click", () => {
     ui.q = ""; $("rSearch").value = "";
     renderList();
