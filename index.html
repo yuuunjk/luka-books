@@ -13,8 +13,26 @@
 <link rel="icon" href="icon-192.png?v=5" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
 <style>
+@font-face {
+    font-family: 'BusanDandiGothic';
+    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/부산단디고딕L.woff2') format('woff2');
+    font-weight: 300;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'BusanDandiGothic';
+    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/부산단디고딕M.woff2') format('woff2');
+    font-weight: 500;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'BusanDandiGothic';
+    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/부산단디고딕B.woff2') format('woff2');
+    font-weight: 700;
+    font-display: swap;
+}
 @font-face{
-  font-family:"Pretendard";
+  font-family:"BusanDandiGothic","Pretendard";
   src:url("assets/PretendardVariable.woff2") format("woff2-variations");
   font-weight:100 900;font-style:normal;font-display:swap;
 }
@@ -39,9 +57,9 @@
   --r:24px;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
+html,body{font-family:'BusanDandiGothic',sans-serif;margin:0;padding:0}
 body{
-  font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-family:"BusanDandiGothic","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   background:var(--bg);color:var(--ink);
   -webkit-font-smoothing:antialiased;letter-spacing:-.01em;word-break:keep-all;
   overflow-x:hidden;min-height:100vh;
@@ -496,6 +514,7 @@ button{font-family:inherit}
 
 /* placeholder tone */
 input::placeholder,textarea::placeholder{color:#e5e5e5 !important;opacity:1 !important;}
+body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sans-serif !important;}
 </style>
 </head>
 <body>
