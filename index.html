@@ -758,7 +758,7 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 </div>
 
 <!-- ============ 스캔/입력 모달 ============ -->
-<div style="text-align:center;padding:14px 0 8px;font-size:11.5px;color:#AE9A88;font-weight:700;">루카의 책장 v2.5.3</div>
+<div style="text-align:center;padding:14px 0 8px;font-size:11.5px;color:#AE9A88;font-weight:700;">루카의 책장 v2.5.4</div>
 
 <div class="overlay" id="overlay" hidden>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -2275,13 +2275,23 @@ function updateSyncBadge(state) {
   if (state === "err") { btn.classList.add("err"); txt.textContent = "연동 오류"; return; }
   btn.classList.add("on"); txt.textContent = "동기화됨";
 }
+/* 화면을 다시 그릴 필요가 있는지 가늠하는 지문(순서에 흔들리지 않게 정렬) */
+function recordsSignature(list) {
+  return list.filter(r => !r.sample)
+    .map(r => [r.id, r.updatedAt, r.date, r.total, r.pages, r.status, r.genre, r.lang, r.title, r.author, r.deleted ? 1 : 0].join("|"))
+    .sort().join(";");
+}
 async function syncBooks(silent) {
   const url = getSyncUrl();
   if (!url || syncBusy) return;
   syncBusy = true;
   updateSyncBadge("syncing");
+  let needsPush = false;
   try {
     const payload = store.records.filter(r => !r.sample);
+    const sentIds = new Set(payload.map(r => r.id));
+    const beforeSig = recordsSignature(store.records);
+    const visibleBefore = store.records.filter(r => !r.sample && !r.deleted).length;
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -2290,23 +2300,72 @@ async function syncBooks(silent) {
     const data = await res.json();
     if (!data || !data.ok || !Array.isArray(data.records)) throw new Error((data && data.error) || "sync_failed");
     const samples = store.records.filter(r => r.sample);
-    store.records = data.records.map(normRecord).filter(Boolean).concat(samples);
+    const localNow = store.records.filter(r => !r.sample);
+    /* 응답이 오는 사이에 이 기기에서 새로 담은 책은 시트가 아직 모른다 — 지우지 말고 살려 두고 한 번 더 올린다 */
+    const brandNew = localNow.filter(l => !sentIds.has(l.id));
+    needsPush = brandNew.length > 0;
+    store.records = data.records.map(normRecord).filter(Boolean).concat(brandNew, samples);
     localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, records: store.records }));
-    renderAll();
+    if (recordsSignature(store.records) !== beforeSig) renderAll();
     updateSyncBadge("ok");
-    if (!silent) toast("책장을 동기화했어요 ☁️");
+    const visibleAfter = store.records.filter(r => !r.sample && !r.deleted).length;
+    if (silent) {
+      if (visibleAfter > visibleBefore) toast("다른 기기에서 담은 책을 받아왔어요 ☁️");
+    } else {
+      toast("책장을 동기화했어요 ☁️");
+    }
   } catch (e) {
     console.warn("sync failed", e);
     updateSyncBadge("err");
     if (!silent) toast("동기화 주소를 다시 확인해 주세요");
   } finally {
     syncBusy = false;
+    lastAutoSyncAt = Date.now();
+    if (needsPush) queueSync();
   }
 }
 function queueSync() {
   if (!getSyncUrl()) return;
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => syncBooks(true), 350);
+  syncTimer = setTimeout(() => { syncTimer = null; syncBooks(true); }, 350);
+}
+
+/* =========================================================
+   다른 기기에서 담은 책 자동 반영 (v2.5.4)
+   태블릿에 앱을 켜 둔 채 엄마 폰에서 책을 담고 다시 태블릿으로 돌아오면
+   새로고침 없이 화면이 다시 보이거나 창이 활성화되는 순간 시트와 맞춘다.
+   ========================================================= */
+const AUTO_SYNC_COOLDOWN = 15000;
+let lastAutoSyncAt = 0;
+
+function editingOrScanning() {
+  if (ui.editing || ui.draft) return true;
+  if (ui.busy) return true;
+  if (ui.cam && (ui.cam.active || ui.cam.loading)) return true;
+  const ov = $("overlay");
+  if (ov && !ov.hidden) return true;
+  return false;
+}
+
+function autoSyncNow() {
+  if (document.hidden) return;
+  if (!getSyncUrl()) return;
+  if (syncBusy || syncTimer) return;
+  if (editingOrScanning()) return;
+  const now = Date.now();
+  if (now - lastAutoSyncAt < AUTO_SYNC_COOLDOWN) return;
+  lastAutoSyncAt = now;
+  syncBooks(true);
+}
+
+function bindAutoSync() {
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    autoSyncNow();
+  });
+  window.addEventListener("focus", autoSyncNow);
+  window.addEventListener("pageshow", autoSyncNow);
+  window.addEventListener("online", () => { lastAutoSyncAt = 0; autoSyncNow(); });
 }
 const _origSaveStore = saveStore;
 saveStore = function() {
@@ -2353,6 +2412,7 @@ function bindSyncUI() {
 loadStore();
 bindEvents();
 bindSyncUI();
+bindAutoSync();
 renderAll();
 updateSyncBadge();
 if (getSyncUrl()) setTimeout(() => syncBooks(true), 300);
