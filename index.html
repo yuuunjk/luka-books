@@ -3206,6 +3206,8 @@ function syncLendUI() {
 function saveLend() {
   const src = lendState.src;
   if (!src) return;
+  const typed = parseSyncDate($("lendDue").value);
+  if (typed) lendState.due = typed;
   if (lendState.editId) {
     const b = store.lent.find(x => x.id === lendState.editId);
     if (b) {
@@ -3523,6 +3525,10 @@ function bindShelfEvents() {
     try { if (typeof inp.showPicker === "function") inp.showPicker(); } catch (e) {}
   });
   $("lendDue").addEventListener("change", e => {
+    lendState.due = parseSyncDate(e.target.value) || "";
+    syncLendUI();
+  });
+  $("lendDue").addEventListener("input", e => {
     lendState.due = parseSyncDate(e.target.value) || "";
     syncLendUI();
   });
