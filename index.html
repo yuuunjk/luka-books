@@ -2723,6 +2723,7 @@ async function lookupLibrary(item, force) {
       work: String(b.workingStatus || "").trim(),
       due: String(b.returnPlanDate || "").trim(),
       key: String(b.bookKey || "").trim(),
+      pages: Number(String(b.page || "").replace(/[^0-9]/g, "")) || 0,
       title: stripTags(b.title),
       isbn: String(b.isbn || "").trim()
     };
@@ -3065,8 +3066,10 @@ function readFromLib() {
   if (!it) return;
   closeSheet("libOverlay");
   openScan(false);
+  const d = libState.data || {};
+  const pages = (d.wj && d.wj.pages) || (d.bp && d.bp.pages) || 0;
   showFill({
-    title: it.title, author: it.author || "", isbn: it.isbn || "", total: 0, cover: it.cover || "",
+    title: it.title, author: it.author || "", isbn: it.isbn || "", total: pages, cover: it.cover || "",
     lang: isKo(it.title) ? "ko" : "en", subjects: []
   }, { found: false });
   $("foundBadge").textContent = "🌱 읽은 기록을 남겨 주세요";
