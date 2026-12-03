@@ -605,6 +605,12 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
   .brand p{display:block}
 }
 
+/* v2.6.0: 팝업 쌓임 순서 (도서관 < 빌린 책 < 찜 추가) */
+#overlay{z-index:70}
+#wishOverlay{z-index:80}
+#libOverlay{z-index:82}
+#lendOverlay{z-index:86}
+
 /* ---------- 찜한 책 · 빌린 책 ---------- */
 .shelf-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
 @media(max-width:1023px){.shelf-row{grid-template-columns:minmax(0,1fr)}}
@@ -2760,7 +2766,7 @@ function libChipsHtml(it) {
     const manual = man[k] && man[k].callNo;
     const callNo = manual || (data[k] && data[k].callNo) || "";
     if (!callNo) return '<span class="wc none">' + LIB_INFO[k].short + ' · 청구기호 확인</span>';
-    return '<span class="wc' + (manual ? " man" : "") + '"><b>' + LIB_INFO[k].short + '</b>' + esc(callNo) + "</span>";
+    return '<span class="wc' + (manual ? " man" : "") + '"><b>' + LIB_INFO[k].short + '</b> ' + esc(callNo) + "</span>";
   }).join("");
 }
 
@@ -2861,8 +2867,7 @@ function addWishItem(src, note) {
   lookupLibrary(it).then(() => renderShelf()).catch(() => {});
   return it;
 }
-function removeWishItem(id, silent) {
-  const i = store.wish.findIndex(w => w.id === id);
+function removeWishItem(id, silent) {  const i = store.wish.findIndex(w => w.id === id);
   if (i < 0) return false;
   const t = store.wish[i].title;
   store.wish.splice(i, 1);
@@ -2893,6 +2898,13 @@ function addLentItem(src, lib, due, fromWishId) {
   renderShelf();
   lookupLibrary(it).then(() => renderShelf()).catch(() => {});
   return it;
+}
+
+/* 찜한 책 → 빌린 책 1탭 이동 (반납일은 나중에 📅로) */
+function moveWishToLent(it) {
+  if (!it) return;
+  addLentItem(it, "", "", it.id);
+  toast("빌린 책으로 옮겼어요 📚 · 반납일은 📅로 넣어 주세요");
 }
 
 /* 읽은 책으로 등록되면 찜·빌린 책에서 같은 책을 정리한다 */
@@ -2944,7 +2956,7 @@ async function refreshLib(force) {
 }
 
 function libStatusHtml(d) {
-  if (!d || !d.loan) return '<span class="stat">정보 없음</span>';
+  if (!d || !d.loan) return "";
   if (/대출가능/.test(d.loan)) return '<span class="stat ok">대출가능</span>';
   if (/대출중|대출불가/.test(d.loan)) {
     return '<span class="stat no">대출중' + (d.due ? " · " + dueText(d.due) + " 반납" : "") + "</span>";
@@ -3072,7 +3084,7 @@ function renderLibBody() {
     '<div class="lib-title">' + esc(it.title) + '</div>' +
     '<div class="lib-author">' + esc(it.author || "지은이 미상") + '</div>' +
     '<div class="fmeta">' +
-      (it.note ? '<span class="tag">추천 ' + esc(it.note) + '</span>' : "") +
+      (it.note ? '<span class="tag">' + esc(/추천|스스로/.test(it.note) ? it.note : "추천 " + it.note) + '</span>' : "") +
       (it.isbn ? '<span class="tag">ISBN ' + esc(it.isbn) + '</span>' : "") +
     "</div></div></div>";
   if (libState.err) html += '<div class="lookup-status warn">' + esc(libState.err) + "</div>";
@@ -3137,7 +3149,7 @@ function handleLibAct(act, el) {
   if (act === "openWj") { seochoOpen("wj"); return; }
   if (act === "app") { openSeochoApp(); return; }
   if (act === "read") { readFromLib(); return; }
-  if (act === "lend") { openLend(libState.item, "", ""); return; }
+  if (act === "lend") { closeSheet("libOverlay"); openLend(libState.item, "", ""); return; }
   if (act === "wish") {
     addWishItem(libState.item, libState.item.note || "");
     toast("찜한 책에 담았어요 📖");
@@ -3404,13 +3416,14 @@ function renderRec() {
   list.innerHTML = shown.map((it, i) => {
     const addable = !store.wish.some(w => (it.i && w.isbn === normIsbn(it.i)) || flatQ(w.title) === flatQ(it.t));
     const cover = it.c ? '<div class="cover"><img src="' + esc(it.c) + '" alt="" loading="lazy" onerror="this.remove()"><span class="ph">📖</span></div>' : '<div class="cover"><span class="ph">📖</span></div>';
-    const tag = REC_TAG[it.lv] || "";
+    const tag = lang === "ko" ? (REC_TAG[it.lv] || "") : "";
+    const pages = it.p ? (lang === "en" ? it.p + "쪽" : it.p) : "";
     return '<li class="rec-item">' + cover +
       '<div class="rec-main"><b>' + esc(it.t) + "</b>" +
-        "<small>" + esc(it.a || "") + (it.p ? (it.a ? " · " : "") + esc(it.p) : "") + "</small>" +
+        "<small>" + esc(it.a || "") + (pages ? (it.a ? " · " : "") + esc(pages) : "") + "</small>" +
         (it.d ? '<p class="rec-desc">' + esc(it.d) + "</p>" : "") +
         '<div class="rec-tags">' + (tag ? "<span>" + tag + "</span>" : "") + (it.cur ? "<span>✨ LUKA 추천</span>" : "") +
-        (lang === "en" && it.ar ? '<span class="ar">AR ' + it.ar + "</span>" : "") + "</div>" +
+        (lang === "en" && it.ar ? '<span class="ar">AR ' + Number(it.ar).toFixed(1) + "</span>" : "") + "</div>" +
       "</div>" +
       '<div class="rec-acts"><button type="button" class="add" data-rec="wish" data-i="' + i + '"' + (addable ? "" : " disabled") + ">" + (addable ? "＋ 찜한 책" : "✓ 담았어요") + "</button>" +
       '<button type="button" data-rec="lib" data-i="' + i + '">🏛️ 청구기호</button></div></li>';
@@ -3466,7 +3479,7 @@ function bindShelfEvents() {
     const act = e.target.closest("[data-wact]");
     if (act) {
       if (act.dataset.wact === "del") { removeWishItem(it.id); return; }
-      if (act.dataset.wact === "lend") { openLend(it, "", it.id); return; }
+      if (act.dataset.wact === "lend") { moveWishToLent(it); return; }
     }
     openLibModal(it);
   });
