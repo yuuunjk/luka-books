@@ -2711,7 +2711,16 @@ async function lookupLibrary(item, force) {
   if (isbn) {
     try { list = await seochoSearch(isbn); } catch (e) { list = []; }
   }
-  if (!list.length) list = await seochoSearch(item.title);
+  const hasLib = (code) => list.some(b => b.manageCode === code && String(b.callNo || "").trim());
+  if (!list.length || !hasLib("BE") || !hasLib("AA")) {
+    const titleQ = String(item.title || "").replace(/\s*\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+    if (titleQ) {
+      try {
+        const more = await seochoSearch(titleQ);
+        list = list.concat(more);
+      } catch (e) { /* 한쪽만 있어도 보여 준다 */ }
+    }
+  }
   const out = { at: Date.now(), wj: null, bp: null, count: list.length };
   list.forEach(b => {
     const k = b.manageCode === "AA" ? "bp" : (b.manageCode === "BE" ? "wj" : null);
@@ -3572,6 +3581,13 @@ function bindShelfEvents() {
   });
   $("wishSaveWish").addEventListener("click", () => saveWishFromModal(false));
   $("wishSaveLent").addEventListener("click", () => saveWishFromModal(true));
+  $("wishSelClear").addEventListener("click", () => {
+    wishState.sel = null;
+    $("wishTitleIn").value = "";
+    $("wishAuthorIn").value = "";
+    $("wishIsbnIn").value = "";
+    syncWishUI();
+  });
 
   $("recOpen").addEventListener("click", () => {
     REC.open = !REC.open;
