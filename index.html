@@ -1657,6 +1657,7 @@ function renderList() {
   text("nReading", fmt(store.records.filter(r => matchList(r, "status") && r.status === "reading").length));
   syncFilterChips();
   document.querySelectorAll("#listMode button").forEach(b => b.classList.toggle("on", b.dataset.mode === ui.mode));
+  const el = $("rlist");
   const pager = $("pager");
   const monChips = $("monChips");
   if (pager) pager.innerHTML = "";
