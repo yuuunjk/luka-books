@@ -3244,7 +3244,12 @@ function openWishModal(mode) {
   wishState.tab = "search";
   wishState.sel = null;
   wishState.note = "";
-  $("wishTitle").textContent = mode === "lent" ? "📚 빌린 책에 담기" : "📖 찜한 책에 담기";
+  const lentMode = mode === "lent";
+  $("wishTitle").textContent = lentMode ? "📚 빌린 책에 담기" : "📖 찜한 책에 담기";
+  const noteField = document.querySelector("#wishNotes");
+  if (noteField && noteField.closest(".field")) noteField.closest(".field").hidden = lentMode;
+  $("wishSaveWish").className = lentMode ? "sheet-act" : "sheet-act primary";
+  $("wishSaveLent").className = lentMode ? "sheet-act primary" : "sheet-act";
   $("wishQuery").value = "";
   $("wishTitleIn").value = "";
   $("wishAuthorIn").value = "";
