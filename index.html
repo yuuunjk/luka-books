@@ -4311,7 +4311,17 @@ async function runLibSearch() {
       });
     });
   });
-  libSearch.books = Array.from(map.values()).sort((a, b) => String(a.title).localeCompare(String(b.title), "ko", { numeric: true }));
+  /* 제목 가나다순 + 같은 책은 권수 순(1,2,…,10)으로 */
+  const sortKey = t => {
+    const s = String(t || "");
+    const m = s.match(/^(.*?)[\s.:·,()\[\]-]*(\d{1,3})\s*$/);
+    return m ? [m[1], Number(m[2])] : [s, 0];
+  };
+  libSearch.books = Array.from(map.values()).sort((a, b) => {
+    const ka = sortKey(a.title), kb = sortKey(b.title);
+    const c = ka[0].localeCompare(kb[0], "ko", { numeric: true });
+    return c !== 0 ? c : ka[1] - kb[1];
+  });
   libSearch.loading = false;
   libSearch.err = failed === LIB_ALL.length ? "도서관 홈페이지에 연결하지 못했어요. 잠시 뒤 다시 검색해 주세요." : "";
   renderLibSearch();
