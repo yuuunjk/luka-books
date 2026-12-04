@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>루카의 책장 · 바코드 독서기록</title>
 <meta name="description" content="책 뒤 바코드를 찍으면 읽은 날과 쪽수가 차곡차곡 쌓이는 독서기록장">
-<meta name="theme-color" content="#FFF8EE">
+<meta name="theme-color" content="#FDF8EF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="루카의 책장">
@@ -37,7 +37,7 @@
   font-weight:100 900;font-style:normal;font-display:swap;
 }
 :root{
-  --bg:#FFF8EE;
+  --bg:#FDF8EF;
   --card:#FFFDFA;
   --line:#F1E0CD;
   --ink:#3B2E27;
@@ -1160,6 +1160,331 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
   .recsubtabs .rsb{width:18px;height:18px;font-size:10px}
   .recsubtabs .rsb.lib{font-size:10px}
 }
+
+/* =========================================================
+   v3.0.0 — 🪵 원목 책장 컨셉 (홈) · 따뜻한 크림/우드 톤
+   ========================================================= */
+:root{
+  --wall:#FDF8EF;--wall-2:#F9F0E1;--paper:#FFFCF6;--cream:#FCF4E6;--cream-2:#F8EDDA;
+  --wood-1:#F8ECD6;--wood-2:#F2E0C0;--wood-3:#EAD4AE;--wood-4:#DFC49B;--wood-5:#D0B286;--wood-6:#BC9B70;
+  --line:#EDDCC3;--line-2:#E6D2B4;
+  --ink:#493829;--ink-2:#7B6450;--ink-3:#8E7862;
+  --coral:#E07A5F;--coral-deep:#CF6449;--coral-soft:#F9E3D9;
+  --sage:#8FAF93;--sage-soft:#EDF3E7;--sage-deep:#6E9370;
+  --butter:#F2DFA9;--butter-soft:#FBF1D3;
+  --card:#FFFCF6;--bg:#FDF8EF;
+  --shadow:0 14px 30px rgba(154,116,72,.13);
+  --shadow-sm:0 5px 14px rgba(154,116,72,.11);
+  --wood-grain:repeating-linear-gradient(1deg,rgba(255,255,255,.16) 0 1px,rgba(150,110,65,.035) 1px 2px,transparent 2px 7px);
+}
+body{
+  background:
+    radial-gradient(120% 90% at 12% -10%, #FFFDF6 0%, rgba(255,253,246,0) 55%),
+    radial-gradient(90% 70% at 96% 0%, #FDF0DA 0%, rgba(253,240,218,0) 60%),
+    radial-gradient(90% 60% at 50% 108%, #F6E9D5 0%, rgba(246,233,213,0) 62%),
+    var(--wall);
+}
+.bg-blob{display:none}
+.num{font-family:'Pretendard','BusanDandiGothic',sans-serif;font-feature-settings:"tnum" 1;letter-spacing:-.02em}
+.topbar::before{background:rgba(253,248,239,.94);border-bottom:1px solid rgba(237,220,195,.75)}
+.brand-icon{
+  display:block;width:46px;height:46px;border-radius:15px;padding:9px 11px 8px;font-size:0;
+  background:linear-gradient(155deg,#FCF1DC,#F1D9B2);
+  box-shadow:0 7px 15px rgba(168,120,70,.22),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(170,125,75,.12);
+}
+.brand-icon .mini{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;height:100%}
+.brand-icon .row{display:flex;align-items:flex-end;gap:2.6px;height:11px;border-bottom:2px solid #CFAF85;border-radius:0 0 1px 1px;padding:0 1px}
+.brand-icon .row i{display:block;width:4.6px;border-radius:1px 1px 0 0;box-shadow:inset -1px 0 0 rgba(80,55,30,.12)}
+.brand h1{color:var(--ink);letter-spacing:-.045em}
+.brand p{color:var(--ink-3);font-weight:600}
+.sync-pill{background:linear-gradient(180deg,#FFFCF5,#FBF1DE);border:1px solid var(--line-2);color:#8A6C50;box-shadow:var(--shadow-sm)}
+
+/* 상단 탭 — 나무 레일 위 종이 라벨 */
+.tabbar{
+  background:linear-gradient(180deg,var(--wood-1),var(--wood-2) 62%,var(--wood-3));
+  border:0;border-radius:16px;padding:6px;gap:6px;position:relative;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(160,120,70,.13),0 8px 18px rgba(154,116,72,.10);
+}
+.tab{border-radius:11px;color:#8C6F51;font-size:13.5px;font-weight:600;padding:11px 8px}
+.tab:hover{background:rgba(255,255,255,.42);color:#6E5338}
+.tab.on{background:linear-gradient(180deg,#FFFDF8,#FFF9EE);color:var(--ink);font-weight:800;box-shadow:0 4px 9px rgba(150,110,65,.16),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(190,150,100,.16)}
+.tbadge i{background:#EFD9B6;color:#8A6A45;border:0}
+.tbadge i.lent{background:#E7EEDF;color:#5D7B54}
+.tab.on .tbadge i{background:var(--coral-soft);color:var(--coral-deep)}
+.tab.on .tbadge i.lent{background:#E7EEDF;color:#5D7B54}
+
+/* ---------- 홈: 방 + 책장 + 레일 ---------- */
+.hm-room{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.hm-case{
+  position:relative;background:var(--paper);border:1px solid var(--line);border-radius:26px;
+  box-shadow:var(--shadow);padding:14px 15px 0;overflow:hidden;min-width:0;
+}
+.hm-head{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:40px;padding:1px 4px 10px;flex-wrap:wrap}
+.hm-head h2{display:flex;align-items:center;gap:7px;margin:0;font-size:15px;font-weight:800;letter-spacing:-.035em}
+.hm-head h2 .lbl{display:inline-flex;align-items:center;gap:7px}
+.hm-head .em{font-size:15px}
+.hm-head .cnt{font-family:'Pretendard',sans-serif;font-size:10.5px;font-weight:600;color:#8B6D4C;background:#F8ECD8;border:1px solid #EFDDC0;border-radius:999px;padding:3px 8px;letter-spacing:0}
+.hm-stats{display:flex;align-items:center;gap:0}
+.hm-stat{display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:0 12px;position:relative}
+.hm-stat+.hm-stat::before{content:"";position:absolute;left:0;top:5px;bottom:5px;border-left:1px dashed var(--line-2)}
+.hm-stat:last-child{padding-right:2px}
+.hm-stat .k{font-size:10px;font-weight:500;color:var(--ink-3);letter-spacing:-.01em}
+.hm-stat .v{font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.hm-stat .v small{font-size:10.5px;font-weight:600;color:var(--ink-2);margin-left:1px}
+
+.hm-frame{
+  position:relative;border-radius:20px;padding:9px;
+  background:linear-gradient(180deg,#F7E9D0 0%,#F0DCBB 24%,#E8D0A9 62%,#DFC49B 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(150,110,65,.14);
+  overflow:hidden;
+}
+.hm-frame::before{content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;background:var(--wood-grain);opacity:.55}
+.hm-frame::after{content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;box-shadow:inset 18px 0 26px -22px rgba(120,84,44,.55),inset -18px 0 26px -22px rgba(120,84,44,.55)}
+.hm-tier{position:relative;overflow:hidden;background:linear-gradient(180deg,#FCF6EB,#FAF1E1 68%,#F7EDD9)}
+.hm-tier:first-of-type{border-radius:12px 12px 4px 4px}
+.hm-tier:last-of-type{border-radius:4px 4px 10px 10px}
+.hm-tier::before{content:"";position:absolute;left:0;right:0;top:0;height:38px;pointer-events:none;z-index:1;background:linear-gradient(180deg,rgba(135,96,52,.16),rgba(135,96,52,0))}
+.hm-tier::after{content:"";position:absolute;left:0;right:0;bottom:14px;height:16px;pointer-events:none;z-index:0;background:linear-gradient(180deg,rgba(150,110,65,.10),rgba(150,110,65,0))}
+.hm-tier.tall{height:214px}
+.hm-tier.short{height:184px}
+.hm-books{position:absolute;left:18px;right:16px;bottom:14px;top:10px;z-index:2;display:flex;align-items:flex-end;gap:8px}
+.hm-board{position:absolute;left:0;right:0;bottom:0;height:14px;z-index:3;background:linear-gradient(180deg,#F7E7CA 0 18%,#EDD7B2 18% 55%,#E1C69D 55% 100%);box-shadow:0 -1px 0 rgba(255,255,255,.55) inset,0 7px 12px -4px rgba(120,84,44,.30)}
+.hm-board::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;background:linear-gradient(180deg,rgba(120,84,44,.20),rgba(120,84,44,0))}
+
+/* 표지가 보이는 책 */
+.hm-book{
+  position:relative;flex:0 0 auto;width:calc(var(--w) * var(--s,1));height:calc(var(--h) * var(--s,1));
+  transform:rotate(var(--rot,0deg));transform-origin:50% 100%;padding:0;border:0;background:none;cursor:pointer;
+  filter:drop-shadow(0 5px 5px rgba(116,80,42,.22));transition:transform .16s ease;
+}
+.hm-book:hover{transform:rotate(var(--rot,0deg)) translateY(-3px)}
+.hm-book:active{transform:rotate(var(--rot,0deg)) translateY(0)}
+.hm-book .bd{position:absolute;left:0;right:0;top:0;bottom:0;border-radius:2px 4px 4px 2px;overflow:hidden;background:#FFFDF7;box-shadow:inset 0 0 0 1px rgba(90,60,30,.14)}
+.hm-book .bd img{position:relative;z-index:2;width:100%;height:100%;object-fit:cover;display:block;background:#FBF2E0}
+.hm-book .bd .ph{
+  position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  padding:9px 7px;text-align:center;background:linear-gradient(160deg,#FCF3E2,#F3E2C7);
+}
+.hm-book .bd .ph b{font-size:11px;font-weight:800;line-height:1.3;letter-spacing:-.03em;color:#5B4432;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.hm-book .bd .ph i{font-size:8.5px;font-style:normal;font-weight:600;color:#98806A;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hm-book.plain .bd{background:linear-gradient(160deg,var(--c1,#D08D74),var(--c2,#E0A48B))}
+.hm-book.plain .bd .ph{background:none}
+.hm-book.plain .bd .ph b{color:#FFF9F1;text-shadow:0 1px 0 rgba(0,0,0,.08)}
+.hm-book.plain .bd .ph i{color:rgba(255,249,241,.78)}
+.hm-book .spine{position:absolute;z-index:3;left:0;top:1%;bottom:1%;width:6px;border-radius:3px 1px 1px 3px;background:linear-gradient(90deg,#9E7E56,#C8AA80 55%,#AE8E64);box-shadow:inset 1px 0 0 rgba(255,255,255,.28)}
+.hm-book .pg{position:absolute;z-index:3;right:0;top:1.5%;bottom:1.5%;width:5px;border-radius:0 2px 2px 0;background:repeating-linear-gradient(180deg,#FBF3E2 0 1.6px,#E5D5BA 1.6px 2.4px);box-shadow:inset -1px 0 0 rgba(120,84,44,.18)}
+.hm-book .ribbon{position:absolute;right:12px;top:-6px;width:7px;height:26px;border-radius:1px;z-index:4;background:linear-gradient(180deg,var(--coral),#C75F45);opacity:.92;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.hm-book:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
+
+/* 책등만 보이는 책 */
+.hm-sp{
+  position:relative;flex:0 0 auto;width:calc(var(--w) * var(--s,1));height:calc(var(--h) * var(--s,1));padding:0;border:0;cursor:pointer;
+  border-radius:3px 3px 1px 1px;transform:rotate(var(--rot,0deg));transform-origin:50% 100%;
+  background:linear-gradient(90deg,var(--c1),var(--c2) 46%,var(--c1));
+  box-shadow:inset 0 0 0 1px rgba(70,50,30,.10),inset 2px 0 0 rgba(255,255,255,.22),0 5px 7px rgba(116,80,42,.16);
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9px 0 8px;transition:transform .16s ease;
+}
+.hm-sp:hover{transform:rotate(var(--rot,0deg)) translateY(-3px)}
+.hm-sp .band{width:100%;height:2px;background:rgba(255,255,255,.34);box-shadow:0 5px 0 rgba(255,255,255,.16)}
+.hm-sp .band.b2{box-shadow:0 -5px 0 rgba(255,255,255,.16)}
+.hm-sp .t{writing-mode:vertical-rl;text-orientation:mixed;font-size:10px;font-weight:800;line-height:1;color:var(--tc,rgba(255,255,255,.94));letter-spacing:.02em;margin:6px 0;text-shadow:0 1px 0 rgba(0,0,0,.06);max-height:calc(var(--h) * var(--s,1) - 44px);overflow:hidden}
+.hm-sp .au{writing-mode:vertical-rl;font-size:7px;font-weight:500;color:var(--tc,rgba(255,255,255,.7));opacity:.78;letter-spacing:0;max-height:calc(var(--h) * var(--s,1) - 70px);overflow:hidden}
+.hm-sp:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
+
+.hm-flat{position:relative;flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;margin-left:auto;margin-right:2px}
+.hm-flat i{display:block;height:15px;border-radius:2px 3px 3px 2px;width:calc(var(--w) * var(--s,1));background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 3px rgba(116,80,42,.16)}
+.hm-flat i::after{content:"";display:block;height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,transparent 0 88%,#F9F1E0 88% 100%)}
+.hm-bookend{position:relative;flex:0 0 auto;width:14px;height:84px;align-self:flex-end;border-radius:3px 3px 2px 2px;background:linear-gradient(180deg,#E9D3AE,#D9BC91);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),2px 0 4px rgba(116,80,42,.16)}
+.hm-bookend::after{content:"";position:absolute;right:-20px;bottom:0;width:34px;height:11px;border-radius:2px;background:linear-gradient(180deg,#EBD7B4,#D5B88C);box-shadow:0 3px 5px rgba(116,80,42,.18)}
+.hm-plant{position:relative;flex:0 0 auto;width:56px;height:104px;margin-left:auto;margin-right:4px;align-self:flex-end}
+.hm-plant .leaf{position:absolute;bottom:32px;left:50%;width:15px;height:30px;border-radius:60% 60% 45% 45%;background:linear-gradient(160deg,#AEC7A5,#87A783);transform-origin:50% 100%;box-shadow:inset -2px 0 0 rgba(255,255,255,.26),inset 2px 0 0 rgba(80,110,70,.10)}
+.hm-plant .leaf::after{content:"";position:absolute;left:50%;top:16%;bottom:14%;width:1px;background:rgba(70,100,60,.22);transform:translateX(-50%)}
+.hm-plant .l1{transform:translateX(-50%) rotate(-38deg) translateY(-10px);height:24px}
+.hm-plant .l2{transform:translateX(-50%) rotate(-14deg) translateY(-20px);height:32px}
+.hm-plant .l3{transform:translateX(-50%) rotate(10deg) translateY(-24px);height:34px;background:linear-gradient(160deg,#B6CDA9,#8FAE8A)}
+.hm-plant .l4{transform:translateX(-50%) rotate(36deg) translateY(-12px);height:26px}
+.hm-plant .stem{position:absolute;left:50%;bottom:28px;width:2px;height:26px;background:#9CB394;transform:translateX(-50%)}
+.hm-plant .pot{position:absolute;left:50%;bottom:0;width:38px;height:30px;transform:translateX(-50%);clip-path:polygon(9% 0,91% 0,79% 100%,21% 100%);background:linear-gradient(160deg,#E2B195,#CD9677 62%,#BE8566);box-shadow:inset 0 2px 0 rgba(255,255,255,.28)}
+.hm-plant .rim{position:absolute;left:50%;bottom:26px;width:44px;height:8px;transform:translateX(-50%);border-radius:4px;background:linear-gradient(180deg,#ECBFA4,#D69E80);box-shadow:0 2px 3px rgba(120,84,44,.16),inset 0 1px 0 rgba(255,255,255,.35)}
+.hm-plant::after{content:"";position:absolute;left:50%;bottom:-3px;width:52px;height:8px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(116,80,42,.24),rgba(116,80,42,0));z-index:-1}
+
+/* 책상 + 2줄 버튼 */
+.hm-desk{position:relative;margin:0 -15px;height:128px;border-radius:0 0 26px 26px;overflow:hidden;background:linear-gradient(180deg,#F4E4C8 0%,#ECD8B5 28%,#E3CBA4 64%,#DABF95 100%);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 24px 20px}
+.hm-desk::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(180deg,rgba(120,84,44,.22),rgba(120,84,44,0))}
+.hm-desk::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(2deg,rgba(255,255,255,.10) 0 2px,rgba(150,110,65,.05) 2px 4px,transparent 4px 11px);opacity:.8}
+.hm-cta{position:relative;z-index:2;display:flex;flex-direction:column;gap:8px;width:min(340px,100%);padding:11px;border-radius:18px;background:linear-gradient(180deg,rgba(255,252,245,.55),rgba(255,250,240,.38));border:1px solid rgba(255,255,255,.55);box-shadow:0 8px 18px rgba(120,84,44,.10),inset 0 1px 0 rgba(255,255,255,.6)}
+.hm-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border-radius:13px;font-family:inherit;font-size:14.5px;font-weight:800;letter-spacing:-.03em;cursor:pointer;transition:transform .14s,box-shadow .14s}
+.hm-btn:active{transform:translateY(1px)}
+.hm-btn.primary{background:linear-gradient(165deg,#EC8E72,#D9684C);color:#FFF9F2;box-shadow:0 10px 18px rgba(180,90,62,.28),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(150,70,45,.18)}
+.hm-btn.primary:hover{box-shadow:0 12px 22px rgba(180,90,62,.34),inset 0 1px 0 rgba(255,255,255,.35)}
+.hm-btn.ghost{height:40px;font-size:13.5px;font-weight:700;background:linear-gradient(180deg,#FFFDF7,#FBF2E2);color:#8B6A4B;box-shadow:0 3px 8px rgba(140,100,60,.12),inset 0 0 0 1.5px #E7D2B2,inset 0 1px 0 #fff}
+.hm-obj{position:relative;z-index:2;display:flex;align-items:flex-end;gap:14px;margin-right:6px}
+.hm-stack{display:flex;flex-direction:column;gap:3px;align-items:flex-end;margin-bottom:1px}
+.hm-stack i{position:relative;display:block;height:19px;width:var(--w);border-radius:2px 4px 4px 2px;background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:0 3px 4px rgba(110,75,40,.20),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(90,60,30,.10)}
+.hm-stack i::after{content:"";position:absolute;right:0;top:1px;bottom:1px;width:5px;border-radius:0 3px 3px 0;background:repeating-linear-gradient(180deg,#FBF3E2 0 1.2px,#E3D2B6 1.2px 2.2px);box-shadow:inset -1px 0 0 rgba(120,84,44,.10)}
+.hm-stack i::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:2px 0 0 2px;background:rgba(90,60,30,.16)}
+.hm-cup{position:relative;width:44px;height:50px;border-radius:5px 5px 13px 13px;background:linear-gradient(160deg,#FFFCF5,#EFDFC4 70%,#E4D0AE);box-shadow:0 6px 11px rgba(120,84,44,.20),inset 0 0 0 1px rgba(160,120,70,.16)}
+.hm-cup .p{position:absolute;bottom:34px;width:5px;border-radius:2px 2px 0 0;box-shadow:0 0 0 .5px rgba(120,84,44,.08)}
+.hm-cup .p::after{content:"";position:absolute;left:0;right:0;top:-4px;height:4px;clip-path:polygon(50% 0,100% 100%,0 100%);background:#EAD3B0}
+.hm-cup .p1{left:9px;height:34px;background:#D9A05E;transform:rotate(-9deg)}
+.hm-cup .p2{left:19px;height:40px;background:#9FB39B;transform:rotate(3deg)}
+.hm-cup .p3{left:29px;height:31px;background:#C98A76;transform:rotate(12deg)}
+.hm-cup::before{content:"";position:absolute;top:-4px;left:-2px;right:-2px;height:11px;border-radius:50%;background:linear-gradient(180deg,#FFFDF8,#F4E7D2);box-shadow:0 1px 2px rgba(120,84,44,.14),inset 0 -2px 3px rgba(150,110,65,.14)}
+.hm-cup::after{content:"";position:absolute;left:6px;right:6px;bottom:-4px;height:6px;border-radius:50%;background:radial-gradient(closest-side,rgba(116,80,42,.22),rgba(116,80,42,0))}
+
+/* 첫 책 안내 */
+.hm-empty{
+  position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:4;width:min(320px,84%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 16px;border-radius:16px;text-align:center;
+  background:rgba(255,252,246,.92);border:1px dashed #E6D2B4;box-shadow:0 8px 18px rgba(150,110,65,.12);
+  font-size:12px;font-weight:700;color:#8B6D4C;line-height:1.5;
+}
+.hm-empty b{font-size:13px;color:var(--ink);font-weight:800}
+.hm-empty button{border:1px solid #E7C9AC;background:#FFF6E8;color:#B4653F;font-family:inherit;font-size:11.5px;font-weight:800;padding:7px 12px;border-radius:999px;cursor:pointer}
+
+/* 오른쪽 레일 */
+.hm-rail{display:flex;flex-direction:column;gap:12px;min-width:0}
+.hm-card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:16px 17px}
+.hm-ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.hm-ch h3{display:flex;align-items:center;gap:7px;margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.035em}
+.hm-ch .sub{font-family:'Pretendard',sans-serif;font-size:10px;font-weight:600;color:var(--ink-3);letter-spacing:0;white-space:nowrap}
+
+/* 이번 주 책 넘김 — 나무 집게로 집어 둔 종이 캘린더 */
+.hm-week{background:linear-gradient(180deg,#FFFDF8,#FDF7EB);border-color:#EFDDC2}
+.hm-tape{position:absolute;top:-9px;left:22px;width:62px;height:18px;border-radius:2px;transform:rotate(-3.2deg);background:linear-gradient(180deg,rgba(226,206,168,.85),rgba(214,190,146,.8));box-shadow:0 2px 5px rgba(140,100,60,.14);opacity:.9}
+.hm-tape::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.25) 0 3px,transparent 3px 7px);opacity:.5}
+.hm-wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.hm-wd{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border-radius:10px;background:#FBF3E4;border:1px solid transparent;min-width:0}
+.hm-wd .d{font-size:9.5px;font-weight:500;color:var(--ink-3);letter-spacing:0}
+.hm-wd .n{font-size:12.5px;font-weight:700;color:#9B8368;letter-spacing:-.01em}
+.hm-wd .dots{display:flex;gap:2px;height:6px;align-items:center}
+.hm-wd .dots i{width:5px;height:5px;border-radius:50%;background:#94B18C}
+.hm-wd .dots i.off{background:#E8DCC6}
+.hm-wd.read{background:var(--sage-soft);border-color:#D9E5D2}
+.hm-wd.read .n{color:#55764F}
+.hm-wd.sun .d{color:#C08A72}
+.hm-wd.today{border-color:#E3A389;background:#FFFBF3;box-shadow:0 2px 7px rgba(180,120,80,.10)}
+.hm-wd.today .n{color:var(--coral-deep)}
+.hm-wsum{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line-2)}
+.hm-wsum .l{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--ink-2)}
+.hm-wsum .l b{font-size:12.5px;font-weight:800;color:#5C7F58}
+.hm-wsum .r{font-size:11px;font-weight:700;color:var(--ink-3);letter-spacing:0}
+
+/* 읽는 중 */
+.hm-cont{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center;padding:15px 17px;cursor:pointer;width:100%;text-align:left;font-family:inherit;color:inherit;border:1px solid var(--line);background:var(--paper);border-radius:22px;box-shadow:var(--shadow)}
+.hm-cont .cv{position:relative;width:58px;height:86px;border-radius:3px 6px 6px 3px;overflow:hidden;background:#EDE2CC;box-shadow:0 6px 12px rgba(140,100,60,.22),inset 0 0 0 1px rgba(90,60,30,.10)}
+.hm-cont .cv img{width:100%;height:100%;object-fit:cover;background:#FBF2E0;display:block}
+.hm-cont .cv .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;color:#B9A288}
+.hm-cont .cv::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(90deg,rgba(90,60,30,.34),rgba(90,60,30,0))}
+.hm-cont .meta{min-width:0}
+.hm-cont .row1{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.hm-cont .ttl{font-size:13px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-cont .chip{flex:0 0 auto;font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:#F8ECD9;color:#93704C;border:1px solid #EEDCC0;letter-spacing:0}
+.hm-cont .chip.en{background:#EFF3F5;color:#6E8794;border-color:#DEE8ED}
+.hm-cont .by{font-size:10.5px;color:var(--ink-3);font-weight:600;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-prog{height:6px;border-radius:4px;background:#F2E6D2;overflow:hidden;box-shadow:inset 0 1px 2px rgba(140,100,60,.10)}
+.hm-prog i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#A8BFA0,#87A981);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.hm-cont .pl{display:flex;align-items:center;justify-content:space-between;margin-top:5px;font-size:10px;color:var(--ink-3);font-weight:600}
+.hm-cont .pl b{font-size:11px;font-weight:800;color:#5C7F58}
+
+/* 책바구니 */
+.hm-basket .hm-ch{margin-bottom:6px}
+.hm-brow{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;width:100%;border:0;background:none;font-family:inherit;color:inherit;text-align:left;cursor:pointer}
+.hm-brow+.hm-brow{border-top:1px dashed var(--line)}
+.hm-brow .mini-cv{position:relative;width:30px;height:42px;border-radius:2px 4px 4px 2px;overflow:hidden;background:#EFE4D0;box-shadow:0 3px 6px rgba(140,100,60,.18)}
+.hm-brow .mini-cv img{width:100%;height:100%;object-fit:cover;display:block}
+.hm-brow .mini-cv .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:#B9A288}
+.hm-brow .mini-cv::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:rgba(80,55,30,.28)}
+.hm-brow .bt{min-width:0}
+.hm-brow .bt b{display:block;font-size:12px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-brow .bt small{display:block;font-size:9.5px;font-weight:600;color:var(--ink-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-dday{font-family:'Pretendard',sans-serif;font-size:10px;font-weight:700;padding:3px 7px;border-radius:8px;letter-spacing:0;background:var(--butter-soft);color:#9A7A34;border:1px solid #F0E2B8}
+.hm-dday.hot{background:var(--coral-soft);color:var(--coral-deep);border-color:#F1CFC1}
+.hm-bfoot{display:flex;align-items:center;justify-content:space-between;margin-top:7px;padding-top:9px;border-top:1px dashed var(--line);gap:8px}
+.hm-bfoot .wish{font-size:10.5px;color:var(--ink-3);font-weight:600}
+.hm-bfoot .go{border:0;background:none;font-family:inherit;font-size:11px;font-weight:800;color:var(--coral-deep);cursor:pointer;padding:2px 0}
+
+/* 이번 달 장르 */
+.hm-month{padding:14px 17px 13px}
+.hm-month .hm-ch{margin-bottom:8px}
+.hm-gbar{display:flex;gap:3px;height:9px;border-radius:5px;overflow:hidden;background:#F4E8D5;box-shadow:inset 0 1px 2px rgba(140,100,60,.08)}
+.hm-gbar i{display:block;height:100%;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.hm-gleg{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:10px;font-weight:600;color:var(--ink-2);flex-wrap:wrap}
+.hm-gleg span{display:inline-flex;align-items:center;gap:4px}
+.hm-gleg i{width:6px;height:6px;border-radius:50%;display:inline-block}
+.hm-mnone{font-size:11px;font-weight:600;color:#A98D77;padding:2px 0 1px}
+
+/* 홈 반응형 */
+@media(max-width:1080px){
+  .hm-room{grid-template-columns:minmax(0,1fr)}
+  .hm-rail{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .hm-week,.hm-month{grid-column:1 / -1}
+}
+@media(max-width:760px){
+  .hm-room{gap:13px}
+  .hm-head{padding:0 2px 9px;min-height:0;flex-wrap:wrap;gap:8px}
+  .hm-head h2{font-size:14px;width:100%;justify-content:space-between}
+  .hm-head h2 .cnt{font-size:9.5px;padding:2px 7px}
+  .hm-stats{width:100%;justify-content:space-between;padding-top:8px;border-top:1px dashed var(--line)}
+  .hm-stat{align-items:flex-start;padding:0 8px;flex:1 1 0}
+  .hm-stat:first-child{padding-left:0}
+  .hm-stat:last-child{padding-right:0;align-items:flex-end}
+  .hm-stat .k{font-size:9px}
+  .hm-stat .v{font-size:14px}
+  .hm-stat .v small{font-size:9px}
+  .hm-case{padding:11px 10px 0;border-radius:22px}
+  .hm-frame{padding:6px;border-radius:16px}
+  .hm-frame::after{border-radius:16px}
+  .hm-tier.tall{height:152px}
+  .hm-tier.short{height:132px}
+  .hm-books{left:11px;right:9px;bottom:11px;top:8px;gap:6px;--s:.60}
+  .hm-tier.tall .hm-books>.hm-book:nth-child(n+5),
+  .hm-tier.tall .hm-books>.hm-bookend,
+  .hm-tier.tall .hm-books>.hm-plant,
+  .hm-tier.short .hm-books>.hm-flat{display:none}
+  .hm-board{height:11px}
+  .hm-plant{width:38px;height:74px;margin-right:0}
+  .hm-plant .leaf{width:10px;bottom:24px}
+  .hm-plant .l3{height:24px}.hm-plant .l2{height:22px}.hm-plant .l1{height:17px}.hm-plant .l4{height:19px}
+  .hm-plant .pot{width:26px;height:22px}.hm-plant .rim{width:31px;height:6px;bottom:19px}.hm-plant .stem{bottom:23px}
+  .hm-bookend{height:66px;width:11px}
+  .hm-bookend::after{right:-14px;width:25px;height:9px}
+  .hm-book .bd .ph b{font-size:8.5px;-webkit-line-clamp:3}
+  .hm-book .bd .ph i{display:none}
+  .hm-book .ribbon{right:8px;width:5px;height:18px}
+  .hm-sp .t{font-size:8px}
+  .hm-sp .au{display:none}
+  .hm-empty{bottom:22px;padding:10px 12px;font-size:11px;gap:6px}
+  .hm-empty b{font-size:12px}
+  .hm-desk{height:auto;padding:12px 12px 14px;gap:10px;border-radius:0 0 22px 22px;margin:0 -10px}
+  .hm-cta{width:100%;padding:9px;border-radius:15px}
+  .hm-btn{height:44px;font-size:14px}
+  .hm-btn.ghost{height:40px;font-size:13px}
+  .hm-obj{display:none}
+  .hm-rail{display:flex;flex-direction:column;gap:12px}
+  .hm-card{padding:14px;border-radius:19px}
+  .hm-ch h3{font-size:13px}
+  .hm-wdays{gap:4px}
+  .hm-wd{padding:6px 0 5px;border-radius:9px}
+  .hm-wd .d{font-size:9px}
+  .hm-wd .n{font-size:11.5px}
+  .hm-wsum .l{font-size:10.5px}
+  .hm-cont{grid-template-columns:52px minmax(0,1fr);padding:13px 14px}
+  .hm-cont .cv{width:50px;height:74px}
+}
+
+/* 표지·쪽수 다시 찾기 */
+.fill-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 12px;padding:0 2px}
+.refetch{
+  display:inline-flex;align-items:center;gap:5px;border:1.5px solid #E7D2B2;background:#FFFDF7;color:#8B6A4B;
+  font-family:inherit;font-size:11.5px;font-weight:800;padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  box-shadow:0 2px 6px rgba(140,100,60,.08);
+}
+.refetch:hover{background:#FFF9EE}
+.refetch:disabled{opacity:.6;cursor:default}
+.fill-note{font-size:10.5px;font-weight:700;color:#A08573;line-height:1.4}
+.fill-note.warn{color:#B4653F}
+
 </style>
 </head>
 <body>
@@ -1168,10 +1493,13 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 <div class="wrap">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-icon">📚</div>
+      <div class="brand-icon" aria-hidden="true"><span class="mini">
+        <span class="row"><i style="height:8px;background:#CB8B70"></i><i style="height:10px;background:#9DAF9A"></i><i style="height:7px;background:#E3C583"></i></span>
+        <span class="row"><i style="height:9px;background:#A9BFC7"></i><i style="height:6px;background:#C98A76"></i><i style="height:8px;background:#9DAF9A"></i></span>
+      </span></div>
       <div>
         <h1>루카의 책장</h1>
-        <p class="brand-sub"><span aria-hidden="true">📅</span> <span id="brandDate">오늘</span></p>
+        <p class="brand-sub"><span id="brandDate">오늘</span></p>
       </div>
     </div>
     <div class="top-actions">
@@ -1180,48 +1508,65 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
   </header>
 
   <nav class="tabbar" id="tabbar" role="tablist" aria-label="메뉴">
-    <button type="button" class="tab on" data-pane="home" role="tab" aria-selected="true"><span class="tbi" aria-hidden="true">🏠</span> 책장 홈</button>
+    <button type="button" class="tab on" data-pane="home" role="tab" aria-selected="true"><span class="tbi" aria-hidden="true">🪴</span> 루카의 서재</button>
     <button type="button" class="tab" data-pane="shelf" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">🧺</span> 책바구니 <span class="tbadge"><i class="tfull" id="badgeWish">찜 0</i><i class="tfull lent" id="badgeLent">빌린 0</i><i class="tmini" id="badgeMini">0·0</i></span></button>
     <button type="button" class="tab" data-pane="rec" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">✨</span> 추천도서</button>
     <button type="button" class="tab" data-pane="stats" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">📊</span> 독서 통계</button>
   </nav>
 
   <main>
-    <!-- ================= 🏠 책장 홈 ================= -->
-    <section class="pane" id="pane-home" role="tabpanel" aria-label="책장 홈">
-      <section class="card hero">
-        <div class="hero-lead">
-          <h2 id="heroTitle">루카야, 첫 책을 <em>펼쳐 볼까?</em></h2>
-          <p class="sub">책 뒤에 있는 바코드를 찍으면 읽은 날과 쪽수가 저절로 쌓여요.</p>
-          <div class="cta-row">
-            <button class="btn btn-primary" id="btnScan"><span class="ico" aria-hidden="true">📷</span> 바코드 찍기</button>
-            <button class="btn btn-ghost" id="btnManual"><span aria-hidden="true">✏️</span> 직접 입력</button>
+    <!-- ================= 🪴 루카의 서재 (원목 책장) ================= -->
+    <section class="pane" id="pane-home" role="tabpanel" aria-label="루카의 서재">
+      <div class="hm-room">
+        <section class="hm-case" aria-label="내 책장">
+          <div class="hm-head">
+            <h2><span class="lbl"><span class="em" aria-hidden="true">📚</span> 최근 읽은 책</span> <span class="cnt" id="caseCount">0권</span></h2>
+            <div class="hm-stats">
+              <div class="hm-stat"><span class="k">오늘</span><span class="v num"><span id="tToday">0</span><small>권</small></span></div>
+              <div class="hm-stat"><span class="k">이번 주</span><span class="v num"><span id="tWeek">0</span><small>권</small></span></div>
+              <div class="hm-stat"><span class="k">이번 달</span><span class="v num"><span id="tMonth">0</span><small>권</small></span></div>
+              <div class="hm-stat"><span class="k">올해</span><span class="v num"><span id="tYear">0</span><small>권</small></span></div>
+            </div>
           </div>
-        </div>
-        <div class="tiles">
-          <div class="tile t-today"><span class="tiny" aria-hidden="true">⭐</span><span class="tile-k">오늘</span><strong class="tile-v"><span id="tToday">0</span><b>권</b></strong><span class="tile-p"><span id="pToday">0</span>쪽 읽었어요</span></div>
-          <div class="tile t-week"><span class="tiny" aria-hidden="true">🐾</span><span class="tile-k">이번 주</span><strong class="tile-v"><span id="tWeek">0</span><b>권</b></strong><span class="tile-p"><span id="pWeek">0</span>쪽</span></div>
-          <div class="tile t-month"><span class="tiny" aria-hidden="true">🌿</span><span class="tile-k">이번 달</span><strong class="tile-v"><span id="tMonth">0</span><b>권</b></strong><span class="tile-p"><span id="pMonth">0</span>쪽</span></div>
-          <div class="tile t-year"><span class="tiny" aria-hidden="true">🎈</span><span class="tile-k">올해</span><strong class="tile-v"><span id="tYear">0</span><b>권</b></strong><span class="tile-p"><span id="pYear">0</span>쪽</span></div>
-        </div>
-        <div class="weekbar" id="weekPaws"></div>
-      </section>
+
+          <div class="hm-frame">
+            <div class="hm-tier tall">
+              <div class="hm-books" id="shelfTop"></div>
+              <div class="hm-board" aria-hidden="true"></div>
+            </div>
+            <div class="hm-tier short">
+              <div class="hm-books" id="shelfBottom"></div>
+              <div class="hm-board" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="hm-desk">
+            <div class="hm-cta">
+              <button type="button" class="hm-btn primary" id="btnScan"><span aria-hidden="true">📷</span> 바코드 찍기</button>
+              <button type="button" class="hm-btn ghost" id="btnManual"><span aria-hidden="true">✏️</span> 직접 입력</button>
+            </div>
+            <div class="hm-obj" aria-hidden="true">
+              <div class="hm-stack"><i style="--w:92px;--c1:#E2C392;--c2:#CBA677"></i><i style="--w:106px;--c1:#C89079;--c2:#AF7A64"></i><i style="--w:84px;--c1:#B2C2AA;--c2:#93A78B"></i></div>
+              <div class="hm-cup"><span class="p p1"></span><span class="p p2"></span><span class="p p3"></span></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="hm-rail">
+          <section class="hm-card hm-week" aria-label="이번 주 책 넘김">
+            <span class="hm-tape" aria-hidden="true"></span>
+            <div id="weekPaws"></div>
+          </section>
+          <div id="contSlot"></div>
+          <section class="hm-card hm-basket" id="basketSlot" aria-label="책바구니"></section>
+          <section class="hm-card hm-month" id="monthSlot" aria-label="이번 달 독서"></section>
+        </aside>
+      </div>
 
       <div class="sample-bar" id="sampleBar" hidden>
         <span>🧪 샘플 데이터로 보는 중이에요 · 진짜 기록은 그대로 남아요</span>
         <button type="button" id="btnClearSample">샘플 지우고 시작하기</button>
       </div>
-
-      <section class="card home-recent">
-        <div class="r-head">
-          <div class="s-title"><span class="star" aria-hidden="true">📖</span> 최근 읽은 책</div>
-          <div class="r-head-right">
-            <span class="r-count">이번 달 <span id="rCountHome">0</span>권</span>
-            <button class="rlink" id="homeMore" type="button">전체 보기 ›</button>
-          </div>
-        </div>
-        <ul class="hgrid" id="homeRecent"></ul>
-      </section>
     </section>
 
     <!-- ================= 🧺 책바구니 (찜한 책 · 빌린 책) ================= -->
@@ -1484,11 +1829,11 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
     </section>
   </main>
 
-  <div class="footer"><span class="vn" id="appVer">루카의 책장 v2.8.0</span></div>
+  <div class="footer"><span class="vn" id="appVer">루카의 책장 v3.0.0</span></div>
 </div>
 
 <nav class="bottomnav" id="bottomnav" role="tablist" aria-label="메뉴">
-  <button type="button" class="bn on" data-pane="home" role="tab" aria-selected="true"><span class="bi" aria-hidden="true">🏠</span><span class="bl">홈</span></button>
+  <button type="button" class="bn on" data-pane="home" role="tab" aria-selected="true"><span class="bi" aria-hidden="true">🪴</span><span class="bl">루카의 서재</span></button>
   <button type="button" class="bn" data-pane="shelf" role="tab" aria-selected="false"><span class="bi" aria-hidden="true">🧺</span><span class="bl">책바구니</span><span class="bb" id="bnBadge">0·0</span></button>
   <button type="button" class="bn" data-pane="rec" role="tab" aria-selected="false"><span class="bi" aria-hidden="true">✨</span><span class="bl">추천</span></button>
   <button type="button" class="bn" data-pane="stats" role="tab" aria-selected="false"><span class="bi" aria-hidden="true">📊</span><span class="bl">통계</span></button>
@@ -1540,6 +1885,11 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
             <span class="tag" id="pvIsbn">ISBN 없음</span>
           </div>
         </div>
+      </div>
+
+      <div class="fill-tools">
+        <button type="button" class="refetch" id="btnRefetch">🔄 표지·쪽수 다시 찾기</button>
+        <span class="fill-note" id="fillNote"></span>
       </div>
 
       <div class="field">
@@ -1962,48 +2312,197 @@ function renderHeader() {
   }
 }
 
-function renderHero() {
-  const n = store.records.length;
-  const st = streakDays();
-  if (!n) {
-    $("heroTitle").innerHTML = "루카야, 첫 책을 <em>펼쳐 볼까?</em>";
-  } else if (st >= 2) {
-    $("heroTitle").innerHTML = "루카는 <em>" + st + "일째</em> 책을 즐겁게 읽는 중!";
-  } else {
-    $("heroTitle").innerHTML = "루카야, 오늘도 <em>한 권씩</em> 쌓아 볼까?";
+/* ---------- 🪴 루카의 서재: 원목 책장 ---------- */
+const HM_TOP = [
+  { w: 128, h: 190, r: -1.1 }, { w: 124, h: 186, r: 0.3 }, { w: 118, h: 180, r: 1.2 },
+  { w: 112, h: 172, r: -0.7 }, { w: 104, h: 162, r: 1.0 }
+];
+const HM_SPINE = [
+  { w: 34, h: 166, r: 0 }, { w: 32, h: 162, r: 0 }, { w: 30, h: 156, r: 0 },
+  { w: 29, h: 148, r: 0 }, { w: 33, h: 160, r: 0 }, { w: 31, h: 152, r: 0 }
+];
+const SPINE_TONE = {
+  story: ["#D08D74", "#E0A48B"], picture: ["#D6B168", "#E7C785"], science: ["#7FA383", "#98BB9E"],
+  history: ["#8E86AE", "#A69FC2"], comic: ["#C98F9C", "#DBA8B4"], etc: ["#A7988A", "#BFB2A2"]
+};
+const HM_CAL_ICON = '<svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><rect x="1.2" y="2.6" width="12.6" height="11" rx="2.4" fill="#FBEFD9" stroke="#CBA87A" stroke-width="1.1"/><path d="M1.6 6h11.8" stroke="#CBA87A" stroke-width="1.1"/><path d="M4.6 1.2v3M10.4 1.2v3" stroke="#B08A5C" stroke-width="1.4" stroke-linecap="round"/><circle cx="5" cy="8.7" r="1" fill="#D98A6E"/><circle cx="8" cy="8.7" r="1" fill="#D9BE94"/><circle cx="11" cy="8.7" r="1" fill="#D9BE94"/><circle cx="5" cy="11.3" r="1" fill="#D9BE94"/><circle cx="8" cy="11.3" r="1" fill="#D9BE94"/></svg>';
+
+/* 서재에 꽂을 기록 — 지운 책은 빼고 최신순 */
+function roomRecords() {
+  return store.records.filter(r => !r.deleted).slice().sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return (b.createdAt || 0) - (a.createdAt || 0);
+  });
+}
+function tone(genre) { return SPINE_TONE[genre] || SPINE_TONE.etc; }
+
+function coverBookHtml(r, i) {
+  const p = HM_TOP[i % HM_TOP.length];
+  const t = tone(r.genre);
+  const style = "--w:" + p.w + "px;--h:" + p.h + "px;--rot:" + p.r + "deg;--c1:" + t[0] + ";--c2:" + t[1];
+  return '<button type="button" class="hm-book' + (r.cover ? "" : " plain") + '" data-rec="' + esc(r.id) + '" style="' + style + '"' +
+    ' aria-label="' + esc(r.title) + '" title="' + esc(r.title) + '">' +
+    '<span class="spine" aria-hidden="true"></span>' +
+    '<span class="bd"><span class="ph"><b>' + esc(r.title) + '</b><i>' + esc(r.author || "") + '</i></span>' +
+      (r.cover ? '<img src="' + esc(r.cover) + '" alt="" loading="lazy" onerror="this.remove()">' : "") + '</span>' +
+    '<span class="pg" aria-hidden="true"></span>' +
+    (r.status === "reading" ? '<span class="ribbon" aria-hidden="true"></span>' : "") +
+    '</button>';
+}
+
+function spineBookHtml(r, i) {
+  const p = HM_SPINE[i % HM_SPINE.length];
+  const t = tone(r.genre);
+  return '<button type="button" class="hm-sp" data-rec="' + esc(r.id) + '" style="--w:' + p.w + 'px;--h:' + p.h + 'px;--c1:' + t[0] + ';--c2:' + t[1] + '"' +
+    ' aria-label="' + esc(r.title) + '" title="' + esc(r.title) + '">' +
+    '<span class="band" aria-hidden="true"></span><span class="t">' + esc(r.title) + '</span>' +
+    '<span class="au">' + esc(r.author || "") + '</span><span class="band b2" aria-hidden="true"></span></button>';
+}
+
+const HM_PLANT = '<div class="hm-plant" aria-hidden="true"><span class="stem"></span><span class="leaf l1"></span><span class="leaf l2"></span><span class="leaf l3"></span><span class="leaf l4"></span><span class="pot"></span><span class="rim"></span></div>';
+const HM_BOOKEND = '<div class="hm-bookend" aria-hidden="true"></div>';
+const HM_FLAT = '<div class="hm-flat" aria-hidden="true"><i style="--w:108px;--c1:#D9B98E;--c2:#C9A474"></i><i style="--w:118px;--c1:#A9B9A1;--c2:#91A489"></i><i style="--w:100px;--c1:#CD9A86;--c2:#BB8270"></i></div>';
+
+function emptyShelfHtml() {
+  return '<div class="hm-empty"><b>아직 책장이 비어 있어요 🌱</b>' +
+    '<span>바코드를 찍으면 읽은 책이 선반에 차곡차곡 꽂혀요</span>' +
+    '<button type="button" data-act="scan">📷 첫 책 담기</button></div>';
+}
+
+function renderRoom() {
+  const top = $("shelfTop"), bottom = $("shelfBottom");
+  if (!top || !bottom) return;
+  const all = roomRecords();
+
+  /* 위 선반 — 최근 8권 중 표지 있는 책을 먼저, 모자라면 나머니로 채워 5권 */
+  const recent = all.slice(0, 8);
+  const topList = recent.filter(r => r.cover).slice(0, 5);
+  if (topList.length < 5) {
+    recent.forEach(r => { if (topList.length < 5 && topList.indexOf(r) < 0) topList.push(r); });
   }
+  if (!all.length) {
+    top.innerHTML = HM_BOOKEND + HM_PLANT + emptyShelfHtml();
+    bottom.innerHTML = HM_BOOKEND + HM_FLAT;
+  } else {
+    top.innerHTML = topList.map(coverBookHtml).join("") + HM_BOOKEND + HM_PLANT;
+    /* 아래 선반 — 이어지는 책을 책등·표지로 섞어 꽂고 북엔드·납작이로 마감 */
+    const rest = all.filter(r => topList.indexOf(r) < 0).slice(0, 8);
+    let html = "";
+    rest.forEach((r, i) => {
+      html += (i % 3 === 2 && r.cover) ? coverBookHtml(r, i + 2) : spineBookHtml(r, i);
+    });
+    if (!rest.length) html += spineBookHtml(topList[0], 3); /* 위 선반 책이 적어도 아래가 허전하지 않게 */
+    bottom.innerHTML = html + HM_BOOKEND + HM_FLAT;
+  }
+  const cnt = $("caseCount");
+  if (cnt) cnt.textContent = all.length + "권";
 }
 
 function renderTiles() {
   const t = rangeRecords("today"), w = rangeRecords("week"), m = rangeRecords("month"), y = rangeRecords("year");
-  text("tToday", fmt(t.length)); text("pToday", fmt(sumPages(t)));
-  text("tWeek", fmt(w.length));  text("pWeek", fmt(sumPages(w)));
-  text("tMonth", fmt(m.length)); text("pMonth", fmt(sumPages(m)));
-  text("tYear", fmt(y.length));  text("pYear", fmt(sumPages(y)));
+  text("tToday", fmt(t.length));
+  text("tWeek", fmt(w.length));
+  text("tMonth", fmt(m.length));
+  text("tYear", fmt(y.length));
   text("rCount", fmt(m.length));
-  text("rCountHome", fmt(m.length));
 }
 
+/* 이번 주 책 넘김 — 이번 주 월~일 종이 달력 (오늘은 테두리로만) */
 function renderPaws() {
+  const box = $("weekPaws");
+  if (!box) return;
+  const now = new Date();
   const today = todayISO();
-  const week = rangeRecords("week");
-  let readDays = 0;
-  const todayAt = new Date();
-  for (let i = 6; i >= 0; i--) {
-    const ds = isoLocal(addDays(todayAt, -i));
-    if (statRecords().some(r => r.date === ds)) readDays++;
+  const idx = (now.getDay() + 6) % 7; /* 월=0 */
+  const monday = addDays(now, -idx);
+  const days = [];
+  for (let i = 0; i < 7; i++) days.push(addDays(monday, i));
+  const recs = store.records.filter(r => !r.deleted);
+  const byDay = {};
+  recs.forEach(r => { byDay[r.date] = (byDay[r.date] || 0) + 1; });
+  const from = isoLocal(days[0]), to = isoLocal(days[6]);
+  const weekRecs = recs.filter(r => r.date >= from && r.date <= to);
+  const readDays = days.filter(d => byDay[isoLocal(d)]).length;
+  const pages = sumPages(weekRecs);
+
+  let html = '<div class="hm-ch"><h3>' + HM_CAL_ICON + ' 이번 주 책 넘김</h3>' +
+    '<span class="sub num">' + (days[0].getMonth() + 1) + "." + days[0].getDate() + " – " + (days[6].getMonth() + 1) + "." + days[6].getDate() + '</span></div>' +
+    '<div class="hm-wdays">';
+  days.forEach((d, i) => {
+    const ds = isoLocal(d);
+    const has = !!byDay[ds];
+    html += '<div class="hm-wd' + (has ? " read" : "") + (ds === today ? " today" : "") + (i === 6 ? " sun" : "") + '">' +
+      '<span class="d">' + DAY_SHORT[d.getDay()] + '</span>' +
+      '<span class="n num">' + d.getDate() + '</span>' +
+      '<span class="dots"><i class="' + (has ? "" : "off") + '"></i></span></div>';
+  });
+  html += '</div><div class="hm-wsum"><span class="l"><span aria-hidden="true">📖</span> <b>' + weekRecs.length + '권 · ' + readDays + '일</b> 읽었어요</span>' +
+    '<span class="r num">' + fmt(pages) + '쪽</span></div>';
+  box.innerHTML = html;
+}
+
+/* 읽는 중 · 책바구니 · 이번 달 장르 — 오른쪽 레일 */
+function renderRail() {
+  /* 읽는 중 */
+  const cont = $("contSlot");
+  if (cont) {
+    const cur = roomRecords().find(r => r.status === "reading");
+    if (!cur) {
+      cont.innerHTML = "";
+    } else {
+      const total = Number(cur.total) || 0;
+      const pages = Number(cur.pages) || 0;
+      const prog = total > 0 ? Math.round(clamp(pages / total, 0, 1) * 100) : 0;
+      const left = total > 0 ? Math.max(0, total - pages) : 0;
+      cont.innerHTML = '<button type="button" class="hm-cont" data-rec="' + esc(cur.id) + '" aria-label="' + esc(cur.title) + ' 이어 읽기">' +
+        '<span class="cv">' + (cur.cover ? '<img src="' + esc(cur.cover) + '" alt="" loading="lazy" onerror="this.remove()">' : '<span class="ph" aria-hidden="true">📖</span>') + '</span>' +
+        '<span class="meta"><span class="row1"><span class="ttl">' + esc(cur.title) + '</span>' +
+          '<span class="chip ' + (cur.lang === "en" ? "en" : "") + '">' + (cur.lang === "en" ? "영어책" : "한글책") + '</span></span>' +
+          '<span class="by">' + esc(cur.author || "지은이 미상") + '</span>' +
+          '<span class="hm-prog"><i style="width:' + prog + '%"></i></span>' +
+          '<span class="pl"><span>읽는 중</span><span><b>' + prog + '%</b>' + (total > 0 ? ' · ' + fmt(left) + '쪽 남음' : '') + '</span></span>' +
+        '</span></button>';
+    }
   }
-  let html = '<div class="wk-head"><span class="wk-title">🐾 이번 주 책 넘김</span>' +
-    '<span class="wk-note">' + week.length + '권 · ' + readDays + '일 읽었어요</span></div><div class="wk-days">';
-  for (let i = 6; i >= 0; i--) {
-    const d = addDays(new Date(), -i), ds = isoLocal(d);
-    const has = statRecords().some(r => r.date === ds);
-    html += '<div class="wd ' + (has ? "on" : "") + " " + (ds === today ? "today" : "") + '">' +
-      '<b>' + DAY_SHORT[d.getDay()] + '</b>' +
-      '<span class="em">' + (has ? "📖" : "·") + '</span>' +
-      '<span class="n">' + (has ? "1권" : "") + '</span></div>';
+
+  /* 책바구니 */
+  const bslot = $("basketSlot");
+  if (bslot) {
+    const lent = store.lent.slice().sort((a, b) => {
+      const da = parseSyncDate(a.due) || "9999-99-99", db = parseSyncDate(b.due) || "9999-99-99";
+      return da < db ? -1 : (da > db ? 1 : 0);
+    });
+    const rows = lent.slice(0, 2).map(it => {
+      const info = dueInfo(it.due);
+      const hot = info && (info.cls === "over" || info.cls === "today" || info.cls === "soon");
+      return '<button type="button" class="hm-brow" data-lent="' + esc(it.id) + '">' +
+        '<span class="mini-cv">' + (it.cover ? '<img src="' + esc(it.cover) + '" alt="" loading="lazy" onerror="this.remove()">' : '<span class="ph" aria-hidden="true">📖</span>') + '</span>' +
+        '<span class="bt"><b>' + esc(it.title) + '</b><small>' + esc((LIB_INFO[it.lib] ? LIB_INFO[it.lib].short + "도서관 · " : "") + (info ? (dueText(it.due) + " 반납") : "반납일 미정")) + '</small></span>' +
+        (info ? '<span class="hm-dday' + (hot ? " hot" : "") + ' num">' + info.label + '</span>' : "") +
+        '</button>';
+    }).join("");
+    bslot.innerHTML = '<div class="hm-ch"><h3><span aria-hidden="true">🧺</span> 책바구니</h3>' +
+      '<span class="sub">' + (lent.length ? "빌린 책 " + lent.length + "권" : "빌린 책") + '</span></div>' +
+      (rows || '<p class="hm-mnone">빌린 책이 아직 없어요</p>') +
+      '<div class="hm-bfoot"><span class="wish">찜한 책 ' + store.wish.length + '권</span>' +
+      '<button type="button" class="go" data-go="shelf">책바구니 열기 ›</button></div>';
   }
-  $("weekPaws").innerHTML = html + "</div>";
+
+  /* 이번 달 장르 */
+  const mslot = $("monthSlot");
+  if (mslot) {
+    const rows = rangeRecords("month");
+    const counts = {};
+    rows.forEach(r => { counts[r.genre] = (counts[r.genre] || 0) + 1; });
+    const list = GENRES.map(g => ({ k: g.k, n: g.n, c: g.c, cnt: counts[g.k] || 0 })).filter(g => g.cnt > 0).sort((a, b) => b.cnt - a.cnt);
+    const totalN = list.reduce((a, b) => a + b.cnt, 0) || 1;
+    const bar = list.map(g => '<i style="width:' + (g.cnt / totalN * 100).toFixed(1) + '%;background:' + g.c + '"></i>').join("");
+    const legend = list.slice(0, 3).map(g => '<span><i style="background:' + g.c + '"></i>' + GENRE_SHORT[g.k] + " " + g.cnt + '</span>').join("");
+    mslot.innerHTML = '<div class="hm-ch"><h3><span aria-hidden="true">📊</span> 이번 달</h3>' +
+      '<span class="sub num">' + rows.length + '권 · ' + fmt(sumPages(rows)) + '쪽</span></div>' +
+      (list.length ? '<div class="hm-gbar" aria-hidden="true">' + bar + '</div><div class="hm-gleg">' + legend + '</div>'
+        : '<p class="hm-mnone">이번 달 기록이 아직 없어요</p>');
+  }
 }
 
 function renderWeek() {
@@ -2409,24 +2908,29 @@ function renderHomeRecent() {
 
 function renderAll() {
   renderHeader();
-  renderHero();
+  renderRoom();
   renderTiles();
   renderPaws();
+  renderRail();
   renderWeek();
   renderMonth();
   renderYear();
   renderGenre();
   renderList();
-  renderHomeRecent();
   renderShelf();
   renderCalcBar();
   renderSampleBar();
 }
 
 /* =========================================================
-   도서 조회 — Google Books GData 1차, Open Library 폴백
+   도서 조회 v3.0.0 — 서초구립도서관 + Google Books + Open Library
+   한 곳에서 제목만 오고 표지·쪽수가 비면 다른 곳 결과로 빈 칸만 채워 합친다.
    ========================================================= */
 const GDATA = "https://books.google.com/books/feeds/volumes";
+const SEOCHO_BOOK_API = "https://www.seocholib.or.kr/api/search/seocho";
+const COVER_PLACEHOLDER = /no-image|no_image|noimg|no_img|blank\.gif|spacer|default_cover/i;
+const ISBN_CACHE_KEY = "luka.bookshelf.isbn.v1";
+const ISBN_TTL = 30 * 24 * 60 * 60 * 1000;
 
 async function fetchJSON(url, ms) {
   const c = new AbortController();
@@ -2440,9 +2944,59 @@ async function fetchJSON(url, ms) {
   }
 }
 
+async function fetchPOSTJSON(url, body, ms) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms || 9000);
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: c.signal,
+      cache: "no-store"
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+/* ---------- ISBN 조회 캐시(30일) ---------- */
+function readIsbnCache() {
+  try { const v = JSON.parse(localStorage.getItem(ISBN_CACHE_KEY) || "{}"); return v && typeof v === "object" ? v : {}; }
+  catch (e) { return {}; }
+}
+function getIsbnCached(isbn) {
+  const e = readIsbnCache()[isbn];
+  if (!e || !e.d || !e.t) return null;
+  if (Date.now() - e.t > ISBN_TTL) return null;
+  return e.d;
+}
+function putIsbnCache(isbn, data) {
+  if (!data) return;
+  try {
+    const all = readIsbnCache();
+    all[isbn] = { t: Date.now(), d: data };
+    const keys = Object.keys(all);
+    if (keys.length > 300) {
+      keys.sort((a, b) => (all[a].t || 0) - (all[b].t || 0)).slice(0, keys.length - 300).forEach(k => delete all[k]);
+    }
+    localStorage.setItem(ISBN_CACHE_KEY, JSON.stringify(all));
+  } catch (e) {}
+}
+
 const asArr = x => Array.isArray(x) ? x : (x ? [x] : []);
 const gTxt = x => x && typeof x === "object" ? (x.$t || "") : "";
 const gEntries = feed => asArr(feed && (feed.entry || feed.entries));
+const httpsUrl = u => String(u || "").trim().replace(/^http:/, "https:");
+
+/* ISBN-13 앞자리로 한국 도서인지 본다 (978-89 · 979-11) */
+function isKoreanIsbn(isbn) {
+  const s = String(isbn || "");
+  /* 978-89 · 978-10 · 978-11 · 979-11 이 한국 ISBN, 10자리는 89로 시작 */
+  return /^(9788[9]|9781[01]|97911)/.test(s) || /^89\d{8}$/.test(s);
+}
 
 function cleanAuthor(creators) {
   const vals = asArr(creators).map(gTxt).map(s => String(s).trim()).filter(Boolean);
@@ -2452,24 +3006,39 @@ function cleanAuthor(creators) {
   return (main.length ? main : vals).join(", ").slice(0, 70);
 }
 
-function gTotal(e) {
-  for (const f of asArr(e["dc$format"])) {
-    const m = gTxt(f).match(/(\d+)\s*pages?/i);
-    if (m && +m[1] > 0) return +m[1];
-  }
-  return 0;
+/* 서초구립도서관 서지: `히로시마 레이코 글 ; 쟈쟈 그림 ; 김정화 옮김` → `히로시마 레이코` */
+function cleanSeochoAuthor(raw) {
+  const parts = String(raw || "").split(/[;；]/).map(x => x.trim()).filter(Boolean);
+  const skip = /그림|옮김|옮긴|감수|엮|기획|사진|원작|해설|pictures?|illustrat|translat|edited|narrat/i;
+  const strip = /\s*(글|지음|저|쓴이|엮음|글·그림|지음\.)\s*$/;
+  const main = parts.filter(p => !skip.test(p)).map(p => p.replace(strip, "").trim()).filter(Boolean);
+  return (main.length ? main : parts).join(", ").slice(0, 70);
 }
 
-function gIsbn(e, fallback) {
-  const ids = asArr(e["dc$identifier"]).map(gTxt);
-  const m13 = ids.map(s => /^ISBN:(\d{13})$/.exec(s)).find(Boolean);
-  if (m13) return m13[1];
-  return fallback || "";
+function cleanSeochoTitle(raw) {
+  let t = String(raw || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+  if (t.includes(" : ")) t = t.split(" : ")[0].trim();
+  t = t.replace(/\.\s*(\d+)\s*$/, " $1");      // `전천당. 4` → `전천당 4`
+  t = t.replace(/\s*=\s*.*$/, "").trim();       // `제목 = 원제` 꼬리 제거
+  return cleanTitle(t);
 }
 
-function gCover(e) {
-  const l = asArr(e.link).find(x => /thumbnail/.test(x.rel || ""));
-  return l ? String(l.href).replace(/^http:/, "https:") : "";
+function parsePagesText(v) {
+  const m = String(v || "").match(/(\d+)/);
+  const n = m ? Number(m[1]) : 0;
+  return n > 0 && n < 10000 ? n : 0;
+}
+
+/* KDC(한국십진분류)로 장르를 고른다: 8 문학 · 9 역사 · 4/5 과학 · 3 사회 */
+function genreFromKdc(kdc, title, total) {
+  const c = String(kdc || "").replace(/[^0-9.]/g, "").charAt(0);
+  const t = String(title || "");
+  if (/학습만화|만화|Why|who\?/i.test(t)) return "comic";
+  if (c === "8") return (total > 0 && total <= 40) || /그림책/.test(t) ? "picture" : "story";
+  if (c === "9" || c === "3") return "history";
+  if (c === "4" || c === "5") return "science";
+  if (c === "6") return "comic";
+  return guessGenre([], title, total);
 }
 
 function cleanTitle(raw) {
@@ -2503,82 +3072,223 @@ function guessGenre(subjects, title, total) {
   return "etc";
 }
 
+/* ---------- 1) 서초구립도서관 (한국 도서 표지·쪽수·출판사·KDC) ---------- */
+function parseSeocho(b, isbn) {
+  const title = cleanSeochoTitle(b.title);
+  if (!title) return null;
+  const total = parsePagesText(b.page);
+  const langText = String(b.textLang || "");
+  const cover = httpsUrl(b.coverUrl);
+  return {
+    title: title,
+    author: cleanSeochoAuthor(b.author),
+    isbn: normIsbn(b.isbn || isbn).slice(0, 13) || isbn,
+    total: total,
+    cover: COVER_PLACEHOLDER.test(cover) ? "" : cover,
+    publisher: String(b.publisher || "").trim(),
+    classNo: String(b.classNo || "").trim(),
+    lang: /영어/.test(langText) ? "en" : (/한국어/.test(langText) ? "ko" : (isKo(title) ? "ko" : "en")),
+    subjects: [String(b.classNoLdesc || ""), String(b.classNoMdesc || ""), String(b.classNoSdesc || "")].filter(Boolean),
+    genre: genreFromKdc(b.classNo, title, total)
+  };
+}
+
+async function seochoByIsbn(isbn) {
+  const j = await fetchPOSTJSON(SEOCHO_BOOK_API, { searchKeyword: isbn, manageCode: ["AA", "BE"] }, 9000);
+  const list = (j && j.contents && Array.isArray(j.contents.bookList)) ? j.contents.bookList : [];
+  /* ISBN으로 찾았을 때 다른 책이 섞여 오면 쓰지 않는다 */
+  const exact = list.filter(b => normIsbn(b.isbn || "") === isbn);
+  if (!exact.length) return null;
+  /* 같은 책이 여러 권(관별 소장)이면 표지·쪽수가 있는 것을 먼저 */
+  exact.sort((a, b) => (b.coverUrl ? 1 : 0) - (a.coverUrl ? 1 : 0) || parsePagesText(b.page) - parsePagesText(a.page));
+  return parseSeocho(exact[0], isbn);
+}
+
+/* ---------- 2) Google Books GData (표지 썸네일·쪽수·저자) ---------- */
+function gTotal(e) {
+  for (const f of asArr(e["dc$format"])) {
+    const m = gTxt(f).match(/(\d+)\s*pages?/i);
+    if (m && +m[1] > 0) return +m[1];
+  }
+  return 0;
+}
+function gIsbn(e, fallback) {
+  const ids = asArr(e["dc$identifier"]).map(gTxt);
+  const m13 = ids.map(s => /^ISBN:(\d{13})$/.exec(s)).find(Boolean);
+  if (m13) return m13[1];
+  return fallback || "";
+}
+function gCover(e) {
+  const l = asArr(e.link).find(x => /thumbnail/.test(x.rel || ""));
+  return l ? httpsUrl(l.href) : "";
+}
 function parseG(e, fallbackIsbn) {
   const title = cleanTitle(gTxt(e.title));
+  if (!title) return null;
   const subjects = asArr(e["dc$subject"]).map(gTxt).filter(Boolean);
   const langRaw = (gTxt(asArr(e["dc$language"])[0]) || "").toLowerCase();
   const total = gTotal(e);
+  const cover = gCover(e);
   return {
     title: title,
     author: cleanAuthor(e["dc$creator"]),
     isbn: gIsbn(e, fallbackIsbn),
     total: total,
-    cover: gCover(e),
+    cover: COVER_PLACEHOLDER.test(cover) ? "" : cover,
+    publisher: gTxt(asArr(e["dc$publisher"])[0]).trim(),
     lang: langRaw.startsWith("ko") ? "ko" : (langRaw ? "en" : (isKo(title) ? "ko" : "en")),
     subjects: subjects,
     genre: guessGenre(subjects, title, total)
   };
 }
+async function gdataByIsbn(isbn) {
+  const j = await fetchJSON(GDATA + "?q=isbn:" + encodeURIComponent(isbn) + "&alt=json&max-results=3", 8000);
+  const es = gEntries(j.feed);
+  for (const e of es) {
+    const p = parseG(e, isbn);
+    if (p && p.title) return p;
+  }
+  return null;
+}
 
+/* ---------- 3) Open Library (영어책 표지·쪽수·저자) ---------- */
 function parseOL(isbn, v) {
   const subjects = asArr(v.subjects).map(s => (s && s.name) ? s.name : s).filter(Boolean);
   const total = Number(v.number_of_pages) || 0;
   const title = cleanTitle(v.title);
+  if (!title) return null;
+  const cov = v.cover && (v.cover.large || v.cover.medium || v.cover.small);
   return {
     title: title,
     author: asArr(v.authors).map(a => a && a.name).filter(Boolean).join(", ").slice(0, 70),
     isbn: isbn,
     total: total,
-    cover: (v.cover && (v.cover.large || v.cover.medium || v.cover.small)) || "",
-    lang: asArr(v.languages).some(l => /kor/i.test(l && l.key || "")) ? "ko" : (isKo(title) ? "ko" : "en"),
+    cover: httpsUrl(cov),
+    publisher: asArr(v.publishers).map(p => p && p.name).filter(Boolean).join(", ").slice(0, 40),
+    lang: asArr(v.languages).some(l => /kor/i.test((l && l.key) || "")) ? "ko" : (isKo(title) ? "ko" : "en"),
     subjects: subjects,
     genre: guessGenre(subjects, title, total)
   };
 }
-
-async function lookupByIsbn(isbn) {
-  let found = null;
-  try {
-    const j = await fetchJSON(GDATA + "?q=isbn:" + encodeURIComponent(isbn) + "&alt=json&max-results=3", 9000);
-    const es = gEntries(j.feed);
-    if (es.length) {
-      const p = parseG(es[0], isbn);
-      if (p.title) found = p;
-    }
-  } catch (e) { console.warn("GData 조회 실패", e); }
-
-  if (!found) {
-    try {
-      const j = await fetchJSON("https://openlibrary.org/api/books?bibkeys=ISBN:" + encodeURIComponent(isbn) + "&format=json&jscmd=data", 11000);
-      const v = j["ISBN:" + isbn];
-      if (v && v.title) found = parseOL(isbn, v);
-    } catch (e) { console.warn("Open Library 조회 실패", e); }
-  }
-  return found;
+async function openLibByIsbn(isbn) {
+  const j = await fetchJSON("https://openlibrary.org/api/books?bibkeys=ISBN:" + encodeURIComponent(isbn) + "&format=json&jscmd=data", 9000);
+  const v = j["ISBN:" + isbn];
+  return v ? parseOL(isbn, v) : null;
 }
 
+/* 세 곳 결과를 빈 칸만 채워 합친다 */
+function mergeBook(isbn, sources) {
+  const ko = isKoreanIsbn(isbn);
+  const titleOrder = ko ? ["seocho", "gdata", "openlib"] : ["gdata", "openlib", "seocho"];
+  const first = (keys, pick) => {
+    for (const k of keys) {
+      const src = sources[k];
+      if (!src) continue;
+      const v = pick(src);
+      if (v) return v;
+    }
+    return "";
+  };
+  const title = first(titleOrder, s => s.title);
+  if (!title) return null;
+  const total = first(["seocho", "openlib", "gdata"], s => (s.total > 0 ? s.total : 0)) || 0;
+  const cover = first(["seocho", "openlib", "gdata"], s => (s.cover && !COVER_PLACEHOLDER.test(s.cover) ? s.cover : ""));
+  const author = first(["seocho", "openlib", "gdata"], s => s.author);
+  const publisher = first(["seocho", "gdata", "openlib"], s => s.publisher);
+  const langBook = sources.seocho || sources.gdata || sources.openlib || {};
+  const lang = ko ? "ko" : (langBook.lang === "ko" ? "ko" : "en");
+  const subjects = [].concat(...["seocho", "gdata", "openlib"].map(k => (sources[k] && sources[k].subjects) || []));
+  const g = sources.seocho && sources.seocho.classNo
+    ? genreFromKdc(sources.seocho.classNo, title, total)
+    : guessGenre(subjects, title, total);
+  const got = [];
+  if (sources.seocho) got.push("도서관");
+  if (sources.gdata) got.push("Google");
+  if (sources.openlib) got.push("OpenLibrary");
+  return {
+    title: title,
+    author: author,
+    isbn: isbn,
+    total: total,
+    cover: cover,
+    publisher: publisher,
+    lang: lang,
+    subjects: subjects,
+    genre: g,
+    sources: got.join("·")
+  };
+}
+
+/* ISBN 하나로 세 곳을 돌며 표지·쪽수까지 채운다 */
+async function lookupByIsbn(rawIsbn) {
+  const isbn = normIsbn(rawIsbn).slice(0, 13);
+  if (isbn.length !== 13 && isbn.length !== 10) return null;
+  const cached = getIsbnCached(isbn);
+  if (cached) return cached;
+
+  let seo = null;
+  try { seo = await seochoByIsbn(isbn); } catch (e) { console.warn("서초 도서관 조회 실패", e); }
+
+  /* 서초도서관에서 표지·쪽수·저자까지 다 왔으면 여기서 끝 — 가장 빠르다 */
+  if (seo && seo.cover && seo.total > 0 && seo.author) {
+    const done = mergeBook(isbn, { seocho: seo });
+    putIsbnCache(isbn, done);
+    return done;
+  }
+
+  const [gd, ol] = await Promise.all([
+    gdataByIsbn(isbn).catch(e => { console.warn("Google Books 조회 실패", e); return null; }),
+    openLibByIsbn(isbn).catch(e => { console.warn("Open Library 조회 실패", e); return null; })
+  ]);
+  const merged = mergeBook(isbn, { seocho: seo, gdata: gd, openlib: ol });
+  if (merged) putIsbnCache(isbn, merged);
+  return merged;
+}
+
+/* 제목 검색 — 서초도서관(한국) + Google Books, 없으면 Open Library */
 async function searchByTitle(q) {
+  const query = String(q || "").trim();
+  if (!query) return [];
   const out = [];
-  try {
-    const j = await fetchJSON(GDATA + "?q=" + encodeURIComponent(q) + "&alt=json&max-results=8", 9000);
-    gEntries(j.feed).forEach(e => {
-      const p = parseG(e, "");
-      if (!p.title) return;
-      if (out.some(o => o.title === p.title && o.author === p.author)) return;
-      out.push(p);
-    });
-  } catch (e) { console.warn("GData 제목 검색 실패", e); }
+  const seen = new Set();
+  const add = b => {
+    if (!b || !b.title) return;
+    const key = (b.isbn ? "i:" + b.isbn : "") + "|" + flatQ(b.title);
+    if (seen.has(key)) return;
+    if (out.some(o => flatQ(o.title) === flatQ(b.title) && flatQ(o.author) === flatQ(b.author))) return;
+    seen.add(key);
+    out.push(b);
+  };
+
+  const tasks = [
+    (async () => {
+      const j = await fetchPOSTJSON(SEOCHO_BOOK_API, { searchKeyword: query, manageCode: ["AA", "BE"] }, 9000);
+      const list = (j && j.contents && Array.isArray(j.contents.bookList)) ? j.contents.bookList : [];
+      const books = [];
+      list.forEach(b => {
+        const p = parseSeocho(b, normIsbn(b.isbn || ""));
+        if (p) books.push(p);
+      });
+      return books;
+    })(),
+    (async () => {
+      const j = await fetchJSON(GDATA + "?q=" + encodeURIComponent(query) + "&alt=json&max-results=8", 8000);
+      return gEntries(j.feed).map(e => parseG(e, "")).filter(Boolean);
+    })()
+  ];
+  const results = await Promise.allSettled(tasks);
+  results.forEach(r => { if (r.status === "fulfilled") asArr(r.value).forEach(add); });
 
   if (!out.length) {
     try {
-      const j = await fetchJSON("https://openlibrary.org/search.json?q=" + encodeURIComponent(q) + "&limit=8&fields=title,author_name,number_of_pages_median,cover_i,language,subject,isbn", 11000);
+      const j = await fetchJSON("https://openlibrary.org/search.json?q=" + encodeURIComponent(query) + "&limit=8&fields=title,author_name,number_of_pages_median,cover_i,language,subject,isbn", 9000);
       asArr(j.docs).forEach(d => {
         const title = cleanTitle(d.title);
-        if (!title || out.some(o => o.title === title)) return;
+        if (!title) return;
         const isbn = asArr(d.isbn).find(i => /^97[89]\d{10}$/.test(i)) || "";
         const total = Number(d.number_of_pages_median) || 0;
         const subjects = asArr(d.subject);
-        out.push({
+        add({
           title: title,
           author: asArr(d.author_name).join(", ").slice(0, 70),
           isbn: isbn,
@@ -2903,6 +3613,94 @@ function fillForm() {
   setStatus(d.status);
   syncTotal();
   $("readPages").value = d.status === "reading" ? (d.pages || 1) : (d.total > 0 ? d.total : (d.pages || 1));
+  updateFillTools();
+}
+
+/* 입력 폼 아래: 표지·쪽수가 비었을 때 다시 찾기 안내 */
+function updateFillTools() {
+  const d = ui.draft;
+  const btn = $("btnRefetch"), note = $("fillNote");
+  if (!btn || !note) return;
+  const isbn = d ? normIsbn(d.isbn || "") : "";
+  const okIsbn = isbn.length === 13 || isbn.length === 10;
+  btn.hidden = !okIsbn;
+  if (!d || !okIsbn) { note.textContent = ""; note.classList.remove("warn"); return; }
+  if (d.cover && d.total > 0) { note.textContent = "표지·쪽수까지 채웠어요"; note.classList.remove("warn"); }
+  else if (d.cover) { note.textContent = "표지는 찾았어요 · 쪽수를 넣어 주세요"; note.classList.remove("warn"); }
+  else if (d.total > 0) { note.textContent = "쪽수는 찾았어요 · 표지는 없어요"; note.classList.add("warn"); }
+  else { note.textContent = "표지·쪽수를 찾지 못했어요"; note.classList.add("warn"); }
+}
+
+/* 🔄 표지·쪽수 다시 찾기 — ISBN으로 세 곳을 다시 훑어 빈 칸을 채운다 */
+async function refetchBookInfo() {
+  const d = ui.draft;
+  if (!d) return;
+  const isbn = normIsbn(d.isbn || "");
+  if (isbn.length !== 13 && isbn.length !== 10) { toast("ISBN이 있어야 다시 찾을 수 있어요"); return; }
+  const btn = $("btnRefetch");
+  const label = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "🔄 찾는 중…"; }
+  try {
+    const got = await lookupByIsbn(isbn);
+    if (!got) { toast("다시 찾아도 책 정보가 없어요"); return; }
+    let changed = false;
+    if (got.cover && got.cover !== d.cover) { d.cover = got.cover; changed = true; }
+    if (got.total > 0 && !(d.total > 0)) { d.total = got.total; changed = true; }
+    if (!d.title && got.title) { d.title = got.title; changed = true; }
+    if (!d.author && got.author) { d.author = got.author; changed = true; }
+    fillForm();
+    updateFillTools();
+    toast(changed ? "표지·쪽수를 다시 채웠어요 ✨" : "표지·쪽수가 이미 다 있어요");
+  } catch (e) {
+    toast("인터넷으로 책 정보를 못 가져왔어요");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = label || "🔄 표지·쪽수 다시 찾기"; }
+  }
+}
+
+/* 이미 담긴 책 중 표지·쪽수가 빈 책을 조용히 채워 둔다 (7일에 한 번) */
+const BF_KEY = "luka.bookshelf.bfill.v1";
+function readBf() {
+  try { const v = JSON.parse(localStorage.getItem(BF_KEY) || "{}"); return v && typeof v === "object" ? v : {}; }
+  catch (e) { return {}; }
+}
+function writeBf(map) {
+  try { localStorage.setItem(BF_KEY, JSON.stringify(map)); } catch (e) {}
+}
+async function backfillBooks(limit) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+  const tried = readBf();
+  const now = Date.now();
+  const week = 7 * 24 * 60 * 60 * 1000;
+  const todo = store.records.filter(r => {
+    if (r.deleted) return false;
+    const isbn = normIsbn(r.isbn || "");
+    if (isbn.length !== 13 && isbn.length !== 10) return false;
+    if (r.cover && r.total > 0) return false;
+    if (tried[isbn] && now - tried[isbn] < week) return false;
+    return true;
+  }).slice(0, limit || 4);
+  if (!todo.length) return;
+  let changed = 0;
+  for (const r of todo) {
+    const isbn = normIsbn(r.isbn || "");
+    tried[isbn] = now;
+    let got = null;
+    try { got = await lookupByIsbn(isbn); } catch (e) { continue; }
+    if (!got) continue;
+    let mine = false;
+    if (!r.cover && got.cover) { r.cover = got.cover; mine = true; }
+    if (!(r.total > 0) && got.total > 0) {
+      r.total = got.total;
+      if (r.status === "done" && !(r.pages > 0)) r.pages = got.total;
+      mine = true;
+    }
+    if (!r.author && got.author) { r.author = got.author; mine = true; }
+    if (mine) { r.updatedAt = Date.now(); changed++; }
+    await new Promise(res => setTimeout(res, 350));
+  }
+  writeBf(tried);
+  if (changed) { saveStore(); renderAll(); }
 }
 
 function showFill(src, opts) {
@@ -3171,6 +3969,7 @@ function bindEvents() {
 
   $("chDone").addEventListener("click", () => setStatus("done"));
   $("chReading").addEventListener("click", () => setStatus("reading"));
+  if ($("btnRefetch")) $("btnRefetch").addEventListener("click", refetchBookInfo);
   $("btnSave").addEventListener("click", onSave);
   $("btnSaveLent").addEventListener("click", () => {
     if (!ui.draft) return;
@@ -3509,6 +4308,7 @@ function dueLong(due) {
 function renderShelf() {
   renderWish();
   renderLent();
+  renderRail(); /* 서재 레일의 책바구니도 찜·빌린 책과 같이 맞춘다 */
   const nw = store.wish.length, nl = store.lent.length;
   text("badgeWish", "찜 " + nw);
   text("badgeLent", "빌린 " + nl);
@@ -4688,6 +5488,27 @@ function bindShelfEvents() {
     const row = e.target.closest(".brow");
     if (row && row.dataset.id) openEdit(row.dataset.id);
   });
+
+  /* 🪴 루카의 서재 — 선반 위 책·레일 카드 */
+  if ($("pane-home")) $("pane-home").addEventListener("click", e => {
+    const act = e.target.closest("[data-act]");
+    if (act) {
+      if (act.dataset.act === "scan") openScan(true);
+      else if (act.dataset.act === "manual") { openScan(false); $("isbnInput").focus(); }
+      return;
+    }
+    const go = e.target.closest("[data-go]");
+    if (go) { switchPane(go.dataset.go); return; }
+    const lend = e.target.closest("[data-lent]");
+    if (lend) {
+      switchPane("shelf");
+      const tab = document.querySelector('#shelfTabs [data-sub="lent"]');
+      if (tab) tab.click();
+      return;
+    }
+    const rec = e.target.closest("[data-rec]");
+    if (rec && rec.dataset.rec) openEdit(rec.dataset.rec);
+  });
   if ($("weekBooks")) $("weekBooks").addEventListener("click", e => {
     const row = e.target.closest(".srow");
     if (row && row.dataset.id) openEdit(row.dataset.id);
@@ -4877,6 +5698,8 @@ updateSyncBadge();
   switchPane(start, { scroll: false, hash: false });
 })();
 if (getSyncUrl()) setTimeout(() => syncBooks(true), 300);
+/* 표지·쪽수가 빈 책은 앱을 열 때 조용히 채워 둔다 */
+setTimeout(() => { backfillBooks(3); }, 1800);
 /* 찜한 책의 청구기호를 미리 받아 두면 누를 때 바로 보여요 */
 setTimeout(() => {
   store.wish.slice(0, 8).forEach(it => { lookupLibrary(it).then(() => renderShelf()).catch(() => {}); });
