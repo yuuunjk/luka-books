@@ -1,5 +1,5 @@
 /* 루카의 책장 · 오프라인 캐시 (앱 껍데기만 저장, 책 조회 API는 항상 네트워크) */
-const VERSION = "books-v3.0.0";
+const VERSION = "books-v3.0.0-r2";
 const CORE = [
   "./",
   "./index.html",
