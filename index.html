@@ -589,7 +589,7 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .ar-seg button{border:0;background:transparent;font-family:inherit;font-size:11.5px;font-weight:850;color:#A08A79;padding:6px 12px;border-radius:999px;cursor:pointer;letter-spacing:-.02em}
 .ar-seg button.on{background:#FFFDF9;color:#6E4B2E;box-shadow:0 2px 6px rgba(120,84,44,.12)}
 .ar-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.artab{width:100%;border-collapse:collapse;font-size:11.5px;min-width:340px;table-layout:fixed;font-variant-numeric:tabular-nums}
+.artab{width:100%;border-collapse:collapse;font-size:11.5px;min-width:0;table-layout:fixed;font-variant-numeric:tabular-nums}
 .artab th:first-child,.artab td:first-child{width:122px}
 .artab th{font-size:10.5px;color:#A08A79;font-weight:850;padding:6px 3px;border-bottom:1.5px solid #EFE2D0;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 .artab th:first-child{text-align:left;padding-left:10px}
@@ -616,7 +616,6 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
   .artab td b{font-size:11.5px}
 }
 @media(max-width:380px){
-  .artab{min-width:300px}
   .artab th:first-child,.artab td:first-child{width:84px}
   .artab td b{font-size:11px}
   .artab td i{font-size:8.5px}
@@ -920,6 +919,11 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .rcd-tt b{font-size:12px;font-weight:850;letter-spacing:-.03em;line-height:1.32;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rcd-tt small{display:block;font-size:9.5px;color:var(--ink-3);font-weight:650;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lv{display:inline-flex;margin-top:4px;font-size:8.5px;font-weight:850;padding:2px 6px;border-radius:999px;background:#EFF7F1;color:#54886C;white-space:nowrap}
+.lv.pop{background:#EAF2FB;color:#3F7EC2;margin-left:4px}
+.srcchips{margin:8px 0 2px;gap:5px}
+.srcchip{background:#FFFDF9;border:1.5px solid #EFE0CB;color:#9B8474;font-size:11px;font-weight:850;padding:5px 9px;border-radius:999px;cursor:pointer}
+.srcchip.on{background:#FFF0E5;border-color:#F6CBB4;color:#C25F45}
+.srcchip[disabled]{opacity:.45}
 .lv.ar{background:#FFF4E0;color:#A87A34}
 .rcd-d{font-size:10.5px;color:#8D7866;font-weight:650;line-height:1.45;margin:6px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:30px}
 .rcd-acts{display:flex;gap:5px;margin-top:auto}
@@ -1718,6 +1722,7 @@ body{
           </div>
           <span class="recsearch-n" id="recSearchNKo" hidden></span>
         </div>
+        <div class="chips srcchips" id="koSrcChips" role="group" aria-label="한글 추천 출처"></div>
         <div class="chips" id="koChips" role="group" aria-label="한글 추천 수준"></div>
         <div class="recgrid" id="recKo"></div>
         <div class="rec-foot"><button class="more" id="recMoreKo" type="button" data-more="ko" hidden>10권 더 보기</button></div>
@@ -2196,10 +2201,11 @@ body{
     <h3 id="syncTitle">☁️ 여러 기기 책장 동기화</h3>
     <p id="syncDesc">구글 시트 Apps Script 주소(.../exec)를 한 번만 넣으면 태블릿·엄마 폰·아빠 폰 책장이 실시간으로 같이 보여요.</p>
     <input class="sync-in" id="syncUrlIn" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="동기화 웹앱 주소">
-    <p class="sync-sub" id="d4lDesc">🔑 표지를 더 찾고 싶을 때만 — 도서관 정보나루 키(선택). 넣으면 서초도서관에 없는 책도 표지가 떠요.</p>
+    <p class="sync-sub" id="d4lDesc">🔑 표지를 더 찾고 싶을 때만 — 도서관 정보나루 키(선택). 넣으면 서초도서관에 없는 책도 표지가 뜨고, 추천도서의 「반포·잠원 인기」도 새로 받아올 수 있어요.</p>
     <input class="sync-in" id="d4lKeyIn" type="text" autocomplete="off" placeholder="도서관 정보나루 인증키(선택)" aria-label="도서관 정보나루 인증키">
     <div class="sync-btns">
       <button type="button" id="syncReloadBtn">🔄 웹앱 새로고침</button>
+      <button type="button" id="syncPopBtn">🏛 인기 도서 새로고침</button>
       <button type="button" id="syncNowBtn">☁️ 지금 동기화</button>
       <button type="button" id="syncCloseBtn">닫기</button>
       <button type="button" class="pri" id="syncSaveBtn">저장 후 동기화</button>
@@ -2336,7 +2342,8 @@ function normWish(w) {
     ar: normAr(w.ar),
     note: String(w.note || "").slice(0, 20),
     createdAt: Number(w.createdAt) || Date.now(),
-    updatedAt: Number(w.updatedAt) || Number(w.createdAt) || Date.now()
+    updatedAt: Number(w.updatedAt) || Number(w.createdAt) || Date.now(),
+    deleted: !!w.deleted
   };
 }
 function normLent(b) {
@@ -2351,8 +2358,29 @@ function normLent(b) {
     lib: (b.lib === "wj" || b.lib === "bp" || b.lib === "il") ? b.lib : "",
     due: parseSyncDate(b.due) || "",
     createdAt: Number(b.createdAt) || Date.now(),
-    updatedAt: Number(b.updatedAt) || Number(b.createdAt) || Date.now()
+    updatedAt: Number(b.updatedAt) || Number(b.createdAt) || Date.now(),
+    deleted: !!b.deleted
   };
+}
+
+/* 이 기기에서 지운 찜·빌린 책 — 다른 기기·시트로 삭제가 전해지게 (30일 뒤 자동 정리) */
+const GRAVE_KEY = "luka.bookshelf.grave.v1";
+function readGraves() {
+  try {
+    const v = JSON.parse(localStorage.getItem(GRAVE_KEY) || "{}");
+    const cut = Date.now() - 30 * 86400000;
+    const pick = k => (Array.isArray(v[k]) ? v[k] : []).filter(x => x && x.id && (Number(x.updatedAt) || 0) >= cut);
+    return { wish: pick("wish"), lent: pick("lent") };
+  } catch (e) { return { wish: [], lent: [] }; }
+}
+function writeGraves(g) { try { localStorage.setItem(GRAVE_KEY, JSON.stringify(g)); } catch (e) {} }
+function markGrave(kind, item) {
+  if (!item || !item.id) return;
+  const g = readGraves();
+  g[kind] = g[kind].filter(x => x.id !== item.id);
+  g[kind].push(Object.assign({}, item, { deleted: true, updatedAt: Date.now() }));
+  if (g[kind].length > 300) g[kind] = g[kind].slice(-300);
+  writeGraves(g);
 }
 
 function normRecord(r) {
@@ -2407,8 +2435,8 @@ function loadStore() {
     if (parsed && Array.isArray(parsed.records)) {
       store.records = parsed.records.map(normRecord).filter(Boolean);
     }
-    if (parsed && Array.isArray(parsed.wish)) store.wish = parsed.wish.map(normWish).filter(Boolean);
-    if (parsed && Array.isArray(parsed.lent)) store.lent = parsed.lent.map(normLent).filter(Boolean);
+    if (parsed && Array.isArray(parsed.wish)) store.wish = parsed.wish.map(normWish).filter(x => x && !x.deleted);
+    if (parsed && Array.isArray(parsed.lent)) store.lent = parsed.lent.map(normLent).filter(x => x && !x.deleted);
     applyArMap();
   } catch (e) {
     storageOK = false;
@@ -3619,6 +3647,49 @@ function d4lNote(code) {
 function getD4LKey() { try { return (localStorage.getItem(D4L_KEY_KEY) || "").trim(); } catch (e) { return ""; } }
 function setD4LKey(k) {
   try { if (k) localStorage.setItem(D4L_KEY_KEY, String(k).trim()); else localStorage.removeItem(D4L_KEY_KEY); } catch (e) {}
+}
+/* 기기에 정보나루 키가 있으면 반포·잠원 인기 도서를 지금 바로 다시 받아 온다 */
+async function refreshPopularLive() {
+  const key = getD4LKey();
+  if (!key) { toast("도서관 정보나루 키를 먼저 넣어 주세요"); return false; }
+  toast("인기 도서를 받아오는 중이에요…");
+  const merged = new Map();
+  let fail = 0;
+  for (let i = 0; i < POP_LIBS.length; i++) {
+    const code = POP_LIBS[i], name = POP_LIB_NAME[code];
+    try {
+      const url = "https://www.data4library.kr/api/loanItemSrchByLib?authKey=" + encodeURIComponent(key) +
+        "&libCode=" + code + "&from_age=6&to_age=13&pageNo=1&pageSize=30&format=json";
+      const res = await fetch(url);
+      const j = await res.json();
+      const docs = (j && j.response && j.response.docs) || [];
+      docs.forEach((wrap, idx) => {
+        const d = wrap.doc || wrap;
+        const t = String(d.bookname || "").trim();
+        if (!t) return;
+        const isbn = normIsbn(d.isbn13 || "");
+        const k = isbn || flatQ(t);
+        let it = merged.get(k);
+        if (!it) {
+          it = { t: t.slice(0, 90), a: String(d.authors || "").slice(0, 80), i: isbn, p: String(d.publisher || ""),
+                 c: fixCover(d.bookImageURL || ""), lv: /그림책|유아/.test(t) ? "low" : "mid", rk: {}, libs: [] };
+          merged.set(k, it);
+        }
+        const rk = Number(d.ranking) || idx + 1;
+        if (!it.rk[name] || rk < it.rk[name]) it.rk[name] = rk;
+      });
+    } catch (e) { fail++; console.warn("인기 도서 조회 실패", name, e); }
+  }
+  const items = Array.from(merged.values());
+  if (!items.length) { toast("인기 도서를 받지 못했어요 · 키를 확인해 주세요"); return false; }
+  items.forEach(it => { it.libs = ["반포", "잠원"].filter(n => it.rk[n]); });
+  items.sort((a, b) => (Math.min.apply(null, Object.values(a.rk)) || 999) - (Math.min.apply(null, Object.values(b.rk)) || 999));
+  REC.pop = items.map(normPopItem).filter(Boolean);
+  REC.popMeta = { updatedAt: todayISO(), total: REC.pop.length };
+  try { localStorage.setItem(POP_KEY, JSON.stringify({ updatedAt: REC.popMeta.updatedAt, total: REC.pop.length, items: REC.pop })); } catch (e) {}
+  renderRec();
+  toast("인기 도서 " + REC.pop.length + "권을 새로 받았어요 🏛" + (fail ? " (" + fail + "곳 실패)" : ""));
+  return true;
 }
 function parseD4L(b, isbn) {
   if (!b) return null;
@@ -5155,6 +5226,7 @@ function addWishItem(src, note) {
 function removeWishItem(id, silent) {  const i = store.wish.findIndex(w => w.id === id);
   if (i < 0) return false;
   const t = store.wish[i].title;
+  markGrave("wish", store.wish[i]); /* 다른 기기·시트에서도 빼지도록 삭제 표식을 남긴다 */
   store.wish.splice(i, 1);
   saveStore();
   renderShelf();
@@ -5198,6 +5270,8 @@ function cleanupShelves(rec) {
   const w = store.wish.filter(same).length;
   const l = rec.status === "done" ? store.lent.filter(same).length : 0;
   if (!w && !l) return 0;
+  store.wish.filter(same).forEach(it => markGrave("wish", it));
+  store.lent.filter(same).forEach(it => markGrave("lent", it));
   store.wish = store.wish.filter(it => !same(it));
   if (l) store.lent = store.lent.filter(it => !same(it));
   saveStore();
@@ -5715,13 +5789,21 @@ const REC = {
   loading: { ko: false, en: false },
   started: { ko: false, en: false },
   err: { ko: "", en: "" },
-  views: { ko: [], en: [] }
+  views: { ko: [], en: [] },
+  src: "all",   /* ko 출처 칩: all | lib | pop */
+  pop: [],      /* 🏛 반포·잠원 인기도서 */
+  popMeta: null,
+  popLoading: false
 };
 const REC_LV = {
   ko: [{ k: "all", n: "전체" }, { k: "low", n: "7~8세" }, { k: "mid", n: "8~10세" }, { k: "high", n: "11~12세" }],
   en: [{ k: "all", n: "전체" }, { k: "a", n: "2점대" }, { k: "b", n: "2.7~3.3" }, { k: "c", n: "3.5+" }]
 };
 const REC_TAG = { low: "저학년 · 7~8세", mid: "중학년 · 8~10세", high: "고학년 · 11~12세" };
+/* 🏛 반포·잠원 인기도서 (도서관 정보나루) — 사서추천과 함께 보여 준다 */
+const POP_KEY = "luka.bookshelf.pop.v1";
+const POP_LIBS = ["111377", "111140"];
+const POP_LIB_NAME = { "111377": "반포", "111140": "잠원" };
 const REC_NOTE = {
   ko: "국립어린이청소년도서관 사서추천도서에서 아이 눈높이로 골랐어요.",
   en: "AR 지수는 참고용이에요 · 아이가 재미있게 읽는 책을 먼저 골라 주세요"
@@ -5754,6 +5836,7 @@ function showRecView(view) {
 
 async function loadRec(lang) {
   REC.started[lang] = true;
+  if (lang === "ko" && !(REC.pop && REC.pop.length)) loadPopular(false);
   if (REC.data[lang] || REC.loading[lang]) return;
   REC.loading[lang] = true;
   REC.err[lang] = "";
@@ -5773,8 +5856,79 @@ async function loadRec(lang) {
   }
 }
 
+/* ---------- 🏛 반포·잠원 인기도서 (도서관 정보나루) ---------- */
+function normPopItem(p) {
+  if (!p || typeof p !== "object" || !p.t) return null;
+  return {
+    t: String(p.t).slice(0, 90),
+    a: String(p.a || "").slice(0, 80),
+    i: normIsbn(p.i || ""),
+    p: String(p.p || ""),
+    c: fixCover(p.c || ""),
+    lv: (p.lv === "low" || p.lv === "high") ? p.lv : "mid",
+    rk: (p.rk && typeof p.rk === "object") ? p.rk : {},
+    libs: Array.isArray(p.libs) ? p.libs.slice(0, 2) : [],
+    src: "pop"
+  };
+}
+function readPopCache() {
+  try {
+    const v = JSON.parse(localStorage.getItem(POP_KEY) || "null");
+    if (!v || !Array.isArray(v.items)) return null;
+    return { items: v.items.map(normPopItem).filter(Boolean), meta: { updatedAt: v.updatedAt, total: v.total } };
+  } catch (e) { return null; }
+}
+async function loadPopular(force) {
+  if (REC.popLoading) return;
+  if (!force && REC.pop && REC.pop.length) return;
+  if (!REC.pop || !REC.pop.length) {
+    const c = readPopCache();
+    if (c) { REC.pop = c.items; REC.popMeta = c.meta; renderRec(); }
+  }
+  REC.popLoading = true;
+  try {
+    const res = await fetch("data/recommended-popular.json", { cache: force ? "no-cache" : "force-cache" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const j = await res.json();
+    REC.pop = (Array.isArray(j.items) ? j.items : []).map(normPopItem).filter(Boolean);
+    REC.popMeta = { updatedAt: j.updatedAt, total: j.total, range: j.range };
+  } catch (e) {
+    if (!REC.pop) REC.pop = [];
+    console.warn("인기도서 불러오기 실패", e);
+  } finally {
+    REC.popLoading = false;
+    renderRec();
+  }
+}
+function popRank(it) {
+  const v = Object.values(it.rk || {}).map(Number).filter(n => n > 0);
+  return v.length ? Math.min.apply(null, v) : 0;
+}
+/* 사서추천 + 인기 도서를 ISBN(없으면 제목)으로 합친다 — 같은 책은 카드 하나에 뱃지만 붙인다 */
+function koAllRows() {
+  const base = (REC.data.ko || []).map(x => x);
+  base.forEach(x => { if (!x.src) x.src = "lib"; });
+  const pop = REC.pop || [];
+  if (!pop.length) return base;
+  const keyOf = x => (x.i ? normIsbn(x.i) : flatQ(x.t));
+  const byKey = new Map();
+  base.forEach(x => byKey.set(keyOf(x), x));
+  pop.forEach(p => {
+    const hit = byKey.get(keyOf(p));
+    if (hit) {
+      hit.popLibs = p.libs;
+      hit.popRk = p.rk;
+      if (!hit.c && p.c) hit.c = p.c;
+    } else {
+      base.push(p);
+      byKey.set(keyOf(p), p);
+    }
+  });
+  return base;
+}
+
 function recSearchRows(lang) {
-  const all = REC.data[lang] || [];
+  const all = lang === "ko" ? koAllRows() : (REC.data[lang] || []);
   const q = flatQ(REC.q[lang] || "");
   if (!q) return all;
   return all.filter(it => flatQ(it.t).indexOf(q) >= 0 || flatQ(it.a).indexOf(q) >= 0);
@@ -5782,8 +5936,16 @@ function recSearchRows(lang) {
 
 function recRows(lang) {
   const lv = REC.lv[lang];
-  let rows = recSearchRows(lang).filter(it => lv === "all" || it.lv === lv);
-  if (lang === "ko") rows = rows.slice().sort((a, b) => (b.cur ? 1 : 0) - (a.cur ? 1 : 0));
+  let rows = recSearchRows(lang);
+  if (lang === "ko" && REC.src !== "all") {
+    rows = rows.filter(it => REC.src === "pop" ? (it.src === "pop" || !!(it.popLibs && it.popLibs.length)) : it.src !== "pop");
+  }
+  rows = rows.filter(it => (lang === "ko" && REC.src === "pop") || lv === "all" || it.lv === lv);
+  if (lang === "ko") {
+    rows = rows.slice().sort((a, b) => REC.src === "pop"
+      ? (popRank(a) || 999) - (popRank(b) || 999)
+      : (b.cur ? 1 : 0) - (a.cur ? 1 : 0));
+  }
   return rows;
 }
 
@@ -5793,8 +5955,25 @@ function renderRec() {
     const chips = $(isKo ? "koChips" : "enChips");
     const base = recSearchRows(lang);
     const hasData = !!(REC.data[lang] && REC.data[lang].length);
+    /* 한글책 — 출처 칩 (전체 / 사서추천 / 반포·잠원 인기) */
+    if (isKo && $("koSrcChips")) {
+      const srcBox = $("koSrcChips");
+      const hasPop = hasData && (REC.pop || []).length > 0;
+      const nLib = base.filter(x => x.src !== "pop").length;
+      const nPop = base.filter(x => x.src === "pop" || (x.popLibs && x.popLibs.length)).length;
+      srcBox.innerHTML = !hasData ? "" : [
+        ["all", "전체", base.length],
+        ["lib", "사서추천", nLib],
+        ["pop", "🏛 반포·잠원 인기", nPop]
+      ].map(([k, n, c]) => '<button type="button" class="chip srcchip' + (REC.src === k ? " on" : "") + '" data-rsrc="' + k + '" aria-pressed="' + (REC.src === k) + '"' + (k === "pop" && !hasPop ? " disabled" : "") + '>' + n +
+        (hasData ? '<span class="n">' + c + "</span>" : "") + "</button>").join("");
+    }
+    if (chips) chips.style.display = (isKo && REC.src === "pop") ? "none" : "";
     if (chips) chips.innerHTML = REC_LV[lang].map(o => {
-      const cnt = o.k === "all" ? base.length : base.filter(it => it.lv === o.k).length;
+      const pool = lang === "ko" && REC.src !== "all"
+        ? base.filter(it => REC.src === "pop" ? (it.src === "pop" || !!(it.popLibs && it.popLibs.length)) : it.src !== "pop")
+        : base;
+      const cnt = o.k === "all" ? pool.length : pool.filter(it => it.lv === o.k).length;
       return '<button type="button" class="chip' + (REC.lv[lang] === o.k ? " on" : "") + '" data-rl="' + lang + '" data-rlv="' + o.k + '" aria-pressed="' + (REC.lv[lang] === o.k) + '">' + o.n +
         (hasData ? '<span class="n">' + cnt + "</span>" : "") + "</button>";
     }).join("");
@@ -5836,10 +6015,20 @@ function renderRec() {
     const rows = recRows(lang);
     REC.views[lang] = rows;
     const lvName = (REC_LV[lang].find(o => o.k === REC.lv[lang]) || {}).n || "";
+    const basePool = lang === "ko" && REC.src !== "all"
+      ? base.filter(it => REC.src === "pop" ? (it.src === "pop" || !!(it.popLibs && it.popLibs.length)) : it.src !== "pop")
+      : base;
+    const srcLabel = !isKo ? "영어책"
+      : (REC.src === "pop" ? "반포·잠원 인기" : (REC.src === "lib" ? "사서추천도서" : "사서추천 + 반포·잠원 인기"));
+    const srcTotal = !isKo ? (REC.total[lang] || 0)
+      : (REC.src === "pop" ? (REC.pop || []).length : (REC.src === "lib" ? basePool.length : basePool.length));
     if (note) note.textContent = q
       ? "‘" + q + "’ 검색 " + (REC.lv[lang] === "all" ? "" : lvName + " ") + fmt(rows.length) + "권 · 카드를 누르면 책 정보를 볼 수 있어요"
-      : (isKo ? "사서추천도서 " : "영어책 ") + fmt(REC.total[lang] || 0) + "권 중 " +
-        (REC.lv[lang] === "all" ? "전체 " : lvName + " ") + fmt(rows.length) + "권 · 카드를 누르면 책 정보를 볼 수 있어요";
+      : (isKo && REC.src === "pop"
+          ? "반포·잠원 도서관에서 초등(6~13세)이 많이 빌린 책 " + fmt(srcTotal) + "권 · 인기 순위대로" +
+            (REC.popMeta && REC.popMeta.updatedAt ? " · " + REC.popMeta.updatedAt + " 기준" : "")
+          : srcLabel + " " + fmt(srcTotal) + "권 중 " +
+            (REC.lv[lang] === "all" ? "전체 " : lvName + " ") + fmt(rows.length) + "권 · 카드를 누르면 책 정보를 볼 수 있어요");
     if (!rows.length) {
       grid.innerHTML = '<li class="rec-msg">' + (q ? "‘" + esc(q) + "’에 맞는 책을 찾지 못했어요. 다른 낱말로 찾아 보세요." : "이 수준의 책이 아직 없어요. 다른 수준을 골라 보세요.") + "</li>";
       if (more) more.hidden = true;
@@ -5854,11 +6043,16 @@ function renderRec() {
       const pages = it.p ? (lang === "en" ? it.p + "쪽" : it.p) : "";
       const lvTxt = lang === "en" ? (it.ar ? "AR " + Number(it.ar).toFixed(1) : (REC_LV.en.find(o => o.k === it.lv) || {}).n || "")
         : (REC_TAG[it.lv] || "");
+      const popLibs = (it.popLibs && it.popLibs.length) ? it.popLibs : (it.src === "pop" ? (it.libs || []) : []);
+      const popBadge = popLibs.length
+        ? '<span class="lv pop">🏛 ' + esc(popLibs.join("·")) + (popRank(it) ? " " + popRank(it) + "위" : "") + "</span>"
+        : "";
       return '<li class="rcd">' +
         '<div class="rcd-top">' + cover +
           '<div class="rcd-tt"><b>' + esc(it.t) + "</b>" +
             "<small>" + esc(it.a || "") + (pages ? (it.a ? " · " : "") + esc(pages) : "") + "</small>" +
             '<span class="lv' + (lang === "en" ? " ar" : "") + '">' + esc(lvTxt) + "</span>" +
+            popBadge +
             (it.cur ? ' <span class="lv">✨ 루카</span>' : "") +
           "</div></div>" +
         '<p class="rcd-d">' + esc(it.d || "") + "</p>" +
@@ -6167,6 +6361,7 @@ function bindShelfEvents() {
     const act = e.target.closest("[data-lact]");
     if (act) {
       if (act.dataset.lact === "return") {
+        markGrave("lent", it); /* 시트·다른 기기에서도 반납 처리되도록 */
         store.lent = store.lent.filter(b => b.id !== it.id);
         saveStore();
         renderShelf();
@@ -6260,6 +6455,14 @@ function bindShelfEvents() {
   $("pane-rec").addEventListener("click", e => {
     const viewBtn = e.target.closest("[data-recview]");
     if (viewBtn) { showRecView(viewBtn.dataset.recview); return; }
+    const srcChip = e.target.closest("[data-rsrc]");
+    if (srcChip) {
+      if (srcChip.disabled) return;
+      REC.src = srcChip.dataset.rsrc || "all";
+      REC.shown.ko = 8;
+      renderRec();
+      return;
+    }
     const chip = e.target.closest("[data-rlv]");
     if (chip) {
       const lang = chip.dataset.rl;
@@ -6450,6 +6653,46 @@ function recordsSignature(list) {
     .map(r => [r.id, r.updatedAt, r.date, r.total, r.pages, r.status, r.genre, r.lang, r.ar || 0, r.title, r.author, r.cover, r.deleted ? 1 : 0].join("|"))
     .sort().join(";");
 }
+/* 시트에서 받은 찜·빌린 책으로 맞춘다 — 돌려주지 않는 구버전 스크립트면 기기 값을 그대로 둔다 */
+function normShelfItem(kind, x) { return kind === "wish" ? normWish(x) : normLent(x); }
+function getShelfList(kind) { return kind === "wish" ? store.wish : store.lent; }
+function mergeShelfFromServer(kind, server) {
+  if (!Array.isArray(server)) return false;
+  const g = readGraves();
+  const graveIds = new Set(g[kind].map(x => x.id));
+  const local = getShelfList(kind);
+  const localById = new Map(local.map(x => [x.id, x]));
+  const out = [];
+  const seen = new Set();
+  server.forEach(s => {
+    const n = normShelfItem(kind, s);
+    if (!n) return;
+    seen.add(n.id);
+    /* 시트에서 지운 책이거나 이 기기에서 지운 책은 다시 살리지 않는다 */
+    if ((s && s.deleted) || n.deleted || graveIds.has(n.id)) return;
+    const l = localById.get(n.id);
+    if (l) {
+      if (!n.cover && l.cover) n.cover = l.cover;
+      if (!n.isbn && l.isbn) n.isbn = l.isbn;
+      if (kind === "lent" && !n.due && l.due) n.due = l.due;
+    }
+    out.push(n);
+  });
+  /* 시트가 아직 모르는 이 기기의 새 책은 살려 둔다 */
+  local.forEach(l => { if (!seen.has(l.id)) out.push(l); });
+  const changed = out.length !== local.length ||
+    out.some((x, i) => !local[i] || local[i].id !== x.id || local[i].updatedAt !== x.updatedAt);
+  if (kind === "wish") store.wish = out; else store.lent = out;
+  /* 시트에 삭제가 저장됐으면 이 기기의 삭제 표식도 정리 */
+  const done = new Set(server.filter(s => s && s.deleted).map(s => String(s.id)));
+  if (done.size) {
+    const gg = readGraves();
+    gg[kind] = gg[kind].filter(x => !done.has(x.id));
+    writeGraves(gg);
+  }
+  return changed;
+}
+
 async function syncBooks(silent) {
   const url = getSyncUrl();
   if (!url || syncBusy) return;
@@ -6460,13 +6703,17 @@ async function syncBooks(silent) {
   let needsPush = false;
   try {
     const payload = store.records.filter(r => !r.sample);
+    const graves = readGraves();
+    /* 찜·빌린 책도 함께 주고받는다 — 지운 책은 삭제 표식으로 같이 보낸다 */
+    const wishOut = store.wish.concat(graves.wish);
+    const lentOut = store.lent.concat(graves.lent);
     const sentIds = new Set(payload.map(r => r.id));
     const beforeSig = recordsSignature(store.records);
     const visibleBefore = store.records.filter(r => !r.sample && !r.deleted).length;
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "sync", records: payload })
+      body: JSON.stringify({ action: "sync", records: payload, wishlist: wishOut, borrowed: lentOut })
     });
     const data = await res.json();
     if (!data || !data.ok || !Array.isArray(data.records)) throw new Error((data && data.error) || "sync_failed");
@@ -6498,12 +6745,17 @@ async function syncBooks(silent) {
     if (recovered) needsPush = true;
     store.records = fromServer.concat(brandNew, samples);
     applyArMap(); /* 시트에 ar 열이 없어도 기기에 적어 둔 AR은 유지 */
+    /* 📚 찜한 책 · 빌린 책도 시트 응답으로 맞춘다 (구버전 스크립트면 건너뜀) */
+    const wishBefore = store.wish.length, lentBefore = store.lent.length;
+    mergeShelfFromServer("wish", data.wishlist);
+    mergeShelfFromServer("lent", data.borrowed);
+    const shelfGot = Math.max(0, store.lent.length - lentBefore) + Math.max(0, store.wish.length - wishBefore);
     localStorage.setItem(STORE_KEY, JSON.stringify({ v: 2, records: store.records, wish: store.wish, lent: store.lent }));
-    if (recordsSignature(store.records) !== beforeSig) renderAll();
+    if (recordsSignature(store.records) !== beforeSig || shelfGot) { renderAll(); }
     updateSyncBadge("ok");
     const visibleAfter = store.records.filter(r => !r.sample && !r.deleted).length;
     if (silent) {
-      if (visibleAfter > visibleBefore) toast("다른 기기에서 담은 책을 받아왔어요 ☁️");
+      if (visibleAfter > visibleBefore || shelfGot) toast("다른 기기에서 담은 책을 받아왔어요 ☁️");
     } else {
       toast("책장을 동기화했어요 ☁️");
     }
@@ -6595,6 +6847,12 @@ function bindSyncUI() {
       toast("표지·쪽수를 다시 찾아볼게요 🔎");
       backfillBooks({ force: true });
     }
+  });
+  $("syncPopBtn").addEventListener("click", async () => {
+    const typed = keyIn ? keyIn.value.trim() : "";
+    if (typed) setD4LKey(typed);
+    const ok = await refreshPopularLive();
+    if (ok) updateD4LDesc();
   });
   $("syncNowBtn").addEventListener("click", async () => {
     await syncBooks(false);
