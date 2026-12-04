@@ -3396,7 +3396,7 @@ async function seochoByTitle(title, author) {
   const j = await fetchPOSTJSON(SEOCHO_BOOK_API, { searchKeyword: kw, manageCode: ["AA", "BE"] }, 9000);
   const list = (j && j.contents && Array.isArray(j.contents.bookList)) ? j.contents.bookList : [];
   const want = titleKey(title);
-  const wantAuthor = flatQ(String(author || "").split(/[;,·]/)[0]).slice(0, 6);
+  const wantAuthor = flatQ(String(author || "").split(/[;,·/]/)[0]).slice(0, 6);
   let best = null, bestScore = -1;
   for (const b of list) {
     const bk = titleKey(b.title);
@@ -3405,7 +3405,14 @@ async function seochoByTitle(title, author) {
     if (bk === want) score = 5;
     else if (want.length >= 4 && (bk.indexOf(want) === 0 || want.indexOf(bk) === 0)) score = 3;
     else continue;
-    if (wantAuthor && flatQ(String(b.author || "")).indexOf(wantAuthor) >= 0) score += 3;
+    const authorHit = !!(wantAuthor && flatQ(String(b.author || "")).indexOf(wantAuthor) >= 0);
+    /* 저자를 알면 저자까지 맞는 것만, 모르면 괄호로 구분된 다른 책은 건너뛴다 */
+    if (wantAuthor) {
+      if (!authorHit) continue;
+      score += 3;
+    } else if (/^[(\[]/.test(String(b.title || "").replace(/<[^>]*>/g, "").trim())) {
+      continue;
+    }
     if (b.coverUrl && !COVER_PLACEHOLDER.test(b.coverUrl)) score += 2;
     if (parsePagesText(b.page) > 0) score += 1;
     if (score > bestScore) { bestScore = score; best = b; }
@@ -3471,8 +3478,10 @@ async function lookupByTitleInfo(title, author) {
     try {
       const j = await fetchJSON(GDATA + "?q=" + encodeURIComponent(t + (author ? " " + author : "")) + "&alt=json&max-results=5", 8000);
       const want = titleKey(t);
+      const wantAuthor = flatQ(String(author || "").split(/[;,·/]/)[0]).slice(0, 6);
       const hit = gEntries(j.feed).map(e => parseG(e, "")).filter(Boolean)
-        .find(b => titleKey(b.title) === want && (b.cover || b.total > 0));
+        .find(b => titleKey(b.title) === want && (b.cover || b.total > 0) &&
+          (!wantAuthor || flatQ(b.author || "").indexOf(wantAuthor) >= 0));
       if (hit) out = fillMissing(out, hit);
     } catch (e) { console.warn("Google 제목 조회 실패", e); }
   }
