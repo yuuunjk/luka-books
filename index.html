@@ -642,13 +642,12 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .shelf-add.scan{background:#FFFDF9;color:#A4744F;border:1.5px solid #EBD9C2;box-shadow:none;padding:7.5px 11px}
 .shelf-add.scan:hover{background:#FFF7EC}
 /* 빌린 책 등록 4경로 — 카드 안에서 바로 고르는 칩 */
-.lent4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 8px}
-.lent4 button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:0;height:34px;padding:0 4px;border:1.5px solid #EBD9C2;border-radius:999px;background:#FFFDF9;color:#8A6A52;font-family:inherit;font-size:11.5px;font-weight:850;letter-spacing:-.03em;white-space:nowrap;cursor:pointer}
-.lent4 button:hover{background:#FFF7EC}
-.lent4 button:active{transform:translateY(1px)}
-.lent4 button span{font-size:12px;line-height:1}
-.lent4 button.scan{background:linear-gradient(160deg,#F98E72,#E9674C);border-color:transparent;color:#fff;box-shadow:0 6px 12px rgba(224,103,76,.22)}
-@media(max-width:380px){.lent4{grid-template-columns:1fr 1fr}.lent4 button{height:36px;font-size:12px}}
+.lent2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0 9px}
+.lent2 button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:36px;padding:0 6px;border:1.5px solid #EBD9C2;border-radius:999px;background:#FFFDF9;color:#8A6A52;font-family:inherit;font-size:12.5px;font-weight:850;letter-spacing:-.03em;white-space:nowrap;cursor:pointer}
+.lent2 button:hover{background:#FFF7EC}
+.lent2 button:active{transform:translateY(1px)}
+.lent2 button span{font-size:13px;line-height:1}
+.lent2 button.scan{background:linear-gradient(160deg,#F98E72,#E9674C);border-color:transparent;color:#fff;box-shadow:0 6px 12px rgba(224,103,76,.22)}
 .shelf-sub{margin:0 0 9px;font-size:11px;color:var(--ink-3);font-weight:650;line-height:1.5}
 .shelf-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .shelf-empty{padding:12px 8px;text-align:center;font-size:11.5px;font-weight:700;color:#B29C8C;background:#FFFCF7;border:1px dashed #F0DFC9;border-radius:14px;line-height:1.6}
@@ -1362,8 +1361,8 @@ body{
 .hm-btn.primary:hover{box-shadow:0 12px 22px rgba(180,90,62,.34),inset 0 1px 0 rgba(255,255,255,.35)}
 .hm-btn.ghost{height:40px;font-size:13.5px;font-weight:700;background:linear-gradient(180deg,#FFFDF7,#FBF2E2);color:#8B6A4B;box-shadow:0 3px 8px rgba(140,100,60,.12),inset 0 0 0 1.5px #E7D2B2,inset 0 1px 0 #fff}
 /* 📖 빌려온 책 선반 — 등록 4경로 2×2 */
-.hm-lent4{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.hm-lent4 .hm-btn{height:40px;font-size:13px;font-weight:800;gap:5px;white-space:nowrap}
+.hm-lent2{display:flex;flex-direction:column;gap:8px}
+.hm-lent2 .hm-btn{height:40px;font-size:13.5px;font-weight:800;gap:6px;white-space:nowrap}
 .hm-obj{position:relative;z-index:2;display:flex;align-items:flex-end;gap:14px;margin-right:6px}
 .hm-stack{display:flex;flex-direction:column;gap:3px;align-items:flex-end;margin-bottom:1px}
 .hm-stack i{position:relative;display:block;height:19px;width:var(--w);border-radius:2px 4px 4px 2px;background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:0 3px 4px rgba(110,75,40,.20),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(90,60,30,.10)}
@@ -1614,10 +1613,8 @@ body{
             <div class="hm-cta">
               <button type="button" class="hm-btn primary" id="btnScan"><span aria-hidden="true">📷</span> 바코드 찍기</button>
               <button type="button" class="hm-btn ghost" id="btnManual"><span aria-hidden="true">✏️</span> 직접 입력</button>
-              <div class="hm-lent4" id="hmLent4" role="group" aria-label="빌린 책 담기" hidden>
-                <button type="button" class="hm-btn primary" data-lentget="barcode" title="바코드를 찍어 빌린 책으로 담기"><span aria-hidden="true">📷</span> 바코드</button>
-                <button type="button" class="hm-btn ghost" data-lentget="isbn" title="ISBN으로 빌린 책 찾기"><span aria-hidden="true">🔢</span> ISBN</button>
-                <button type="button" class="hm-btn ghost" data-lentget="search" title="제목으로 빌린 책 찾기"><span aria-hidden="true">🔍</span> 제목</button>
+              <div class="hm-lent2" id="hmLent2" role="group" aria-label="빌린 책 담기" hidden>
+                <button type="button" class="hm-btn primary" data-lentget="barcode" title="바코드를 찍어 빌린 책으로 담기"><span aria-hidden="true">📷</span> 바코드 찍기</button>
                 <button type="button" class="hm-btn ghost" data-lentget="direct" title="직접 적어 빌린 책 담기"><span aria-hidden="true">✏️</span> 직접 입력</button>
               </div>
             </div>
@@ -1657,10 +1654,8 @@ body{
           <div class="shelf-head">
             <div class="shelf-title"><span class="sh-name">📚 빌린 책</span> <span class="shelf-count sage" id="lentCount">0권</span></div>
           </div>
-          <div class="lent4" role="group" aria-label="빌린 책 담기">
-            <button class="scan" type="button" data-lentget="barcode" title="책 뒤 바코드를 찍어 빌린 책으로 담기"><span aria-hidden="true">📷</span> 바코드</button>
-            <button type="button" data-lentget="isbn" title="ISBN 13자리로 빌린 책 찾기"><span aria-hidden="true">🔢</span> ISBN</button>
-            <button type="button" data-lentget="search" title="책 제목으로 빌린 책 찾기"><span aria-hidden="true">🔍</span> 제목</button>
+          <div class="lent2" role="group" aria-label="빌린 책 담기">
+            <button class="scan" type="button" data-lentget="barcode" title="책 뒤 바코드를 찍어 빌린 책으로 담기"><span aria-hidden="true">📷</span> 바코드 찍기</button>
             <button type="button" data-lentget="direct" title="제목을 직접 적어 빌린 책 담기"><span aria-hidden="true">✏️</span> 직접 입력</button>
           </div>
           <p class="shelf-sub">반납일을 넣어 두면 D-3·D-day·연체를 알려 줘요.</p>
@@ -2501,6 +2496,11 @@ const HM_SPINE = [
 const HM_LOW = [
   { w: 96, h: 150, r: 1.2 }, { w: 92, h: 144, r: -8 }
 ];
+/* 윗칸에 꽂는 책등 — 윗칸 높이에 맞춰 조금 큰 편 */
+const HM_SPINE_TOP = [
+  { w: 38, h: 188, r: 0 }, { w: 34, h: 184, r: 0 }, { w: 31, h: 178, r: 0 },
+  { w: 36, h: 182, r: 0 }, { w: 33, h: 176, r: 0 }
+];
 const SPINE_TONE = {
   story: ["#D08D74", "#E0A48B"], picture: ["#D6B168", "#E7C785"], science: ["#7FA383", "#98BB9E"],
   history: ["#8E86AE", "#A69FC2"], comic: ["#C98F9C", "#DBA8B4"], etc: ["#A7988A", "#BFB2A2"]
@@ -2544,8 +2544,9 @@ function coverBookHtml(r, i, lent, sizeSet) {
     '</button>';
 }
 
-function spineBookHtml(r, i, lent) {
-  const p = HM_SPINE[i % HM_SPINE.length];
+function spineBookHtml(r, i, lent, sizeSet) {
+  const set = sizeSet || HM_SPINE;
+  const p = set[i % set.length];
   const t = lent ? tone(LENT_TONES[i % LENT_TONES.length]) : tone(r.genre);
   const link = lent ? ' data-lentbook="' + esc(r.id) + '"' : ' data-rec="' + esc(r.id) + '"';
   const tip = lent ? (dueInfo(r.due) ? dueText(r.due) + " 반납" : "반납일 미정") : (r.title || "");
@@ -2562,18 +2563,6 @@ function spineTitle(t) {
   const raw = String(t || "").trim();
   const cut = raw.replace(/\([^()]*\)/g, " ").replace(/（[^（）]*）/g, " ").replace(/\s+/g, " ").trim();
   return cut || raw;
-}
-
-/* 선반 자리 배분 — 표지 있는 책은 정면 자리(7) 먼저, 없는 책은 책등(3) 먼저 */
-function shelfPlacement(list) {
-  const FRONT = 7, SPINE = 3;
-  const front = list.filter(b => b.cover).slice(0, FRONT);
-  const spine = list.filter(b => !b.cover).slice(0, SPINE);
-  const used = new Set(front.concat(spine).map(b => b.id));
-  const rest = list.filter(b => !used.has(b.id));
-  while (front.length < FRONT && rest.length) front.push(rest.shift());
-  while (spine.length < SPINE && rest.length) spine.push(rest.shift());
-  return { front: front.concat(rest), spine };
 }
 
 const HM_PLANT = '<div class="hm-plant" aria-hidden="true"><span class="stem"></span><span class="leaf l1"></span><span class="leaf l2"></span><span class="leaf l3"></span><span class="leaf l4"></span><span class="pot"></span><span class="rim"></span></div>';
@@ -2597,7 +2586,7 @@ function renderRoom() {
   });
   const cnt = $("caseCount");
   const isLent = mode === "lent";
-  const lentActs = $("hmLent4");
+  const lentActs = $("hmLent2");
   if (lentActs) lentActs.hidden = !isLent;
   if ($("btnScan")) $("btnScan").hidden = isLent;
   if ($("btnManual")) $("btnManual").hidden = isLent;
@@ -2613,25 +2602,26 @@ function renderRoom() {
         '<button type="button" data-go="shelf">🧺 책바구니 열기</button></div>';
       bottomHtml = HM_BOOKEND + HM_FLAT;
     } else {
-      topHtml = list.slice(0, 5).map((it, i) => coverBookHtml(it, i, true)).join("") + HM_BOOKEND + HM_PLANT;
-      bottomHtml = list.slice(5, 13).map((it, i) => (i < 3 ? spineBookHtml(it, i, true) : coverBookHtml(it, i - 3, true, HM_LOW))).join("") + HM_BOOKEND + HM_FLAT;
+      /* 표지가 없는 책은 윗줄이라도 정면 단색 네모 대신 책등으로 꽂는다 */
+      topHtml = list.slice(0, 5).map((it, i) => (it.cover ? coverBookHtml(it, i, true) : spineBookHtml(it, i, true, HM_SPINE_TOP))).join("") + HM_BOOKEND + HM_PLANT;
+      bottomHtml = list.slice(5, 13).map((it, i) => (i < 3 || !it.cover ? spineBookHtml(it, i, true) : coverBookHtml(it, i - 3, true, HM_LOW))).join("") + HM_BOOKEND + HM_FLAT;
     }
   } else {
-    /* 📚 최근 읽은 책 선반 — 최근 10권을 5:5로 (정면 표지 7자리 · 책등 3자리) */
+    /* 📚 최근 읽은 책 선반 — 최근 10권 순서 그대로 (1~5위 윗칸 · 6~10위 아래칸), 표지 없는 책은 책등으로 */
     const all = roomRecords();
     const recent = all.slice(0, 10);
-    const place = shelfPlacement(recent);
-    const topList = place.front.slice(0, 5);
-    const lowList = place.front.slice(5, 7);
+    const topList = recent.slice(0, 5);
+    const bottomList = recent.slice(5, 10);
     if (cnt) cnt.textContent = all.length + "권";
     if (!all.length) {
       topHtml = HM_BOOKEND + HM_PLANT + emptyShelfHtml();
       bottomHtml = HM_BOOKEND + HM_FLAT;
     } else {
-      topHtml = topList.map((r, i) => coverBookHtml(r, i, false)).join("") + HM_BOOKEND + HM_PLANT;
-      /* 아래칸: 책등 3권 + 작은 정면 표지 2권(마지막은 살짝 기댐) — 시안 구성 */
-      bottomHtml = place.spine.map((r, i) => spineBookHtml(r, i, false)).join("") +
-        lowList.map((r, i) => coverBookHtml(r, i, false, HM_LOW)).join("") + HM_BOOKEND + HM_FLAT;
+      topHtml = topList.map((r, i) => (r.cover ? coverBookHtml(r, i, false) : spineBookHtml(r, i, false, HM_SPINE_TOP))).join("") + HM_BOOKEND + HM_PLANT;
+      /* 아래칸: 책등 3권 + 작은 정면 표지 2권(마지막은 살짝 기댐) — 표지 없는 책은 책등으로 */
+      bottomHtml = bottomList.map((r, i) => (i < 3 || !r.cover
+        ? spineBookHtml(r, i, false)
+        : coverBookHtml(r, i - 3, false, HM_LOW))).join("") + HM_BOOKEND + HM_FLAT;
     }
   }
   /* 같은 내용이면 다시 그리지 않는다 (표지 깜빡임 방지) */
