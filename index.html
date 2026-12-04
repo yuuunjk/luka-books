@@ -6031,7 +6031,7 @@ function bindSyncUI() {
     updateSyncBadge();
     m.hidden = true;
     if (keyAfter && keyAfter !== keyBefore) {
-      try { localStorage.removeItem(BF_KEY); } catch (e) {}
+      try { localStorage.removeItem(BF_KEY); localStorage.removeItem(ISBN_CACHE_KEY); } catch (e) {}
       toast("이제 표지를 다시 찾아볼게요 🔎");
       setTimeout(() => backfillBooks(8), 300);
     }
