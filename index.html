@@ -1437,11 +1437,10 @@ body{
   .hm-frame::after{border-radius:16px}
   .hm-tier.tall{height:152px}
   .hm-tier.short{height:132px}
-  .hm-books{left:11px;right:9px;bottom:11px;top:8px;gap:6px;--s:.60}
+  .hm-books{left:11px;right:9px;bottom:11px;top:8px;gap:6px;--s:.62}
   .hm-tier.tall .hm-books>.hm-book:nth-child(n+5),
   .hm-tier.tall .hm-books>.hm-bookend,
-  .hm-tier.tall .hm-books>.hm-plant,
-  .hm-tier.short .hm-books>.hm-flat{display:none}
+  .hm-tier.tall .hm-books>.hm-plant{display:none}
   .hm-board{height:11px}
   .hm-plant{width:38px;height:74px;margin-right:0}
   .hm-plant .leaf{width:10px;bottom:24px}
@@ -1473,6 +1472,11 @@ body{
   .hm-cont .cv{width:50px;height:74px}
 }
 
+@media(max-width:380px){
+  .hm-books{--s:.54}
+  .hm-tier.tall{height:140px}
+  .hm-tier.short{height:122px}
+}
 /* 표지·쪽수 다시 찾기 */
 .fill-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 12px;padding:0 2px}
 .refetch{
