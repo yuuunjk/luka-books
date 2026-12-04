@@ -578,6 +578,31 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .yr-leg .dot{display:inline-block;width:8px;height:8px;border-radius:999px;vertical-align:middle;}
 .yr-leg .dot.ko{background:#EA734A;} .yr-leg .dot.en{background:#4B8EC8;}
 .yr-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px;}
+
+/* 영어책 AR 구간 표 */
+.arcard{margin-top:16px}
+.ar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ar-sum{margin:6px 0 2px;font-size:11.5px;color:#8E7862;font-weight:750}
+.ar-sum b{color:#D9603B;font-weight:850}
+.ar-cap{margin:0 0 8px;font-size:10.5px;color:#B29C8C;font-weight:700}
+.ar-seg{display:inline-flex;gap:3px;background:#F7EEE1;border-radius:999px;padding:3px;flex:0 0 auto}
+.ar-seg button{border:0;background:transparent;font-family:inherit;font-size:11.5px;font-weight:850;color:#A08A79;padding:6px 12px;border-radius:999px;cursor:pointer;letter-spacing:-.02em}
+.ar-seg button.on{background:#FFFDF9;color:#6E4B2E;box-shadow:0 2px 6px rgba(120,84,44,.12)}
+.ar-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.artab{width:100%;border-collapse:collapse;font-size:11.5px;min-width:340px;table-layout:fixed}
+.artab th:first-child,.artab td:first-child{width:38%}
+.artab th{font-size:10.5px;color:#A08A79;font-weight:850;padding:6px 3px;border-bottom:1.5px solid #EFE2D0;text-align:center;white-space:nowrap}
+.artab th:first-child{text-align:left;padding-left:8px}
+.artab td{padding:5px 3px;text-align:center;border-bottom:1px dashed #F2E8DA;color:#7B6450;font-weight:750;line-height:1.25}
+.artab td:first-child{text-align:left;padding-left:8px;color:#6E4B2E;font-weight:850;white-space:nowrap}
+.artab td b{display:block;font-size:12.5px;color:#493829;font-weight:850}
+.artab td i{font-style:normal;font-size:9px;color:#B29C8C;display:block}
+.artab td.dash{color:#D3C5B6}
+.artab td.hot b{color:#D9603B}
+.artab td.hot{background:#FFF4EC;border-radius:8px}
+.artab tr.sum td{border-top:1.5px solid #EFE2D0;border-bottom:0}
+.artab tr.sum td:first-child{color:#493829}
+.ar-tag{display:inline-flex;align-items:center;font-size:9.5px;font-weight:850;padding:2px 6px;border-radius:7px;background:#EAF2FB;color:#3F7EC2;letter-spacing:-.01em;white-space:nowrap}
 .yr-kpi{background:#FFFCF6;border:1.5px solid #EDE0CE;border-radius:14px;padding:11px 8px;text-align:center;}
 .yr-kpi b{display:block;font-size:16.5px;font-weight:850;color:var(--ink);}
 .yr-kpi span{display:block;font-size:11px;color:#867667;margin-top:3px;font-weight:700;}
@@ -1250,7 +1275,7 @@ body{
 .hm-tier::before{content:"";position:absolute;left:0;right:0;top:0;height:38px;pointer-events:none;z-index:1;background:linear-gradient(180deg,rgba(135,96,52,.16),rgba(135,96,52,0))}
 .hm-tier::after{content:"";position:absolute;left:0;right:0;bottom:14px;height:16px;pointer-events:none;z-index:0;background:linear-gradient(180deg,rgba(150,110,65,.10),rgba(150,110,65,0))}
 .hm-tier.tall{height:214px}
-.hm-tier.short{height:184px}
+.hm-tier.short{height:210px}
 .hm-books{position:absolute;left:18px;right:16px;bottom:14px;top:10px;z-index:2;display:flex;align-items:flex-end;gap:8px}
 .hm-board{position:absolute;left:0;right:0;bottom:0;height:14px;z-index:3;background:linear-gradient(180deg,#F7E7CA 0 18%,#EDD7B2 18% 55%,#E1C69D 55% 100%);box-shadow:0 -1px 0 rgba(255,255,255,.55) inset,0 7px 12px -4px rgba(120,84,44,.30)}
 .hm-board::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;background:linear-gradient(180deg,rgba(120,84,44,.20),rgba(120,84,44,0))}
@@ -1286,16 +1311,16 @@ body{
   border-radius:3px 3px 1px 1px;transform:rotate(var(--rot,0deg));transform-origin:50% 100%;
   background:linear-gradient(90deg,var(--c1),var(--c2) 46%,var(--c1));
   box-shadow:inset 0 0 0 1px rgba(70,50,30,.10),inset 2px 0 0 rgba(255,255,255,.22),0 5px 7px rgba(116,80,42,.16);
-  display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9px 0 8px;transition:transform .16s ease;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7px 0 6px;transition:transform .16s ease;
 }
 .hm-sp:hover{transform:rotate(var(--rot,0deg)) translateY(-3px)}
 .hm-sp .band{width:100%;height:2px;background:rgba(255,255,255,.34);box-shadow:0 5px 0 rgba(255,255,255,.16)}
 .hm-sp .band.b2{box-shadow:0 -5px 0 rgba(255,255,255,.16)}
-.hm-sp .t{writing-mode:vertical-rl;text-orientation:mixed;font-size:10px;font-weight:800;line-height:1;color:var(--tc,rgba(255,255,255,.94));letter-spacing:.02em;margin:6px 0;text-shadow:0 1px 0 rgba(0,0,0,.06);max-height:calc(var(--h) * var(--s,1) - 44px);word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hm-sp .au{writing-mode:vertical-rl;text-orientation:mixed;font-size:7px;font-weight:500;color:var(--tc,rgba(255,255,255,.7));opacity:.78;letter-spacing:0;max-height:calc(var(--h) * var(--s,1) - 70px);word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-sp .t{writing-mode:vertical-rl;text-orientation:mixed;font-size:10px;font-weight:800;line-height:1;color:var(--tc,rgba(255,255,255,.94));letter-spacing:.02em;margin:4px 0;text-shadow:0 1px 0 rgba(0,0,0,.06);max-height:calc(var(--h) * var(--s,1) - 32px);word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-sp .au{writing-mode:vertical-rl;text-orientation:mixed;font-size:7px;font-weight:500;color:var(--tc,rgba(255,255,255,.7));opacity:.78;letter-spacing:0;max-height:calc(var(--h) * var(--s,1) - 56px);word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 제목이 길면 책등에는 제목만 — 한 줄에 보이는 글자를 더 많이 */
 .hm-sp.tight .au{display:none}
-.hm-sp.tight .t{max-height:calc(var(--h) * var(--s,1) - 24px)}
+.hm-sp.tight .t{max-height:calc(var(--h) * var(--s,1) - 22px)}
 .hm-sp:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
 
 .hm-flat{position:relative;flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;margin-left:auto;margin-right:2px}
@@ -1443,7 +1468,7 @@ body{
   .hm-frame{padding:6px;border-radius:16px}
   .hm-frame::after{border-radius:16px}
   .hm-tier.tall{height:152px}
-  .hm-tier.short{height:132px}
+  .hm-tier.short{height:150px}
   .hm-books{left:11px;right:9px;bottom:11px;top:8px;gap:6px;--s:.62}
   /* 윗칸 5권을 모두 보여 준다 — 자리가 모자라면 fitBookShelf()가 책 크기를 줄인다 */
   .hm-tier.tall .hm-books>.hm-plant{display:none}
@@ -1481,7 +1506,7 @@ body{
 @media(max-width:380px){
   .hm-books{--s:.54}
   .hm-tier.tall{height:140px}
-  .hm-tier.short{height:122px}
+  .hm-tier.short{height:138px}
 }
 .fmeta .tag.pub{background:#F4EFE6;color:#8A7358;border:1px solid #E8DCC9;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
@@ -1821,6 +1846,23 @@ body{
         </div>
       </div>
 
+      <section class="card arcard" id="arCard" aria-label="영어책 AR 구간">
+        <div class="ar-head">
+          <div class="s-title"><span class="star" aria-hidden="true">📊</span> 영어책 AR 구간</div>
+          <div class="ar-seg" id="arSeg" role="group" aria-label="AR 보기">
+            <button type="button" class="on" data-arview="year">연도별</button>
+            <button type="button" data-arview="quarter">분기별</button>
+          </div>
+          <div class="ar-seg" id="arUnit" role="group" aria-label="세는 단위">
+            <button type="button" class="on" data-arunit="books">권수</button>
+            <button type="button" data-arunit="pages">쪽수</button>
+          </div>
+        </div>
+        <p class="ar-sum" id="arSum">평균 AR — · AR 확인 0권</p>
+        <p class="ar-cap" id="arCap"></p>
+        <div class="ar-wrap"><table class="artab" id="arTable"></table></div>
+      </section>
+
       <section class="card recent" id="recentCard">
         <div class="r-head">
           <div class="s-title"><span class="star" aria-hidden="true">📖</span> 최근 읽은 책</div>
@@ -1945,6 +1987,14 @@ body{
         </div>
       </div>
 
+      <div class="field" id="arField" hidden>
+        <span class="flabel">AR 지수 <span class="hint">영어책만 · 모르면 비워 두세요</span></span>
+        <div class="ar-row">
+          <input id="arInput" type="number" step="0.1" min="0.1" max="15" inputmode="decimal" placeholder="예: 2.7" aria-label="AR 지수">
+          <span class="ar-hint">책 뒤 AR BookFinder 표기 그대로</span>
+        </div>
+      </div>
+
       <div class="field">
         <span class="flabel">어떤 종류의 책인가요? <span class="hint">한 번만 눌러 주세요</span></span>
         <div class="gchips" id="gchips"></div>
@@ -1977,15 +2027,30 @@ body{
       <h3 id="wishTitle">📖 찜한 책에 담기</h3>
       <button class="x" id="wishClose" aria-label="닫기" type="button">✕</button>
     </div>
-    <div class="rec-tabs" style="margin-bottom:10px">
+    <div class="rec-tabs" id="wishTabs" style="margin-bottom:10px">
       <button class="rec-tab on" type="button" data-wtab="search">🔎 ISBN·제목으로 찾기</button>
       <button class="rec-tab" type="button" data-wtab="direct">✏️ 직접 입력</button>
     </div>
 
-    <div id="wishSearch">
+    <div id="wishBarcode" hidden>
+      <p class="wish-help">책 뒤 바코드를 찍으면 제목·저자·표지·쪽수를 알아서 채워요.</p>
+      <button type="button" class="sheet-act primary wish-scan" id="wishScanBtn">📷 바코드 찍기</button>
+    </div>
+
+    <div id="wishIsbn" hidden>
+      <p class="wish-help">책 뒤 바코드 아래 ISBN 13자리를 넣으면 바로 찾아요.</p>
       <div class="manual-row">
-        <input id="wishQuery" type="search" autocomplete="off" placeholder="책 제목이나 ISBN 13자리" aria-label="책 제목이나 ISBN">
-        <button id="wishFind" type="button">찾기</button>
+        <input id="wishIsbnQuery" inputmode="numeric" autocomplete="off" maxlength="17" placeholder="ISBN 13자리 (예: 9788949188560)" aria-label="ISBN">
+        <button id="wishIsbnFind" type="button">찾기</button>
+      </div>
+      <div class="lookup-status" id="wishIsbnStatus" hidden></div>
+    </div>
+
+    <div id="wishSearch" hidden>
+      <p class="wish-help">책 제목을 넣으면 도서관·구글에서 찾아 와요.</p>
+      <div class="manual-row">
+        <input id="wishQuery" type="search" autocomplete="off" placeholder="책 제목 (예: 제인 구달)" aria-label="책 제목">
+        <button id="wishFind" type="button">검색</button>
       </div>
       <div class="lookup-status" id="wishStatus" hidden></div>
       <div class="results" id="wishResults" hidden></div>
@@ -2031,9 +2096,10 @@ body{
     </div>
     <span class="lend-lbl">어느 도서관에서 빌렸나요?</span>
     <div class="libpick" id="lendLib">
-      <button type="button" data-lib="" class="on">모름</button>
       <button type="button" data-lib="wj">잠원</button>
       <button type="button" data-lib="bp">반포</button>
+      <button type="button" data-lib="il">상호대차</button>
+      <button type="button" data-lib="" class="on">모름</button>
     </div>
     <span class="lend-lbl">반납일 <span style="color:#C0AC9B;font-weight:700">(선택)</span></span>
     <div class="datefield mini" id="lendDateField">
@@ -2194,6 +2260,12 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const isKo = s => /[가-힣]/.test(String(s || ""));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const normIsbn = v => String(v || "").replace(/[^0-9Xx]/g, "").toUpperCase();
+/* AR 지수 — 0.1~15.0, 소수 한 자리. 모르면 0 */
+function normAr(v) {
+  const n = Number(String(v == null ? "" : v).replace(/[^0-9.]/g, ""));
+  if (!isFinite(n) || n <= 0) return 0;
+  return Math.round(Math.min(15, n) * 10) / 10;
+}
 const text = (id, v) => { const e = $(id); if (e) e.textContent = v; };
 
 function toast(msg) {
@@ -2226,6 +2298,7 @@ function normWish(w) {
     author: String(w.author || "").slice(0, 70),
     isbn: normIsbn(w.isbn || "").slice(0, 13),
     cover: fixCover(w.cover),
+    ar: normAr(w.ar),
     note: String(w.note || "").slice(0, 20),
     createdAt: Number(w.createdAt) || Date.now(),
     updatedAt: Number(w.updatedAt) || Number(w.createdAt) || Date.now()
@@ -2239,7 +2312,8 @@ function normLent(b) {
     author: String(b.author || "").slice(0, 70),
     isbn: normIsbn(b.isbn || "").slice(0, 13),
     cover: fixCover(b.cover),
-    lib: (b.lib === "wj" || b.lib === "bp") ? b.lib : "",
+    ar: normAr(b.ar),
+    lib: (b.lib === "wj" || b.lib === "bp" || b.lib === "il") ? b.lib : "",
     due: parseSyncDate(b.due) || "",
     createdAt: Number(b.createdAt) || Date.now(),
     updatedAt: Number(b.updatedAt) || Number(b.createdAt) || Date.now()
@@ -2261,11 +2335,33 @@ function normRecord(r) {
     genre: GENRE_MAP[r.genre] ? r.genre : "etc",
     date: date,
     cover: fixCover(r.cover),
+    ar: r.lang === "en" || normAr(r.ar) > 0 ? normAr(r.ar) : 0,
     createdAt: Number(r.createdAt) || Date.now(),
     updatedAt: Number(r.updatedAt) || Number(r.createdAt) || Date.now(),
     deleted: !!r.deleted,
     sample: !!r.sample
   };
+}
+
+/* AR 지수를 기기에 따로 보관 — 시트에 ar 열이 없어도 동기화에 지워지지 않게 */
+const AR_KEY = "luka.bookshelf.ar.v1";
+function readArMap() {
+  try { const v = JSON.parse(localStorage.getItem(AR_KEY) || "{}"); return v && typeof v === "object" ? v : {}; }
+  catch (e) { return {}; }
+}
+function saveArFor(id, v) {
+  if (!id) return;
+  try {
+    const m = readArMap();
+    if (normAr(v) > 0) m[id] = normAr(v); else delete m[id];
+    localStorage.setItem(AR_KEY, JSON.stringify(m));
+  } catch (e) {}
+}
+function applyArMap() {
+  const m = readArMap();
+  let changed = false;
+  store.records.forEach(r => { if (!(r.ar > 0) && m[r.id]) { r.ar = normAr(m[r.id]); changed = true; } });
+  return changed;
 }
 
 function loadStore() {
@@ -2278,6 +2374,7 @@ function loadStore() {
     }
     if (parsed && Array.isArray(parsed.wish)) store.wish = parsed.wish.map(normWish).filter(Boolean);
     if (parsed && Array.isArray(parsed.lent)) store.lent = parsed.lent.map(normLent).filter(Boolean);
+    applyArMap();
   } catch (e) {
     storageOK = false;
     console.warn("저장된 기록을 읽지 못했어요", e);
@@ -2373,11 +2470,15 @@ function renderHeader() {
 /* ---------- 🪴 루카의 서재: 원목 책장 ---------- */
 const HM_TOP = [
   { w: 128, h: 190, r: -1.1 }, { w: 124, h: 186, r: 0.3 }, { w: 118, h: 180, r: 1.2 },
-  { w: 112, h: 172, r: -0.7 }, { w: 104, h: 162, r: 1.0 }
+  { w: 114, h: 174, r: -0.7 }, { w: 106, h: 164, r: 1.0 }
 ];
 const HM_SPINE = [
-  { w: 34, h: 166, r: 0 }, { w: 32, h: 162, r: 0 }, { w: 30, h: 156, r: 0 },
-  { w: 29, h: 148, r: 0 }, { w: 33, h: 160, r: 0 }, { w: 31, h: 152, r: 0 }
+  { w: 34, h: 184, r: 0 }, { w: 32, h: 180, r: 0 }, { w: 30, h: 174, r: 0 },
+  { w: 29, h: 166, r: 0 }, { w: 33, h: 178, r: 0 }, { w: 31, h: 170, r: 0 }
+];
+/* 아래칸에 섞어 꽂는 작은 정면 표지 — 마지막 한 권은 살짝 기대 세운다 */
+const HM_LOW = [
+  { w: 96, h: 150, r: 1.2 }, { w: 92, h: 144, r: -8 }
 ];
 const SPINE_TONE = {
   story: ["#D08D74", "#E0A48B"], picture: ["#D6B168", "#E7C785"], science: ["#7FA383", "#98BB9E"],
@@ -2404,8 +2505,9 @@ function ddayBadge(due) {
   return '<span class="badge' + cls + '">' + info.label + '</span>';
 }
 
-function coverBookHtml(r, i, lent) {
-  const p = HM_TOP[i % HM_TOP.length];
+function coverBookHtml(r, i, lent, sizeSet) {
+  const set = sizeSet || HM_TOP;
+  const p = set[i % set.length];
   const t = lent ? tone(LENT_TONES[i % LENT_TONES.length]) : tone(r.genre);
   const style = "--w:" + p.w + "px;--h:" + p.h + "px;--rot:" + p.r + "deg;--c1:" + t[0] + ";--c2:" + t[1];
   const link = lent ? ' data-lentbook="' + esc(r.id) + '"' : ' data-rec="' + esc(r.id) + '"';
@@ -2471,7 +2573,7 @@ function renderRoom() {
       bottomHtml = HM_BOOKEND + HM_FLAT;
     } else {
       topHtml = list.slice(0, 5).map((it, i) => coverBookHtml(it, i, true)).join("") + HM_BOOKEND + HM_PLANT;
-      bottomHtml = list.slice(5, 13).map((it, i) => spineBookHtml(it, i, true)).join("") + HM_BOOKEND + HM_FLAT;
+      bottomHtml = list.slice(5, 13).map((it, i) => (i < 3 ? spineBookHtml(it, i, true) : coverBookHtml(it, i - 3, true, HM_LOW))).join("") + HM_BOOKEND + HM_FLAT;
     }
   } else {
     /* 📚 최근 읽은 책 선반 — 최근 10권을 5:5로 (1~5위 표지 · 6~10위 책등) */
@@ -2485,7 +2587,8 @@ function renderRoom() {
       bottomHtml = HM_BOOKEND + HM_FLAT;
     } else {
       topHtml = topList.map((r, i) => coverBookHtml(r, i, false)).join("") + HM_BOOKEND + HM_PLANT;
-      bottomHtml = spineList.map((r, i) => spineBookHtml(r, i, false)).join("") + HM_BOOKEND + HM_FLAT;
+      /* 아래칸: 책등 3권 + 작은 정면 표지 2권(마지막은 살짝 기댐) — 시안 구성 */
+      bottomHtml = spineList.map((r, i) => (i < 3 ? spineBookHtml(r, i, false) : coverBookHtml(r, i - 3, false, HM_LOW))).join("") + HM_BOOKEND + HM_FLAT;
     }
   }
   /* 같은 내용이면 다시 그리지 않는다 (표지 깜빡임 방지) */
@@ -2979,6 +3082,7 @@ function renderList() {
         '<div class="b-titlerow"><h4>' + esc(r.title) + '</h4></div>' +
         '<div class="b-sub"><span>' + esc(r.author || "지은이 미상") + '</span><span>·</span>' +
           '<span class="gtag">' + (GENRE_SHORT[r.genre] || g.n) + '</span>' +
+          (r.lang === "en" && r.ar > 0 ? '<span>·</span><span class="ar-tag">AR ' + Number(r.ar).toFixed(1) + '</span>' : '') +
           (amount ? '<span>·</span><span>' + amount + '</span>' : '') +
           (!done ? '<span class="rdg">· 읽는 중</span>' : '') +
           '<span>·</span><span class="rdate">' + dLabel + '</span></div>' +
@@ -2990,6 +3094,80 @@ function renderList() {
   el.innerHTML = listHtml;
   if (pager) pager.innerHTML = pagerHtml(ui.page, pages);
 
+}
+
+/* ---------- 📊 영어책 AR 구간 통계 ---------- */
+const AR_ROWS = ["12.0+", "11.0~11.9", "10.0~10.9", "9.0~9.9", "8.0~8.9", "7.0~7.9", "6.0~6.9",
+  "5.0~5.9", "4.0~4.9", "3.0~3.9", "2.0~2.9", "1.0~1.9", "0.1~0.9"];
+function arRowOf(ar) {
+  if (!(ar > 0)) return -1;
+  if (ar >= 12) return 0;
+  const i = Math.floor(ar); /* 0.1~0.9 → 마지막 줄 */
+  if (i <= 0) return AR_ROWS.length - 1;
+  return AR_ROWS.length - 1 - i;
+}
+function renderAr() {
+  const tab = $("arTable");
+  if (!tab) return;
+  document.querySelectorAll("#arSeg button").forEach(b => b.classList.toggle("on", b.dataset.arview === ui.arView));
+  document.querySelectorAll("#arUnit button").forEach(b => b.classList.toggle("on", b.dataset.arunit === ui.arUnit));
+  const recs = statRecords().filter(r => r.lang === "en");
+  const byPages = ui.arUnit === "pages";
+  const valOf = r => byPages ? (Number(r.pages) || 0) : 1;
+
+  let cols = [];
+  if (ui.arView === "quarter") {
+    const today = new Date();
+    const m0 = today.getMonth() + 1;
+    const sy = m0 >= 3 ? today.getFullYear() : today.getFullYear() - 1;
+    const inQ = (r, from, to, wrap) => {
+      const d = parseD(r.date);
+      const y = d.getFullYear(), m = d.getMonth() + 1;
+      if (wrap) return (m >= 12 && y === sy) || (m <= 2 && y === sy + 1);
+      return m >= from && m <= to && y === sy;
+    };
+    cols = [
+      { label: "3~5월", test: r => inQ(r, 3, 5) },
+      { label: "6~8월", test: r => inQ(r, 6, 8) },
+      { label: "9~11월", test: r => inQ(r, 9, 11) },
+      { label: "12~2월", test: r => inQ(r, 0, 0, true) }
+    ];
+    text("arCap", sy + "학년도 · 3월~다음 해 2월");
+  } else {
+    const years = Array.from(new Set(recs.map(r => String(r.date || "").slice(0, 4)).filter(y => /^\d{4}$/.test(y))))
+      .sort().reverse().slice(0, 5);
+    cols = years.map(y => ({ label: y + "년", test: r => String(r.date || "").slice(0, 4) === y }));
+    text("arCap", years.length
+      ? (years.length > 1 ? years[years.length - 1] + "년 ~ " + years[0] + "년" : years[0] + "년") + " · 읽은 날 기준 · 영어책만"
+      : "영어책을 담으면 여기에 쌓여요");
+  }
+
+  /* 칸별 합계 */
+  const totals = cols.map(c => recs.filter(c.test).reduce((a, r) => a + valOf(r), 0));
+  const cell = (n, total) => {
+    if (!n) return '<td class="dash">—</td>';
+    const pct = total > 0 ? Math.round(n / total * 100) : 0;
+    return '<td><b>' + fmt(n) + '</b><i>' + pct + '%</i></td>';
+  };
+
+  let body = "";
+  AR_ROWS.forEach((label, ri) => {
+    const cells = cols.map((c, ci) => {
+      const n = recs.filter(r => c.test(r) && arRowOf(r.ar) === ri).reduce((a, r) => a + valOf(r), 0);
+      return cell(n, totals[ci]);
+    }).join("");
+    body += '<tr><td>' + label + '</td>' + cells + '</tr>';
+  });
+  body += '<tr><td>AR 없음</td>' + cols.map((c, ci) => cell(recs.filter(r => c.test(r) && !(r.ar > 0)).reduce((a, r) => a + valOf(r), 0), totals[ci])).join("") + '</tr>';
+  body += '<tr class="sum"><td>총계</td>' + totals.map(t => '<td><b>' + fmt(t) + '</b><i>100%</i></td>').join("") + '</tr>';
+  tab.innerHTML = '<thead><tr><th>AR 구간</th>' + cols.map(c => '<th>' + c.label + '</th>').join("") + '</tr></thead><tbody>' + body + '</tbody>';
+
+  const withAr = recs.filter(r => r.ar > 0);
+  const avg = withAr.length ? withAr.reduce((a, r) => a + r.ar, 0) / withAr.length : 0;
+  const sum = $("arSum");
+  if (sum) sum.innerHTML = withAr.length
+    ? '평균 AR <b>' + avg.toFixed(1) + '</b> · AR 확인 <b>' + withAr.length + '권</b> / 영어책 ' + recs.length + '권'
+    : '평균 AR <b>—</b> · AR 확인 <b>0권</b> / 영어책 ' + recs.length + '권';
 }
 
 function renderCalcBar() {
@@ -3054,6 +3232,7 @@ function renderAll() {
   renderYear();
   renderGenre();
   renderList();
+  renderAr();
   renderShelf();
   renderCalcBar();
   renderSampleBar();
@@ -3714,6 +3893,8 @@ const ui = {
   hideComic: true,
   expanded: false,
   page: 1,
+  arView: "year",
+  arUnit: "books",
   mode: "recent",
   month: "",
   editing: null,
@@ -4022,6 +4203,8 @@ function fillForm() {
   setStatus(d.status);
   syncTotal();
   $("readPages").value = d.status === "reading" ? (d.pages || 1) : (d.total > 0 ? d.total : (d.pages || 1));
+  const arIn = $("arInput");
+  if (arIn) arIn.value = d.ar > 0 ? Number(d.ar).toFixed(1) : "";
   updateFillTools();
 }
 
@@ -4195,6 +4378,7 @@ function showFill(src, opts) {
     cover: src.cover || "",
     lang: lang,
     genre: genre,
+    ar: normAr(src.ar),
     date: isoLocal(new Date()),
     status: "done",
     pages: total
@@ -4228,6 +4412,8 @@ function setLang(lang, fromUser) {
   ui.draft.lang = l;
   if (fromUser) ui.langTouched = true;
   document.querySelectorAll(".lp").forEach(b => b.classList.toggle("on", b.dataset.lang === l));
+  const arF = $("arField");
+  if (arF) arF.hidden = l !== "en";
 }
 
 function setGenre(g) {
@@ -4294,6 +4480,7 @@ function onSave() {
     status: reading ? "reading" : "done",
     lang: ui.draft.lang === "en" ? "en" : "ko",
     genre: GENRE_MAP[ui.draft.genre] ? ui.draft.genre : "etc",
+    ar: ui.draft.lang === "en" ? normAr($("arInput") ? $("arInput").value : ui.draft.ar) : 0,
     date: dateVal,
     cover: ui.draft.cover || "",
     createdAt: Date.now(),
@@ -4314,6 +4501,7 @@ function onSave() {
   } else {
     store.records.push(rec);
   }
+  saveArFor(rec.id, rec.ar);
   saveStore();
   closeModal();
   renderAll();
@@ -4327,7 +4515,7 @@ function openEdit(id) {
   overlayOpen();
   showFill({
     title: r.title, author: r.author, isbn: r.isbn, total: r.total, cover: r.cover,
-    lang: r.lang, genre: r.genre, subjects: []
+    lang: r.lang, genre: r.genre, ar: r.ar, subjects: []
   }, { found: true, id: r.id });
   ui.langTouched = true;
   $("readDate").value = parseSyncDate(r.date) || todayISO();
@@ -4349,6 +4537,7 @@ function onDelete(id) {
     r.deleted = true;
     r.updatedAt = Date.now();
   }
+  saveArFor(id, 0);
   saveStore();
   renderAll();
   toast("기록을 지웠어요");
@@ -4449,6 +4638,19 @@ function bindEvents() {
   $("chDone").addEventListener("click", () => setStatus("done"));
   $("chReading").addEventListener("click", () => setStatus("reading"));
   if ($("btnRefetch")) $("btnRefetch").addEventListener("click", refetchBookInfo);
+  if ($("arInput")) $("arInput").addEventListener("input", () => { if (ui.draft) ui.draft.ar = normAr($("arInput").value); });
+  if ($("arSeg")) $("arSeg").addEventListener("click", e => {
+    const b = e.target.closest("[data-arview]");
+    if (!b) return;
+    ui.arView = b.dataset.arview === "quarter" ? "quarter" : "year";
+    renderAr();
+  });
+  if ($("arUnit")) $("arUnit").addEventListener("click", e => {
+    const b = e.target.closest("[data-arunit]");
+    if (!b) return;
+    ui.arUnit = b.dataset.arunit === "pages" ? "pages" : "books";
+    renderAr();
+  });
   $("btnSave").addEventListener("click", onSave);
   $("btnSaveLent").addEventListener("click", () => {
     if (!ui.draft) return;
@@ -4564,7 +4766,8 @@ function bindEvents() {
    ========================================================= */
 const LIB_INFO = {
   wj: { code: "BE", name: "잠원도서관", short: "잠원", addr: "나루터로 38" },
-  bp: { code: "AA", name: "서초구립반포도서관", short: "반포", addr: "고무래로 34" }
+  bp: { code: "AA", name: "서초구립반포도서관", short: "반포", addr: "고무래로 34" },
+  il: { code: "", name: "상호대차", short: "상호대차", addr: "" }
 };
 const SEOCHO_API = "https://www.seocholib.or.kr/api/search/seocho";
 const SEOCHO_SEARCH = "https://www.seocholib.or.kr/search?searchKeyword=";
@@ -4851,7 +5054,7 @@ function lentToRecord() {
   closeSheet("lentDetailOverlay");
   overlayOpen();
   showFill({
-    title: it.title, author: it.author, isbn: it.isbn, cover: it.cover, total: 0,
+    title: it.title, author: it.author, isbn: it.isbn, cover: it.cover, total: 0, ar: it.ar,
     lang: isKo(it.title) ? "ko" : "en", genre: guessGenre([], it.title, 0), subjects: []
   }, { found: false });
   $("sheetTitle").textContent = "✏️ 읽은 기록 남기기";
@@ -4881,7 +5084,7 @@ function addWishItem(src, note) {
   if (dup) return dup;
   const it = normWish({
     id: "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-    title: title, author: src.author || "", isbn: isbn, cover: src.cover || "", note: note || "",
+    title: title, author: src.author || "", isbn: isbn, cover: src.cover || "", ar: src.ar, note: note || "",
     createdAt: Date.now(), updatedAt: Date.now()
   });
   store.wish.unshift(it);
@@ -4911,7 +5114,7 @@ function addLentItem(src, lib, due, fromWishId) {
   } else {
     it = normLent({
       id: "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-      title: title, author: src.author || "", isbn: isbn, cover: src.cover || "", lib: lib, due: due,
+      title: title, author: src.author || "", isbn: isbn, cover: src.cover || "", ar: src.ar, lib: lib, due: due,
       createdAt: Date.now(), updatedAt: Date.now()
     });
     store.lent.unshift(it);
@@ -5267,31 +5470,46 @@ function saveLend() {
 }
 
 /* ---------- 찜한 책 추가 팝업 ---------- */
-const wishState = { tab: "search", sel: null, note: "", busy: false };
+const wishState = { tab: "search", mode: "wish", sel: null, note: "", busy: false };
+const WISH_TABS = {
+  lent: [["barcode", "📷 바코드"], ["isbn", "🔢 ISBN"], ["search", "🔍 제목으로 찾기"], ["direct", "✏️ 직접 입력"]],
+  wish: [["search", "🔍 제목으로 찾기"], ["isbn", "🔢 ISBN"], ["direct", "✏️ 직접 입력"]]
+};
 
 function openWishModal(mode) {
-  wishState.tab = "search";
+  const lentMode = mode === "lent";
+  wishState.mode = lentMode ? "lent" : "wish";
+  wishState.tab = lentMode ? "barcode" : "search";
   wishState.sel = null;
   wishState.note = "";
-  const lentMode = mode === "lent";
   $("wishTitle").textContent = lentMode ? "📚 빌린 책에 담기" : "📖 찜한 책에 담기";
   const noteField = document.querySelector("#wishNotes");
   if (noteField && noteField.closest(".field")) noteField.closest(".field").hidden = lentMode;
   $("wishSaveWish").className = lentMode ? "sheet-act" : "sheet-act primary";
   $("wishSaveLent").className = lentMode ? "sheet-act primary" : "sheet-act";
+  $("wishSaveLent").textContent = lentMode ? "📚 빌린 책에 담기" : "📚 빌린 책에 담기";
+  const tabs = $("wishTabs");
+  if (tabs) tabs.innerHTML = WISH_TABS[wishState.mode].map(([k, l]) =>
+    '<button class="rec-tab' + (k === wishState.tab ? " on" : "") + '" type="button" data-wtab="' + k + '">' + l + "</button>"
+  ).join("");
   $("wishQuery").value = "";
+  $("wishIsbnQuery").value = "";
   $("wishTitleIn").value = "";
   $("wishAuthorIn").value = "";
   $("wishIsbnIn").value = "";
   $("wishStatus").hidden = true;
+  $("wishIsbnStatus").hidden = true;
   renderWishResults([]);
   syncWishUI();
   openSheet("wishOverlay");
 }
 function syncWishUI() {
   document.querySelectorAll("#wishOverlay [data-wtab]").forEach(b => b.classList.toggle("on", b.dataset.wtab === wishState.tab));
-  $("wishSearch").hidden = wishState.tab !== "search";
-  $("wishDirect").hidden = wishState.tab !== "direct";
+  const t = wishState.tab;
+  if ($("wishBarcode")) $("wishBarcode").hidden = t !== "barcode";
+  if ($("wishIsbn")) $("wishIsbn").hidden = t !== "isbn";
+  $("wishSearch").hidden = t !== "search";
+  $("wishDirect").hidden = t !== "direct";
   document.querySelectorAll("#wishNotes .gchip").forEach(b => b.classList.toggle("on", b.dataset.note === wishState.note));
   const sel = wishState.sel;
   const box = $("wishSel");
@@ -5358,6 +5576,42 @@ async function wishFind() {
     syncWishUI();
   }
 }
+async function wishIsbnFind() {
+  const st = $("wishIsbnStatus");
+  const isbn = normIsbn($("wishIsbnQuery").value || "");
+  if (isbn.length !== 13 && isbn.length !== 10) {
+    st.hidden = false;
+    st.className = "lookup-status warn";
+    st.textContent = "ISBN은 10자리나 13자리 숫자예요.";
+    $("wishIsbnQuery").focus();
+    return;
+  }
+  if (wishState.busy) return;
+  wishState.busy = true;
+  st.hidden = false;
+  st.className = "lookup-status";
+  st.textContent = "책을 찾는 중이에요…";
+  try {
+    const found = await lookupByIsbn(isbn);
+    if (!found || !found.title) {
+      st.className = "lookup-status warn";
+      st.textContent = "ISBN으로 찾지 못했어요. 제목으로 찾아보거나 직접 입력해 주세요.";
+      return;
+    }
+    st.hidden = true;
+    wishState.sel = found;
+    syncWishUI();
+    /* 빌린 책은 도서관·반납일을 고르는 창으로 바로 */
+    if (wishState.mode === "lent") {
+      openLend({ title: found.title, author: found.author || "", isbn: normIsbn(found.isbn || isbn), cover: found.cover || "" }, "", "", "");
+    }
+  } catch (e) {
+    st.className = "lookup-status warn";
+    st.textContent = "인터넷으로 책 정보를 못 가져왔어요.";
+  } finally {
+    wishState.busy = false;
+  }
+}
 function wishDirectSel() {
   const title = ($("wishTitleIn").value || "").trim();
   wishState.sel = title ? {
@@ -5374,7 +5628,7 @@ function saveWishFromModal(toLent) {
   const title = sel && String(sel.title || "").trim();
   if (!title) { toast("책 제목을 먼저 골라 주세요"); return; }
   if (toLent) {
-    openLend({ title: title, author: sel.author || "", isbn: sel.isbn || "", cover: sel.cover || "" }, "", "");
+    openLend({ title: title, author: sel.author || "", isbn: sel.isbn || "", cover: sel.cover || "", ar: sel.ar }, "", "");
     return;
   }
   const dup = store.wish.some(w => (sel.isbn && w.isbn === normIsbn(sel.isbn)) || flatQ(w.title) === flatQ(title));
@@ -5888,11 +6142,18 @@ function bindShelfEvents() {
   });
   $("lendSave").addEventListener("click", saveLend);
 
-  document.querySelectorAll("#wishOverlay [data-wtab]").forEach(b => b.addEventListener("click", () => {
+  if ($("wishTabs")) $("wishTabs").addEventListener("click", e => {
+    const b = e.target.closest("[data-wtab]");
+    if (!b) return;
     wishState.tab = b.dataset.wtab;
     if (wishState.tab === "direct") { wishDirectSel(); }
     syncWishUI();
-  }));
+  });
+  if ($("wishScanBtn")) $("wishScanBtn").addEventListener("click", () => {
+    closeSheet("wishOverlay");
+    openScan(true, "lent");
+  });
+  if ($("wishIsbnFind")) $("wishIsbnFind").addEventListener("click", wishIsbnFind);
   $("wishFind").addEventListener("click", wishFind);
   $("wishQuery").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); wishFind(); } });
   $("wishResults").addEventListener("click", e => {
@@ -5948,7 +6209,7 @@ function bindShelfEvents() {
     const it = recPick(act.dataset.lang, act.dataset.i);
     if (!it) return;
     if (act.dataset.rec === "wish") {
-      addWishItem({ title: it.t, author: it.a, isbn: it.i, cover: it.c }, "");
+      addWishItem({ title: it.t, author: it.a, isbn: it.i, cover: it.c, ar: it.ar }, "");
       toast("찜한 책에 담았어요 📖");
       renderRec();
       return;
@@ -6115,7 +6376,7 @@ function updateSyncBadge(state) {
 /* 화면을 다시 그릴 필요가 있는지 가늠하는 지문(순서에 흔들리지 않게 정렬) */
 function recordsSignature(list) {
   return list.filter(r => !r.sample)
-    .map(r => [r.id, r.updatedAt, r.date, r.total, r.pages, r.status, r.genre, r.lang, r.title, r.author, r.cover, r.deleted ? 1 : 0].join("|"))
+    .map(r => [r.id, r.updatedAt, r.date, r.total, r.pages, r.status, r.genre, r.lang, r.ar || 0, r.title, r.author, r.cover, r.deleted ? 1 : 0].join("|"))
     .sort().join(";");
 }
 async function syncBooks(silent) {
@@ -6165,6 +6426,7 @@ async function syncBooks(silent) {
     /* 이 기기에서 채운 표지·쪽수는 시트에도 다시 올려 다른 기기가 빈 표지를 받지 않게 한다 */
     if (recovered) needsPush = true;
     store.records = fromServer.concat(brandNew, samples);
+    applyArMap(); /* 시트에 ar 열이 없어도 기기에 적어 둔 AR은 유지 */
     localStorage.setItem(STORE_KEY, JSON.stringify({ v: 2, records: store.records, wish: store.wish, lent: store.lent }));
     if (recordsSignature(store.records) !== beforeSig) renderAll();
     updateSyncBadge("ok");
