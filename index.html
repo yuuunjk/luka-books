@@ -1478,6 +1478,23 @@ body{
   .hm-tier.short{height:122px}
 }
 .fmeta .tag.pub{background:#F4EFE6;color:#8A7358;border:1px solid #E8DCC9;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 책장 전환 알약 + 빌린 책 D-day 배지 */
+.hm-switch{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:#F6EAD6;border:1px solid #EDDCC0;vertical-align:middle}
+.hm-sw{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;font-family:inherit;font-size:12.5px;font-weight:700;color:#9A7C5D;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;letter-spacing:-.02em;transition:background .15s,color .15s,box-shadow .15s}
+.hm-sw:hover{color:#6E5338}
+.hm-sw.on{background:linear-gradient(180deg,#FFFDF8,#FFF6E7);color:var(--ink);font-weight:800;box-shadow:0 3px 8px rgba(150,110,65,.16),inset 0 1px 0 #fff}
+.hm-book .badge{position:absolute;z-index:6;left:-7px;top:-9px;font-family:'Pretendard',sans-serif;font-size:9.5px;font-weight:800;letter-spacing:0;padding:3px 7px;border-radius:8px;background:var(--butter-soft);color:#8A6A2E;border:1px solid #EFDDAE;box-shadow:0 3px 6px rgba(120,84,44,.18);white-space:nowrap}
+.hm-book .badge.hot{background:var(--coral-soft);color:var(--coral-deep);border-color:#F1CFC1}
+.hm-book .badge.over{background:#FBE0DC;color:#B4402C;border-color:#F2C3BB}
+.ld-main{min-width:0}
+.ld-due{display:inline-flex;margin-top:5px;font-family:'Pretendard',sans-serif;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--butter-soft);color:#9A7A34;border:1px solid #F0E2B8}
+.ld-due.hot{background:var(--coral-soft);color:var(--coral-deep);border-color:#F1CFC1}
+.ld-due.over{background:#FBE0DC;color:#B4402C;border-color:#F2C3BB}
+@media(max-width:760px){
+  .hm-switch{padding:2px;gap:2px}
+  .hm-sw{font-size:11px;padding:5px 9px;gap:4px}
+}
 /* 표지·쪽수 다시 찾기 */
 .fill-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 12px;padding:0 2px}
 .refetch{
@@ -1525,7 +1542,10 @@ body{
       <div class="hm-room">
         <section class="hm-case" aria-label="내 책장">
           <div class="hm-head">
-            <h2><span class="lbl"><span class="em" aria-hidden="true">📚</span> 최근 읽은 책</span> <span class="cnt" id="caseCount">0권</span></h2>
+            <h2><span class="hm-switch" role="group" aria-label="책장 보기">
+              <button type="button" class="hm-sw on" data-shelf="read" aria-pressed="true"><span aria-hidden="true">📚</span> 최근 읽은 책</button>
+              <button type="button" class="hm-sw" data-shelf="lent" aria-pressed="false"><span aria-hidden="true">📖</span> 빌려온 책</button>
+            </span> <span class="cnt" id="caseCount">0권</span></h2>
             <div class="hm-stats">
               <div class="hm-stat"><span class="k">오늘</span><span class="v num"><span id="tToday">0</span><small>권</small></span></div>
               <div class="hm-stat"><span class="k">이번 주</span><span class="v num"><span id="tWeek">0</span><small>권</small></span></div>
@@ -2043,6 +2063,23 @@ body{
   </div>
 </div>
 
+<div class="overlay" id="lentDetailOverlay" hidden>
+  <div class="sheet lend-sheet" role="dialog" aria-modal="true" aria-labelledby="ldTitle">
+    <div class="sheet-head">
+      <h3 id="ldTitle">📖 빌린 책</h3>
+      <button class="x" id="ldClose" aria-label="닫기" type="button">✕</button>
+    </div>
+    <div class="lend-book">
+      <div class="cover" id="ldCover"><span class="ph">📖</span></div>
+      <div class="ld-main"><b id="ldBookTitle">책 제목</b><small id="ldBookAuthor"></small><span class="ld-due" id="ldDue"></span></div>
+    </div>
+    <div class="sheet-acts">
+      <button class="sheet-act primary" id="ldRead" type="button">📖 읽은 기록 남기기</button>
+      <button class="sheet-act" id="ldDueBtn" type="button">📅 반납일 바꾸기</button>
+    </div>
+  </div>
+</div>
+
 <div class="sync-modal-bg" id="syncModal" hidden>
   <div class="sync-card" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
     <h3 id="syncTitle">☁️ 여러 기기 책장 동기화</h3>
@@ -2345,25 +2382,40 @@ function roomRecords() {
 }
 function tone(genre) { return SPINE_TONE[genre] || SPINE_TONE.etc; }
 
-function coverBookHtml(r, i) {
+/* 빌린 책은 장르가 없어서 순서대로 색을 돌려 꽂는다 */
+const LENT_TONES = ["story", "science", "picture", "history", "comic", "etc"];
+
+function ddayBadge(due) {
+  const info = dueInfo(due);
+  if (!info) return "";
+  const cls = info.cls === "over" ? " over" : ((info.cls === "today" || info.cls === "soon") ? " hot" : "");
+  return '<span class="badge' + cls + '">' + info.label + '</span>';
+}
+
+function coverBookHtml(r, i, lent) {
   const p = HM_TOP[i % HM_TOP.length];
-  const t = tone(r.genre);
+  const t = lent ? tone(LENT_TONES[i % LENT_TONES.length]) : tone(r.genre);
   const style = "--w:" + p.w + "px;--h:" + p.h + "px;--rot:" + p.r + "deg;--c1:" + t[0] + ";--c2:" + t[1];
-  return '<button type="button" class="hm-book' + (r.cover ? "" : " plain") + '" data-rec="' + esc(r.id) + '" style="' + style + '"' +
+  const link = lent ? ' data-lentbook="' + esc(r.id) + '"' : ' data-rec="' + esc(r.id) + '"';
+  const sub = lent ? (dueInfo(r.due) ? dueText(r.due) + " 반납" : "") : (r.author || "");
+  return '<button type="button" class="hm-book' + (r.cover ? "" : " plain") + '"' + link + ' style="' + style + '"' +
     ' aria-label="' + esc(r.title) + '" title="' + esc(r.title) + '">' +
+    (lent ? ddayBadge(r.due) : "") +
     '<span class="spine" aria-hidden="true"></span>' +
-    '<span class="bd"><span class="ph"><b>' + esc(r.title) + '</b><i>' + esc(r.author || "") + '</i></span>' +
+    '<span class="bd"><span class="ph"><b>' + esc(r.title) + '</b><i>' + esc(sub) + '</i></span>' +
       (r.cover ? '<img src="' + esc(r.cover) + '" alt="" loading="lazy" onerror="this.remove()">' : "") + '</span>' +
     '<span class="pg" aria-hidden="true"></span>' +
-    (r.status === "reading" ? '<span class="ribbon" aria-hidden="true"></span>' : "") +
+    (!lent && r.status === "reading" ? '<span class="ribbon" aria-hidden="true"></span>' : "") +
     '</button>';
 }
 
-function spineBookHtml(r, i) {
+function spineBookHtml(r, i, lent) {
   const p = HM_SPINE[i % HM_SPINE.length];
-  const t = tone(r.genre);
-  return '<button type="button" class="hm-sp" data-rec="' + esc(r.id) + '" style="--w:' + p.w + 'px;--h:' + p.h + 'px;--c1:' + t[0] + ';--c2:' + t[1] + '"' +
-    ' aria-label="' + esc(r.title) + '" title="' + esc(r.title) + '">' +
+  const t = lent ? tone(LENT_TONES[i % LENT_TONES.length]) : tone(r.genre);
+  const link = lent ? ' data-lentbook="' + esc(r.id) + '"' : ' data-rec="' + esc(r.id) + '"';
+  const tip = lent ? (dueInfo(r.due) ? dueText(r.due) + " 반납" : "반납일 미정") : (r.title || "");
+  return '<button type="button" class="hm-sp"' + link + ' style="--w:' + p.w + 'px;--h:' + p.h + 'px;--c1:' + t[0] + ';--c2:' + t[1] + '"' +
+    ' aria-label="' + esc(r.title) + '" title="' + esc(tip) + '">' +
     '<span class="band" aria-hidden="true"></span><span class="t">' + esc(r.title) + '</span>' +
     '<span class="au">' + esc(r.author || "") + '</span><span class="band b2" aria-hidden="true"></span></button>';
 }
@@ -2381,30 +2433,67 @@ function emptyShelfHtml() {
 function renderRoom() {
   const top = $("shelfTop"), bottom = $("shelfBottom");
   if (!top || !bottom) return;
-  const all = roomRecords();
-
-  /* 위 선반 — 최근 8권 중 표지 있는 책을 먼저, 모자라면 나머니로 채워 5권 */
-  const recent = all.slice(0, 8);
-  const topList = recent.filter(r => r.cover).slice(0, 5);
-  if (topList.length < 5) {
-    recent.forEach(r => { if (topList.length < 5 && topList.indexOf(r) < 0) topList.push(r); });
-  }
-  if (!all.length) {
-    top.innerHTML = HM_BOOKEND + HM_PLANT + emptyShelfHtml();
-    bottom.innerHTML = HM_BOOKEND + HM_FLAT;
-  } else {
-    top.innerHTML = topList.map(coverBookHtml).join("") + HM_BOOKEND + HM_PLANT;
-    /* 아래 선반 — 이어지는 책을 책등·표지로 섞어 꽂고 북엔드·납작이로 마감 */
-    const rest = all.filter(r => topList.indexOf(r) < 0).slice(0, 8);
-    let html = "";
-    rest.forEach((r, i) => {
-      html += (i % 3 === 2 && r.cover) ? coverBookHtml(r, i + 2) : spineBookHtml(r, i);
-    });
-    if (!rest.length) html += spineBookHtml(topList[0], 3); /* 위 선반 책이 적어도 아래가 허전하지 않게 */
-    bottom.innerHTML = html + HM_BOOKEND + HM_FLAT;
-  }
+  const mode = ui.shelfMode === "lent" ? "lent" : "read";
+  document.querySelectorAll(".hm-sw").forEach(b => {
+    const on = b.dataset.shelf === mode;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
   const cnt = $("caseCount");
-  if (cnt) cnt.textContent = all.length + "권";
+  let topHtml = "", bottomHtml = "";
+
+  if (mode === "lent") {
+    /* 📖 빌려온 책 선반 — 반납일이 가까운 순서 */
+    const list = store.lent.slice().sort((a, b) => {
+      const da = parseSyncDate(a.due) || "9999-99-99", db = parseSyncDate(b.due) || "9999-99-99";
+      return da < db ? -1 : (da > db ? 1 : 0);
+    });
+    if (cnt) cnt.textContent = list.length + "권";
+    if (!list.length) {
+      topHtml = HM_BOOKEND + HM_PLANT + '<div class="hm-empty"><b>빌려온 책이 아직 없어요 📚</b>' +
+        '<span>책바구니에 빌린 책을 담아 두면 선반에 꽂혀요</span>' +
+        '<button type="button" data-go="shelf">🧺 책바구니 열기</button></div>';
+      bottomHtml = HM_BOOKEND + HM_FLAT;
+    } else {
+      topHtml = list.slice(0, 5).map((it, i) => coverBookHtml(it, i, true)).join("") + HM_BOOKEND + HM_PLANT;
+      bottomHtml = list.slice(5, 13).map((it, i) => spineBookHtml(it, i, true)).join("") + HM_BOOKEND + HM_FLAT;
+    }
+  } else {
+    /* 📚 최근 읽은 책 선반 */
+    const all = roomRecords();
+    const recent = all.slice(0, 8);
+    const topList = recent.filter(r => r.cover).slice(0, 5);
+    if (topList.length < 5) {
+      recent.forEach(r => { if (topList.length < 5 && topList.indexOf(r) < 0) topList.push(r); });
+    }
+    if (cnt) cnt.textContent = all.length + "권";
+    if (!all.length) {
+      topHtml = HM_BOOKEND + HM_PLANT + emptyShelfHtml();
+      bottomHtml = HM_BOOKEND + HM_FLAT;
+    } else {
+      topHtml = topList.map((r, i) => coverBookHtml(r, i, false)).join("") + HM_BOOKEND + HM_PLANT;
+      const rest = all.filter(r => topList.indexOf(r) < 0).slice(0, 8);
+      let html = "";
+      rest.forEach((r, i) => {
+        html += (i % 3 === 2 && r.cover) ? coverBookHtml(r, i + 2, false) : spineBookHtml(r, i, false);
+      });
+      bottomHtml = html + HM_BOOKEND + HM_FLAT;
+    }
+  }
+  /* 같은 내용이면 다시 그리지 않는다 (표지 깜빡임 방지) */
+  if (top.dataset.h !== topHtml) { top.innerHTML = topHtml; top.dataset.h = topHtml; }
+  if (bottom.dataset.h !== bottomHtml) { bottom.innerHTML = bottomHtml; bottom.dataset.h = bottomHtml; }
+}
+
+/* 책장 전환: 📚 최근 읽은 책 ↔ 📖 빌려온 책 */
+const SHELF_MODE_KEY = "luka.bookshelf.shelfmode.v1";
+function readShelfMode() {
+  try { return localStorage.getItem(SHELF_MODE_KEY) === "lent" ? "lent" : "read"; } catch (e) { return "read"; }
+}
+function setShelfMode(mode) {
+  ui.shelfMode = mode === "lent" ? "lent" : "read";
+  try { localStorage.setItem(SHELF_MODE_KEY, ui.shelfMode); } catch (e) {}
+  renderRoom();
 }
 
 function renderTiles() {
@@ -3333,7 +3422,8 @@ const ui = {
   results: [],
   busy: false,
   langTouched: false,
-  cam: { stream: null, detector: null, timer: null, zxing: null, active: false, loading: false }
+  cam: { stream: null, detector: null, timer: null, zxing: null, active: false, loading: false },
+  shelfMode: "read"
 };
 
 
@@ -4322,6 +4412,7 @@ function renderShelf() {
   renderWish();
   renderLent();
   renderRail(); /* 서재 레일의 책바구니도 찜·빌린 책과 같이 맞춘다 */
+  renderRoom(); /* 📖 빌려온 책 선반도 함께 맞춘다 */
   const nw = store.wish.length, nl = store.lent.length;
   text("badgeWish", "찜 " + nw);
   text("badgeLent", "빌린 " + nl);
@@ -4352,6 +4443,57 @@ function closeSheet(id) {
   if (!el) return;
   el.hidden = true;
   document.body.style.overflow = "";
+}
+
+/* ---------- 📖 선반의 빌린 책 상세 ---------- */
+const lentDetail = { id: "" };
+
+function openLentDetail(id) {
+  const it = store.lent.find(x => x.id === id);
+  if (!it) return;
+  lentDetail.id = id;
+  $("ldBookTitle").textContent = it.title || "";
+  $("ldBookAuthor").textContent = it.author || "지은이 미상";
+  $("ldCover").innerHTML = (it.cover ? '<img src="' + esc(it.cover) + '" alt="" onerror="this.remove()">' : "") + '<span class="ph">📖</span>';
+  const info = dueInfo(it.due);
+  const lib = LIB_INFO[it.lib] ? LIB_INFO[it.lib].short + "도서관" : "";
+  const due = $("ldDue");
+  if (info) {
+    due.textContent = (lib ? lib + " · " : "") + dueText(it.due) + " 반납 · " + info.label;
+    due.className = "ld-due" + (info.cls === "over" ? " over" : ((info.cls === "today" || info.cls === "soon") ? " hot" : ""));
+  } else {
+    due.textContent = lib ? lib + " · 반납일 미정" : "반납일 미정";
+    due.className = "ld-due";
+  }
+  openSheet("lentDetailOverlay");
+}
+
+/* 빌린 책 → 읽은 기록 남기기 (표지·쪽수는 ISBN으로 한 번 더 찾아 채운다) */
+function lentToRecord() {
+  const it = store.lent.find(x => x.id === lentDetail.id);
+  if (!it) return;
+  closeSheet("lentDetailOverlay");
+  overlayOpen();
+  showFill({
+    title: it.title, author: it.author, isbn: it.isbn, cover: it.cover, total: 0,
+    lang: isKo(it.title) ? "ko" : "en", genre: guessGenre([], it.title, 0), subjects: []
+  }, { found: false });
+  $("sheetTitle").textContent = "✏️ 읽은 기록 남기기";
+  const badge = $("foundBadge");
+  badge.textContent = "📖 빌린 책에서 가져왔어요";
+  badge.classList.remove("miss");
+  if (it.isbn) {
+    lookupByIsbn(it.isbn).then(got => {
+      if (!got || !ui.draft || ui.editing) return;
+      let changed = false;
+      if (got.total > 0 && !(ui.draft.total > 0)) { ui.draft.total = got.total; changed = true; }
+      if (got.cover && !ui.draft.cover) { ui.draft.cover = got.cover; changed = true; }
+      if (got.publisher && !ui.draft.publisher) { ui.draft.publisher = got.publisher; changed = true; }
+      if (got.genre && GENRE_MAP[got.genre]) { ui.draft.genre = got.genre; }
+      if (changed) fillForm();
+      else { setGenre(ui.draft.genre); updateFillTools(); }
+    }).catch(() => {});
+  }
 }
 
 /* ---------- 찜한 책 · 빌린 책 저장/이동 ---------- */
@@ -5270,9 +5412,17 @@ function bindShelfEvents() {
   $("btnLentAdd").addEventListener("click", () => openWishModal("lent"));
   $("wishClose").addEventListener("click", () => closeSheet("wishOverlay"));
   $("lendClose").addEventListener("click", () => closeSheet("lendOverlay"));
+  if ($("ldClose")) $("ldClose").addEventListener("click", () => closeSheet("lentDetailOverlay"));
+  if ($("ldRead")) $("ldRead").addEventListener("click", lentToRecord);
+  if ($("ldDueBtn")) $("ldDueBtn").addEventListener("click", () => {
+    const it = store.lent.find(x => x.id === lentDetail.id);
+    if (!it) return;
+    closeSheet("lentDetailOverlay");
+    openLend({ title: it.title, author: it.author, isbn: it.isbn, cover: it.cover, lib: it.lib, due: it.due }, it.lib, "", it.id);
+  });
   $("libClose").addEventListener("click", () => closeSheet("libOverlay"));
 
-  ["wishOverlay", "lendOverlay", "libOverlay", "detailOverlay"].forEach(id => {
+  ["wishOverlay", "lendOverlay", "libOverlay", "detailOverlay", "lentDetailOverlay"].forEach(id => {
     $(id).addEventListener("click", e => { if (e.target === $(id)) closeSheet(id); });
   });
   document.addEventListener("keydown", e => {
@@ -5519,6 +5669,10 @@ function bindShelfEvents() {
       if (tab) tab.click();
       return;
     }
+    const sw = e.target.closest(".hm-sw");
+    if (sw && sw.dataset.shelf) { setShelfMode(sw.dataset.shelf); return; }
+    const lb = e.target.closest("[data-lentbook]");
+    if (lb && lb.dataset.lentbook) { openLentDetail(lb.dataset.lentbook); return; }
     const rec = e.target.closest("[data-rec]");
     if (rec && rec.dataset.rec) openEdit(rec.dataset.rec);
   });
@@ -5695,6 +5849,7 @@ function bindSyncUI() {
 }
 
 loadStore();
+ui.shelfMode = readShelfMode();
 bindEvents();
 bindShelfEvents();
 bindSyncUI();
