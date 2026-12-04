@@ -1477,6 +1477,7 @@ body{
   .hm-tier.tall{height:140px}
   .hm-tier.short{height:122px}
 }
+.fmeta .tag.pub{background:#F4EFE6;color:#8A7358;border:1px solid #E8DCC9;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 표지·쪽수 다시 찾기 */
 .fill-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 12px;padding:0 2px}
 .refetch{
@@ -1885,6 +1886,7 @@ body{
           <input id="pvTitle" class="ti" maxlength="90" placeholder="책 제목" aria-label="책 제목" autocomplete="off">
           <input id="pvAuthor" class="ai" maxlength="70" placeholder="지은이 (선택)" aria-label="지은이" autocomplete="off">
           <div class="fmeta">
+            <span class="tag pub" id="pvPub" hidden></span>
             <span class="tag g" id="pvPages">총 <input class="pg-in" id="totalPages" type="number" value="" min="1" max="9999" inputmode="numeric" placeholder="?" aria-label="총 쪽수">쪽</span>
             <span class="tag" id="pvIsbn">ISBN 없음</span>
           </div>
@@ -3612,6 +3614,8 @@ function fillForm() {
   $("pvAuthor").value = d.author || "";
   $("totalPages").value = d.total > 0 ? d.total : "";
   $("pvIsbn").textContent = d.isbn ? "ISBN " + d.isbn : "ISBN 없음";
+  const pub = $("pvPub");
+  if (pub) { pub.hidden = !d.publisher; pub.textContent = d.publisher || ""; }
   $("pvCover").innerHTML = (d.cover ? '<img src="' + esc(d.cover) + '" alt="" onerror="this.remove()">' : "") + '<span class="ph">📖</span>';
   $("readDate").value = parseSyncDate(d.date) || todayISO();
   updateDateLabel();
@@ -3655,6 +3659,7 @@ async function refetchBookInfo() {
     if (got.total > 0 && !(d.total > 0)) { d.total = got.total; changed = true; }
     if (!d.title && got.title) { d.title = got.title; changed = true; }
     if (!d.author && got.author) { d.author = got.author; changed = true; }
+    if (!d.publisher && got.publisher) { d.publisher = got.publisher; changed = true; }
     fillForm();
     updateFillTools();
     toast(changed ? "표지·쪽수를 다시 채웠어요 ✨" : "표지·쪽수가 이미 다 있어요");
@@ -3719,6 +3724,7 @@ function showFill(src, opts) {
     title: src.title || "",
     author: src.author || "",
     isbn: src.isbn || "",
+    publisher: src.publisher || "",
     total: total,
     cover: src.cover || "",
     lang: lang,
