@@ -3242,7 +3242,7 @@ function renderAr() {
   body += '<tr class="sum"><td>총계</td>' + totals.map(t => '<td><b>' + fmt(t) + '</b><i>100%</i></td>').join("") + '</tr>';
   tab.innerHTML = '<thead><tr><th>AR 구간</th>' + cols.map(c => '<th>' + c.label + '</th>').join("") + '</tr></thead><tbody>' + body + '</tbody>';
   /* 열을 좁게 고정해 넓은 화면에서도 표가 흩어지지 않게 — AR 구간 122px + 칸당 132px */
-  tab.style.maxWidth = (122 + cols.length * 132) + "px";
+  tab.style.maxWidth = Math.max(260, 122 + cols.length * 132) + "px";
 
   const withAr = recs.filter(r => r.ar > 0);
   const avg = withAr.length ? withAr.reduce((a, r) => a + r.ar, 0) / withAr.length : 0;
