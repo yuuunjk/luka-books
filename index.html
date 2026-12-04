@@ -2549,11 +2549,31 @@ function spineBookHtml(r, i, lent) {
   const t = lent ? tone(LENT_TONES[i % LENT_TONES.length]) : tone(r.genre);
   const link = lent ? ' data-lentbook="' + esc(r.id) + '"' : ' data-rec="' + esc(r.id) + '"';
   const tip = lent ? (dueInfo(r.due) ? dueText(r.due) + " 반납" : "반납일 미정") : (r.title || "");
-  const long = String(r.title || "").length > 7 || String(r.author || "").length > 6;
+  const label = spineTitle(r.title);
+  const long = label.length > 7 || String(r.author || "").length > 6;
   return '<button type="button" class="hm-sp' + (long ? " tight" : "") + '"' + link + ' style="--w:' + p.w + 'px;--h:' + p.h + 'px;--c1:' + t[0] + ';--c2:' + t[1] + '"' +
     ' aria-label="' + esc(r.title) + '" title="' + esc(tip) + '">' +
-    '<span class="band" aria-hidden="true"></span><span class="t">' + esc(r.title) + '</span>' +
+    '<span class="band" aria-hidden="true"></span><span class="t">' + esc(label) + '</span>' +
     '<span class="au">' + esc(r.author || "") + '</span><span class="band b2" aria-hidden="true"></span></button>';
+}
+
+/* 책등에는 핵심 제목만 — `제인 구달(새싹 인물전 55)` → `제인 구달` (원래 제목·목록은 그대로) */
+function spineTitle(t) {
+  const raw = String(t || "").trim();
+  const cut = raw.replace(/\([^()]*\)/g, " ").replace(/（[^（）]*）/g, " ").replace(/\s+/g, " ").trim();
+  return cut || raw;
+}
+
+/* 선반 자리 배분 — 표지 있는 책은 정면 자리(7) 먼저, 없는 책은 책등(3) 먼저 */
+function shelfPlacement(list) {
+  const FRONT = 7, SPINE = 3;
+  const front = list.filter(b => b.cover).slice(0, FRONT);
+  const spine = list.filter(b => !b.cover).slice(0, SPINE);
+  const used = new Set(front.concat(spine).map(b => b.id));
+  const rest = list.filter(b => !used.has(b.id));
+  while (front.length < FRONT && rest.length) front.push(rest.shift());
+  while (spine.length < SPINE && rest.length) spine.push(rest.shift());
+  return { front: front.concat(rest), spine };
 }
 
 const HM_PLANT = '<div class="hm-plant" aria-hidden="true"><span class="stem"></span><span class="leaf l1"></span><span class="leaf l2"></span><span class="leaf l3"></span><span class="leaf l4"></span><span class="pot"></span><span class="rim"></span></div>';
@@ -2584,11 +2604,8 @@ function renderRoom() {
   let topHtml = "", bottomHtml = "";
 
   if (mode === "lent") {
-    /* 📖 빌려온 책 선반 — 반납일이 가까운 순서 */
-    const list = store.lent.slice().sort((a, b) => {
-      const da = parseSyncDate(a.due) || "9999-99-99", db = parseSyncDate(b.due) || "9999-99-99";
-      return da < db ? -1 : (da > db ? 1 : 0);
-    });
+    /* 📖 빌려온 책 선반 — 반납일이 가까운 순서 (미입력은 맨 뒤) */
+    const list = store.lent.slice().sort(byDue);
     if (cnt) cnt.textContent = list.length + "권";
     if (!list.length) {
       topHtml = HM_BOOKEND + HM_PLANT + '<div class="hm-empty"><b>빌려온 책이 아직 없어요 📚</b>' +
@@ -2600,11 +2617,12 @@ function renderRoom() {
       bottomHtml = list.slice(5, 13).map((it, i) => (i < 3 ? spineBookHtml(it, i, true) : coverBookHtml(it, i - 3, true, HM_LOW))).join("") + HM_BOOKEND + HM_FLAT;
     }
   } else {
-    /* 📚 최근 읽은 책 선반 — 최근 10권을 5:5로 (1~5위 표지 · 6~10위 책등) */
+    /* 📚 최근 읽은 책 선반 — 최근 10권을 5:5로 (정면 표지 7자리 · 책등 3자리) */
     const all = roomRecords();
     const recent = all.slice(0, 10);
-    const topList = recent.slice(0, 5);
-    const spineList = recent.slice(5, 10);
+    const place = shelfPlacement(recent);
+    const topList = place.front.slice(0, 5);
+    const lowList = place.front.slice(5, 7);
     if (cnt) cnt.textContent = all.length + "권";
     if (!all.length) {
       topHtml = HM_BOOKEND + HM_PLANT + emptyShelfHtml();
@@ -2612,7 +2630,8 @@ function renderRoom() {
     } else {
       topHtml = topList.map((r, i) => coverBookHtml(r, i, false)).join("") + HM_BOOKEND + HM_PLANT;
       /* 아래칸: 책등 3권 + 작은 정면 표지 2권(마지막은 살짝 기댐) — 시안 구성 */
-      bottomHtml = spineList.map((r, i) => (i < 3 ? spineBookHtml(r, i, false) : coverBookHtml(r, i - 3, false, HM_LOW))).join("") + HM_BOOKEND + HM_FLAT;
+      bottomHtml = place.spine.map((r, i) => spineBookHtml(r, i, false)).join("") +
+        lowList.map((r, i) => coverBookHtml(r, i, false, HM_LOW)).join("") + HM_BOOKEND + HM_FLAT;
     }
   }
   /* 같은 내용이면 다시 그리지 않는다 (표지 깜빡임 방지) */
@@ -4967,15 +4986,20 @@ function renderWish() {
   ).join("");
 }
 
+/* 📚 빌린 책 정렬 — 반납일이 가까운(지난 책·오늘) 순서, 미입력은 맨 뒤 */
+function dueRank(it) {
+  return parseSyncDate(it && it.due) || "9999-99-99";
+}
+function byDue(a, b) {
+  const da = dueRank(a), db = dueRank(b);
+  if (da !== db) return da < db ? -1 : 1;
+  return (b.createdAt || 0) - (a.createdAt || 0);
+}
+
 function renderLent() {
   const el = $("lentList");
   if (!el) return;
-  const list = store.lent.slice().sort((a, b) => {
-    if (a.due && b.due && a.due !== b.due) return a.due < b.due ? -1 : 1;
-    if (a.due && !b.due) return -1;
-    if (!a.due && b.due) return 1;
-    return b.createdAt - a.createdAt;
-  });
+  const list = store.lent.slice().sort(byDue);
   text("lentCount", list.length + "권");
   if (!list.length) {
     el.innerHTML = '<li class="shelf-empty">빌린 책이 없어요.<br>빌린 책을 담아 두면 반납일을 알려 드려요.</li>';
