@@ -639,9 +639,16 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .shelf-count{font-size:10.5px;font-weight:800;color:#A08573;background:#FBF1E4;padding:3px 8px;border-radius:999px;flex:0 0 auto}
 .shelf-add{border:0;background:linear-gradient(160deg,#F98E72,#E9674C);color:#fff;font-family:inherit;font-size:12.5px;font-weight:850;letter-spacing:-.02em;padding:9px 13px;border-radius:999px;box-shadow:0 8px 16px rgba(224,103,76,.26);display:inline-flex;align-items:center;gap:3px;cursor:pointer;flex:0 0 auto}
 .shelf-add:active{transform:translateY(1px)}
-.shelf-acts2{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .shelf-add.scan{background:#FFFDF9;color:#A4744F;border:1.5px solid #EBD9C2;box-shadow:none;padding:7.5px 11px}
 .shelf-add.scan:hover{background:#FFF7EC}
+/* 빌린 책 등록 4경로 — 카드 안에서 바로 고르는 칩 */
+.lent4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 8px}
+.lent4 button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:0;height:34px;padding:0 4px;border:1.5px solid #EBD9C2;border-radius:999px;background:#FFFDF9;color:#8A6A52;font-family:inherit;font-size:11.5px;font-weight:850;letter-spacing:-.03em;white-space:nowrap;cursor:pointer}
+.lent4 button:hover{background:#FFF7EC}
+.lent4 button:active{transform:translateY(1px)}
+.lent4 button span{font-size:12px;line-height:1}
+.lent4 button.scan{background:linear-gradient(160deg,#F98E72,#E9674C);border-color:transparent;color:#fff;box-shadow:0 6px 12px rgba(224,103,76,.22)}
+@media(max-width:380px){.lent4{grid-template-columns:1fr 1fr}.lent4 button{height:36px;font-size:12px}}
 .shelf-sub{margin:0 0 9px;font-size:11px;color:var(--ink-3);font-weight:650;line-height:1.5}
 .shelf-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .shelf-empty{padding:12px 8px;text-align:center;font-size:11.5px;font-weight:700;color:#B29C8C;background:#FFFCF7;border:1px dashed #F0DFC9;border-radius:14px;line-height:1.6}
@@ -740,6 +747,10 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .rec-tab{border:1.5px solid var(--line);background:#FFFDF9;color:#9B8474;font-family:inherit;font-size:12.5px;font-weight:850;padding:7px 15px;border-radius:999px;cursor:pointer;letter-spacing:-.02em}
 .rec-tab.on{background:#FFF0E5;border-color:#F6CBB4;color:#C25F45}
 .rec-tab.on.en{background:#FFF7E6;border-color:#F4DCA8;color:#A87A34}
+/* 빌린 책 담기 팝업 탭 — 4경로가 한 줄에 */
+#wishTabs{display:grid;gap:6px}
+#wishTabs .rec-tab{padding:8px 4px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:380px){#wishTabs .rec-tab{font-size:11px}}
 .rec-levels{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
 .rlv{border:1.5px solid var(--line);background:#FFFDF9;color:#9B8474;font-family:inherit;font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;cursor:pointer;letter-spacing:-.02em;white-space:nowrap}
 .rlv.on{background:#FFF2E9;border-color:#F4BFA6;color:#C25F45}
@@ -1345,11 +1356,14 @@ body{
 .hm-desk::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(180deg,rgba(120,84,44,.22),rgba(120,84,44,0))}
 .hm-desk::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(2deg,rgba(255,255,255,.10) 0 2px,rgba(150,110,65,.05) 2px 4px,transparent 4px 11px);opacity:.8}
 .hm-cta{position:relative;z-index:2;display:flex;flex-direction:column;gap:8px;width:min(340px,100%);padding:11px;border-radius:18px;background:linear-gradient(180deg,rgba(255,252,245,.55),rgba(255,250,240,.38));border:1px solid rgba(255,255,255,.55);box-shadow:0 8px 18px rgba(120,84,44,.10),inset 0 1px 0 rgba(255,255,255,.6)}
-.hm-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border-radius:13px;font-family:inherit;font-size:14.5px;font-weight:800;letter-spacing:-.03em;cursor:pointer;transition:transform .14s,box-shadow .14s}
+.hm-btn{border:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border-radius:13px;font-family:inherit;font-size:14.5px;font-weight:800;letter-spacing:-.03em;cursor:pointer;transition:transform .14s,box-shadow .14s}
 .hm-btn:active{transform:translateY(1px)}
 .hm-btn.primary{background:linear-gradient(165deg,#EC8E72,#D9684C);color:#FFF9F2;box-shadow:0 10px 18px rgba(180,90,62,.28),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(150,70,45,.18)}
 .hm-btn.primary:hover{box-shadow:0 12px 22px rgba(180,90,62,.34),inset 0 1px 0 rgba(255,255,255,.35)}
 .hm-btn.ghost{height:40px;font-size:13.5px;font-weight:700;background:linear-gradient(180deg,#FFFDF7,#FBF2E2);color:#8B6A4B;box-shadow:0 3px 8px rgba(140,100,60,.12),inset 0 0 0 1.5px #E7D2B2,inset 0 1px 0 #fff}
+/* 📖 빌려온 책 선반 — 등록 4경로 2×2 */
+.hm-lent4{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.hm-lent4 .hm-btn{height:40px;font-size:13px;font-weight:800;gap:5px;white-space:nowrap}
 .hm-obj{position:relative;z-index:2;display:flex;align-items:flex-end;gap:14px;margin-right:6px}
 .hm-stack{display:flex;flex-direction:column;gap:3px;align-items:flex-end;margin-bottom:1px}
 .hm-stack i{position:relative;display:block;height:19px;width:var(--w);border-radius:2px 4px 4px 2px;background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:0 3px 4px rgba(110,75,40,.20),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(90,60,30,.10)}
@@ -1600,7 +1614,12 @@ body{
             <div class="hm-cta">
               <button type="button" class="hm-btn primary" id="btnScan"><span aria-hidden="true">📷</span> 바코드 찍기</button>
               <button type="button" class="hm-btn ghost" id="btnManual"><span aria-hidden="true">✏️</span> 직접 입력</button>
-              <button type="button" class="hm-btn ghost" id="btnScanLent" hidden><span aria-hidden="true">📷</span> 바코드로 빌린 책 담기</button>
+              <div class="hm-lent4" id="hmLent4" role="group" aria-label="빌린 책 담기" hidden>
+                <button type="button" class="hm-btn primary" data-lentget="barcode" title="바코드를 찍어 빌린 책으로 담기"><span aria-hidden="true">📷</span> 바코드</button>
+                <button type="button" class="hm-btn ghost" data-lentget="isbn" title="ISBN으로 빌린 책 찾기"><span aria-hidden="true">🔢</span> ISBN</button>
+                <button type="button" class="hm-btn ghost" data-lentget="search" title="제목으로 빌린 책 찾기"><span aria-hidden="true">🔍</span> 제목</button>
+                <button type="button" class="hm-btn ghost" data-lentget="direct" title="직접 적어 빌린 책 담기"><span aria-hidden="true">✏️</span> 직접 입력</button>
+              </div>
             </div>
             <div class="hm-obj" aria-hidden="true">
               <div class="hm-stack"><i style="--w:92px;--c1:#E2C392;--c2:#CBA677"></i><i style="--w:106px;--c1:#C89079;--c2:#AF7A64"></i><i style="--w:84px;--c1:#B2C2AA;--c2:#93A78B"></i></div>
@@ -1637,10 +1656,12 @@ body{
         <section class="card shelf" id="lentCard">
           <div class="shelf-head">
             <div class="shelf-title"><span class="sh-name">📚 빌린 책</span> <span class="shelf-count sage" id="lentCount">0권</span></div>
-            <div class="shelf-acts2">
-              <button class="shelf-add scan" type="button" id="btnLentScan" title="책 뒤 바코드를 찍어 빌린 책으로 담기">📷 바코드</button>
-              <button class="shelf-add" type="button" id="btnLentAdd">＋ 빌린 책</button>
-            </div>
+          </div>
+          <div class="lent4" role="group" aria-label="빌린 책 담기">
+            <button class="scan" type="button" data-lentget="barcode" title="책 뒤 바코드를 찍어 빌린 책으로 담기"><span aria-hidden="true">📷</span> 바코드</button>
+            <button type="button" data-lentget="isbn" title="ISBN 13자리로 빌린 책 찾기"><span aria-hidden="true">🔢</span> ISBN</button>
+            <button type="button" data-lentget="search" title="책 제목으로 빌린 책 찾기"><span aria-hidden="true">🔍</span> 제목</button>
+            <button type="button" data-lentget="direct" title="제목을 직접 적어 빌린 책 담기"><span aria-hidden="true">✏️</span> 직접 입력</button>
           </div>
           <p class="shelf-sub">반납일을 넣어 두면 D-3·D-day·연체를 알려 줘요.</p>
           <ul class="shelf-list" id="lentList"></ul>
@@ -2099,7 +2120,7 @@ body{
       <button type="button" data-lib="wj">잠원</button>
       <button type="button" data-lib="bp">반포</button>
       <button type="button" data-lib="il">상호대차</button>
-      <button type="button" data-lib="" class="on">모름</button>
+      <button type="button" data-lib="" class="on">기타</button>
     </div>
     <span class="lend-lbl">반납일 <span style="color:#C0AC9B;font-weight:700">(선택)</span></span>
     <div class="datefield mini" id="lendDateField">
@@ -2555,8 +2576,11 @@ function renderRoom() {
     b.setAttribute("aria-pressed", on ? "true" : "false");
   });
   const cnt = $("caseCount");
-  const scanLent = $("btnScanLent");
-  if (scanLent) scanLent.hidden = mode !== "lent";
+  const isLent = mode === "lent";
+  const lentActs = $("hmLent4");
+  if (lentActs) lentActs.hidden = !isLent;
+  if ($("btnScan")) $("btnScan").hidden = isLent;
+  if ($("btnManual")) $("btnManual").hidden = isLent;
   let topHtml = "", bottomHtml = "";
 
   if (mode === "lent") {
@@ -5472,14 +5496,15 @@ function saveLend() {
 /* ---------- 찜한 책 추가 팝업 ---------- */
 const wishState = { tab: "search", mode: "wish", sel: null, note: "", busy: false };
 const WISH_TABS = {
-  lent: [["barcode", "📷 바코드"], ["isbn", "🔢 ISBN"], ["search", "🔍 제목으로 찾기"], ["direct", "✏️ 직접 입력"]],
+  lent: [["barcode", "📷 바코드"], ["isbn", "🔢 ISBN"], ["search", "🔍 제목"], ["direct", "✏️ 직접 입력"]],
   wish: [["search", "🔍 제목으로 찾기"], ["isbn", "🔢 ISBN"], ["direct", "✏️ 직접 입력"]]
 };
 
-function openWishModal(mode) {
+function openWishModal(mode, tab) {
   const lentMode = mode === "lent";
+  const tabsFor = WISH_TABS[lentMode ? "lent" : "wish"];
   wishState.mode = lentMode ? "lent" : "wish";
-  wishState.tab = lentMode ? "barcode" : "search";
+  wishState.tab = tabsFor.some(t => t[0] === tab) ? tab : (lentMode ? "barcode" : "search");
   wishState.sel = null;
   wishState.note = "";
   $("wishTitle").textContent = lentMode ? "📚 빌린 책에 담기" : "📖 찜한 책에 담기";
@@ -5489,9 +5514,12 @@ function openWishModal(mode) {
   $("wishSaveLent").className = lentMode ? "sheet-act primary" : "sheet-act";
   $("wishSaveLent").textContent = lentMode ? "📚 빌린 책에 담기" : "📚 빌린 책에 담기";
   const tabs = $("wishTabs");
-  if (tabs) tabs.innerHTML = WISH_TABS[wishState.mode].map(([k, l]) =>
+  if (tabs) {
+    tabs.style.gridTemplateColumns = "repeat(" + tabsFor.length + ",minmax(0,1fr))";
+    tabs.innerHTML = tabsFor.map(([k, l]) =>
     '<button class="rec-tab' + (k === wishState.tab ? " on" : "") + '" type="button" data-wtab="' + k + '">' + l + "</button>"
   ).join("");
+  }
   $("wishQuery").value = "";
   $("wishIsbnQuery").value = "";
   $("wishTitleIn").value = "";
@@ -5502,6 +5530,11 @@ function openWishModal(mode) {
   renderWishResults([]);
   syncWishUI();
   openSheet("wishOverlay");
+  /* 바깥 4경로에서 바로 들어온 탭은 입력칸에 손이 바로 가도록 */
+  if (wishState.tab === "isbn" || wishState.tab === "search") {
+    const inp = wishState.tab === "isbn" ? $("wishIsbnQuery") : $("wishQuery");
+    if (inp) setTimeout(() => { try { inp.focus(); } catch (e) {} }, 260);
+  }
 }
 function syncWishUI() {
   document.querySelectorAll("#wishOverlay [data-wtab]").forEach(b => b.classList.toggle("on", b.dataset.wtab === wishState.tab));
@@ -6052,9 +6085,12 @@ function pagerHtml(page, pages) {
 /* ---------- 이벤트 ---------- */
 function bindShelfEvents() {
   $("btnWishAdd").addEventListener("click", () => openWishModal("wish"));
-  $("btnLentAdd").addEventListener("click", () => openWishModal("lent"));
-  if ($("btnLentScan")) $("btnLentScan").addEventListener("click", () => openScan(true, "lent"));
-  if ($("btnScanLent")) $("btnScanLent").addEventListener("click", () => openScan(true, "lent"));
+  /* 📚 빌린 책 등록 4경로 (책바구니 카드·홈 빌려온 책 선반) */
+  document.querySelectorAll("[data-lentget]").forEach(b => b.addEventListener("click", () => {
+    const k = b.dataset.lentget;
+    if (k === "barcode") { openScan(true, "lent"); return; }
+    openWishModal("lent", k);
+  }));
   $("wishClose").addEventListener("click", () => closeSheet("wishOverlay"));
   $("lendClose").addEventListener("click", () => closeSheet("lendOverlay"));
   if ($("ldClose")) $("ldClose").addEventListener("click", () => closeSheet("lentDetailOverlay"));
