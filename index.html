@@ -1492,6 +1492,7 @@ body{
   .hm-room{grid-template-columns:minmax(0,1fr)}
   .hm-rail{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .hm-week,.hm-month{grid-column:1 / -1}
+  .hm-rail.no-cont #basketSlot{grid-column:1 / -1}
 }
 @media(max-width:760px){
   .hm-room{gap:13px}
@@ -2789,6 +2790,9 @@ function renderRail() {
   const cont = $("contSlot");
   if (cont) {
     const cur = roomRecords().find(r => r.status === "reading");
+    /* 읽는 중인 책이 없으면 레일 두 칸 중 한 칸이 비므로 책바구니를 폭 전체로 */
+    const rail = cont.closest(".hm-rail");
+    if (rail) rail.classList.toggle("no-cont", !cur);
     if (!cur) {
       cont.innerHTML = "";
     } else {
