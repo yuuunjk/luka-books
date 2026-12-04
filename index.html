@@ -4799,7 +4799,7 @@ function setDateKind(kind) {
   $("dateField").hidden = ui.dateKind !== "exact";
   $("monthField").hidden = ui.dateKind !== "month";
   $("dkNote").hidden = ui.dateKind === "exact";
-  if (ui.dateKind === "month" && !$("readMonth").value) $("readMonth").value = todayISO().slice(0, 7);
+  if (ui.dateKind === "month" && !$("readMonth").value) $("readMonth").value = (parseSyncDate($("readDate").value) || todayISO()).slice(0, 7);
   updateDateLabel();
 }
 /* 저장된 날짜값을 폼에 그대로 되살린다 */
