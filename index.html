@@ -652,20 +652,16 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .shelf-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;align-items:start}
 @media(max-width:1023px){.shelf-row{grid-template-columns:minmax(0,1fr)}}
 .shelf{padding:15px 15px 12px;min-width:0}
-.shelf-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.shelf-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
 .shelf-title{font-size:15.5px;font-weight:850;letter-spacing:-.03em;display:flex;align-items:center;gap:6px;min-width:0}
 .shelf-count{font-size:10.5px;font-weight:800;color:#A08573;background:#FBF1E4;padding:3px 8px;border-radius:999px;flex:0 0 auto}
-.shelf-add{border:0;background:linear-gradient(160deg,#F98E72,#E9674C);color:#fff;font-family:inherit;font-size:12.5px;font-weight:850;letter-spacing:-.02em;padding:9px 13px;border-radius:999px;box-shadow:0 8px 16px rgba(224,103,76,.26);display:inline-flex;align-items:center;gap:3px;cursor:pointer;flex:0 0 auto}
+/* 카드 헤더 오른쪽 알약 버튼 — 빌린 책·찜한 책 모두 같은 높이·패딩·글자 크기 */
+.shelf-acts{display:flex;align-items:center;gap:6px;margin-left:auto;flex:0 0 auto}
+.shelf-add{border:0;background:linear-gradient(160deg,#F98E72,#E9674C);color:#fff;font-family:inherit;font-size:12.5px;font-weight:850;letter-spacing:-.02em;height:33px;padding:0 13px;border-radius:999px;box-sizing:border-box;box-shadow:0 8px 16px rgba(224,103,76,.26);display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;cursor:pointer;flex:0 0 auto}
+.shelf-add span{font-size:13px;line-height:1}
 .shelf-add:active{transform:translateY(1px)}
-.shelf-add.scan{background:#FFFDF9;color:#A4744F;border:1.5px solid #EBD9C2;box-shadow:none;padding:7.5px 11px}
-.shelf-add.scan:hover{background:#FFF7EC}
-/* 빌린 책 등록 4경로 — 카드 안에서 바로 고르는 칩 */
-.lent2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0 9px}
-.lent2 button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:36px;padding:0 6px;border:1.5px solid #EBD9C2;border-radius:999px;background:#FFFDF9;color:#8A6A52;font-family:inherit;font-size:12.5px;font-weight:850;letter-spacing:-.03em;white-space:nowrap;cursor:pointer}
-.lent2 button:hover{background:#FFF7EC}
-.lent2 button:active{transform:translateY(1px)}
-.lent2 button span{font-size:13px;line-height:1}
-.lent2 button.scan{background:linear-gradient(160deg,#F98E72,#E9674C);border-color:transparent;color:#fff;box-shadow:0 6px 12px rgba(224,103,76,.22)}
+.shelf-add.line{background:#FFFDF9;color:#8A6A52;border:1.5px solid #EBD9C2;box-shadow:none}
+.shelf-add.line:hover{background:#FFF7EC}
 .shelf-sub{margin:0 0 9px;font-size:11px;color:var(--ink-3);font-weight:650;line-height:1.5}
 .shelf-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .shelf-empty{padding:12px 8px;text-align:center;font-size:11.5px;font-weight:700;color:#B29C8C;background:#FFFCF7;border:1px dashed #F0DFC9;border-radius:14px;line-height:1.6}
@@ -877,6 +873,13 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .shelf{padding:16px 16px 12px}
 .shelf .shelf-title{font-size:16px;gap:6px}
 .shelf-count.sage{background:#EFF7F1;color:#4F8A6D}
+/* 761~1023px: 두 칸이 좌우로 붙는 좁은 폭 — 알약을 한 단계 작게 해 한 줄 유지 */
+@media(max-width:1023px) and (min-width:761px){
+  .shelf .shelf-title{font-size:14.5px}
+  .shelf-head{gap:8px}
+  .shelf-acts{gap:5px}
+  .shelf-add{height:31px;font-size:11.5px;padding:0 10px}
+}
 .shelf .shelf-sub{font-size:11px}
 .shelf .shelf-list{gap:2px}
 .shelf .wl{padding:9px 6px;border:1px solid transparent}
@@ -1056,6 +1059,8 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
   .shelfgrid[data-sub="lent"] #wishCard{display:none}
   .shelf{padding:14px 13px 10px;border-radius:22px}
   .shelf .shelf-title{font-size:15px}
+  .shelf-acts{gap:5px}
+  .shelf-add{height:32px;font-size:12px;padding:0 11px}
   .sh-name{display:none}
   .shelf .shelf-sub{font-size:10.5px}
 
@@ -1676,10 +1681,10 @@ body{
         <section class="card shelf" id="lentCard">
           <div class="shelf-head">
             <div class="shelf-title"><span class="sh-name">📚 빌린 책</span> <span class="shelf-count sage" id="lentCount">0권</span></div>
-          </div>
-          <div class="lent2" role="group" aria-label="빌린 책 담기">
-            <button class="scan" type="button" data-lentget="barcode" title="책 뒤 바코드를 찍어 빌린 책으로 담기"><span aria-hidden="true">📷</span> 바코드 찍기</button>
-            <button type="button" data-lentget="direct" title="제목을 직접 적어 빌린 책 담기"><span aria-hidden="true">✏️</span> 직접 입력</button>
+            <div class="shelf-acts" role="group" aria-label="빌린 책 담기">
+              <button class="shelf-add" type="button" data-lentget="barcode" title="책 뒤 바코드를 찍어 빌린 책으로 담기"><span aria-hidden="true">📷</span> 바코드</button>
+              <button class="shelf-add line" type="button" data-lentget="direct" title="제목을 직접 적어 빌린 책 담기"><span aria-hidden="true">✏️</span> 직접 입력</button>
+            </div>
           </div>
           <p class="shelf-sub">반납일을 넣어 두면 D-3·D-day·연체를 알려 줘요.</p>
           <ul class="shelf-list" id="lentList"></ul>
