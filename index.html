@@ -2163,6 +2163,9 @@ function toast(msg) {
 const store = { records: [], wish: [], lent: [] };
 let storageOK = true;
 
+/* 표지 주소는 https 로 — http 표지는 https 화면에서 막힌다 */
+const fixCover = u => (typeof u === "string" ? u.trim().replace(/^http:\/\//i, "https://") : "");
+
 /* v2.6.0: 찜한 책(읽고 싶은 책) · 빌린 책 */
 function normWish(w) {
   if (!w || typeof w !== "object" || typeof w.title !== "string" || !w.title.trim()) return null;
@@ -2171,7 +2174,7 @@ function normWish(w) {
     title: String(w.title).slice(0, 90),
     author: String(w.author || "").slice(0, 70),
     isbn: normIsbn(w.isbn || "").slice(0, 13),
-    cover: typeof w.cover === "string" ? w.cover : "",
+    cover: fixCover(w.cover),
     note: String(w.note || "").slice(0, 20),
     createdAt: Number(w.createdAt) || Date.now(),
     updatedAt: Number(w.updatedAt) || Number(w.createdAt) || Date.now()
@@ -2184,7 +2187,7 @@ function normLent(b) {
     title: String(b.title).slice(0, 90),
     author: String(b.author || "").slice(0, 70),
     isbn: normIsbn(b.isbn || "").slice(0, 13),
-    cover: typeof b.cover === "string" ? b.cover : "",
+    cover: fixCover(b.cover),
     lib: (b.lib === "wj" || b.lib === "bp") ? b.lib : "",
     due: parseSyncDate(b.due) || "",
     createdAt: Number(b.createdAt) || Date.now(),
@@ -2206,7 +2209,7 @@ function normRecord(r) {
     lang: r.lang === "en" ? "en" : "ko",
     genre: GENRE_MAP[r.genre] ? r.genre : "etc",
     date: date,
-    cover: typeof r.cover === "string" ? r.cover : "",
+    cover: fixCover(r.cover),
     createdAt: Number(r.createdAt) || Date.now(),
     updatedAt: Number(r.updatedAt) || Number(r.createdAt) || Date.now(),
     deleted: !!r.deleted,
