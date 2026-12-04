@@ -581,7 +581,8 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 
 /* 영어책 AR 구간 표 */
 .arcard{margin-top:16px}
-.ar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ar-tools{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 .ar-sum{margin:6px 0 2px;font-size:11.5px;color:#8E7862;font-weight:750}
 .ar-sum b{color:#D9603B;font-weight:850}
 .ar-cap{margin:0 0 8px;font-size:10.5px;color:#B29C8C;font-weight:700}
@@ -589,16 +590,20 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .ar-seg button{border:0;background:transparent;font-family:inherit;font-size:11.5px;font-weight:850;color:#A08A79;padding:6px 12px;border-radius:999px;cursor:pointer;letter-spacing:-.02em}
 .ar-seg button.on{background:#FFFDF9;color:#6E4B2E;box-shadow:0 2px 6px rgba(120,84,44,.12)}
 .ar-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.artab{width:100%;border-collapse:collapse;font-size:11.5px;min-width:0;table-layout:fixed;font-variant-numeric:tabular-nums}
-.artab th:first-child,.artab td:first-child{width:122px}
+.artab{width:100%;border-collapse:collapse;font-size:11.5px;min-width:0;table-layout:fixed;font-variant-numeric:tabular-nums;margin:0 auto}
+/* 구간 이름 칸은 126px 고정, 연도·분기 칸은 남는 폭을 균등 분배(JS가 폭을 계산) */
+.artab th:first-child,.artab td:first-child{width:126px}
 .artab th{font-size:10.5px;color:#A08A79;font-weight:850;padding:6px 3px;border-bottom:1.5px solid #EFE2D0;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 .artab th:first-child{text-align:left;padding-left:10px}
-.artab td{padding:4px 3px;text-align:center;border-bottom:1px dashed #F2E8DA;color:#7B6450;font-weight:750;line-height:1.25;font-variant-numeric:tabular-nums}
+.artab td{padding:4px 8px;height:34px;vertical-align:middle;text-align:center;border-bottom:1px dashed #F2E8DA;color:#7B6450;font-weight:750;line-height:1.25;font-variant-numeric:tabular-nums}
 .artab td:first-child{text-align:left;padding-left:10px;color:#6E4B2E;font-weight:850;white-space:nowrap}
 .artab td b{display:block;font-size:12.5px;color:#493829;font-weight:850;font-variant-numeric:tabular-nums}
 .artab td i{font-style:normal;font-size:9px;color:#B29C8C;display:block;font-variant-numeric:tabular-nums}
 .artab td.dash{color:#D3C5B6}
-.artab .ar-pill{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;padding:4px 9px;border-radius:11px;line-height:1.22}
+/* 연도 칸이 하나뿐일 때 — 구간 이름 칸이 남는 폭을 채워 표가 가운데 붕 뜨지 않게 */
+.artab.ar-one th:first-child,.artab.ar-one td:first-child{width:auto}
+.artab.ar-one th:not(:first-child),.artab.ar-one td:not(:first-child){width:180px}
+.artab .ar-pill{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;padding:3px 10px;border-radius:11px;line-height:1.22}
 .artab td.fill .ar-pill{background:linear-gradient(180deg,#FFF2EC,#FFE8DD);box-shadow:inset 0 0 0 1px rgba(217,96,59,.10)}
 .artab td.fill .ar-pill b{color:#C24A2C}
 .artab td.fill .ar-pill i{color:#B4715B}
@@ -870,16 +875,11 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 /* ---------- 찜·빌린 책 ---------- */
 .subtabs{display:none}
 .shelfgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin-top:0}
+/* 태블릿 세로(~1024 미만)에서는 두 카드를 나란히 두지 않고 한 단으로 — 좁은 두 칸에 찌그러지지 않게 */
+@media(max-width:1023px){.shelfgrid{grid-template-columns:minmax(0,1fr)}}
 .shelf{padding:16px 16px 12px}
 .shelf .shelf-title{font-size:16px;gap:6px}
 .shelf-count.sage{background:#EFF7F1;color:#4F8A6D}
-/* 761~1023px: 두 칸이 좌우로 붙는 좁은 폭 — 알약을 한 단계 작게 해 한 줄 유지 */
-@media(max-width:1023px) and (min-width:761px){
-  .shelf .shelf-title{font-size:14.5px}
-  .shelf-head{gap:8px}
-  .shelf-acts{gap:5px}
-  .shelf-add{height:31px;font-size:11.5px;padding:0 10px}
-}
 .shelf .shelf-sub{font-size:11px}
 .shelf .shelf-list{gap:2px}
 .shelf .wl{padding:9px 6px;border:1px solid transparent}
@@ -1894,13 +1894,15 @@ body{
       <section class="card arcard" id="arCard" aria-label="영어책 AR 구간">
         <div class="ar-head">
           <div class="s-title"><span class="star" aria-hidden="true">📊</span> 영어책 AR 구간</div>
-          <div class="ar-seg" id="arSeg" role="group" aria-label="AR 보기">
-            <button type="button" class="on" data-arview="year">연도별</button>
-            <button type="button" data-arview="quarter">분기별</button>
-          </div>
-          <div class="ar-seg" id="arUnit" role="group" aria-label="세는 단위">
-            <button type="button" class="on" data-arunit="books">권수</button>
-            <button type="button" data-arunit="pages">쪽수</button>
+          <div class="ar-tools">
+            <div class="ar-seg" id="arSeg" role="group" aria-label="AR 보기">
+              <button type="button" class="on" data-arview="year">연도별</button>
+              <button type="button" data-arview="quarter">분기별</button>
+            </div>
+            <div class="ar-seg" id="arUnit" role="group" aria-label="세는 단위">
+              <button type="button" class="on" data-arunit="books">권수</button>
+              <button type="button" data-arunit="pages">쪽수</button>
+            </div>
           </div>
         </div>
         <p class="ar-sum" id="arSum">평균 AR — · AR 확인 0권</p>
@@ -2517,6 +2519,9 @@ function switchPane(name, opts) {
   try { localStorage.setItem(PANE_KEY, name); } catch (e) {}
   if (name === "rec") { showRecView(recView); }
   if (name === "stats") { renderWeek(); renderMonth(); renderYear(); renderGenre(); renderList(); }
+  /* 다른 탭에서 돌려 둔 뒤 돌아오면 책장 책 크기·AR 표 폭을 다시 맞춘다 */
+  if (name === "home") { try { fitBookShelf(); } catch (e) {} }
+  if (name === "stats") { try { renderAr(); } catch (e) {} }
   if (!opts || opts.scroll !== false) window.scrollTo(0, 0);
   if (!opts || opts.hash !== false) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
 }
@@ -2694,7 +2699,7 @@ function fitBookShelf() {
   const cs = getComputedStyle(top);
   const gap = parseFloat(cs.gap) || 8;
   const avail = top.clientWidth - 6; /* 반올림 여유 */
-  if (!avail) return;
+  if (!(avail > 0)) return; /* 화면에 없는 탭일 때는 건드리지 않는다(0px 폭에 배율을 줄이지 않게) */
   let baseSum = 0;
   books.forEach(b => { baseSum += parseFloat(b.style.getPropertyValue("--w")) || 120; });
   /* 책등(bookend)만 자리를 차지한다고 보고 화분·납작이는 넘치면 잘리게 둔다 */
@@ -2707,10 +2712,22 @@ function fitBookShelf() {
   top.style.setProperty("--s", s.toFixed(3));
   if (bottom) bottom.style.setProperty("--s", s.toFixed(3));
 }
+let arTimer = null;
 window.addEventListener("resize", () => {
   clearTimeout(fitTimer);
   fitTimer = setTimeout(fitBookShelf, 160);
+  clearTimeout(arTimer);
+  arTimer = setTimeout(() => { try { renderAr(); } catch (e) {} }, 200);
 });
+/* 태블릿을 돌릴 때: 일부 기기는 방향 변경 시 resize가 늦게 오므로 한 번 더 맞춘다 */
+function refitShelfSoon() {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(fitBookShelf, 240);
+  setTimeout(() => { fitBookShelf(); try { renderAr(); } catch (e) {} }, 620);
+}
+window.addEventListener("orientationchange", refitShelfSoon);
+if (window.visualViewport) window.visualViewport.addEventListener("resize", refitShelfSoon);
+screen.orientation && screen.orientation.addEventListener && screen.orientation.addEventListener("change", refitShelfSoon);
 
 /* 책장 전환: 📚 최근 읽은 책 ↔ 📖 빌려온 책 */
 const SHELF_MODE_KEY = "luka.bookshelf.shelfmode.v1";
@@ -3246,8 +3263,22 @@ function renderAr() {
   body += '<tr><td>AR 없음</td>' + cols.map((c, ci) => cell(recs.filter(r => c.test(r) && !(r.ar > 0)).reduce((a, r) => a + valOf(r), 0), totals[ci])).join("") + '</tr>';
   body += '<tr class="sum"><td>총계</td>' + totals.map(t => '<td><b>' + fmt(t) + '</b><i>100%</i></td>').join("") + '</tr>';
   tab.innerHTML = '<thead><tr><th>AR 구간</th>' + cols.map(c => '<th>' + c.label + '</th>').join("") + '</tr></thead><tbody>' + body + '</tbody>';
-  /* 열을 좁게 고정해 넓은 화면에서도 표가 흩어지지 않게 — AR 구간 122px + 칸당 132px */
-  tab.style.maxWidth = Math.max(260, 122 + cols.length * 132) + "px";
+  /* 칸 수에 따라 폭을 나눈다 — 3칸 이상은 카드 폭을 균등 분배, 1칸은 구간 이름 칸이 남는 폭을 채운다 */
+  const arWrapW = (tab.parentElement && tab.parentElement.clientWidth) || 0;
+  const phone = document.documentElement.clientWidth <= 520;
+  const arLabW = phone ? 92 : 126, arMinCol = phone ? 72 : 108, arMaxCol = 420;
+  if (cols.length === 1) {
+    tab.classList.add("ar-one");
+    tab.style.width = "100%";
+    tab.style.maxWidth = "100%";
+    tab.style.minWidth = Math.max(280, arLabW + arMinCol) + "px";
+  } else {
+    tab.classList.remove("ar-one");
+    const arColW = arWrapW ? Math.min(arMaxCol, Math.max(arMinCol, (arWrapW - arLabW) / cols.length)) : 0;
+    tab.style.width = arColW ? Math.min(arWrapW, arLabW + cols.length * arColW) + "px" : "100%";
+    tab.style.maxWidth = "100%";
+    tab.style.minWidth = Math.max(280, arLabW + cols.length * arMinCol) + "px";
+  }
 
   const withAr = recs.filter(r => r.ar > 0);
   const avg = withAr.length ? withAr.reduce((a, r) => a + r.ar, 0) / withAr.length : 0;
