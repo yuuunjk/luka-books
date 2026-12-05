@@ -983,6 +983,28 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .srcchip{background:#FFFDF9;border:1.5px solid #EFE0CB;color:#9B8474;font-size:11px;font-weight:850;padding:5px 9px;border-radius:999px;cursor:pointer}
 .srcchip.on{background:#FFF0E5;border-color:#F6CBB4;color:#C25F45}
 .srcchip[disabled]{opacity:.45}
+/* 한글 추천 — 출처 탭 + 그 아래 딸린 연령대(하위 메뉴) */
+.rec-nav{display:flex;flex-direction:column;gap:5px;margin:10px 0 4px;padding:9px 11px 8px;border-radius:16px;background:linear-gradient(180deg,#FDF7EE,#FBF2E5);border:1px solid #F0E0CA}
+.rec-nav[hidden]{display:none}
+.rec-nav-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rec-nav .rn-k{flex:0 0 auto;font-size:9.5px;font-weight:850;color:#B29C8C;letter-spacing:-.01em}
+.rec-nav .srcchips{margin:0;gap:5px}
+.rec-nav .srcchip{border-radius:10px}
+.rec-sub{position:relative;margin:1px 0 0 9px;padding:7px 9px 7px 11px;border-radius:0 12px 12px 0;background:#FFF8EC;border:1px solid #F0DFC7;border-left:3px solid #E7BE99}
+.rec-sub .rs-head{display:flex;align-items:center;gap:4px;margin:0 0 6px;font-size:10px;font-weight:800;color:#A28D7E;letter-spacing:-.01em;line-height:1.2}
+.rec-sub .rs-arrow{font-size:10px;color:#D8BFA5;font-weight:700;margin-right:1px}
+.rec-sub .rs-k{font-size:10px;font-weight:900;color:#B4653F;letter-spacing:-.02em;background:#FFF0E5;border:1px solid #F6CBB4;border-radius:999px;padding:1px 7px}
+.rec-sub .rs-sep{color:#D3B79B;font-weight:800}
+.rec-sub .rs-t{color:#A28D7E;font-weight:800}
+.rec-sub .chips{margin:0;gap:5px}
+.rec-sub .chip{border-radius:9px;font-size:10.5px;padding:5px 10px;background:#fff}
+.rec-sub .chip .n{font-size:9px}
+@media(max-width:760px){
+  .rec-nav{padding:8px 9px 7px;border-radius:14px}
+  .rec-sub{margin-left:6px;padding:6px 7px 6px 9px}
+  .rec-sub .chip{font-size:10px;padding:5px 8px}
+  .rec-nav .srcchip{font-size:10.5px;padding:5px 8px}
+}
 .lv.ar{background:#FFF4E0;color:#A87A34}
 .rcd-d{font-size:10.5px;color:#8D7866;font-weight:650;line-height:1.45;margin:6px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:30px}
 .rcd-acts{display:flex;gap:5px;margin-top:auto}
@@ -1435,7 +1457,7 @@ body{
 .hm-plant::after{content:"";position:absolute;left:50%;bottom:-3px;width:52px;height:8px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(116,80,42,.24),rgba(116,80,42,0));z-index:-1}
 
 /* 책상 + 2줄 버튼 */
-.hm-desk{position:relative;margin:0 -15px;height:128px;border-radius:0 0 26px 26px;overflow:hidden;background:linear-gradient(180deg,#F4E4C8 0%,#ECD8B5 28%,#E3CBA4 64%,#DABF95 100%);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 24px 20px}
+.hm-desk{position:relative;margin:0 -15px;height:128px;border-radius:0 0 26px 26px;overflow:hidden;background:linear-gradient(180deg,#F4E4C8 0%,#ECD8B5 28%,#E3CBA4 64%,#DABF95 100%);display:flex;align-items:center;justify-content:flex-end;gap:20px;padding:16px 24px 20px}
 .hm-desk::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(180deg,rgba(120,84,44,.22),rgba(120,84,44,0))}
 .hm-desk::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(2deg,rgba(255,255,255,.10) 0 2px,rgba(150,110,65,.05) 2px 4px,transparent 4px 11px);opacity:.8}
 .hm-cta{position:relative;z-index:2;display:flex;flex-direction:column;gap:8px;width:min(340px,100%);padding:11px;border-radius:18px;background:linear-gradient(180deg,rgba(255,252,245,.55),rgba(255,250,240,.38));border:1px solid rgba(255,255,255,.55);box-shadow:0 8px 18px rgba(120,84,44,.10),inset 0 1px 0 rgba(255,255,255,.6)}
@@ -1474,6 +1496,9 @@ body{
 /* 오른쪽 레일 */
 .hm-rail{display:flex;flex-direction:column;gap:12px;min-width:0}
 .hm-card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:16px 17px}
+/* 레일 맨 아래 — 책 담기 3버튼 */
+.hm-add{padding:12px 14px 13px}
+.hm-add .hm-cta{width:100%;padding:0;gap:8px;background:none;border:0;box-shadow:none}
 .hm-ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
 .hm-ch h3{display:flex;align-items:center;gap:7px;margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.035em}
 .hm-ch .sub{font-family:'Pretendard',sans-serif;font-size:10px;font-weight:600;color:var(--ink-3);letter-spacing:0;white-space:nowrap}
@@ -1582,21 +1607,38 @@ body{
 .series-card{margin-top:16px}
 .series-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
 .series-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
-.series-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#FFFDF9}
-.series-row .sv{flex:0 0 auto;min-width:30px;height:30px;padding:0 7px;border-radius:10px;background:#FBF1E4;color:#8A6A52;font-weight:850;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center}
-.series-row .sm{flex:1 1 auto;min-width:0}
-.series-row .sm b{display:block;font-size:12.5px;font-weight:850;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.series-row .sm span{display:block;font-size:10.5px;color:var(--ink-3);font-weight:700;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.series-row{display:block;padding:9px 11px;border:1px solid var(--line);border-radius:14px;background:#FFFDF9}
+.series-row.open{background:#FFFCF6;border-color:#F0DCC4}
+.sr-head{display:flex;align-items:center;gap:8px}
+.sr-toggle{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:9px;border:0;background:none;font-family:inherit;color:inherit;padding:0;cursor:pointer;text-align:left}
+.sr-toggle .sv{flex:0 0 auto;min-width:30px;height:30px;padding:0 7px;border-radius:10px;background:#FBF1E4;color:#8A6A52;font-weight:850;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center}
+.sr-toggle .sm{flex:1 1 auto;min-width:0}
+.sr-toggle .sm b{display:block;font-size:12.5px;font-weight:850;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr-toggle .sm span{display:block;font-size:10.5px;color:var(--ink-3);font-weight:700;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr-toggle .sw{flex:0 0 auto;font-size:10px;font-weight:850;color:#B08E6C;white-space:nowrap;letter-spacing:-.02em}
+.sr-toggle .sw i{font-style:normal;font-size:10px}
 .series-row .sgo{flex:0 0 auto;display:inline-flex;align-items:center;border:1px solid #CFE6DA;background:#EFF7F1;color:#4F8A6D;font-family:inherit;font-size:10.5px;font-weight:850;padding:6px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;text-decoration:none}
 .series-row .sgo:hover{background:#E3F2E9}
+.sr-books{list-style:none;margin:7px 0 0;padding:6px 0 0 2px;border-top:1px dashed #F1E3D0;display:flex;flex-direction:column;gap:2px}
+.sr-books li{display:flex;align-items:center;gap:6px;padding:3px 5px;border-radius:8px;cursor:pointer}
+.sr-books li:hover{background:#FFF6EA}
+.sb-sp{width:4px;height:15px;border-radius:2px;flex:0 0 auto}
+.sr-books b{font-size:11px;font-weight:800;color:#4A362A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-books i{font-style:normal;font-size:9.5px;font-weight:750;color:#B29C8C;white-space:nowrap;margin-left:auto}
+.sr-note{margin:6px 0 0;font-size:9.5px;font-weight:750;color:#B29C8C}
+.series-index{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0 0 9px;padding:8px 9px;border-radius:12px;background:#FBF4E9;border:1px solid #F1E2CD}
+.series-index[hidden]{display:none}
+.series-index .six-k{font-size:9.5px;font-weight:850;color:#B29C8C;margin-right:2px}
+.six{border:1px solid #EDDCC6;background:#fff;color:#8A6A52;font-family:inherit;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.six small{font-size:9px;font-weight:850;color:#B49A80;margin-left:2px}
+.six:hover{background:#FFF6E8}
+.six.on{background:#FFF0E5;border-color:#F6CBB4;color:#B4653F}
 .series-empty{font-size:11px;color:#B29C8C;font-weight:700;padding:6px 2px}
 
 /* 홈 반응형 */
 @media(max-width:1080px){
   .hm-room{grid-template-columns:minmax(0,1fr)}
-  .hm-rail{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .hm-week,.hm-month{grid-column:1 / -1}
-  .hm-rail.no-cont #basketSlot{grid-column:1 / -1}
+  .hm-rail{display:flex;flex-direction:column;gap:14px}
 }
 @media(max-width:760px){
   .hm-room{gap:13px}
@@ -1632,12 +1674,14 @@ body{
   .hm-sp .au{display:none}
   .hm-empty{bottom:22px;padding:10px 12px;font-size:11px;gap:6px}
   .hm-empty b{font-size:12px}
-  .hm-desk{height:auto;padding:12px 12px 14px;gap:10px;border-radius:0 0 22px 22px;margin:0 -10px}
+  .hm-desk{display:none}
   .hm-cta{width:100%;padding:9px;border-radius:15px}
   .hm-btn{height:44px;font-size:14px}
   .hm-btn.ghost{height:40px;font-size:13px}
   .hm-obj{display:none}
   .hm-rail{display:flex;flex-direction:column;gap:12px}
+  /* 폰에서는 책 담기 버튼을 책장 바로 아래로 */
+  .hm-rail .hm-add{order:-1}
   .hm-card{padding:14px;border-radius:19px}
   .hm-ch h3{font-size:13px}
   .hm-wdays{gap:4px}
@@ -1792,6 +1836,24 @@ body{
 .ml-r b{font-size:10.5px}
 .ml-r time{display:block;font-size:9px;font-weight:800;color:#C0A48E;margin-top:1px;white-space:nowrap}
 .ml-empty{margin:8px 2px 4px;font-size:10.5px;color:#B29C8C;font-weight:750}
+/* 월별 화면 — 한눈에 들어오는 2열 그리드 (카드 높이를 줄 맞춤) */
+.mgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:14px;align-items:stretch}
+.mgrid .mcard{grid-column:1;grid-row:1}
+.mgrid .calcard{grid-column:2;grid-row:1}
+.mgrid .wdetail{grid-column:1;grid-row:2}
+.mgrid .mkpi{grid-column:2;grid-row:2;display:flex;flex-direction:column}
+.mgrid .mwide{grid-column:1 / -1;grid-row:3;padding-bottom:6px}
+.mgrid .yearcard{height:100%}
+.mkpi .kpirows{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-evenly;gap:6px}
+.month-pager{margin-top:2px}
+@media(min-width:1024px){
+  .mwide .ml{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-content:start}
+}
+@media(max-width:1023px){
+  .mgrid{grid-template-columns:1fr;gap:12px}
+  .mgrid .mcard,.mgrid .calcard,.mgrid .wdetail,.mgrid .mkpi,.mgrid .mwide{grid-column:1;grid-row:auto}
+  .mgrid .yearcard{height:auto}
+}
 .ar-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 0}
 .akpi{background:#FFFCF6;border:1.5px solid #EDE0CE;border-radius:13px;padding:7px 9px;display:flex;align-items:baseline;justify-content:space-between;gap:6px}
 .akpi span{font-size:10px;font-weight:750;color:#96825F}
@@ -1874,6 +1936,10 @@ body{
 .pthumb img{width:100%;height:100%;object-fit:cover;display:block}
 .pthumb em{position:absolute;right:2px;bottom:1px;font-family:'Pretendard',sans-serif;font-style:normal;font-size:8px;font-weight:800;color:#6E5338;background:rgba(255,253,246,.88);border-radius:4px;padding:0 3px}
 .pthumb.add{display:grid;place-items:center;border-style:dashed;color:#B08E6C;font-size:16px}
+/* 🔍 사진 읽기 */
+.ph-read{width:100%;border:0;border-radius:12px;background:linear-gradient(165deg,#EC8E72,#D9684C);color:#FFF9F2;font-family:inherit;font-size:13px;font-weight:850;letter-spacing:-.03em;padding:11px 10px;cursor:pointer;box-shadow:0 8px 16px rgba(180,90,62,.22),inset 0 1px 0 rgba(255,255,255,.32)}
+.ph-read:disabled{background:#F1E3D2;color:#B29C8C;box-shadow:none;cursor:default}
+.ph-read.busy{background:#F7E7D3;color:#A8835F;box-shadow:none}
 .read-sum{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:11px;background:#FFF9EC;border:1px solid #F3E3C6;flex-wrap:wrap}
 .rs-k{font-size:10.5px;font-weight:750;color:#97764A}
 .rs-v{font-family:'Pretendard',sans-serif;font-size:13.5px;font-weight:800;color:#7A5A2E}
@@ -1936,6 +2002,17 @@ body{
 .pex-note{margin:0;font-size:10px;font-weight:750;color:#A28D7E;line-height:1.5}
 .pex-empty{padding:16px 4px;text-align:center;font-size:11px;font-weight:750;color:#B29C8C}
 .pex-loading{padding:14px 4px;text-align:center;font-size:11.5px;font-weight:750;color:#A88F79}
+/* 사진 읽기 실패·0권 안내 */
+.ex-err{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 11px;border-radius:13px;background:#FFF8EC;border:1.5px solid #F1DDBB;font-size:11px;font-weight:750;color:#8A6A45;line-height:1.5}
+.ex-err[hidden]{display:none}
+.ex-err.bad{background:#FFF3EC;border-color:#F3CDBB;color:#A45B3C}
+.ex-err .xe-ic{font-size:15px;line-height:1;flex:0 0 auto}
+.ex-err .xe-tx{flex:1 1 170px;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ex-err .xe-tx b{font-size:11.5px;font-weight:900;letter-spacing:-.02em}
+.ex-err .xe-tx span{font-weight:700;color:#9A8068;font-size:10.5px}
+.ex-err.bad .xe-tx span{color:#B07C63}
+.ex-err .xe-btn{flex:0 0 auto;border:1.5px solid #EBCDAF;background:#fff;color:#B4653F;font-family:inherit;font-size:11px;font-weight:850;padding:7px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.ex-err .xe-btn:hover{background:#FFF6EE}
 @media(max-width:900px){
   .photo-cols{grid-template-columns:1fr}
   .photos{order:0}
@@ -2052,15 +2129,6 @@ body{
           </div>
 
           <div class="hm-desk">
-            <div class="hm-cta">
-              <button type="button" class="hm-btn primary" id="btnScan"><span aria-hidden="true">📷</span> 바코드 찍기</button>
-              <button type="button" class="hm-btn ghost" id="btnManual"><span aria-hidden="true">✏️</span> 직접 입력</button>
-                <button type="button" class="hm-btn photo" id="btnPhotoImport"><span aria-hidden="true">📷</span> 독서일지 사진 등록 <span class="new">NEW</span></button>
-              <div class="hm-lent2" id="hmLent2" role="group" aria-label="빌린 책 담기" hidden>
-                <button type="button" class="hm-btn primary" data-lentget="barcode" title="바코드를 찍어 빌린 책으로 담기"><span aria-hidden="true">📷</span> 바코드 찍기</button>
-                <button type="button" class="hm-btn ghost" data-lentget="direct" title="직접 적어 빌린 책 담기"><span aria-hidden="true">✏️</span> 직접 입력</button>
-              </div>
-            </div>
             <div class="hm-obj" aria-hidden="true">
               <div class="hm-stack"><i style="--w:92px;--c1:#E2C392;--c2:#CBA677"></i><i style="--w:106px;--c1:#C89079;--c2:#AF7A64"></i><i style="--w:84px;--c1:#B2C2AA;--c2:#93A78B"></i></div>
               <div class="hm-cup"><span class="p p1"></span><span class="p p2"></span><span class="p p3"></span></div>
@@ -2075,8 +2143,18 @@ body{
           </section>
           <div id="contSlot"></div>
           <section class="hm-card hm-inbox" id="inboxSlot" aria-label="입력 대기함" hidden></section>
-          <section class="hm-card hm-basket" id="basketSlot" aria-label="책바구니"></section>
           <section class="hm-card hm-month" id="monthSlot" aria-label="이번 달 독서"></section>
+          <section class="hm-card hm-add" aria-label="책 담기">
+            <div class="hm-cta">
+              <button type="button" class="hm-btn primary" id="btnScan"><span aria-hidden="true">📷</span> 바코드 찍기</button>
+              <button type="button" class="hm-btn ghost" id="btnManual"><span aria-hidden="true">✏️</span> 직접 입력</button>
+              <button type="button" class="hm-btn photo" id="btnPhotoImport"><span aria-hidden="true">📷</span> 독서일지 사진 등록 <span class="new">NEW</span></button>
+              <div class="hm-lent2" id="hmLent2" role="group" aria-label="빌린 책 담기" hidden>
+                <button type="button" class="hm-btn primary" data-lentget="barcode" title="바코드를 찍어 빌린 책으로 담기"><span aria-hidden="true">📷</span> 바코드 찍기</button>
+                <button type="button" class="hm-btn ghost" data-lentget="direct" title="직접 적어 빌린 책 담기"><span aria-hidden="true">✏️</span> 직접 입력</button>
+              </div>
+            </div>
+          </section>
         </aside>
       </div>
 
@@ -2123,6 +2201,7 @@ body{
             <p class="shelf-sub">반납일을 넣어 두면 D-3·D-day·연체를 알려 줘요.</p>
           </div>
           <ul class="shelf-list" id="lentList"></ul>
+          <div class="pager shelf-pager" id="lentPager"></div>
           <div class="sfoot" id="lentFoot"></div>
         </section>
 
@@ -2139,6 +2218,7 @@ body{
             </div>
           </div>
           <ul class="shelf-list" id="wishList"></ul>
+          <div class="pager shelf-pager" id="wishPager"></div>
           <p class="wish-note" id="wishNote" hidden></p>
           <div class="sfoot">마음에 드는 책을 담아 두면 <b>도서관에서 바로 찾을 수 있어요</b></div>
         </section>
@@ -2169,8 +2249,16 @@ body{
           </div>
           <span class="recsearch-n" id="recSearchNKo" hidden></span>
         </div>
-        <div class="chips srcchips" id="koSrcChips" role="group" aria-label="한글 추천 출처"></div>
-        <div class="chips" id="koChips" role="group" aria-label="한글 추천 수준"></div>
+        <nav class="rec-nav" id="koNav" aria-label="한글 추천 메뉴">
+          <div class="rec-nav-l">
+            <span class="rn-k">출처</span>
+            <div class="chips srcchips" id="koSrcChips" role="group" aria-label="한글 추천 출처"></div>
+          </div>
+          <div class="rec-sub" id="koSub">
+            <div class="rs-head"><span class="rs-arrow" aria-hidden="true">└</span><span class="rs-k" id="koSubName">사서추천</span><span class="rs-sep" aria-hidden="true">›</span><span class="rs-t">연령대</span></div>
+            <div class="chips" id="koChips" role="group" aria-label="한글 추천 연령대"></div>
+          </div>
+        </nav>
         <div class="recgrid" id="recKo"></div>
         <div class="rec-foot"><button class="more" id="recMoreKo" type="button" data-more="ko" hidden>10권 더 보기</button></div>
         <p class="rec-note" id="recNoteKo">국립어린이청소년도서관 사서추천도서 · 카드를 누르면 정보를 볼 수 있어요</p>
@@ -2304,8 +2392,7 @@ body{
         </div>
 
         <div id="viewMonth" hidden>
-          <div class="statgrid">
-            <div class="col-main">
+          <div class="mgrid">
               <section class="card yearcard mcard" aria-label="월 요약">
                 <div class="mc-head">
                   <h3 class="mc-month" id="mMonth">12월 <small>월간 요약</small></h3>
@@ -2326,19 +2413,6 @@ body{
                 <p class="rep-foot" id="mFoot"></p>
               </section>
 
-              <section class="card yearcard wdetail" aria-label="주별 상세">
-                <div class="sc-head">
-                  <div class="sc-title"><span class="star" aria-hidden="true">🗓️</span> 주별 상세</div>
-                  <span class="sc-badge warm" id="mWeekBadge"></span>
-                  <span class="wk-rule">ⓘ 목요일이 그 달에 있는 주로 세요</span>
-                </div>
-                <div id="mWeekDetail"></div>
-                <p class="wd-link">📈 영어책 AR · 📚 시리즈는 위 세부 탭에서 <b>연간 기준</b>으로 이어 볼 수 있어요
-                  <button type="button" data-goto="ar">AR →</button><button type="button" data-goto="series">시리즈 →</button></p>
-              </section>
-            </div>
-
-            <aside class="side">
               <section class="card yearcard calcard" aria-label="달력">
                 <div class="sc-head">
                   <div class="sc-title"><span class="star" aria-hidden="true">🗓️</span> <span id="mCalTitle">12월 달력</span></div>
@@ -2356,16 +2430,27 @@ body{
                 </div>
               </section>
 
-              <section class="card kpicard" aria-label="이 달의 기록">
+              <section class="card yearcard wdetail" aria-label="주별 상세">
+                <div class="sc-head">
+                  <div class="sc-title"><span class="star" aria-hidden="true">🗓️</span> 주별 상세</div>
+                  <span class="sc-badge warm" id="mWeekBadge"></span>
+                  <span class="wk-rule">ⓘ 목요일이 그 달에 있는 주로 세요</span>
+                </div>
+                <div id="mWeekDetail"></div>
+                <p class="wd-link">📈 영어책 AR · 📚 시리즈는 위 세부 탭에서 <b>연간 기준</b>으로 이어 볼 수 있어요
+                  <button type="button" data-goto="ar">AR →</button><button type="button" data-goto="series">시리즈 →</button></p>
+              </section>
+
+              <section class="card kpicard mkpi" aria-label="이 달의 기록">
                 <div class="sc-head"><div class="sc-title"><span class="star" aria-hidden="true">🌿</span> 이 달의 기록</div><span class="sc-badge" id="mReadDays"></span></div>
                 <div class="kpirows" id="monthMini"></div>
               </section>
 
-              <section class="card yearcard mlist" aria-label="이 달 읽은 책">
+              <section class="card yearcard mlist mwide" aria-label="이 달 읽은 책">
                 <div class="sc-head"><div class="sc-title"><span class="star" aria-hidden="true">📖</span> <span id="mListTitle">12월 읽은 책</span></div><span class="sc-badge" id="mListCount">0권</span></div>
                 <ul class="ml" id="monthList"></ul>
+                <div class="pager month-pager" id="monthPager"></div>
               </section>
-            </aside>
           </div>
         </div>
       </div>
@@ -2400,7 +2485,9 @@ body{
             <div class="sc-title"><span class="star" aria-hidden="true">📚</span> 시리즈 묶어보기</div>
             <span class="sc-badge" id="seriesCount">0개</span>
           </div>
+          <div class="series-index" id="seriesIndex" role="group" aria-label="시리즈 이름 전체"></div>
           <ul class="series-list" id="seriesList"></ul>
+          <div class="pager" id="seriesPager"></div>
         </section>
       </div>
 
@@ -2756,6 +2843,7 @@ body{
           <img id="pstageImg" alt="올린 독서일지" hidden>
         </div>
         <div class="pthumbs" id="pthumbs"></div>
+        <button class="ph-read" id="btnReadPhoto" type="button">🔍 사진 읽기</button>
         <div class="read-sum">
           <span class="rs-k">사진에서 읽은 책</span><span class="rs-v num" id="sumAll">0권</span>
           <div class="rs-split"><span class="g ok" id="sumOk">✅ 날짜 확인 0</span><span class="g ask" id="sumAsk">📥 날짜 없음 0</span></div>
@@ -2773,6 +2861,7 @@ body{
           <button class="ex-clear" id="btnClearExtract" type="button" hidden>목록 비우기</button>
         </div>
         <p class="ex-sub" id="exSub">맞는지 한 번만 봐 주세요 · 체크한 책만 책장에 들어가요</p>
+        <div class="ex-err" id="exErr" hidden></div>
 
         <section class="pgrp pgrp-ok" aria-label="날짜 확인된 책">
           <header><h3>✅ 날짜 확인됨</h3><span class="cnt" id="okCnt">0권</span><span class="gsub">바로 등록 가능</span></header>
@@ -3470,9 +3559,6 @@ function renderRail() {
   const cont = $("contSlot");
   if (cont) {
     const cur = roomRecords().find(r => r.status === "reading");
-    /* 읽는 중인 책이 없으면 레일 두 칸 중 한 칸이 비므로 책바구니를 폭 전체로 */
-    const rail = cont.closest(".hm-rail");
-    if (rail) rail.classList.toggle("no-cont", !cur);
     if (!cur) {
       cont.innerHTML = "";
     } else {
@@ -3492,27 +3578,7 @@ function renderRail() {
   }
 
   /* 책바구니 */
-  const bslot = $("basketSlot");
-  if (bslot) {
-    const lent = store.lent.slice().sort((a, b) => {
-      const da = parseSyncDate(a.due) || "9999-99-99", db = parseSyncDate(b.due) || "9999-99-99";
-      return da < db ? -1 : (da > db ? 1 : 0);
-    });
-    const rows = lent.slice(0, 2).map(it => {
-      const info = dueInfo(it.due);
-      const hot = info && (info.cls === "over" || info.cls === "today" || info.cls === "soon");
-      return '<button type="button" class="hm-brow" data-lent="' + esc(it.id) + '">' +
-        '<span class="mini-cv">' + (it.cover ? '<img src="' + esc(it.cover) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<span class="ph" aria-hidden="true">📖</span>') + '</span>' +
-        '<span class="bt"><b>' + esc(it.title) + '</b><small>' + esc((LIB_INFO[it.lib] ? LIB_INFO[it.lib].short + "도서관 · " : "") + (info ? (dueText(it.due) + " 반납") : "반납일 미정")) + '</small></span>' +
-        (info ? '<span class="hm-dday' + (hot ? " hot" : "") + ' num">' + info.label + '</span>' : "") +
-        '</button>';
-    }).join("");
-    bslot.innerHTML = '<div class="hm-ch"><h3><span aria-hidden="true">🧺</span> 책바구니</h3>' +
-      '<span class="sub">' + (lent.length ? "빌린 책 " + lent.length + "권" : "빌린 책") + '</span></div>' +
-      (rows || '<p class="hm-mnone">빌린 책이 아직 없어요</p>') +
-      '<div class="hm-bfoot"><span class="wish">찜한 책 ' + store.wish.length + '권</span>' +
-      '<button type="button" class="go" data-go="shelf">책바구니 열기 ›</button></div>';
-  }
+  /* v3.1.0: 레일의 책바구니 미리보기 카드는 뺐다 — 빌려온 책 책장과 위 책바구니 메뉴로 충분 */
 
   /* 이번 달 장르 */
   const mslot = $("monthSlot");
@@ -3708,17 +3774,22 @@ function renderMonthDetail() {
     '<div class="kpirow"><span><span class="em">🔖</span>이어 읽는 책</span><b>' + (reading ? reading + "권" : "없어요") + "</b></div>";
   text("mReadDays", readDays + "일 읽음");
 
-  /* 이 달 읽은 책 */
+  /* 이 달 읽은 책 — 10권씩 끊어 본다 */
   text("mListTitle", m + "월 읽은 책");
   text("mListCount", books.length + "권");
   const ml = $("monthList");
-  if (ml) ml.innerHTML = books.length ? books.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(r => {
+  const mPager = $("monthPager");
+  const sortedBooks = books.slice().sort((a, b) => a.date < b.date ? 1 : -1);
+  const mPages = Math.max(1, Math.ceil(sortedBooks.length / SHELF_LIMIT));
+  ui.monthPage = clamp(ui.monthPage || 1, 1, mPages);
+  if (ml) ml.innerHTML = sortedBooks.length ? sortedBooks.slice((ui.monthPage - 1) * SHELF_LIMIT, ui.monthPage * SHELF_LIMIT).map(r => {
     const g = GENRE_MAP[r.genre] || GENRE_MAP.etc;
     return '<li data-mid="' + esc(r.id) + '"><span class="sp" style="background:' + g.c + '"></span>' +
       '<span><b>' + esc(r.title) + "</b><i>" + esc(r.author || "지은이 미상") + " · " + (GENRE_SHORT[r.genre] || g.n) + '</i></span>' +
       '<span class="ml-r"><b>' + (r.status === "reading" && r.total ? fmt(r.pages) + "/" + fmt(r.total) : (r.pages ? fmt(r.pages) : "—")) + '쪽</b><time>' +
       (isExactDate(r.date) ? (Number(r.date.slice(5, 7)) + "/" + Number(r.date.slice(8, 10))) : (isMonthDate(r.date) ? "이 달" : "날짜 모름")) + "</time></span></li>";
   }).join("") : '<li class="ml-empty">이 달에 읽은 책이 아직 없어요.</li>';
+  if (mPager) mPager.innerHTML = mPages > 1 ? pagerHtml(ui.monthPage, mPages) : "";
 }
 
 var yrState = { year: new Date().getFullYear(), metric: 'books' };
@@ -4215,24 +4286,59 @@ function seriesGroups() {
     })
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
+const SERIES_LIMIT = 10;
+function seriesVolOf(r) {
+  const m = String(r.title || "").match(/(\d+)\s*(권|화)?\s*$/);
+  return m ? Number(m[1]) : 0;
+}
 function renderSeries() {
   const el = $("seriesList");
   if (!el) return;
   const groups = seriesGroups();
   text("seriesCount", groups.length + "개");
+  const pager = $("seriesPager");
+  const idx = $("seriesIndex");
+  /* 시리즈 이름은 하나도 빼지 않고 전부 칩으로 먼저 보여 준다 */
+  if (idx) {
+    idx.innerHTML = groups.length
+      ? '<span class="six-k">시리즈 이름 전체</span>' + groups.map((g, i) =>
+          '<button type="button" class="six' + (ui.seriesOpen[g.name] ? " on" : "") + '" data-sidx="' + i + '">' + esc(g.name) + ' <small>' + g.count + '</small></button>').join("")
+      : "";
+    idx.hidden = !groups.length;
+  }
   if (!groups.length) {
     el.innerHTML = '<li class="series-empty">같은 시리즈를 2권 이상 읽으면 여기에 묶여요. (예: 아무거나 문방구 1·2)</li>';
+    if (pager) pager.innerHTML = "";
     return;
   }
-  el.innerHTML = groups.map(g => {
-    const names = g.items.slice(0, 2).map(r => String(r.title)).join(" · ");
-    const more = g.items.length > 2 ? " 외 " + (g.items.length - 2) + "권" : "";
-    return '<li class="series-row">' +
-      '<span class="sv">' + g.count + '권</span>' +
-      '<div class="sm"><b>' + esc(g.name) + '</b><span>' + esc(names) + esc(more) +
-        (g.next ? ' · 다음 ' + g.next + '권' : '') + '</span></div>' +
-      '<a class="sgo" href="' + SEOCHO_SEARCH + encodeURIComponent(g.name) + '" target="_blank" rel="noopener">도서관 확인 →</a></li>';
+  const pages = Math.max(1, Math.ceil(groups.length / SERIES_LIMIT));
+  ui.seriesPage = clamp(ui.seriesPage || 1, 1, pages);
+  const shown = groups.slice((ui.seriesPage - 1) * SERIES_LIMIT, ui.seriesPage * SERIES_LIMIT);
+  const todayStr = todayISO();
+  el.innerHTML = shown.map((g, k) => {
+    const gi = (ui.seriesPage - 1) * SERIES_LIMIT + k;
+    const open = !!ui.seriesOpen[g.name];
+    const items = g.items.slice().sort((a, b) => seriesVolOf(a) - seriesVolOf(b) || (a.date < b.date ? -1 : 1));
+    const vols = items.map(seriesVolOf);
+    const volTxt = (vols.every(v => v > 0) ? vols.join("·") + "권" : items.map(r => r.title).join(" · ")) + (g.next ? " · 다음 " + g.next + "권" : "");
+    const rows = items.map(r => {
+      const gc = (GENRE_MAP[r.genre] || GENRE_MAP.etc).c;
+      return '<li data-mid="' + esc(r.id) + '"><span class="sb-sp" style="background:' + gc + '"></span>' +
+        '<b>' + esc(r.title) + '</b><i>' + esc(dateShortLabel(r.date, todayStr)) + (r.pages ? " · " + fmt(r.pages) + "쪽" : "") + '</i></li>';
+    }).join("");
+    return '<li class="series-row' + (open ? " open" : "") + '" data-srow="' + gi + '">' +
+      '<div class="sr-head">' +
+        '<button type="button" class="sr-toggle" data-series="' + esc(g.name) + '" aria-expanded="' + (open ? "true" : "false") + '">' +
+          '<span class="sv">' + g.count + '권</span>' +
+          '<span class="sm"><b>' + esc(g.name) + '</b><span>' + esc(volTxt) + '</span></span>' +
+          '<span class="sw">' + (open ? "접기" : "전체 보기") + ' <i aria-hidden="true">' + (open ? "⌃" : "⌄") + '</i></span>' +
+        '</button>' +
+        '<a class="sgo" href="' + SEOCHO_SEARCH + encodeURIComponent(g.name) + '" target="_blank" rel="noopener">도서관 확인 →</a>' +
+      '</div>' +
+      (open ? '<ul class="sr-books">' + rows + '</ul><p class="sr-note">' + g.count + '권 모두 펼쳐 봤어요 · 책을 누르면 기록을 고칠 수 있어요</p>' : '') +
+      '</li>';
   }).join("");
+  if (pager) pager.innerHTML = pages > 1 ? pagerHtml(ui.seriesPage, pages) : "";
 }
 
 function renderAll() {
@@ -4646,7 +4752,7 @@ function renderInbox() {
 }
 
 /* ---------- 사진 등록 화면 ---------- */
-const PH = { photos: [], items: [], busy: false, openDate: null, mode: "photo" };
+const PH = { photos: [], items: [], busy: false, openDate: null, mode: "photo", err: null, zero: false };
 function photoChecked(it) { return it.checked !== false; }
 function newPhotoItem(src, why) {
   return {
@@ -4717,6 +4823,39 @@ function renderPhoto() {
   if (note) note.textContent = PH.mode === "inbox"
     ? "날짜를 정한 책은 책장에 등록되고, 나머지는 대기함에 그대로 남아요."
     : "등록한 책은 지난 책 서고에 쌓이고, 대기 중인 책은 책장의 📥 입력 대기함에 남아요.";
+
+  /* 사진 읽기 실패·0권 안내 — 왜 안 떴는지 오른쪽에 그대로 보여 준다 */
+  const errBox = $("exErr");
+  if (errBox) {
+    let html = "";
+    if (!PH.busy && PH.err) {
+      html = '<span class="xe-ic" aria-hidden="true">⚠️</span>' +
+        '<div class="xe-tx"><b>' + esc(PH.err.title || "사진을 읽지 못했어요") + '</b><span>' + esc(PH.err.body || "") + '</span></div>' +
+        '<button type="button" class="xe-btn" id="btnRetryRead">🔄 다시 읽기</button>';
+    } else if (!PH.busy && !PH.err && PH.zero && !PH.items.length) {
+      html = '<span class="xe-ic" aria-hidden="true">🔍</span>' +
+        '<div class="xe-tx"><b>인식된 책이 0권이에요</b><span>글자가 잘 보이게 밝은 곳에서 반듯하게 다시 찍어 보세요. 사진을 한 장씩 올리면 더 잘 읽어요.</span></div>' +
+        '<button type="button" class="xe-btn" id="btnRetryRead">🔄 다시 읽기</button>';
+    }
+    errBox.hidden = !html;
+    errBox.className = "ex-err" + (PH.err ? " bad" : "");
+    errBox.innerHTML = html;
+  }
+
+  /* 🔍 사진 읽기 버튼 — 안 읽은 사진을 읽고, 다 읽었으면 언제든 다시 */
+  const readBtn = $("btnReadPhoto");
+  if (readBtn) {
+    const unread = PH.photos.filter(p => !p.read).length;
+    if (PH.busy) {
+      readBtn.textContent = "⏳ 인식하는 중…";
+      readBtn.disabled = true;
+    } else {
+      readBtn.disabled = !PH.photos.length;
+      readBtn.textContent = unread ? (unread < PH.photos.length ? "🔍 사진 읽기 (" + unread + "장 남음)" : "🔍 사진 읽기")
+        : (PH.photos.length ? "🔄 사진 다시 읽기" : "🔍 사진 읽기");
+    }
+    readBtn.classList.toggle("busy", !!PH.busy);
+  }
 
   /* 사진 */
   const stageImg = $("pstageImg"), empty = $("pstageEmpty");
@@ -4812,7 +4951,8 @@ function shrinkImage(file) {
   });
 }
 
-const GEMINI_MODEL = "gemini-2.5-flash-lite";
+const GEMINI_MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
+const GEMINI_MODEL = GEMINI_MODELS[0];
 const GEMINI_PROMPT = [
   "너는 초등학생의 종이 독서일지를 읽는 도우미야. 사진에 손글씨로 적힌 책 기록을 빠짐없이 뽑아 줘.",
   "각 기록에서 책 제목(title), 지은이(author), 읽은 날짜(date), 쪽수(pages)를 찾아.",
@@ -4845,54 +4985,124 @@ async function geminiReadPhoto(dataUrl) {
       }
     }
   };
-  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent?key=" + encodeURIComponent(key);
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  if (!res.ok) {
-    let msg = "HTTP " + res.status;
-    try { const e = await res.json(); msg = (e.error && e.error.message) || msg; } catch (e2) {}
-    throw new Error(msg);
+  /* 모델을 차례로 시도 — 무료 키·지역에 따라 404/429/400이 나므로 실패하면 다음 모델로 */
+  let lastErr = null;
+  for (const model of GEMINI_MODELS) {
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key);
+    let res;
+    try {
+      res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    } catch (e) {
+      lastErr = new Error("network");
+      lastErr.model = model;
+      continue;
+    }
+    if (!res.ok) {
+      let msg = "HTTP " + res.status;
+      try { const e = await res.json(); msg = (e.error && e.error.message) || msg; } catch (e2) {}
+      lastErr = new Error(msg);
+      lastErr.status = res.status;
+      lastErr.model = model;
+      /* 5xx·429·400·403·404는 다른 모델로도 한 번 더 시도한다 */
+      continue;
+    }
+    const j = await res.json();
+    const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+    let txt = parts.map(p => p.text || "").join("").trim();
+    txt = txt.replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+    let data = null;
+    try { data = JSON.parse(txt); } catch (e) {
+      lastErr = new Error("parse");
+      lastErr.model = model;
+      continue;
+    }
+    if (!data || !Array.isArray(data.books)) {
+      lastErr = new Error("bad_shape");
+      lastErr.model = model;
+      continue;
+    }
+    return data.books;
   }
-  const j = await res.json();
-  const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
-  let txt = parts.map(p => p.text || "").join("").trim();
-  txt = txt.replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
-  let data = null;
-  try { data = JSON.parse(txt); } catch (e) { throw new Error("parse"); }
-  return Array.isArray(data.books) ? data.books : [];
+  throw lastErr || new Error("unknown");
+}
+/* 사진 읽기 실패를 사람이 읽는 말로 */
+function geminiErrText(e) {
+  const msg = String((e && e.message) || "");
+  const status = e && e.status;
+  if (msg === "no_key") return { title: "🔑 Gemini 키가 없어요", body: "⚙️ 설정에서 Gemini API 키를 넣으면 사진을 읽을 수 있어요." };
+  if (msg === "network") return { title: "📶 인터넷 연결을 확인해 주세요", body: "구글 서버에 닿지 못했어요. 연결을 확인하고 다시 읽어 주세요." };
+  if (msg === "parse" || msg === "bad_shape") return { title: "모델 응답을 읽지 못했어요", body: "잠시 뒤 다시 읽으면 대부분 해결돼요." };
+  if (/API key not valid|API_KEY_INVALID|bad key|invalid key/i.test(msg) || status === 401) return { title: "🔑 API 키가 올바르지 않아요", body: "설정에서 Gemini 키를 다시 붙여 넣어 주세요." };
+  if (status === 429 || /quota|rate limit|RESOURCE_EXHAUSTED/i.test(msg)) return { title: "⏳ 오늘 무료 한도를 넘었어요", body: "조금 뒤에 다시 읽거나, 내일 다시 시도해 주세요." };
+  if (status === 403 || /PERMISSION_DENIED|not authorized|permission/i.test(msg)) return { title: "🔑 이 키로는 쓸 수 없어요", body: "키 제한 설정을 확인하거나 새 키를 넣어 주세요." };
+  if (status === 404 || /not found|NOT_FOUND|not supported/i.test(msg)) return { title: "모델을 찾지 못했어요", body: "무료 키에서 쓸 수 있는 모델이 없어요. 잠시 뒤 다시 시도해 주세요." };
+  if (status >= 500) return { title: "구글 서버가 잠시 응답하지 않아요", body: "잠시 뒤 다시 읽어 주세요." };
+  return { title: "사진을 읽지 못했어요", body: msg || "잠시 뒤 다시 읽어 주세요." };
 }
 async function readPhotoIntoList(url) {
   const books = await geminiReadPhoto(url);
+  let added = 0;
   books.forEach(b => {
     const it = newPhotoItem(b);
     if (!it.title) return;
     const dup = PH.items.some(x => flatQ(x.title) === flatQ(it.title) && (x.date || "") === (it.date || ""));
-    if (!dup) PH.items.push(it);
+    if (!dup) { PH.items.push(it); added++; }
   });
+  return added;
+}
+/* 아직 읽지 않은 사진을 모두 읽는다 — 실패는 PH.err 에 남겨 화면에 그대로 보여 준다 */
+async function readAllPhotos() {
+  PH.err = null;
+  PH.zero = false;
+  PH.busy = true;
+  renderPhoto();
+  let fail = 0, added = 0;
+  for (let i = 0; i < PH.photos.length; i++) {
+    if (PH.photos[i].read) continue;
+    try {
+      added += await readPhotoIntoList(PH.photos[i].url);
+      PH.photos[i].read = true;
+    } catch (e) {
+      fail++;
+      if (!PH.err) PH.err = geminiErrText(e);
+      console.warn("사진 읽기 실패", e);
+    }
+    renderPhoto();
+  }
+  PH.busy = false;
+  if (!fail && !added && !PH.items.length) PH.zero = true;
+  renderPhoto();
+  if (fail) toast(fail + "장은 읽지 못했어요 · 오른쪽 안내를 확인해 주세요");
+  else if (PH.zero) toast("사진에서 책을 찾지 못했어요 · 다시 찍어 보세요");
+  else toast("사진에서 " + PH.items.length + "권을 찾았어요 ✍️");
+}
+/* 🔄 다시 읽기 — 읽은 표시를 지우고 처음부터 다시 */
+function retryReadPhotos() {
+  if (!getGeminiKey()) { updateGeminiBadge(); PH.err = geminiErrText(new Error("no_key")); renderPhoto(); toast("⚙️ 설정에서 Gemini API 키를 먼저 넣어 주세요"); return; }
+  if (!PH.photos.length) { toast("먼저 독서일지 사진을 올려 주세요"); return; }
+  PH.photos.forEach(p => { p.read = false; });
+  PH.err = null;
+  PH.zero = false;
+  readAllPhotos();
 }
 async function addPhotos(files) {
-  if (!getGeminiKey()) { updateGeminiBadge(); toast("⚙️ 설정에서 Gemini API 키를 먼저 넣어 주세요"); return; }
-  const list = Array.from(files || []).filter(f => f && /^image\//.test(f.type));
-  if (!list.length) return;
+  if (!getGeminiKey()) { PH.busy = false; updateGeminiBadge(); PH.err = geminiErrText(new Error("no_key")); renderPhoto(); toast("⚙️ 설정에서 Gemini API 키를 먼저 넣어 주세요"); return; }
+  /* 안드로이드·갤러리에서 f.type이 빈 문자열로 오는 경우가 있어 확장자까지 함께 본다 */
+  const list = Array.from(files || []).filter(f => f && (!f.type || /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif|bmp)$/i.test(f.name || "")));
+  if (!list.length) { PH.busy = false; renderPhoto(); toast("사진 파일만 올릴 수 있어요 (JPG·PNG·WEBP)"); return; }
+  PH.err = null; PH.zero = false;
+  let bad = 0;
   for (const f of list) {
     try {
       const url = await shrinkImage(f);
       PH.photos.push({ url: url });
       PH.cur = PH.photos.length - 1;
       renderPhoto();
-    } catch (e) { toast("사진을 읽지 못했어요"); }
+    } catch (e) { bad++; console.warn("사진 줄이기 실패", f && f.name, e); }
   }
-  PH.busy = true; renderPhoto();
-  let fail = 0;
-  for (let i = 0; i < PH.photos.length; i++) {
-    if (PH.photos[i].read) continue;
-    try { await readPhotoIntoList(PH.photos[i].url); PH.photos[i].read = true; }
-    catch (e) { fail++; console.warn("사진 읽기 실패", e); }
-    renderPhoto();
-  }
-  PH.busy = false;
-  renderPhoto();
-  if (fail) toast(fail + "장은 읽지 못했어요 · 키와 사진을 확인해 주세요");
-  else toast("사진에서 " + PH.items.length + "권을 찾았어요 ✍️");
+  if (bad && !PH.photos.length) { PH.busy = false; PH.err = { title: "사진을 열지 못했어요", body: "HEIC·RAW 같은 형식은 브라우저가 못 열 수 있어요. JPG나 PNG로 바꿔 올려 주세요." }; renderPhoto(); return; }
+  if (bad) toast(bad + "장은 열지 못했어요 · JPG나 PNG로 바꿔 올려 주세요");
+  await readAllPhotos();
 }
 
 /* 책장에 등록 */
@@ -4956,14 +5166,25 @@ function bindPhotoEvents() {
   $("photoClose").addEventListener("click", closePhotoImport);
   $("photoOverlay").addEventListener("click", e => { if (e.target === $("photoOverlay")) closePhotoImport(); });
   $("btnAddPhoto").addEventListener("click", () => $("photoInput").click());
+  if ($("btnReadPhoto")) $("btnReadPhoto").addEventListener("click", () => {
+    if (PH.busy) return;
+    if (!PH.photos.length) { toast("먼저 독서일지 사진을 올려 주세요"); return; }
+    /* 안 읽은 사진이 있으면 그것만, 다 읽었으면 처음부터 다시 */
+    if (PH.photos.some(p => !p.read)) readAllPhotos();
+    else retryReadPhotos();
+  });
   $("photoInput").addEventListener("change", async e => {
     const files = Array.from(e.target.files || []);
-    e.target.value = "";
+    e.target.value = ""; /* 같은 사진을 다시 골라도 change가 뜨게 */
+    if (!files.length) return;
+    /* 고르자마자 “사진 읽는 중”을 먼저 보여 준다 */
+    PH.busy = true; renderPhoto();
     await addPhotos(files);
   });
   $("photoGoSettings").addEventListener("click", () => { closePhotoImport(); $("syncOpenBtn").click(); });
   $("btnClearExtract").addEventListener("click", () => { PH.items = []; renderPhoto(); });
   $("photoOverlay").addEventListener("click", e => {
+    if (e.target.closest("#btnRetryRead")) { retryReadPhotos(); return; }
     const th = e.target.closest("[data-ph]");
     if (th) { PH.cur = Number(th.dataset.ph); renderPhoto(); return; }
     if (e.target.closest("#pthumbAdd")) { $("photoInput").click(); return; }
@@ -5566,8 +5787,15 @@ const ui = {
   pYear: new Date().getFullYear(),
   pMonth: new Date().getMonth() + 1,
   pUnit: "books",
-  mUnit: "books"
+  mUnit: "books",
+  lentPage: 1,
+  wishPage: 1,
+  monthPage: 1,
+  seriesPage: 1,
+  seriesOpen: {}
 };
+/* 책바구니·월별 목록은 10권씩 끊어 본다 */
+const SHELF_LIMIT = 10;
 
 
 /* =========================================================
@@ -6462,14 +6690,25 @@ function bindEvents() {
     if (act === "back") { ui.period = "year"; renderReport(); return; }
     let y = ui.pYear, m = ui.pMonth + (act === "next" ? 1 : -1);
     if (m < 1) { m = 12; y--; } else if (m > 12) { m = 1; y++; }
-    ui.pYear = y; ui.pMonth = m; renderReport();
+    ui.pYear = y; ui.pMonth = m; ui.monthPage = 1; renderReport();
   });
   if ($("repViewPeriod")) $("repViewPeriod").addEventListener("click", e => {
+    /* 월 목록 페이지 */
+    const pg = e.target.closest("#monthPager button[data-page]");
+    if (pg) {
+      if (pg.disabled) return;
+      ui.monthPage = Number(pg.dataset.page) || 1;
+      renderMonthDetail();
+      const sec = document.querySelector(".mlist");
+      if (sec && sec.getBoundingClientRect().top < 0) sec.scrollIntoView({ block: "start", behavior: "smooth" });
+      return;
+    }
     const mo = e.target.closest("[data-ym]");
     if (mo) {
       const p = mo.dataset.ym.split("-");
       ui.pYear = Number(p[0]); ui.pMonth = Number(p[1]);
       ui.period = "month";
+      ui.monthPage = 1;
       renderReport();
       window.scrollTo(0, 0);
       return;
@@ -6499,8 +6738,46 @@ function bindEvents() {
     const p = mc.dataset.ym.split("-");
     ui.pYear = Number(p[0]); ui.pMonth = Number(p[1]);
     ui.period = "month";
+    ui.monthPage = 1;
     renderReport();
     window.scrollTo(0, 0);
+  });
+
+  /* 📚 시리즈 — 이름 칩 · 접기/펼치기 · 페이지 */
+  if ($("seriesCard")) $("seriesCard").addEventListener("click", e => {
+    const sx = e.target.closest("[data-sidx]");
+    if (sx) {
+      const i = Number(sx.dataset.sidx) || 0;
+      const groups = seriesGroups();
+      const g = groups[i];
+      if (!g) return;
+      ui.seriesOpen[g.name] = !ui.seriesOpen[g.name];
+      ui.seriesPage = Math.floor(i / SERIES_LIMIT) + 1;
+      renderSeries();
+      if (ui.seriesOpen[g.name]) {
+        const row = document.querySelector('[data-srow="' + i + '"]');
+        if (row) row.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+      return;
+    }
+    const tg = e.target.closest("[data-series]");
+    if (tg) {
+      const n = tg.dataset.series;
+      ui.seriesOpen[n] = !ui.seriesOpen[n];
+      renderSeries();
+      return;
+    }
+    const pg = e.target.closest("#seriesPager button[data-page]");
+    if (pg) {
+      if (pg.disabled) return;
+      ui.seriesPage = Number(pg.dataset.page) || 1;
+      renderSeries();
+      const card = $("seriesCard");
+      if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start", behavior: "smooth" });
+      return;
+    }
+    const mid = e.target.closest(".sr-books [data-mid]");
+    if (mid) { openEdit(mid.dataset.mid); return; }
   });
 
   $("filters").addEventListener("click", e => {
@@ -6774,6 +7051,7 @@ function ensureWishAvailability() {
 function renderWish() {
   const el = $("wishList");
   if (!el) return;
+  const pager = $("wishPager");
   const all = store.wish.slice().sort((a, b) => b.createdAt - a.createdAt);
   const fav = ui.wishLoan === "avail";
   document.querySelectorAll("#wishFilter .wf").forEach(b => b.classList.toggle("on", (b.dataset.wf === "avail") === fav));
@@ -6796,15 +7074,20 @@ function renderWish() {
   }
   if (!all.length) {
     el.innerHTML = '<li class="shelf-empty">아직 찜한 책이 없어요.<br>＋ 책 추가로 읽고 싶은 책을 담아 두세요.</li>';
+    if (pager) pager.innerHTML = "";
     return;
   }
   if (!list.length) {
     el.innerHTML = '<li class="shelf-empty">' + (fav
       ? (unknown ? '도서관에 확인 중이에요…<br>잠시 뒤 결과가 나와요.' : '지금은 두 도서관 모두 대출 중이에요.<br>전체로 보면 찜한 책이 그대로 있어요.')
       : '찜한 책이 없어요.') + '</li>';
+    if (pager) pager.innerHTML = "";
     return;
   }
-  el.innerHTML = list.map(it =>
+  const wPages = Math.max(1, Math.ceil(list.length / SHELF_LIMIT));
+  ui.wishPage = clamp(ui.wishPage || 1, 1, wPages);
+  const wShown = list.slice((ui.wishPage - 1) * SHELF_LIMIT, ui.wishPage * SHELF_LIMIT);
+  el.innerHTML = wShown.map(it =>
     '<li class="wl" data-wid="' + esc(it.id) + '">' +
       coverBox(it) +
       '<div class="wl-main">' +
@@ -6818,6 +7101,7 @@ function renderWish() {
       "</div>" +
     "</li>"
   ).join("");
+  if (pager) pager.innerHTML = wShown.length && wPages > 1 ? pagerHtml(ui.wishPage, wPages) : "";
 }
 
 /* 📚 빌린 책 정렬 — 반납일이 가까운(지난 책·오늘) 순서, 미입력은 맨 뒤 */
@@ -6833,13 +7117,18 @@ function byDue(a, b) {
 function renderLent() {
   const el = $("lentList");
   if (!el) return;
+  const pager = $("lentPager");
   const list = store.lent.slice().sort(byDue);
   text("lentCount", list.length + "권");
   if (!list.length) {
     el.innerHTML = '<li class="shelf-empty">빌린 책이 없어요.<br>빌린 책을 담아 두면 반납일을 알려 드려요.</li>';
+    if (pager) pager.innerHTML = "";
     return;
   }
-  el.innerHTML = list.map(b => {
+  const pages = Math.max(1, Math.ceil(list.length / SHELF_LIMIT));
+  ui.lentPage = clamp(ui.lentPage || 1, 1, pages);
+  const shown = list.slice((ui.lentPage - 1) * SHELF_LIMIT, ui.lentPage * SHELF_LIMIT);
+  el.innerHTML = shown.map(b => {
     const di = dueInfo(b.due);
     return '<li class="wl" data-lid="' + esc(b.id) + '">' +
       coverBox(b) +
@@ -6860,6 +7149,7 @@ function renderLent() {
       "</div>" +
     "</li>";
   }).join("");
+  if (pager) pager.innerHTML = pages > 1 ? pagerHtml(ui.lentPage, pages) : "";
 }
 
 function dueLong(due) {
@@ -7546,7 +7836,7 @@ const REC = {
   pop: [],      /* 🏛 반포·잠원 인기도서 */
   popMeta: null,
   popLoading: false,
-  sindong: [],  /* 🏫 신동초 또래 목록 */
+  sindong: [],  /* 🏫 신동초 인기 목록 */
   sindongMeta: null,
   sindongLoading: false,
   pages: {}     /* ISBN·제목별로 확인한 쪽수 */
@@ -7661,7 +7951,7 @@ function popRank(it) {
   const v = Object.values(it.rk || {}).map(Number).filter(n => n > 0);
   return v.length ? Math.min.apply(null, v) : 0;
 }
-/* 사서추천 · 반포·잠원 인기 · 신동초 또래를 ISBN(없으면 제목)으로 합친다.
+/* 사서추천 · 반포·잠원 인기 · 신동초 인기를 ISBN(없으면 제목)으로 합친다.
    인기 목록(반포·잠원·신동초)에서는 만화책(학습만화 포함)을 뺀다. */
 function recKeyOf(x) { return x.i ? normIsbn(x.i) : flatQ(x.t); }
 function recSourceRows(kind) {
@@ -7716,7 +8006,7 @@ function recRows(lang) {
   return rows;
 }
 
-/* ---------- 신동초 또래 목록 불러오기 ---------- */
+/* ---------- 신동초 인기 목록 불러오기 ---------- */
 async function loadSindong() {
   if (REC.sindongLoading || (REC.sindong && REC.sindong.length)) return;
   REC.sindongLoading = true;
@@ -7735,7 +8025,7 @@ async function loadSindong() {
     REC.sindongMeta = { updatedAt: j.updatedAt, note: j.note || "", source: j.source || "" };
   } catch (e) {
     REC.sindong = REC.sindong || [];
-    console.warn("신동초 또래 목록을 불러오지 못했어요", e);
+    console.warn("신동초 인기 목록을 불러오지 못했어요", e);
   } finally {
     REC.sindongLoading = false;
     renderRec();
@@ -7748,7 +8038,7 @@ function renderRec() {
     const chips = $(isKo ? "koChips" : "enChips");
     const base = recSearchRows(lang);
     const hasData = !!(REC.data[lang] && REC.data[lang].length);
-    /* 한글책 — 출처 칩 (전체 / 사서추천 / 반포·잠원 인기 / 신동초 또래) */
+    /* 한글책 — 출처 칩 (전체 / 사서추천 / 반포·잠원 인기 / 신동초 인기) */
     const poolKo = isKo ? recSourceRows(REC.src) : [];
     if (isKo && $("koSrcChips")) {
       const srcBox = $("koSrcChips");
@@ -7762,9 +8052,14 @@ function renderRec() {
         ["all", "전체", allKo.length],
         ["lib", "사서추천", nLib],
         ["pop", "🏛 반포·잠원 인기", nPop],
-        ["sindong", "🏫 신동초 또래", nSd]
+        ["sindong", "🏫 신동초 인기", nSd]
       ].map(([k, n, c]) => '<button type="button" class="chip srcchip' + (REC.src === k ? " on" : "") + '" data-rsrc="' + k + '" aria-pressed="' + (REC.src === k) + '"' + ((k === "pop" && !hasPop) || (k === "sindong" && !hasSd) ? " disabled" : "") + '>' + n +
         (hasData ? '<span class="n">' + c + "</span>" : "") + "</button>").join("");
+      /* 사서추천 · 반포·잠원 인기 · 신동초 인기 아래에 딸린 하위 메뉴(연령대) */
+      const nav = $("koNav");
+      if (nav) nav.hidden = !hasData;
+      const subName = $("koSubName");
+      if (subName) subName.textContent = ({ all: "전체", lib: "사서추천", pop: "반포·잠원 인기", sindong: "신동초 인기" })[REC.src] || "전체";
     }
     if (chips) {
       const levels = isKo ? recLevelsFor(REC.src) : REC_LV[lang];
@@ -7823,10 +8118,10 @@ function renderRec() {
             (REC.popMeta && REC.popMeta.updatedAt ? " · " + REC.popMeta.updatedAt + " 기준" : "") + " · 카드를 누르면 쪽수까지 볼 수 있어요" +
             (!poolKo.some(x => x.lv === "high") ? ' · <button type="button" class="note-go" data-poprefresh>11~12세까지 새로 받기</button>' : "")
           : isKo && REC.src === "sindong"
-            ? "🏫 <b>신동초 도서관 인기 순위는 공개되지 않아요</b> — 학교도서관(독서로 DLS) 전용이라 공개 API가 없어요. 같은 나이(8~10·11~12세) 사서추천에서 만화를 뺀 <b>또래 추천 " + fmt(srcTotal) + "권</b>이에요. <a href=\"https://read365.edunet.net/\" target=\"_blank\" rel=\"noopener\">독서로에서 우리 학교 인기 보기 →</a>"
+            ? "🏫 <b>신동초 도서관 인기 순위는 공개되지 않아요</b> — 학교도서관(독서로 DLS) 전용이라 공개 API가 없어요. 같은 나이(8~10·11~12세) 사서추천에서 만화를 뺀 <b>같은 나이 추천 " + fmt(srcTotal) + "권</b>이에요. <a href=\"https://read365.edunet.net/\" target=\"_blank\" rel=\"noopener\">독서로에서 우리 학교 인기 보기 →</a>"
             : (isKo && REC.src === "lib")
               ? "국립어린이청소년도서관 사서추천도서 <b>" + fmt(srcTotal) + "권</b> 중 " + (REC.lv[lang] === "all" ? "전체 " : lvName + " ") + fmt(rows.length) + "권 · 카드를 누르면 쪽수까지 볼 수 있어요"
-              : "사서추천 + 🏛 반포·잠원 인기 + 🏫 신동초 또래 <b>" + fmt(srcTotal) + "권</b> 중 " + (REC.lv[lang] === "all" ? "전체 " : lvName + " ") + fmt(rows.length) + "권 · 카드를 누르면 쪽수까지 볼 수 있어요");
+              : "사서추천 + 🏛 반포·잠원 인기 + 🏫 신동초 인기 <b>" + fmt(srcTotal) + "권</b> 중 " + (REC.lv[lang] === "all" ? "전체 " : lvName + " ") + fmt(rows.length) + "권 · 카드를 누르면 쪽수까지 볼 수 있어요");
     if (!rows.length) {
       grid.innerHTML = '<li class="rec-msg">' + (q ? "‘" + esc(q) + "’에 맞는 책을 찾지 못했어요. 다른 낱말로 찾아 보세요." : "이 수준의 책이 아직 없어요. 다른 수준을 골라 보세요.") + "</li>";
       if (more) more.hidden = true;
@@ -7876,7 +8171,7 @@ function recDetailTags(it) {
   const srcs = it.sources || [it.src];
   if (srcs.indexOf("lib") >= 0) t.push('<span class="lv">📚 사서추천</span>');
   if (srcs.indexOf("pop") >= 0) t.push('<span class="lv pop">🏛 반포·잠원 인기</span>');
-  if (srcs.indexOf("sindong") >= 0) t.push('<span class="lv sd">🏫 신동초 또래</span>');
+  if (srcs.indexOf("sindong") >= 0) t.push('<span class="lv sd">🏫 신동초 인기</span>');
   if (it.cur) t.push('<span class="lv">✨ 루카</span>');
   return t.join(" ");
 }
@@ -8187,7 +8482,22 @@ function bindShelfEvents() {
     const b = e.target.closest(".wf");
     if (!b) return;
     ui.wishLoan = b.dataset.wf === "avail" ? "avail" : "all";
+    ui.wishPage = 1;
     renderWish();
+  });
+  /* 책바구니 10권 페이지 */
+  ["lentPager", "wishPager"].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener("click", e => {
+      const b = e.target.closest("button[data-page]");
+      if (!b || b.disabled) return;
+      const n = Number(b.dataset.page) || 1;
+      if (id === "lentPager") { ui.lentPage = n; renderLent(); }
+      else { ui.wishPage = n; renderWish(); }
+      const card = el.closest(".shelf");
+      if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
   });
   /* 홈: 반납 임박 배너 → 책바구니 */
   if ($("dueBanner")) $("dueBanner").addEventListener("click", () => {
