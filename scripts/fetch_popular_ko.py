@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """도서관 정보나루 인기대출도서 → data/recommended-popular.json
 
-반포도서관(111377)·잠원도서관(111140)에서 초등 저·중학년(8~10세)과 고학년(11~12세)이
-많이 빌린 책을 나이대별로 받아 추천도서의 「반포·잠원 인기」 목록으로 저장한다.
+서초구 전체 도서관(dtl_region=11220)에서 초등이 많이 빌린 책을 나이대별로 받아
+추천도서의 「🏛 서초구 도서관 인기」 목록으로 저장한다.
 
 - 만화책(학습만화 포함)은 이 목록에서 뺀다.
+- 8~10세: 8~9세(age=8) 인기 목록에서 고른다.
+- 11~12세: 12~13세(age=12) 인기 목록에는 중학생·어른 책(소설·사피엔스 같은 교양서)이 섞여 들어온다.
+  그래서 6~9세 인기 목록에도 오르는 어린이 책 가운데 8~10세 목록에 없는 책만 11~12세로 둔다.
+  (그림책·유아서는 11~12세에서 뺀다)
 - 인증키는 환경변수 `D4L_KEY`(없으면 `KCISA_LIB_KEY`)에서만 읽는다. 결과 JSON에는 키가 들어가지 않는다.
-- 정보나루 참여 대상은 공공도서관·공공 작은도서관뿐이라 학교도서관(신동초)은 이 API로 받을 수 없다.
-  신동초 목록은 `fetch_sindong_ko.py` 참고.
 - 실행: D4L_KEY=... python3 scripts/fetch_popular_ko.py
 """
 import json
@@ -22,11 +24,15 @@ KEY = (os.environ.get("D4L_KEY") or os.environ.get("KCISA_LIB_KEY") or "").strip
 if not KEY:
     sys.exit("D4L_KEY 환경변수가 없습니다. (로컬 실행 시 환경변수, Actions에서는 Secret)")
 
-BASE = "https://www.data4library.kr/api/loanItemSrchByLib"
-LIBS = [("111377", "반포"), ("111140", "잠원")]
-BANDS = [("a8", "mid"), ("a10", "mid"), ("a12", "high")]  # 8~9세·10~11세 → 8~10 / 12~13세 → 11~12
-PAGE_SIZE = 30
+BASE = "https://www.data4library.kr/api/loanItemSrch"
+REGION = "11220"          # 서울특별시 서초구
+REGION_NAME = "서초구"
+PAGE_SIZE = 100
+PAGES = 3                 # 나이대별 상위 300권까지 본다
+KEEP_MID = 40
+KEEP_HIGH = 40
 COMIC = re.compile(r"(만화|학습만화|코믹|카툰|Why\?|Who\?|who\?|살아남기|보물찾기|흔한남매|쿠키런|신비아파트|마법천자문|내일은 실험왕|내일은 발명왕|엉덩이 탐정|도티|잠뜰)")
+PICTURE = re.compile(r"(그림책|유치원|팬티|알사탕|선녀님)")
 
 
 def cdata(s):
@@ -41,16 +47,16 @@ def pick(raw, tag):
     return cdata(m.group(1)) if m else ""
 
 
-def fetch(lib_code, age):
+def fetch(age, page):
     q = urllib.parse.urlencode({
-        "authKey": KEY, "libCode": lib_code, "age": age,
-        "pageNo": 1, "pageSize": PAGE_SIZE,
+        "authKey": KEY, "dtl_region": REGION, "age": age,
+        "pageNo": page, "pageSize": PAGE_SIZE,
     })
     req = urllib.request.Request(f"{BASE}?{q}", headers={"User-Agent": "luka-bookshelf/3.1.0"})
     last = None
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(req, timeout=40) as r:
+            with urllib.request.urlopen(req, timeout=60) as r:
                 xml = r.read().decode("utf-8", "replace")
             if "<doc>" not in xml:
                 raise RuntimeError("빈 응답")
@@ -61,47 +67,66 @@ def fetch(lib_code, age):
     raise last
 
 
-merged = {}
-for code, name in LIBS:
-    for age, lv in BANDS:
-        docs = fetch(code, age)
-        print(f"{name}({code}) {age} → {len(docs)}권", flush=True)
-        for idx, raw in enumerate(docs, start=1):
-            title = pick(raw, "bookname")
-            if not title or COMIC.search(title + " " + pick(raw, "authors")):
-                continue
-            isbn = pick(raw, "isbn13")
-            key = isbn or re.sub(r"\s+", "", title)
-            item = merged.get(key)
-            if not item:
-                item = merged[key] = {
-                    "t": title[:90], "a": pick(raw, "authors")[:80], "i": isbn,
-                    "p": pick(raw, "publisher")[:40],
-                    "c": re.sub(r"^http://", "https://", pick(raw, "bookImageURL")),
-                    "lv": lv, "rk": {}, "src": "pop",
-                }
-            elif lv == "high":
-                item["lv"] = "high"
-            rank = int(pick(raw, "ranking") or idx)
-            rk_key = name + age
-            if rk_key not in item["rk"] or rank < item["rk"][rk_key]:
-                item["rk"][rk_key] = rank
+# 같은 책의 여러 권이 목록을 채우지 않게, 괄호·끝 번호를 떼고 한 권만 남긴다
+def title_key(t):
+    s = re.sub(r"\([^)]*\)", "", str(t or ""))
+    s = re.sub(r"[\s:·,.\-–—/]*\d+\s*(권|부)?\s*$", "", s)
+    return re.sub(r"[^0-9A-Za-z가-힣]", "", s).lower()
 
-items = list(merged.values())
-for it in items:
-    by_lib = {}
-    for k, v in it["rk"].items():
-        lib = re.sub(r"a(8|10|12)$", "", k)
-        by_lib[lib] = min(by_lib.get(lib, 9999), v)
-    it["rk"] = by_lib
-    it["libs"] = [n for n in ("반포", "잠원") if n in by_lib]
-items.sort(key=lambda x: (min(x["rk"].values()) if x["rk"] else 999, x["t"]))
+
+def band(ages, pages):
+    """나이 목록(age)들을 합쳐 (키, 제목, 지은이, 출판사, ISBN, 표지, 순위) 목록으로 — 만화는 뺀다."""
+    out, seen = [], set()
+    for age in ages:
+        for page in range(1, pages + 1):
+            docs = fetch(age, page)
+            print(f"서초구 age={age} page={page} → {len(docs)}권", flush=True)
+            if not docs:
+                break
+            for idx, raw in enumerate(docs):
+                title = pick(raw, "bookname")
+                authors = pick(raw, "authors")
+                if not title or COMIC.search(title + " " + authors):
+                    continue
+                k = title_key(title)
+                if not k or k in seen:
+                    continue
+                seen.add(k)
+                rank = int(pick(raw, "ranking") or ((page - 1) * PAGE_SIZE + idx + 1))
+                out.append({
+                    "k": k, "t": title[:90], "a": authors[:80],
+                    "i": pick(raw, "isbn13"), "p": pick(raw, "publisher")[:40],
+                    "c": re.sub(r"^http://", "https://", pick(raw, "bookImageURL")),
+                    "rk": rank,
+                })
+    return out
+
+
+def make_item(row, lv):
+    return {
+        "t": row["t"], "a": row["a"], "i": row["i"], "p": row["p"], "c": row["c"],
+        "lv": lv, "rk": {REGION_NAME: row["rk"]}, "libs": [],
+    }
+
+
+kid8 = band([8], PAGES)          # 8~9세 인기 — 8~10세 목록의 바탕
+kid6 = band([6], 2)              # 6~7세 인기 — 어린이 책인지 가려내는 데 함께 쓴다
+kid12 = band([12], PAGES)        # 12~13세 인기 — 어른 책이 섞여 들어온다
+kid_keys = {r["k"] for r in kid8} | {r["k"] for r in kid6}
+
+mid = kid8[:KEEP_MID]
+mid_keys = {r["k"] for r in mid}
+high = [r for r in kid12
+        if r["k"] in kid_keys and r["k"] not in mid_keys and not PICTURE.search(r["t"])][:KEEP_HIGH]
+
+items = [make_item(r, "mid") for r in mid] + [make_item(r, "high") for r in high]
+items.sort(key=lambda x: (min(x["rk"].values()) if x["rk"] else 9999, x["t"]))
 
 payload = {
-    "v": 2,
-    "source": "도서관 정보나루 인기대출도서 (반포·잠원 · 8~10세 / 11~12세, 만화 제외)",
+    "v": 3,
+    "source": "도서관 정보나루 인기대출도서 (서초구 전체 · 8~10세 / 11~12세, 만화 제외)",
     "updatedAt": time.strftime("%Y-%m-%d"),
-    "range": f"8~12세 · 도서관별 나이대 상위 {PAGE_SIZE}권",
+    "range": f"서초구 전체 · 8~9세·12~13세 인기 목록에서 만화를 뺀 책",
     "total": len(items),
     "items": items,
 }
@@ -112,4 +137,7 @@ if KEY in body:
 dest = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "recommended-popular.json"))
 with open(dest, "w", encoding="utf-8") as fh:
     fh.write(body)
-print(f"저장: {dest} ({len(items)}권, {len(body.encode()) / 1024:.0f}KB)")
+lv_count = {}
+for it in items:
+    lv_count[it["lv"]] = lv_count.get(it["lv"], 0) + 1
+print(f"저장: {dest} ({len(items)}권 {lv_count}, {len(body.encode()) / 1024:.0f}KB)")
