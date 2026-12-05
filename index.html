@@ -2640,7 +2640,7 @@ body{
     </section>
   </main>
 
-  <div class="footer"><span class="vn" id="appVer">루카의 서재 v3.1.0</span></div>
+  <div class="footer"><span class="vn" id="appVer">루카의 서재 v3.2.0</span></div>
 </div>
 
 <nav class="bottomnav" id="bottomnav" role="tablist" aria-label="메뉴">
@@ -3006,6 +3006,13 @@ body{
       </section>
 
       <section class="set-sec">
+        <div class="set-title"><span aria-hidden="true">🔐</span> 가족 동기화 암호 <em class="set-opt" id="passOpt">처음 한 번만</em></div>
+        <p class="sync-sub" id="passDesc">세 기기가 같은 암호를 써야 책장을 주고받을 수 있어요. 한 번 넣으면 이 기기에 저장돼서 다시 묻지 않아요.</p>
+        <input class="sync-in" id="passIn" type="password" autocomplete="current-password" spellcheck="false" placeholder="가족 동기화 암호" aria-label="가족 동기화 암호">
+        <p class="set-hint" id="passNote">Apps Script 편집기에서 setupSecurity('암호')를 한 번 실행한 뒤, 같은 암호를 여기에 넣어 주세요.</p>
+      </section>
+
+      <section class="set-sec">
         <div class="set-title"><span aria-hidden="true">📈</span> AR 최대 지수</div>
         <p class="sync-sub">영어책 AR 구간 표에 표시할 가장 높은 지수예요. 기본 6 → 6.0~6.9까지 보여요.</p>
         <div class="set-row">
@@ -3017,15 +3024,16 @@ body{
       <section class="set-sec">
         <div class="set-title"><span aria-hidden="true">🏛</span> 도서관 정보나루 키 <em class="set-opt">선택</em></div>
         <p class="sync-sub" id="d4lDesc">표지를 더 찾고 싶을 때만 — 넣으면 서초도서관에 없는 책도 표지가 뜨고, 추천도서의 「서초구 도서관 인기」도 새로 받아올 수 있어요.</p>
-        <input class="sync-in" id="d4lKeyIn" type="text" autocomplete="off" placeholder="도서관 정보나루 인증키(선택)" aria-label="도서관 정보나루 인증키">
+        <input class="sync-in" id="d4lKeyIn" type="text" autocomplete="off" placeholder="새 인증키를 넣을 때만 입력" aria-label="도서관 정보나루 인증키">
         <div class="sync-btns small"><button type="button" id="syncPopBtn">🏛 인기 도서 새로고침</button></div>
+        <p class="set-hint" id="d4lKeyNote">키는 서버(Apps Script)에만 저장돼요 · 바꿀 때만 새 키를 넣어 주세요.</p>
       </section>
 
       <section class="set-sec">
         <div class="set-title"><span aria-hidden="true">📕</span> 카카오 책 검색 API <em class="set-opt">선택</em></div>
-        <p class="sync-sub" id="kakaoDesc">전집·단행본 표지를 카카오에서 더 찾아요. 카카오 디벨로퍼스에서 받은 <b>REST API 키</b>를 넣으면 표지·지은이·출판사가 더 잘 채워져요. 키는 이 기기와 구글 시트 <b>설정</b> 탭에만 저장돼요.</p>
-        <input class="sync-in" id="kakaoKeyIn" type="text" autocomplete="off" spellcheck="false" placeholder="카카오 REST API 키" aria-label="카카오 책 검색 REST API 키">
-        <p class="set-hint" id="kakaoNote">설정을 저장하면 표지가 빈 책을 카카오에서 다시 찾아요.</p>
+        <p class="sync-sub" id="kakaoDesc">전집·단행본 표지를 카카오에서 더 찾아요. 카카오 디벨로퍼스에서 받은 <b>REST API 키</b>를 넣으면 표지·지은이·출판사가 더 잘 채워져요. 키는 서버에만 저장돼요.</p>
+        <input class="sync-in" id="kakaoKeyIn" type="text" autocomplete="off" spellcheck="false" placeholder="새 REST API 키를 넣을 때만 입력" aria-label="카카오 책 검색 REST API 키">
+        <p class="set-hint" id="kakaoNote">키를 넣어 두면 표지가 빈 책을 카카오에서 다시 찾아요.</p>
       </section>
 
       <section class="set-sec">
@@ -3063,6 +3071,7 @@ const GENRE_MAP = Object.fromEntries(GENRES.map(g => [g.k, g]));
 const DAY_SHORT = ["일","월","화","수","목","금","토"];
 const DAY_LONG = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
 const STORE_KEY = "luka_bookshelf_v1";
+const VERSION = "3.2.0";   /* 화면·동기화 프로토콜 버전 (v3.2.0: 가족 암호 · 키는 서버에 */
 
 const $ = id => document.getElementById(id);
 const pad2 = n => String(n).padStart(2, "0");
@@ -5982,7 +5991,7 @@ function snapshotPayload() {
     wish: store.wish,
     lent: store.lent,
     pending: (typeof PENDING !== "undefined" ? PENDING : []),
-    settings: { arMax: SETTINGS.arMax, updatedAt: SETTINGS.updatedAt },
+    settings: { arMax: SETTINGS.arMax, meta: SETTINGS.meta },
     savedAt: Date.now()
   };
 }
@@ -6030,7 +6039,8 @@ async function restoreFromIdb() {
    (AR 최대 지수 · 정보나루 키)
    ========================================================= */
 const SETTINGS_KEY = "luka.bookshelf.settings.v1";
-const SETTINGS = { arMax: 6, updatedAt: 0 };
+/* v3.2.0: 항목마다 마지막으로 '사람이 고친' 시각을 따로 둔다 (단순 동기화로는 바뀌지 않음) */
+const SETTINGS = { arMax: 6, meta: { arMax: 0 } };
 function normArMax(v) {
   const n = Math.round(Number(v));
   return (n >= 1 && n <= 12) ? n : 6;
@@ -6040,77 +6050,65 @@ function loadSettings() {
     const j = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
     if (j && typeof j === "object") {
       SETTINGS.arMax = normArMax(j.arMax);
-      SETTINGS.updatedAt = Number(j.updatedAt) || 0;
+      const at = Number(j.meta && j.meta.arMax != null ? j.meta.arMax : j.updatedAt) || 0;
+      SETTINGS.meta.arMax = at;
     }
   } catch (e) {}
 }
 function storeSettings() {
   try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ arMax: SETTINGS.arMax, updatedAt: SETTINGS.updatedAt }));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ arMax: SETTINGS.arMax, meta: SETTINGS.meta, updatedAt: SETTINGS.meta.arMax || 0 }));
   } catch (e) {}
 }
 function getArMax() { return normArMax(SETTINGS.arMax); }
+/* 사용자가 직접 바꿀 때만 수정 시각을 남긴다 */
 function setArMax(v, rerender) {
-  SETTINGS.arMax = normArMax(v); SETTINGS.updatedAt = Date.now(); storeSettings();
+  const next = normArMax(v);
+  if (next !== SETTINGS.arMax) { SETTINGS.arMax = next; SETTINGS.meta.arMax = Date.now(); storeSettings(); }
   if (rerender) { try { renderAr(); } catch (e) {} }
 }
-/* 시트에서 받은 설정 — 이 기기에서 더 최근에 고친 값이 있으면 덮지 않는다 */
+/* 시트에서 받은 설정 — 이 기기에서 더 최근에 고친 항목은 덮지 않는다 (항목별 판단) */
 function applyServerSettings(remote) {
   if (!remote || typeof remote !== "object") return false;
-  const ru = Number(remote.updatedAt) || 0;
-  if (ru && ru < (SETTINGS.updatedAt || 0)) return false;
   let changed = false;
-  const a = remote.arMax;
-  if (a != null && normArMax(a) !== SETTINGS.arMax) { SETTINGS.arMax = normArMax(a); changed = true; }
-  /* 📕 카카오 책 검색 키 — 다른 기기에서 넣은 값도 받아 온다 (빈 값은 덮지 않음) */
-  const kk = String(remote.kakaoBookKey || "").trim();
-  if (kk && kk !== getKakaoKey()) {
-    setKakaoKey(kk);
-    changed = true;
+  const ru = Number(remote.meta && remote.meta.arMax != null ? remote.meta.arMax : remote.updatedAt) || 0;
+  if (ru > (SETTINGS.meta.arMax || 0)) {
+    const a = normArMax(remote.arMax);
+    if (a !== SETTINGS.arMax) { SETTINGS.arMax = a; changed = true; }
+    SETTINGS.meta.arMax = ru;
+    storeSettings();
   }
-  if (changed) { SETTINGS.updatedAt = ru || Date.now(); storeSettings(); }
+  /* 🔑 키는 서버에만 있다 — 앱은 '서버에 있는지'만 안다 (원문을 받지 않음) */
+  if (typeof remote.hasKakao === "boolean") SERVER_KEYS.kakao = remote.hasKakao;
+  if (typeof remote.hasD4L === "boolean") SERVER_KEYS.d4l = remote.hasD4L;
+  if (typeof remote.hasGemini === "boolean") SERVER_KEYS.gemini = remote.hasGemini;
+  if (remote.hasD4L || remote.hasKakao) { KEY_UPLOAD.d4l = ""; KEY_UPLOAD.kakao = ""; }
   return changed;
 }
 function settingsPayload() {
-  return {
-    arMax: SETTINGS.arMax,
-    d4lKey: getD4LKey(),
-    kakaoBookKey: getKakaoKey(),
-    updatedAt: SETTINGS.updatedAt || Date.now()
-  };
+  const s = { arMax: SETTINGS.arMax, meta: { arMax: SETTINGS.meta.arMax || 0 } };
+  /* 이번에 새로 넣은 키만 서버로 보낸다 (저장되면 곧바로 지운다) */
+  if (KEY_UPLOAD.d4l || KEY_UPLOAD.kakao) {
+    s.keys = {};
+    if (KEY_UPLOAD.d4l) s.keys.d4l = KEY_UPLOAD.d4l;
+    if (KEY_UPLOAD.kakao) s.keys.kakao = KEY_UPLOAD.kakao;
+  }
+  return s;
 }
 loadSettings();
 
-const D4L_KEY_KEY = "luka.bookshelf.d4lKey.v1";
+/* v3.2.0: API 키는 브라우저에 저장하지 않는다. 서버(Apps Script)에 있는지만 기억한다. */
+const SERVER_KEYS = { d4l: null, kakao: null, gemini: null };   /* null=모름 · true/false=서버 응답 */
+const KEY_UPLOAD = { d4l: "", kakao: "" };                     /* 이번 설정 저장에서 새로 넣은 키 */
 const D4L = { err: "" }; /* 마지막 정보나루 오류 — 화면 안내에 쓴다 */
 function d4lNote(code) {
   const c = String(code || "");
   if (/authErr/i.test(c)) { D4L.err = "auth"; return; }
   if (c) D4L.err = c;
 }
-function getD4LKey() { try { return (localStorage.getItem(D4L_KEY_KEY) || "").trim(); } catch (e) { return ""; } }
-function setD4LKey(k) {
-  try { if (k) localStorage.setItem(D4L_KEY_KEY, String(k).trim()); else localStorage.removeItem(D4L_KEY_KEY); SETTINGS.updatedAt = Date.now(); storeSettings(); } catch (e) {}
-}
-/* 📕 카카오 책 검색 API — REST API 키만 있으면 브라우저에서 바로 부를 수 있다(CORS 허용).
-   전집·시리즈처럼 서초도서관·정보나루에 표지가 없는 책도 카카오에서는 표지가 나온다. */
-const KAKAO_KEY_KEY = "luka.bookshelf.kakao.v1";
-let KAKAO_KEY = "";
-function loadKakaoKey() {
-  try { KAKAO_KEY = String(localStorage.getItem(KAKAO_KEY_KEY) || "").trim(); }
-  catch (e) { KAKAO_KEY = ""; }
-}
-function getKakaoKey() { return KAKAO_KEY; }
-function setKakaoKey(k) {
-  KAKAO_KEY = String(k == null ? "" : k).trim();
-  try {
-    if (KAKAO_KEY) localStorage.setItem(KAKAO_KEY_KEY, KAKAO_KEY);
-    else localStorage.removeItem(KAKAO_KEY_KEY);
-  } catch (e) {}
-  SETTINGS.updatedAt = Date.now();
-  storeSettings();
-}
-function kakaoReady() { return !!KAKAO_KEY; }
+function d4lReady() { return SERVER_KEYS.d4l !== false; }
+function kakaoReady() { return SERVER_KEYS.kakao !== false; }
+/* 📕 카카오 책 검색 API — 키는 서버가 들고, 앱은 Apps Script 에 부탁한다(브라우저로 키가 내려오지 않음). */
 function cleanKakaoText(s) {
   return String(s == null ? "" : s)
     .replace(/<[^>]*>/g, "")
@@ -6144,26 +6142,14 @@ function parseKakao(d) {
 /* GET https://dapi.kakao.com/v3/search/book — target: ""(제목 등) · "isbn" */
 async function kakaoSearch(query, target) {
   const q = String(query || "").trim();
-  if (!q || !KAKAO_KEY) return [];
-  const url = "https://dapi.kakao.com/v3/search/book?query=" + encodeURIComponent(q) + "&size=10" +
-    (target ? "&target=" + encodeURIComponent(target) : "");
-  const c = new AbortController();
-  const t = setTimeout(() => c.abort(), 9000);
+  if (!q || !kakaoReady()) return [];
   try {
-    const res = await fetch(url, {
-      method: "GET",
-      headers: { Authorization: "KakaoAK " + KAKAO_KEY },
-      signal: c.signal,
-      cache: "no-store"
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const j = await res.json();
-    return asArr(j && j.documents).map(parseKakao).filter(Boolean);
+    const r = await serverApi_("kakao", { query: q, target: target || "" });
+    return asArr(r && r.data && r.data.documents).map(parseKakao).filter(Boolean);
   } catch (e) {
-    console.warn("카카오 책 검색을 못 했어요", e);
+    if (e && e.code === "no_key") { SERVER_KEYS.kakao = false; updateKakaoNote(); }
+    console.warn("카카오 책 검색을 못 했어요", (e && e.code) || e);
     return [];
-  } finally {
-    clearTimeout(t);
   }
 }
 /* 제목(+지은이)으로 한 권 고르기 — 제목이 같은 책만 쓴다 (다른 판본 표지가 붙지 않게) */
@@ -6196,23 +6182,19 @@ async function kakaoByIsbn(isbn) {
   const list = await kakaoSearch(code, "isbn");
   return list.find(b => normIsbn(b.isbn) === code) || list[0] || null;
 }
-loadKakaoKey();
+loadSettings();
 
-/* 기기에 정보나루 키가 있으면 서초구 도서관 인기 도서를 지금 바로 다시 받아 온다 */
+/* 정보나루 인기 도서를 서버에 부탁해 다시 받아 온다 */
 const POP_KID_PUB = /(창비|길벗스쿨|비룡소|아울북|북뱅크|위즈덤하우스|따끈따끈책방|책읽는곰|휴먼큐브|단꿈아이|미래엔|푸른날개|시공주니어|시공사|아이세움|예림당|웅진주니어|주니어김영사|다산어린이|보림|사계절|스콜라|상상의집|노란상상|키다리|토토북|한솔수북|아이스크림|천개의바람|문학동네|논장|풀빛|개암나무|봄나무|주니어RHK|김영사|북멘토|가나출판|라곰스쿨|꿈터|다산북스)/;
 async function refreshPopularLive() {
-  const key = getD4LKey();
-  if (!key) { toast("도서관 정보나루 키를 먼저 넣어 주세요"); return false; }
+  if (!d4lReady()) { toast("도서관 정보나루 키가 서버에 없어요 · ⚙️ 설정에서 넣어 주세요"); return false; }
   toast("인기 도서를 받아오는 중이에요…");
   const merged = new Map();
   let fail = 0;
   const BANDS = [{ age: 8, lv: "mid" }, { age: 12, lv: "high" }];
   for (const band of BANDS) {
     try {
-      const url = "https://www.data4library.kr/api/loanItemSrch?authKey=" + encodeURIComponent(key) +
-        "&dtl_region=" + POP_REGION + "&age=" + band.age + "&pageNo=1&pageSize=100&format=json";
-      const res = await fetch(url);
-      const j = await res.json();
+      const j = await d4lJson_("popular", { region: POP_REGION, age: band.age });
       const docs = (j && j.response && j.response.docs) || [];
       docs.forEach((wrap, idx) => {
         const d = wrap.doc || wrap;
@@ -6231,7 +6213,7 @@ async function refreshPopularLive() {
         const rk = Number(d.ranking) || idx + 1;
         if (!it.rk[POP_REGION_NAME] || rk < it.rk[POP_REGION_NAME]) it.rk[POP_REGION_NAME] = rk;
       });
-    } catch (e) { fail++; console.warn("인기 도서 조회 실패", band.age, e); }
+    } catch (e) { fail++; if (e && e.code === "no_key") SERVER_KEYS.d4l = false; console.warn("인기 도서 조회 실패", band.age, (e && e.code) || e); }
   }
   const items = Array.from(merged.values());
   if (!items.length) { toast("인기 도서를 받지 못했어요 · 키를 확인해 주세요"); return false; }
@@ -6264,10 +6246,8 @@ function parseD4L(b, isbn) {
   };
 }
 async function d4lByIsbn(isbn) {
-  const key = getD4LKey();
-  if (!key) return null;
-  const j = await fetchJSON("https://data4library.kr/api/srchDtlList?authKey=" + encodeURIComponent(key) +
-    "&isbn13=" + encodeURIComponent(isbn) + "&format=json", 9000);
+  if (!d4lReady()) return null;
+  const j = await d4lJson_("isbn", { isbn: isbn });
   const resp = j && j.response;
   if (!resp) return null;
   if (resp.errCode) { d4lNote(resp.errCode); return null; }
@@ -6300,8 +6280,7 @@ function seriesHint(raw) {
 
 /* 제목으로 정보나루 검색(SrchBooks) — ISBN이 없거나 그 판본이 서초에 없을 때 */
 async function d4lByTitle(title, author) {
-  const key = getD4LKey();
-  if (!key) return null;
+  if (!d4lReady()) return null;
   const q = searchTitleBase(title);
   if (!q || q.length < 2) return null;
   const hint = seriesHint(title);
@@ -6310,8 +6289,7 @@ async function d4lByTitle(title, author) {
   const seen = new Set();
   for (const kw of queries) {
     try {
-      const j = await fetchJSON("https://data4library.kr/api/srchBooks?authKey=" + encodeURIComponent(key) +
-        "&keyword=" + encodeURIComponent(kw) + "&pageNo=1&pageSize=10&format=json", 9000);
+      const j = await d4lJson_("title", { keyword: kw });
       const r = j && j.response;
       if (!r) continue;
       if (r.errCode) { d4lNote(r.errCode); continue; }
@@ -7008,11 +6986,11 @@ function updateD4LDesc() {
   const el = $("d4lDesc");
   if (!el) return;
   const n = blankCoverCount();
-  const hasKey = !!getD4LKey();
   let msg = "🔑 표지를 더 찾고 싶을 때만 — 도서관 정보나루 키(선택). 넣으면 서초도서관에 없는 책도 표지가 떠요.";
   if (D4L.err === "auth") msg = "⚠️ 인증키가 확인되지 않았어요. 정보나루에서 복사한 키를 다시 넣어 주세요.";
-  else if (hasKey && n) msg = "🔑 인증키가 들어 있어요 · 표지 없는 책 " + n + "권. 저장하거나 지금 동기화를 누르면 끝까지 다시 찾아요.";
-  else if (hasKey) msg = "🔑 인증키가 들어 있어요 · 표지 없는 책은 없어요.";
+  else if (SERVER_KEYS.d4l === false) msg = "🔑 정보나루 키가 서버에 없어요 · 넣으면 서초도서관에 없는 책도 표지가 떠요.";
+  else if (SERVER_KEYS.d4l === true && n) msg = "🔑 인증키가 서버에 있어요 · 표지 없는 책 " + n + "권. 저장하거나 지금 동기화를 누르면 끝까지 다시 찾아요.";
+  else if (SERVER_KEYS.d4l === true) msg = "🔑 인증키가 서버에 있어요 · 표지 없는 책은 없어요.";
   el.textContent = msg;
 }
 /* opts.force: 이전에 실패해 미뤄 둔 책까지 전부 다시 찾는다 */
@@ -9620,6 +9598,69 @@ let syncBusy = false;
 let syncTimer = null;
 function getSyncUrl() { try { return (localStorage.getItem(SYNC_URL_KEY) || "").trim(); } catch (e) { return ""; } }
 function setSyncUrl(u) { try { if (u) localStorage.setItem(SYNC_URL_KEY, u); else localStorage.removeItem(SYNC_URL_KEY); } catch (e) {} }
+/* v3.2.0: 가족 동기화 암호는 한 번 넣으면 이 기기에 저장한다 (매번 넣지 않게) */
+const PASS_KEY = "luka.bookshelf.pass.v1";
+function getPasscode() { try { return (localStorage.getItem(PASS_KEY) || "").trim(); } catch (e) { return ""; } }
+function setPasscode(p) { try { if (p) localStorage.setItem(PASS_KEY, String(p).trim()); else localStorage.removeItem(PASS_KEY); } catch (e) {} }
+function hasPasscode() { return !!getPasscode(); }
+
+/* 동기화·서버 대행 요청의 오류 — 코드로 구분해 안내를 바꿘다 */
+class SyncError extends Error {
+  constructor(code, msg) { super(msg || code || "sync_failed"); this.name = "SyncError"; this.code = code || "sync_failed"; }
+}
+/**
+ * Apps Script 웹앱으로 POST(text/plain) — CORS 프리플라이트 없이 동작하는 형식.
+ * 암호는 본문으로만 보내고 URL·로그에는 남기지 않는다.
+ */
+async function syncPost_(body, opts) {
+  const url = getSyncUrl();
+  if (!url) throw new SyncError("no_url");
+  const pass = getPasscode();
+  if (!pass) throw new SyncError("no_passcode");
+  const payload = Object.assign({ v: 2, app: VERSION, passcode: pass }, body || {});
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), (opts && opts.ms) || 25000);
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      signal: c.signal,
+      redirect: "follow",
+      cache: "no-store"
+    });
+    if (!res.ok) throw new SyncError("http_" + res.status);
+    let data = null;
+    try { data = await res.json(); } catch (e) { throw new SyncError("bad_json"); }
+    if (!data || data.ok !== true) {
+      const err = new SyncError((data && data.error) || "sync_failed");
+      err.message = (data && data.message) || err.message;
+      throw err;
+    }
+    return data;
+  } catch (e) {
+    if (e instanceof SyncError) throw e;
+    if (e && e.name === "AbortError") throw new SyncError("timeout");
+    throw new SyncError("network");
+  } finally {
+    clearTimeout(t);
+  }
+}
+/* 서버(Apps Script)가 대신 부르는 도서 API — 키는 서버에만 있어요 */
+async function serverApi_(op, params) {
+  return await syncPost_(Object.assign({ action: "api", op: op }, params || {}), { ms: 25000 });
+}
+async function d4lJson_(call, params) {
+  if (!d4lReady()) throw new SyncError("no_key");
+  try {
+    const r = await serverApi_("d4l", Object.assign({ call: call }, params || {}));
+    return r.data;
+  } catch (e) {
+    if (e && e.code === "no_key") SERVER_KEYS.d4l = false;
+    else if (e && e.code === "bad_key") { SERVER_KEYS.d4l = false; d4lNote("authErr"); }
+    throw e;
+  }
+}
 function updateSyncBadge(state) {
   const btn = $("syncOpenBtn"), txt = $("syncBtnTxt");
   if (!btn) return;
@@ -9627,6 +9668,7 @@ function updateSyncBadge(state) {
   btn.classList.remove("on", "err");
   let label = "설정";
   if (!url) label = "설정 · 기기 연동 안 됨";
+  else if (!hasPasscode()) { btn.classList.add("err"); label = "설정 · 암호 필요"; }
   else if (state === "syncing") label = "설정 · 동기화 중";
   else if (state === "err") { btn.classList.add("err"); label = "설정 · 연동 오류"; }
   else { btn.classList.add("on"); label = "설정 · 동기화됨"; }
@@ -9679,12 +9721,38 @@ function mergeShelfFromServer(kind, server) {
   return changed;
 }
 
+let syncSeq = 0;          /* 늦게 도착한 응답을 버리기 위한 번호 */
+let syncRetry = 0;
+let retryTimer = null;
+let passPrompted = false;
+
+/* 처음 여는 기기 — 암호를 한 번만 넣도록 설정 창을 열어 준다 */
+function promptPasscode() {
+  if (passPrompted) return;
+  passPrompted = true;
+  try { openSettings(); } catch (e) {}
+  setTimeout(() => { const el = $("passIn"); if (el) { try { el.focus(); el.select(); } catch (e) {} } }, 80);
+  toast("가족 동기화 암호를 한 번만 넣어 주세요 🔐");
+}
+
+function syncErrorText(code) {
+  if (code === "unauthorized") return "가족 동기화 암호가 맞지 않아요";
+  if (code === "setup_required") return "Apps Script에 암호(setupSecurity)를 먼저 정해 주세요";
+  if (code === "too_many_attempts") return "암호를 여러 번 틀렸어요 · 잠시 뒤 다시 해 주세요";
+  if (code === "busy") return "다른 기기가 동기화 중이에요 · 잠시 뒤 다시 해 주세요";
+  if (code === "no_passcode") return "가족 동기화 암호를 한 번만 넣어 주세요 🔐";
+  if (code === "sheet_unavailable") return "구글 시트를 열 지 못했어요 · 잠시 뒤 다시 해 주세요";
+  return "동기화 주소를 다시 확인해 주세요";
+}
+
 async function syncBooks(silent) {
   const url = getSyncUrl();
   if (!url || syncBusy) return;
   /* 표지를 채우는 중에는 시트에서 받아 덮어쓰지 않는다 (채운 값이 날아가지 않게) */
   if (bfRunning) { bfSyncPending = true; return; }
+  if (!hasPasscode()) { updateSyncBadge("err"); promptPasscode(); return; }
   syncBusy = true;
+  const seq = ++syncSeq;
   if (!silent) updateSyncBadge("syncing");
   let needsPush = false;
   try {
@@ -9696,13 +9764,14 @@ async function syncBooks(silent) {
     const sentIds = new Set(payload.map(r => r.id));
     const beforeSig = recordsSignature(store.records);
     const visibleBefore = store.records.filter(r => !r.sample && !r.deleted).length;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "sync", records: payload, wishlist: wishOut, borrowed: lentOut, pending: PENDING, settings: settingsPayload() })
+    const data = await syncPost_({
+      action: "sync",
+      records: payload, wishlist: wishOut, borrowed: lentOut,
+      pending: PENDING, settings: settingsPayload()
     });
-    const data = await res.json();
-    if (!data || !data.ok || !Array.isArray(data.records)) throw new Error((data && data.error) || "sync_failed");
+    /* 응답이 오는 사이에 더 새 요청이 나갔으면 이 응답은 버린다 (늦게 온 옛 응답이 최신 데이터를 덮지 않게) */
+    if (seq !== syncSeq) return;
+    if (!data || !Array.isArray(data.records)) throw new SyncError("sync_failed");
     const samples = store.records.filter(r => r.sample);
     const localNow = store.records.filter(r => !r.sample);
     /* 응답이 오는 사이에 이 기기에서 새로 담은 책은 시트가 아직 모른다 — 지우지 말고 살려 두고 한 번 더 올린다 */
@@ -9716,6 +9785,8 @@ async function syncBooks(silent) {
       if (!n) return null;
       const l = localById.get(n.id);
       if (l) {
+        /* 이 기기 값이 서버보다 최신이면(응답을 기다리는 사이 고침) 로컬을 살리고 다시 올린다 */
+        if ((Number(l.updatedAt) || 0) > (Number(n.updatedAt) || 0)) { needsPush = true; return l; }
         let copied = false;
         if (!n.cover && l.cover) { n.cover = l.cover; copied = true; }
         if (!(n.total > 0) && l.total > 0) { n.total = l.total; copied = true; }
@@ -9734,10 +9805,10 @@ async function syncBooks(silent) {
     const serverIds = new Set(fromServer.map(r => r.id));
     const keepLocal = localNow.filter(l => !serverIds.has(l.id));
     if (keepLocal.length) needsPush = true;
-    store.records = fromServer.concat(keepLocal, brandNew, samples);
+    store.records = fromServer.concat(keepLocal, brandNew.filter(b => !serverIds.has(b.id)), samples);
     applyArMap(); /* 시트에 ar 열이 없어도 기기에 적어 둔 AR은 유지 */
     /* 📚 찜한 책 · 빌린 책도 시트 응답으로 맞춘다 (구버전 스크립트면 건너뜀) */
-    /* ⚙️ 설정 — 다른 기기에서 저장한 AR 최대 지수·정보나루 키도 받아 온다 */
+    /* ⚙️ 설정 — 다른 기기에서 저장한 AR 최대 지수·키 유무도 받아 온다 */
     let setChanged = false;
     try { setChanged = applyServerSettings(data.settings); } catch (e) {}
     if (setChanged) { try { renderAr(); fillSettingsForm(); } catch (e) {} }
@@ -9749,6 +9820,8 @@ async function syncBooks(silent) {
     localStorage.setItem(STORE_KEY, JSON.stringify({ v: 2, records: store.records, wish: store.wish, lent: store.lent }));
     if (recordsSignature(store.records) !== beforeSig || shelfGot) { renderAll(); }
     updateSyncBadge("ok");
+    syncRetry = 0;
+    if (Array.isArray(data.warnings) && data.warnings.length) needsPush = true; /* 일부 탭 저장 실패 → 다시 보낸다 */
     const visibleAfter = store.records.filter(r => !r.sample && !r.deleted).length;
     if (silent) {
       if (visibleAfter > visibleBefore || shelfGot) toast("다른 기기에서 담은 책을 받아왔어요 ☁️");
@@ -9756,16 +9829,34 @@ async function syncBooks(silent) {
       toast("책장을 동기화했어요 ☁️");
     }
   } catch (e) {
-    console.warn("sync failed", e);
+    console.warn("sync failed", (e && e.code) || e);
     updateSyncBadge("err");
-    if (!silent) toast("동기화 주소를 다시 확인해 주세요");
+    const code = (e && e.code) || "error";
+    if (code === "no_passcode") promptPasscode();
+    else if (code === "unauthorized" || code === "setup_required" || code === "too_many_attempts") {
+      if (!silent) toast(syncErrorText(code));
+      try { openSettings(); } catch (err) {}
+    } else if (code === "busy") {
+      /* 다른 기기가 먼저 저장 중 — 잠시 뒤 한 번 더 */
+      scheduleSyncRetry(1500);
+    } else if (!silent) {
+      toast(syncErrorText(code));
+    }
+    /* 네트워크·시간초과는 로컬 기록을 그대로 두고 점진적으로 다시 시도한다 */
+    if (code === "network" || code === "timeout" || code === "http_502" || code === "http_503") scheduleSyncRetry();
   } finally {
     syncBusy = false;
     if (needsPush) queueSync();
   }
 }
+function scheduleSyncRetry(ms) {
+  if (retryTimer || syncRetry >= 4) return;
+  const wait = ms || Math.min(45000, 4000 * Math.pow(2, syncRetry));
+  syncRetry++;
+  retryTimer = setTimeout(() => { retryTimer = null; syncBooks(true); }, wait);
+}
 function queueSync() {
-  if (!getSyncUrl()) return;
+  if (!getSyncUrl() || !hasPasscode()) return;
   clearTimeout(syncTimer);
   syncTimer = setTimeout(() => { syncTimer = null; syncBooks(true); }, 350);
 }
@@ -9815,27 +9906,57 @@ saveStore = function() {
 function updateKakaoNote() {
   const el = $("kakaoNote");
   if (!el) return;
-  if (!getKakaoKey()) el.textContent = "REST API 키를 넣으면 전집·단행본 표지를 카카오에서 더 찾아요.";
-  else el.textContent = "카카오 책 검색이 연결됐어요 · 표지가 빈 책은 저장할 때 다시 찾아요.";
+  if (SERVER_KEYS.kakao === false) el.textContent = "서버에 카카오 키가 없어요 · REST API 키를 넣으면 전집·단행본 표지를 더 찾아요.";
+  else if (SERVER_KEYS.kakao === true) el.textContent = "카카오 책 검색이 연결됐어요 · 표지가 빈 책은 저장할 때 다시 찾아요.";
+  else el.textContent = "키를 넣어 두면 표지가 빈 책을 카카오에서 다시 찾아요 · 키는 서버에만 저장돼요.";
+}
+function updateKeyNote() {
+  const d4 = $("d4lKeyNote"), kk = $("kakaoNote");
+  if (d4) {
+    if (SERVER_KEYS.d4l === false) d4.textContent = "서버에 정보나루 키가 없어요 · 넣으면 표지와 서초구 인기 도서를 더 받아와요.";
+    else if (SERVER_KEYS.d4l === true) d4.textContent = "✅ 인증키가 서버에 저장돼 있어요 · 바꿀 때만 새 키를 넣어 주세요.";
+    else d4.textContent = "키는 서버(Apps Script)에만 저장돼요 · 바꿀 때만 새 키를 넣어 주세요.";
+  }
+  updateKakaoNote();
+  if (kk && SERVER_KEYS.kakao === true) kk.textContent = "✅ 카카오 키가 서버에 저장돼 있어요 · 바꿀 때만 새 키를 넣어 주세요.";
+}
+function updatePassNote() {
+  const el = $("passNote"), opt = $("passOpt");
+  if (el) {
+    el.textContent = hasPasscode()
+      ? "✅ 이 기기에 암호가 저장돼 있어요 · 바꿀 때만 새 암호를 넣어 주세요."
+      : "Apps Script 편집기에서 setupSecurity('암호')를 한 번 실행한 뒤, 같은 암호를 여기에 넣어 주세요.";
+  }
+  if (opt) opt.textContent = hasPasscode() ? "저장됨" : "처음 한 번만";
 }
 function fillSettingsForm() {
-  const inp = $("syncUrlIn"), keyIn = $("d4lKeyIn"), aIn = $("arMaxIn");
+  const inp = $("syncUrlIn"), aIn = $("arMaxIn");
   if (inp) inp.value = getSyncUrl();
-  if (keyIn) keyIn.value = getD4LKey();
   if (aIn) aIn.value = String(getArMax());
-  const kkIn = $("kakaoKeyIn");
-  if (kkIn) kkIn.value = getKakaoKey();
+  const keyIn = $("d4lKeyIn"), kkIn = $("kakaoKeyIn"), passIn = $("passIn");
+  if (keyIn) keyIn.value = "";      /* 키 원문은 화면에 다시 보여 주지 않는다 */
+  if (kkIn) kkIn.value = "";
+  if (passIn) passIn.value = "";
   updateD4LDesc();
-  updateKakaoNote();
+  updateKeyNote();
+  updatePassNote();
+}
+function openSettings() {
+  const m = $("syncModal");
+  if (!m) return;
+  fillSettingsForm();
+  m.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function closeSettings() {
+  const m = $("syncModal");
+  if (m) m.hidden = true;
+  document.body.style.overflow = "";
 }
 function bindSyncUI() {
-  const m = $("syncModal"), inp = $("syncUrlIn"), keyIn = $("d4lKeyIn");
-  $("syncOpenBtn").addEventListener("click", () => {
-    fillSettingsForm();
-    m.hidden = false;
-    document.body.style.overflow = "hidden";
-  });
-  const closeSet = () => { m.hidden = true; document.body.style.overflow = ""; };
+  const m = $("syncModal"), inp = $("syncUrlIn"), keyIn = $("d4lKeyIn"), passIn = $("passIn");
+  $("syncOpenBtn").addEventListener("click", openSettings);
+  const closeSet = closeSettings;
   $("syncCloseBtn").addEventListener("click", closeSet);
   m.addEventListener("click", e => { if (e.target === m) closeSet(); });
   $("syncSaveBtn").addEventListener("click", async () => {
@@ -9844,43 +9965,49 @@ function bindSyncUI() {
       toast("구글 Apps Script 주소(https://script.google.com/...)를 넣어 주세요");
       return;
     }
-    const keyBefore = getD4LKey();
-    const keyAfter = keyIn ? keyIn.value.trim() : keyBefore;
+    const nextPass = passIn ? passIn.value.trim() : "";
+    const keyAfter = keyIn ? keyIn.value.trim() : "";
+    const kkAfter = $("kakaoKeyIn") ? $("kakaoKeyIn").value.trim() : "";
     const aMax = $("arMaxIn") ? $("arMaxIn").value : getArMax();
-    const kkBefore = getKakaoKey();
-    const kkAfter = $("kakaoKeyIn") ? $("kakaoKeyIn").value.trim() : kkBefore;
+    const keyChanged = !!(keyAfter || kkAfter);
     setSyncUrl(v);
-    setD4LKey(keyAfter);
-    setArMax(aMax, true);
-    setKakaoKey(kkAfter);
+    if (nextPass) setPasscode(nextPass);
+    setArMax(aMax, true);              /* 실제로 바뀐 때만 수정 시각을 남긴다 */
+    if (keyAfter) KEY_UPLOAD.d4l = keyAfter;
+    if (kkAfter) KEY_UPLOAD.kakao = kkAfter;
+    if (keyIn) keyIn.value = "";
+    if ($("kakaoKeyIn")) $("kakaoKeyIn").value = "";
+    if (passIn) passIn.value = "";
     updateSyncBadge();
-    updateKakaoNote();
+    updateKeyNote();
+    updatePassNote();
     closeSet();
-    /* 키를 새로 넣거나 바꿨으면 표지 캐시·재시도 기록을 지우고 처음부터 다시 찾는다 */
-    if ((keyAfter && keyAfter !== keyBefore) || kkAfter !== kkBefore) {
-      try { localStorage.removeItem(ISBN_CACHE_KEY); } catch (e) {}
-    }
+    /* 키를 새로 넣었으면 표지 캐시·재시도 기록을 지우고 처음부터 다시 찾는다 */
+    if (keyChanged) { try { localStorage.removeItem(ISBN_CACHE_KEY); } catch (e) {} }
     if (v) await syncBooks(false);
     else { queueSync(); toast("설정을 이 기기에 저장했어요"); }
     /* 빈 표지·쪽수를 끝까지 채운다 — 채운 책은 바로 화면과 시트에 반영 */
-    if (keyAfter || kkAfter || blankCoverCount()) {
+    if (keyChanged || blankCoverCount()) {
       toast("표지·쪽수를 다시 찾아볼게요 🔎");
       backfillBooks({ force: true });
     }
   });
   if ($("setResetBtn")) $("setResetBtn").addEventListener("click", () => {
-    if (!confirm("이 기기의 설정(동기화 주소·정보나루 키·카카오 키·AR 최대)을 비울까요? 책 기록은 그대로 남아요.")) return;
-    setSyncUrl(""); setD4LKey(""); setArMax(6, true); setKakaoKey("");
+    if (!confirm("이 기기의 설정(동기화 주소·가족 암호·AR 최대)을 비울까요? 책 기록과 서버에 저장된 키는 그대로예요.")) return;
+    setSyncUrl(""); setPasscode(""); setArMax(6, true);
     fillSettingsForm(); updateSyncBadge(); queueSync();
     toast("이 기기의 설정을 비웠어요");
   });
   $("syncPopBtn").addEventListener("click", async () => {
     const typed = keyIn ? keyIn.value.trim() : "";
-    if (typed) setD4LKey(typed);
+    if (typed) { KEY_UPLOAD.d4l = typed; keyIn.value = ""; }
     const ok = await refreshPopularLive();
     if (ok) updateD4LDesc();
+    else if (SERVER_KEYS.d4l === false) updateKeyNote();
   });
   $("syncNowBtn").addEventListener("click", async () => {
+    const typed = passIn ? passIn.value.trim() : "";
+    if (typed) setPasscode(typed);
     await syncBooks(false);
     backfillBooks({ force: true });
   });
