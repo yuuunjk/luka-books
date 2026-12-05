@@ -2011,6 +2011,8 @@ body{
 .ex-err .xe-tx b{font-size:11.5px;font-weight:900;letter-spacing:-.02em}
 .ex-err .xe-tx span{font-weight:700;color:#9A8068;font-size:10.5px}
 .ex-err.bad .xe-tx span{color:#B07C63}
+.ex-err .xe-tx .xe-det{font-size:9.5px;font-weight:650;color:#B49A83;line-height:1.45;word-break:break-word;user-select:text;-webkit-user-select:text}
+.ex-err.bad .xe-tx .xe-det{color:#A97C66}
 .ex-err .xe-btn{flex:0 0 auto;border:1.5px solid #EBCDAF;background:#fff;color:#B4653F;font-family:inherit;font-size:11px;font-weight:850;padding:7px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .ex-err .xe-btn:hover{background:#FFF6EE}
 @media(max-width:900px){
@@ -2848,7 +2850,7 @@ body{
           <span class="rs-k">사진에서 읽은 책</span><span class="rs-v num" id="sumAll">0권</span>
           <div class="rs-split"><span class="g ok" id="sumOk">✅ 날짜 확인 0</span><span class="g ask" id="sumAsk">📥 날짜 없음 0</span></div>
         </div>
-        <div class="ptip"><span aria-hidden="true">💡</span><p>밝은 곳에서 <b>반듯하게</b> 찍으면 더 잘 읽어요. 사진은 <b>글자 인식용으로만</b> Gemini에 보내고, 결과는 이 기기·내 구글 시트에만 저장해요.</p></div>
+        <div class="ptip"><span aria-hidden="true">💡</span><p>밝은 곳에서 <b>반듯하게</b> 찍으면 더 잘 읽어요. 사진이 <b>옆으로 누워 있어도</b> 글자를 바로 세워 읽어요. 연도 없이 <b>3월 17일</b>처럼 적힌 날짜는 올해로 채우니 목록에서 바로 고칠 수 있어요.<br>사진은 <b>글자 인식용으로만</b> Gemini에 보내고, 결과는 이 기기·내 구글 시트에만 저장해요.</p></div>
         <div class="photo-keymsg" id="photoKeyMsg" hidden>
           <p><b>🔑 Gemini 무료 키가 필요해요.</b><br>설정에서 키를 넣으면 사진을 읽을 수 있어요.</p>
           <button type="button" id="photoGoSettings">⚙️ 설정 열기</button>
@@ -4830,7 +4832,7 @@ function renderPhoto() {
     let html = "";
     if (!PH.busy && PH.err) {
       html = '<span class="xe-ic" aria-hidden="true">⚠️</span>' +
-        '<div class="xe-tx"><b>' + esc(PH.err.title || "사진을 읽지 못했어요") + '</b><span>' + esc(PH.err.body || "") + '</span></div>' +
+        '<div class="xe-tx"><b>' + esc(PH.err.title || "사진을 읽지 못했어요") + '</b><span>' + esc(PH.err.body || "") + '</span>' + (PH.err.detail ? '<small class="xe-det">' + esc(PH.err.detail) + '</small>' : '') + '</div>' +
         '<button type="button" class="xe-btn" id="btnRetryRead">🔄 다시 읽기</button>';
     } else if (!PH.busy && !PH.err && PH.zero && !PH.items.length) {
       html = '<span class="xe-ic" aria-hidden="true">🔍</span>' +
@@ -4951,93 +4953,312 @@ function shrinkImage(file) {
   });
 }
 
+/* ---------- Gemini 사진 읽기 ----------
+   무료 키에서 쓸 수 있는 모델은 키·지역에 따라 달라서, 고정 목록이 모두 실패하면
+   `GET /v1beta/models` 로 그 키의 실제 모델 목록을 받아 flash 계열부터 차례로 시도한다. */
+const GEMINI_API = "https://generativelanguage.googleapis.com";
+let GEMINI_VER = "v1beta";   /* 이 키에서 통한 API 버전 — `API version` 404 가 나면 v1 도 한 번 시도한다 */
 const GEMINI_MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
-const GEMINI_MODEL = GEMINI_MODELS[0];
+const GEMINI_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    books: { type: "ARRAY", items: { type: "OBJECT", properties: {
+      title: { type: "STRING" }, author: { type: "STRING" }, date: { type: "STRING" },
+      pages: { type: "INTEGER" }, confidence: { type: "STRING" }
+    }, required: ["title"] } }
+  },
+  required: ["books"]
+};
 const GEMINI_PROMPT = [
   "너는 초등학생의 종이 독서일지를 읽는 도우미야. 사진에 손글씨로 적힌 책 기록을 빠짐없이 뽑아 줘.",
-  "각 기록에서 책 제목(title), 지은이(author), 읽은 날짜(date), 쪽수(pages)를 찾아.",
-  "date는 사진에 적힌 그대로 YYYY-MM-DD 로. 연·월만 있으면 YYYY-MM, 날짜가 없거나 못 읽으면 빈 문자열.",
-  "확실하지 않은 글자는 추측하지 말고 비워 둬. 책이 아닌 줄(이름, 제목, 인사말, 소감만 있는 줄)은 빼.",
-  "confidence는 high(또는 medium/low)로 적어 줘.",
-  "결과는 {\"books\":[{\"title\":\"...\",\"author\":\"...\",\"date\":\"...\",\"pages\":0,\"confidence\":\"high\"}]} JSON 하나만."
+  "사진이 옆으로(90도)·거꾸로(180도)·270도 돌아가 있어도 글자가 바로 서는 방향을 스스로 찾아서 읽어. 표가 옆으로 누워 있으면 머릿속으로 바로 세워 놓고, 표의 머리글 칸과 줄을 맞춰 한 줄에 한 권씩 읽어.",
+  "보통 표의 칸은 `제목 | 지은이 | 읽은 날짜 | 느낀 점` 순서야. 맨 앞의 11, 12 같은 번호는 줄 번호이니 제목에 넣지 말고, `느낀 점` 칸의 감상 문장도 제목·지은이에 섞지 마.",
+  "제목이 두 줄로 나뉘어 적혀 있으면 한 줄로 이어 붙여. 지은이는 `지은이` 칸의 이름만 쓰고, 비었거나 못 읽으면 빈 문자열로 둬.",
+  "읽은 날짜는 적힌 그대로를 다음 규칙으로 옮겨. 연도까지 적혀 있으면 YYYY-MM-DD (예: `2025. 3. 14.` → `2025-03-14`). 연도 없이 `3월 14일`·`3/14`처럼 월·일만 적혀 있으면 MM-DD (예: `3월 14일` → `03-14`). 연도와 월만 있으면 YYYY-MM, 연도 없이 `3월`만 있으면 MM. 비었거나 못 읽으면 빈 문자열.",
+  "쪽수가 적혀 있으면 숫자만 pages 에 넣고, 없으면 0.",
+  "확실하지 않은 글자는 다른 책 이름으로 지어내지 말고 보이는 대로 적고 confidence 를 low 로. 이름·날짜·인사말만 있는 줄과 표 머리글 줄은 빼.",
+  "confidence 는 high·medium·low 중 하나.",
+  "결과는 {\"books\":[{\"title\":\"...\",\"author\":\"...\",\"date\":\"...\",\"pages\":0,\"confidence\":\"high\"}]} JSON 하나만. 설명 문장은 쓰지 마."
 ].join("\n");
-async function geminiReadPhoto(dataUrl) {
-  const key = getGeminiKey();
-  if (!key) throw new Error("no_key");
-  const b64 = String(dataUrl).split(",")[1] || "";
-  const body = {
+
+/* ListModels 로 찾은 모델 목록 — 같은 키로 사진을 여러 장 읽을 때 매번 묻지 않는다(6시간) */
+let GEMINI_LOOKUP = { key: "", models: [], at: 0 };
+
+/* 쓸 만한 순서: flash-latest → 2.5 flash → 2.5 flash-lite → 2.0 flash … (실험판·특수 모델은 뒤로) */
+function geminiModelScore(name) {
+  const n = String(name || "").toLowerCase().replace(/^models\//, "");
+  const prefer = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-2.0-flash-001", "gemini-1.5-flash", "gemini-1.5-flash-8b", "gemini-1.5-flash-002"];
+  const at = prefer.indexOf(n);
+  if (at >= 0) return 10000 - at;   /* 잘 알려진 모델은 이 순서 그대로 */
+  let s = 0;
+  const ver = n.match(/(\d+)\.(\d+)/);
+  if (ver) s += Number(ver[1]) * 100 + Number(ver[2]);
+  s += /flash/.test(n) ? 60 : 10;
+  if (/lite/.test(n)) s += 6;
+  if (/exp|preview|thinking|latest/.test(n)) s -= 4;
+  return s;
+}
+/* 글자(사진)를 읽을 수 있는 gemini 모델만 골라 쓸 만한 순서로 */
+function geminiOrderModels(names) {
+  const bad = /embedding|aqa|imagen|image|tts|audio|live|veo|robotics|computer-use|learnlm/i;
+  return (names || []).filter(n => n && /gemini/i.test(n) && !bad.test(n))
+    .sort((a, b) => geminiModelScore(b) - geminiModelScore(a));
+}
+/* 구글이 돌려준 오류 본문 → {status, message, reason} */
+async function geminiErrInfo(res) {
+  const info = { status: res.status, message: "", reason: "" };
+  try {
+    const e = await res.json();
+    const er = (e && e.error) || {};
+    info.message = String(er.message || "");
+    const reasons = ((er.details || []).map(d => d && d.reason).filter(Boolean));
+    info.reason = [er.status || "", reasons[0] || ""].filter(Boolean).join(" / ");
+  } catch (e2) {
+    try { info.message = String(await res.text() || "").slice(0, 180); } catch (e3) {}
+  }
+  return info;
+}
+/* 이 키로 쓸 수 있는 모델 목록 — supportedGenerationMethods 에 generateContent 가 있는 것만 */
+async function geminiListModels(key, ver) {
+  const res = await fetch(GEMINI_API + "/" + (ver || GEMINI_VER) + "/models?pageSize=200&key=" + encodeURIComponent(key), { method: "GET" });
+  if (!res.ok) {
+    const info = await geminiErrInfo(res);
+    const err = new Error(info.message || ("HTTP " + res.status));
+    err.status = info.status; err.reason = info.reason;
+    throw err;
+  }
+  let j = null;
+  try { j = await res.json(); }
+  catch (e) { const err = new Error("모델 목록을 읽지 못했어요"); err.status = res.status; throw err; }
+  const usable = (j.models || [])
+    .filter(m => m && (m.supportedGenerationMethods || []).indexOf("generateContent") >= 0)
+    .map(m => String(m.name || "").replace(/^models\//, ""));
+  return geminiOrderModels(usable);
+}
+/* 응답 글자에서 JSON 하나를 꺼낸다 — 코드펜스·앞뒤 설명이 붙어도 찾아낸다 */
+function geminiParseJson(txt) {
+  let t = String(txt || "").trim();
+  t = t.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+  const pick = s => { try { return JSON.parse(s); } catch (e) { return null; } };
+  let out = pick(t);
+  if (out) return out;
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a >= 0 && b > a) { out = pick(t.slice(a, b + 1)); if (out) return out; }
+  const c = t.indexOf("["), d = t.lastIndexOf("]");
+  if (c >= 0 && d > c) { const arr = pick(t.slice(c, d + 1)); if (Array.isArray(arr)) return { books: arr }; }
+  return null;
+}
+/* 사진 속 날짜 — 연도가 없으면 올해로 채우고, 아직 오지 않은 날짜면 지난해 독서일지로 본다 */
+function geminiDateYmd(y, m, d) {
+  y = Number(y); m = Number(m); d = Number(d);
+  if (!(y >= 1900 && y <= 2100) || !(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return "";
+  const dt = new Date(y, m - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return "";
+  return y + "-" + pad2(m) + "-" + pad2(d);
+}
+function geminiDateGuessYmd(m, d) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let y = now.getFullYear();
+  const probe = geminiDateYmd(y, m, d);
+  if (!probe) return "";
+  if (parseD(probe) && parseD(probe).getTime() > today.getTime() + 7 * 86400000) y -= 1;
+  return geminiDateYmd(y, m, d);
+}
+function geminiDateGuessYm(m) {
+  m = Number(m);
+  if (!(m >= 1 && m <= 12)) return "";
+  const now = new Date();
+  const y = m > now.getMonth() + 1 ? now.getFullYear() - 1 : now.getFullYear();
+  return y + "-" + pad2(m);
+}
+function normGeminiDate(v) {
+  let s = String(v == null ? "" : v).trim().replace(/^["'`\s]+|["'`\s]+$/g, "");
+  if (!s) return "";
+  let m = s.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?$/);
+  if (m) return geminiDateYmd(m[1], m[2], m[3]);
+  m = s.match(/^(\d{1,2})\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{4})$/);
+  if (m) return geminiDateYmd(m[3], m[1], m[2]);
+  m = s.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*월?$/);
+  if (m) {
+    const y = Number(m[1]), mo = Number(m[2]);
+    return (y >= 1900 && y <= 2100 && mo >= 1 && mo <= 12) ? y + "-" + pad2(mo) : "";
+  }
+  m = s.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일?$/);
+  if (m) return geminiDateGuessYmd(m[1], m[2]);
+  m = s.match(/^(\d{1,2})\s*[/.-]\s*(\d{1,2})$/);
+  if (m) return geminiDateGuessYmd(m[1], m[2]);
+  m = s.match(/^(\d{1,2})\s*월$/);
+  if (m) return geminiDateGuessYm(m[1]);
+  if (/^\d{1,2}$/.test(s)) return geminiDateGuessYm(s);
+  return normDateKind(s);
+}
+function geminiBody(b64, strict) {
+  const cfg = { temperature: 0.1 };
+  if (strict) { cfg.responseMimeType = "application/json"; cfg.responseSchema = GEMINI_SCHEMA; }
+  return {
     contents: [{ role: "user", parts: [
       { text: GEMINI_PROMPT },
       { inline_data: { mime_type: "image/jpeg", data: b64 } }
     ] }],
-    generationConfig: {
-      temperature: 0.1,
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: "OBJECT",
-        properties: {
-          books: { type: "ARRAY", items: { type: "OBJECT", properties: {
-            title: { type: "STRING" }, author: { type: "STRING" }, date: { type: "STRING" },
-            pages: { type: "INTEGER" }, confidence: { type: "STRING" }
-          }, required: ["title"] } }
-        },
-        required: ["books"]
-      }
-    }
+    generationConfig: cfg
   };
-  /* 모델을 차례로 시도 — 무료 키·지역에 따라 404/429/400이 나므로 실패하면 다음 모델로 */
-  let lastErr = null;
-  for (const model of GEMINI_MODELS) {
-    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key);
-    let res;
-    try {
-      res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    } catch (e) {
-      lastErr = new Error("network");
-      lastErr.model = model;
-      continue;
+}
+function geminiNormBooks(arr) {
+  return (arr || []).map(b => {
+    const o = (b && typeof b === "object") ? b : {};
+    return {
+      title: String(o.title || "").trim().slice(0, 90),
+      author: String(o.author || "").trim().slice(0, 70),
+      date: normGeminiDate(o.date),
+      pages: Math.max(0, Math.min(9999, Math.round(Number(o.pages) || 0))),
+      confidence: String(o.confidence || "").trim().toLowerCase().slice(0, 10)
+    };
+  }).filter(b => b.title);
+}
+function geminiReadResponse(res, model, plain) {
+  return res.json().catch(() => null).then(j => {
+    if (!j) return { ok: false, err: { model, status: res.status, message: "응답을 읽지 못했어요", parse: true } };
+    const cand = (j.candidates || [])[0] || {};
+    const parts = ((cand.content || {}).parts) || [];
+    const txt = parts.filter(p => p && !p.thought).map(p => p.text || "").join("").trim();
+    if (!txt) {
+      const why = (j.promptFeedback && j.promptFeedback.blockReason) || cand.finishReason || "";
+      return { ok: false, err: { model, status: res.status, message: "빈 응답" + (why ? " (" + why + ")" : ""), empty: true } };
     }
-    if (!res.ok) {
-      let msg = "HTTP " + res.status;
-      try { const e = await res.json(); msg = (e.error && e.error.message) || msg; } catch (e2) {}
-      lastErr = new Error(msg);
-      lastErr.status = res.status;
-      lastErr.model = model;
-      /* 5xx·429·400·403·404는 다른 모델로도 한 번 더 시도한다 */
-      continue;
-    }
-    const j = await res.json();
-    const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
-    let txt = parts.map(p => p.text || "").join("").trim();
-    txt = txt.replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
-    let data = null;
-    try { data = JSON.parse(txt); } catch (e) {
-      lastErr = new Error("parse");
-      lastErr.model = model;
-      continue;
-    }
+    const data = geminiParseJson(txt);
     if (!data || !Array.isArray(data.books)) {
-      lastErr = new Error("bad_shape");
-      lastErr.model = model;
-      continue;
+      return { ok: false, err: { model, status: res.status, message: plain ? "응답에서 JSON 을 찾지 못했어요" : "응답 형식이 달라요", parse: true } };
     }
-    return data.books;
+    return { ok: true, books: geminiNormBooks(data.books) };
+  });
+}
+/* 모델 하나에 사진을 보낸다. JSON 스키마(MIME)를 400 으로 싫어하면 일반 텍스트로 한 번 더. */
+async function geminiCallModel(model, key, b64, ver) {
+  const url = GEMINI_API + "/" + (ver || GEMINI_VER) + "/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key);
+  const post = body => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let res;
+  try { res = await post(geminiBody(b64, true)); }
+  catch (e) { return { ok: false, err: { model, status: 0, message: "network" } }; }
+  if (res.ok) return geminiReadResponse(res, model, false);
+  const info = await geminiErrInfo(res);
+  info.model = model;
+  const badKey = /API_KEY_INVALID|API key not valid|API key expired/i.test(info.message + " " + info.reason);
+  if (res.status === 400 && !badKey) {
+    let res2;
+    try { res2 = await post(geminiBody(b64, false)); }
+    catch (e) { return { ok: false, err: { model, status: 0, message: "network", plain: true } }; }
+    if (res2.ok) {
+      const r = await geminiReadResponse(res2, model, true);
+      if (r.ok) return r;
+      return { ok: false, err: Object.assign({}, r.err, { firstMessage: info.message }) };
+    }
+    const info2 = await geminiErrInfo(res2);
+    info2.model = model; info2.plain = true; info2.firstMessage = info.message;
+    return { ok: false, err: info2 };
   }
-  throw lastErr || new Error("unknown");
+  return { ok: false, err: info };
+}
+async function geminiReadPhoto(dataUrl) {
+  const key = getGeminiKey();
+  if (!key) throw new Error("no_key");
+  const b64 = String(dataUrl).split(",")[1] || "";
+  if (!b64) throw new Error("no_image");
+  const failures = [];
+  const tried = {};
+  let listErr = null, listed = [];
+  const run = async (models, ver) => {
+    for (const model of models) {
+      const id = ver + "|" + model;
+      if (!model || tried[id]) continue;
+      tried[id] = true;
+      const r = await geminiCallModel(model, key, b64, ver);
+      if (r.ok) return r.books;
+      if (r.err) failures.push(r.err);
+      const msg = String((r.err && r.err.message) || "") + " " + String((r.err && r.err.reason) || "");
+      if (/API_KEY_INVALID|API key not valid|API key expired/i.test(msg)) break; /* 키 문제면 모델을 바꿔도 같다 */
+      if (r.err && r.err.status === 403) break;                                  /* 권한 문제도 마찬가지 */
+    }
+    return null;
+  };
+  /* 한 API 버전에서: 앞서 찾아 둔 모델 → 고정 목록 → 이 키의 실제 모델 목록(ListModels) 순으로 */
+  const attempt = async ver => {
+    const cached = (GEMINI_LOOKUP.key === key && GEMINI_LOOKUP.ver === ver && Date.now() - GEMINI_LOOKUP.at < 6 * 3600 * 1000) ? GEMINI_LOOKUP.models.slice() : [];
+    let books = await run(cached.length ? cached : GEMINI_MODELS.slice(), ver);
+    if (books) return { books: books };
+    let le = null, ls = [];
+    try {
+      ls = await geminiListModels(key, ver);
+      if (ls.length) { GEMINI_LOOKUP = { key: key, ver: ver, models: ls.slice(), at: Date.now() }; }
+    } catch (e) { le = e; }
+    if (ls.length) { books = await run(ls, ver); if (books) return { books: books }; }
+    return { books: null, listErr: le, listed: ls };
+  };
+  let got = await attempt(GEMINI_VER);
+  if (got.books) return got.books;
+  listErr = got.listErr; listed = got.listed;
+  /* "... is not found for API version v1beta" 처럼 버전 때문에 404가 나면 다른 버전으로 한 번 더 */
+  const versionMiss = failures.some(f => f && f.status === 404 && /API version/i.test(String(f.message || ""))) || (listErr && listErr.status === 404);
+  if (versionMiss) {
+    const other = GEMINI_VER === "v1beta" ? "v1" : "v1beta";
+    const got2 = await attempt(other);
+    if (got2.books) { GEMINI_VER = other; return got2.books; }
+    if (got2.listErr && !listErr) listErr = got2.listErr;
+    if (got2.listed && got2.listed.length) listed = got2.listed;
+  }
+  const last = failures[failures.length - 1];
+  const err = new Error((last && last.message) || (listErr && listErr.message) || "no_model");
+  err.status = (last && last.status) || (listErr && listErr.status) || 0;
+  err.model = (last && last.model) || "";
+  err.reason = (last && last.reason) || (listErr && listErr.reason) || "";
+  err.failures = failures;
+  err.listErr = listErr;
+  err.listed = listed;
+  throw err;
 }
 /* 사진 읽기 실패를 사람이 읽는 말로 */
 function geminiErrText(e) {
   const msg = String((e && e.message) || "");
   const status = e && e.status;
   if (msg === "no_key") return { title: "🔑 Gemini 키가 없어요", body: "⚙️ 설정에서 Gemini API 키를 넣으면 사진을 읽을 수 있어요." };
-  if (msg === "network") return { title: "📶 인터넷 연결을 확인해 주세요", body: "구글 서버에 닿지 못했어요. 연결을 확인하고 다시 읽어 주세요." };
-  if (msg === "parse" || msg === "bad_shape") return { title: "모델 응답을 읽지 못했어요", body: "잠시 뒤 다시 읽으면 대부분 해결돼요." };
-  if (/API key not valid|API_KEY_INVALID|bad key|invalid key/i.test(msg) || status === 401) return { title: "🔑 API 키가 올바르지 않아요", body: "설정에서 Gemini 키를 다시 붙여 넣어 주세요." };
+  if (msg === "no_image") return { title: "사진을 읽지 못했어요", body: "사진을 다시 골라 주세요. JPG·PNG 로 찍으면 가장 잘 읽어요." };
+  if (msg === "network" || /^(network)$/.test(msg) || status === 0) return { title: "📶 인터넷 연결을 확인해 주세요", body: "구글 서버에 닿지 못했어요. 연결을 확인하고 다시 읽어 주세요." };
+  if (/응답 형식이 달라요|JSON 을 찾지 못|응답을 읽지 못|빈 응답|응답에서 JSON/.test(msg)) return { title: "모델 응답을 읽지 못했어요", body: "잠시 뒤 다시 읽으면 대부분 해결돼요. 계속 그러면 아래 내용을 알려 주세요." };
+  if (/API key not valid|API_KEY_INVALID|bad key|invalid key|API key expired/i.test(msg) || status === 401) return { title: "🔑 API 키가 올바르지 않아요", body: "설정에서 Gemini 키를 다시 붙여 넣어 주세요." };
   if (status === 429 || /quota|rate limit|RESOURCE_EXHAUSTED/i.test(msg)) return { title: "⏳ 오늘 무료 한도를 넘었어요", body: "조금 뒤에 다시 읽거나, 내일 다시 시도해 주세요." };
   if (status === 403 || /PERMISSION_DENIED|not authorized|permission/i.test(msg)) return { title: "🔑 이 키로는 쓸 수 없어요", body: "키 제한 설정을 확인하거나 새 키를 넣어 주세요." };
-  if (status === 404 || /not found|NOT_FOUND|not supported/i.test(msg)) return { title: "모델을 찾지 못했어요", body: "무료 키에서 쓸 수 있는 모델이 없어요. 잠시 뒤 다시 시도해 주세요." };
+  if (status === 404 || /not found|NOT_FOUND|not supported/i.test(msg)) return { title: "모델을 찾지 못했어요", body: "이 키로 쓸 수 있는 모델을 자동으로 찾아 봤지만 모두 실패했어요. 잠시 뒤 다시 읽어 주세요." };
   if (status >= 500) return { title: "구글 서버가 잠시 응답하지 않아요", body: "잠시 뒤 다시 읽어 주세요." };
   return { title: "사진을 읽지 못했어요", body: msg || "잠시 뒤 다시 읽어 주세요." };
+}
+/* 안내 카드 아래 작은 글씨 — 구글이 돌려준 실제 상태코드·메시지를 숨기지 않는다 */
+function geminiErrDetail(e) {
+  const bits = [];
+  const groups = [];
+  const at = {};
+  ((e && e.failures) || []).forEach(f => {
+    if (!f) return;
+    const raw = String(f.message || "").replace(/\s+/g, " ").trim();
+    /* 모델 이름만 다른 같은 오류(404×3)는 한 줄로 묶는다 */
+    const msg = raw.replace(/models\/[\w.\-]+/gi, "모델").replace(/[\w.\-]*gemini[\w.\-]*/gi, "모델");
+    const shown = msg.length > 95 ? msg.slice(0, 92) + "…" : msg;
+    const k = (f.status || 0) + "|" + msg;
+    const g = at[k];
+    if (g) { g.n++; if (g.models.indexOf(f.model) < 0) g.models.push(f.model); return; }
+    const ng = { status: f.status, msg: shown, reason: f.reason || "", models: f.model ? [f.model] : [], n: 1 };
+    at[k] = ng; groups.push(ng);
+  });
+  groups.forEach(g => {
+    const who = g.models.length ? g.models[0] + (g.n > 1 ? " 외 " + (g.n - 1) + "개" : "") + " " : "";
+    bits.push(who + (g.status ? "HTTP " + g.status : "연결 실패") + (g.msg ? " · " + g.msg : "") + (g.reason ? " (" + g.reason + ")" : ""));
+  });
+  if (e && e.listErr) {
+    const m = String(e.listErr.message || "").replace(/\s+/g, " ").trim().slice(0, 120);
+    bits.push("모델 목록 " + (e.listErr.status ? "HTTP " + e.listErr.status : "연결 실패") + (m ? " · " + m : ""));
+  }
+  if (e && e.listed && e.listed.length) bits.push("이 키에서 찾은 모델: " + e.listed.slice(0, 5).join(", "));
+  const out = bits.join("  /  ");
+  return out.length > 300 ? out.slice(0, 297) + "…" : out;
 }
 async function readPhotoIntoList(url) {
   const books = await geminiReadPhoto(url);
@@ -5064,7 +5285,7 @@ async function readAllPhotos() {
       PH.photos[i].read = true;
     } catch (e) {
       fail++;
-      if (!PH.err) PH.err = geminiErrText(e);
+      if (!PH.err) { PH.err = geminiErrText(e); PH.err.detail = geminiErrDetail(e); }
       console.warn("사진 읽기 실패", e);
     }
     renderPhoto();
