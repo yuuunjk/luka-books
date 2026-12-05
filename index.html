@@ -3917,14 +3917,16 @@ function renderYear() {
     '</button>';
   }).join("");
 
-  // Day stats
+  // Day stats — v3.1.0 r14: 「가장 많이 읽은 날」은 항상 쪽수 기준 (위 권수/쪽수 토글과 무관)
   var byDay = {};
+  var dayKeys = [];
   all.filter(r => isExactDate(r.date)).forEach(r => {
-    byDay[r.date] = (byDay[r.date] || 0) + (yrState.metric === 'books' ? 1 : Number(r.pages || 0));
+    if (!(r.date in byDay)) { byDay[r.date] = 0; dayKeys.push(r.date); }
+    byDay[r.date] += Number(r.pages || 0);
   });
-  var dayKeys = Object.keys(byDay);
+  dayKeys.sort();
   var bestD = { d: '', v: 0 };
-  dayKeys.forEach(d => { if (byDay[d] > bestD.v) bestD = { d: d, v: byDay[d] }; });
+  dayKeys.forEach(d => { if (byDay[d] >= bestD.v && byDay[d] > 0) bestD = { d: d, v: byDay[d] }; });
   var bestDLabel = bestD.d ? (Number(bestD.d.slice(5,7)) + "월 " + Number(bestD.d.slice(8,10)) + "일") : "—";
 
   $("yrKpis").innerHTML =
