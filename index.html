@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>루카의 서재 · 바코드 독서기록</title>
-<meta name="description" content="바코드와 독서일지 사진으로 읽은 책을 차곡차곡 모으는 루카의 서재">
+<meta name="description" content="바코드와 엑셀 목록으로 읽은 책을 차곡차곡 모으는 루카의 서재">
 <meta name="theme-color" content="#FDF8EF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1489,9 +1489,9 @@ body{
 /* 레일 맨 아래 — 책 담기 3버튼 (레일이 짧아도 바닥선은 책장과 같은 높이) */
 .hm-add{padding:12px 14px 13px;margin-top:auto}
 .hm-add .hm-cta{width:100%;padding:0;gap:8px;background:none;border:0;box-shadow:none;display:flex;flex-direction:column}
-/* 버튼 순서 고정: 바코드 찍기 → 직접 입력 → 독서일지 사진 등록 (빌려온 책 선반에서도 같게) */
+/* 버튼 순서 고정: 바코드 찍기 → 직접 입력 → 엑셀로 등록 (빌려온 책 선반에서도 같게) */
 .hm-add .hm-cta #hmLent2{order:1}
-.hm-add .hm-cta #btnPhotoImport{order:3}
+.hm-add .hm-cta #btnExcelImport{order:3}
 .hm-ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
 .hm-ch h3{display:flex;align-items:center;gap:7px;margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.035em}
 .hm-ch .sub{font-family:'Pretendard',sans-serif;font-size:10px;font-weight:600;color:var(--ink-3);letter-spacing:0;white-space:nowrap}
@@ -1883,10 +1883,10 @@ body{
 }
 
 /* =========================================================
-   v3.1.0 — 독서일지 사진 등록 · 입력 대기함
+   v3.1.0 — 📊 엑셀 업로드 책 등록 · 📥 입력 대기함
    ========================================================= */
-.hm-btn.photo{background:linear-gradient(180deg,#FFF9EC,#FFF0D9);border:1.5px solid #EFCBA6;color:#A85A3B;box-shadow:0 6px 14px rgba(200,140,90,.14)}
-.hm-btn.photo .new{font-family:'Pretendard',sans-serif;font-size:8.5px;font-weight:800;letter-spacing:.04em;background:linear-gradient(180deg,#F58D74,#E4694E);color:#fff;border-radius:5px;padding:2px 5px}
+.hm-btn.xlsx{background:linear-gradient(180deg,#FFF9EC,#FFF0D9);border:1.5px solid #EFCBA6;color:#A85A3B;box-shadow:0 6px 14px rgba(200,140,90,.14)}
+.hm-btn.xlsx .new{font-family:'Pretendard',sans-serif;font-size:8.5px;font-weight:800;letter-spacing:.04em;background:linear-gradient(180deg,#F58D74,#E4694E);color:#fff;border-radius:5px;padding:2px 5px}
 .hm-inbox{padding:12px 14px 11px;background:linear-gradient(180deg,#FFF9E9,#FFF3D8);border:1.5px dashed #E7CFA1}
 .hm-inbox .ib-head{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:850;color:#7A5A2E}
 .hm-inbox .ib-n{margin-left:auto;font-family:'Pretendard',sans-serif;font-size:10px;font-weight:800;color:#A8792E;background:#FFF5D2;border:1px solid #EFDDAE;border-radius:999px;padding:2px 7px}
@@ -1898,132 +1898,129 @@ body{
 .hm-inbox li span{margin-left:auto;font-size:9px;font-weight:750;color:#B08E6C;white-space:nowrap}
 .hm-inbox .ib-go{margin-top:8px;width:100%;height:31px;border-radius:10px;border:1.2px solid #EFD3AC;background:linear-gradient(180deg,#FFF4DE,#FFEACB);color:#9A6B34;font-family:inherit;font-size:11px;font-weight:850;cursor:pointer}
 
-.photo-bg{position:fixed;inset:0;z-index:95;background:rgba(58,42,28,.38);backdrop-filter:blur(3px);display:flex;align-items:stretch;justify-content:center;padding:14px}
-.photo-bg[hidden]{display:none!important}
-.photo-wrap{width:100%;max-width:1180px;background:var(--bg);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px rgba(50,32,18,.28);display:flex;flex-direction:column;overflow:hidden}
-.photo-top{display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(180deg,#FFFDF7,#FFF8EC);border-bottom:1px solid #F1E0CD;flex:0 0 auto}
-.photo-back{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#8A6A4E;font-size:15px;cursor:pointer;flex:0 0 auto}
-.photo-tt{min-width:0}
-.photo-tt h2{margin:0;font-size:16px;font-weight:900;letter-spacing:-.03em}
-.photo-tt p{margin:2px 0 0;font-size:10.5px;font-weight:750;color:#A28D7E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.badge-key{margin-left:auto;display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;font-size:10.5px;font-weight:850;color:#2E7D55;background:#EDF9F1;border:1px solid #BCE3CB;border-radius:999px;padding:6px 10px;white-space:nowrap}
-.badge-key .dot{width:6px;height:6px;border-radius:50%;background:#37A06B;box-shadow:0 0 0 3px rgba(55,160,107,.14)}
-.badge-key.off{color:#A67639;background:#FFF7E6;border-color:#EFD9B2}
-.badge-key.off .dot{background:#E0A64B;box-shadow:0 0 0 3px rgba(224,166,75,.16)}
-.photo-cols{display:grid;grid-template-columns:360px minmax(0,1fr);gap:14px;padding:14px 16px 16px;overflow:auto;min-height:0;flex:1 1 auto}
-.photos{padding:12px 12px 11px;display:flex;flex-direction:column;gap:8px;align-self:start}
-.ph-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ph-title{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:850}
-.ph-n{font-family:'Pretendard',sans-serif;font-size:10px;font-weight:800;color:#A8792E;background:#FFF5D2;border:1px solid #EFDDAE;border-radius:999px;padding:2px 7px}
-.ph-add{font-size:11px;font-weight:850;color:#A85A3B;background:#FFF7E9;border:1px solid #EFDCC3;border-radius:9px;padding:6px 10px;white-space:nowrap;cursor:pointer}
-.pstage{position:relative;border-radius:14px;background:linear-gradient(155deg,#F5E6CF,#EBD6B6 60%,#E4CBA6);border:1px solid #E2C9A6;min-height:210px;display:grid;place-items:center;overflow:hidden;padding:8px}
-.pstage img{display:block;width:100%;height:auto;max-height:320px;border-radius:5px;object-fit:contain}
-.pstage-empty{display:flex;flex-direction:column;align-items:center;gap:3px;color:#9A7C5D;text-align:center;padding:20px}
-.pstage-empty span{font-size:30px;opacity:.75}
-.pstage-empty b{font-size:12px;font-weight:850}
-.pstage-empty small{font-size:10px;font-weight:750;color:#B29C8C}
-.pthumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.pthumb{position:relative;width:52px;height:40px;border-radius:8px;border:1.5px solid #E5CFAF;background:#FFFDF6;overflow:hidden;flex:0 0 auto;cursor:pointer;padding:0}
-.pthumb.on{border-color:#E4906F;box-shadow:0 0 0 2px rgba(239,124,99,.22)}
-.pthumb img{width:100%;height:100%;object-fit:cover;display:block}
-.pthumb em{position:absolute;right:2px;bottom:1px;font-family:'Pretendard',sans-serif;font-style:normal;font-size:8px;font-weight:800;color:#6E5338;background:rgba(255,253,246,.88);border-radius:4px;padding:0 3px}
-.pthumb.add{display:grid;place-items:center;border-style:dashed;color:#B08E6C;font-size:16px}
-/* 🔍 사진 읽기 */
-.ph-read{width:100%;border:0;border-radius:12px;background:linear-gradient(165deg,#EC8E72,#D9684C);color:#FFF9F2;font-family:inherit;font-size:13px;font-weight:850;letter-spacing:-.03em;padding:11px 10px;cursor:pointer;box-shadow:0 8px 16px rgba(180,90,62,.22),inset 0 1px 0 rgba(255,255,255,.32)}
-.ph-read:disabled{background:#F1E3D2;color:#B29C8C;box-shadow:none;cursor:default}
-.ph-read.busy{background:#F7E7D3;color:#A8835F;box-shadow:none}
-.read-sum{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:11px;background:#FFF9EC;border:1px solid #F3E3C6;flex-wrap:wrap}
-.rs-k{font-size:10.5px;font-weight:750;color:#97764A}
-.rs-v{font-family:'Pretendard',sans-serif;font-size:13.5px;font-weight:800;color:#7A5A2E}
-.rs-split{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap}
-.rs-split .g{font-size:9.5px;font-weight:850;padding:3px 7px;border-radius:7px;white-space:nowrap}
-.rs-split .g.ok{background:#E9F4EC;color:#4C8668;border:1px solid #CBE6D5}
-.rs-split .g.ask{background:#FDF1E2;color:#AA7340;border:1px solid #F0DCC0}
-.ptip{display:flex;gap:6px;padding:7px 9px;border-radius:10px;background:#F7FBF6;border:1px dashed #D5E8DA}
-.ptip span{font-size:12px;line-height:1.3}
-.ptip p{margin:0;font-size:9.5px;font-weight:750;color:#6F8A74;line-height:1.5}
-.ptip b{color:#4F7358}
-.photo-keymsg{margin-top:2px;padding:9px 10px;border-radius:11px;background:#FFF6E6;border:1px solid #EFD9B2}
-.photo-keymsg p{margin:0 0 7px;font-size:10.5px;font-weight:750;color:#8A6330;line-height:1.5}
-.photo-keymsg button{border:1px solid #E3C79F;background:#fff;color:#8A5A2E;font-family:inherit;font-size:11px;font-weight:850;padding:6px 10px;border-radius:9px;cursor:pointer}
-.extract{display:flex;flex-direction:column;gap:9px;min-width:0}
-.ex-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
-.ex-head h2{margin:0;font-size:15px;font-weight:900;letter-spacing:-.03em;display:flex;align-items:baseline;gap:6px}
-.ex-n{font-family:'Pretendard',sans-serif;font-size:12px;font-weight:800;color:var(--coral-deep)}
-.ex-sub{margin:0;font-size:10.5px;font-weight:750;color:#A28D7E}
-.ex-clear{border:1px solid #EFDCC3;background:#fff;color:#8A6A4E;font-family:inherit;font-size:10px;font-weight:850;padding:5px 9px;border-radius:999px;cursor:pointer}
-.pgrp{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);overflow:hidden}
-.pgrp>header{display:flex;align-items:center;gap:7px;padding:8px 13px;border-bottom:1px solid #F6E9D7;background:linear-gradient(180deg,#FFFDF7,#FFFBF1);flex-wrap:wrap}
-.pgrp h3{margin:0;font-size:12.5px;font-weight:900}
-.pgrp .cnt{font-family:'Pretendard',sans-serif;font-size:10px;font-weight:800;color:#8A7358;background:#F6EEDF;border:1px solid #EBDCC4;border-radius:999px;padding:2px 7px}
-.pgrp .gsub{font-size:10px;font-weight:750;color:#A28D7E}
-.pgrp-ok>header h3{color:#4B7A61}
-.pgrp-ask{background:linear-gradient(180deg,#FFFCF3,#FFFBF0);border-style:dashed;border-color:#EAD6B8}
-.pgrp-ask>header{background:linear-gradient(180deg,#FFF7E6,#FFF3DE);border-bottom-color:#F2E2C6}
-.pgrp-ask>header h3{color:#A67639}
-#okList,#askList{padding:4px 6px;max-height:216px;overflow:auto}
-.prow{display:flex;align-items:center;gap:8px;padding:6px 7px;border-radius:10px;min-width:0}
-.prow+.prow{border-top:1px dashed #F3E6D4}
-.prow .chk{width:19px;height:19px}
-.chk{flex:0 0 auto;position:relative;width:19px;height:19px;cursor:pointer;display:inline-block}
-.chk input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
-.chk i{position:absolute;inset:0;pointer-events:none;border-radius:6px;border:1.6px solid #DFC9AC;background:#FFFDF8;display:grid;place-items:center;font-size:11px;font-style:normal;color:transparent;transition:.12s}
-.chk input:checked+i{background:linear-gradient(180deg,#7FBF9C,#5FA983);border-color:#5A9E7B;color:#fff}
-.datepill{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-family:'Pretendard',sans-serif;font-size:10px;font-weight:800;background:#EAF4EC;color:#3F7F5F;border:1px solid #CDE7D6;border-radius:8px;padding:4px 7px;white-space:nowrap}
-.ptitle{font-size:12px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pau{font-size:10px;font-weight:750;color:#A28D7E;flex:0 0 auto;white-space:nowrap}
-.prow .src{margin-left:auto;font-family:'Pretendard',sans-serif;font-size:8.5px;font-weight:800;color:#A0856A;background:#F7EFE1;border:1px solid #EEDFC8;border-radius:5px;padding:2px 5px;flex:0 0 auto;white-space:nowrap}
-.prow .pacts{margin-left:auto;display:flex;gap:3px;flex:0 0 auto}
-.prow .pacts button{border:1px solid #EBD6B8;background:#FFFCF4;color:#8B6A4B;font-family:inherit;font-size:9px;font-weight:850;padding:3px 6px;border-radius:7px;cursor:pointer;white-space:nowrap}
-.prow .pacts button.on{background:#FFF0E5;border-color:#F6CBB4;color:#C25F45}
-.prow .pdate{display:flex;gap:4px;flex-wrap:wrap;width:100%;margin:3px 0 1px 27px}
-.prow .pdate input{font-family:inherit;font-size:10px;font-weight:750;padding:4px 6px;border:1px solid #E7D2B2;border-radius:7px;background:#fff;color:#6E5338}
-.prow.sep{flex-wrap:wrap}
-.pbulk{display:flex;align-items:center;gap:8px;padding:7px 11px;border-bottom:1px dashed #F0DFC4;background:#FFFDF7;flex-wrap:wrap}
-.pbulk .bchk{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:850;color:#8A7358;cursor:pointer}
-.pbulk .bchk .chk{width:17px;height:17px}
-.pbulk .bsel{font-size:10px;font-weight:850;color:#B08447;background:#FDF1DE;border:1px solid #F0DDBF;border-radius:999px;padding:3px 8px;white-space:nowrap}
-.pbulk .bchips{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
-.bchip{display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:10px;font-weight:850;color:#8B6A4B;background:#FFFCF4;border:1.4px solid #EBD6B8;border-radius:8px;padding:4px 7px;white-space:nowrap;cursor:pointer}
-.bchip input{font-family:inherit;font-size:9.5px;font-weight:750;border:0;background:transparent;color:#6E5338;width:96px;padding:0}
-.pex-acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:2px}
-.pex-acts button{font-family:inherit;font-size:12px;font-weight:850;padding:11px 15px;border-radius:12px;cursor:pointer;white-space:nowrap}
-.pex-primary{border:0;background:linear-gradient(160deg,#F98E72,#E9674C);color:#fff;box-shadow:0 8px 16px rgba(224,103,76,.24);flex:1 1 240px}
-.pex-primary:disabled{opacity:.55;cursor:default;box-shadow:none}
-.pex-ghost{border:1.5px solid #EBD9C2;background:#FFFDF9;color:#8A6A52;flex:0 1 auto}
-.pex-note{margin:0;font-size:10px;font-weight:750;color:#A28D7E;line-height:1.5}
-.pex-empty{padding:16px 4px;text-align:center;font-size:11px;font-weight:750;color:#B29C8C}
-.pex-loading{padding:14px 4px;text-align:center;font-size:11.5px;font-weight:750;color:#A88F79}
-/* 사진 읽기 실패·0권 안내 */
-.ex-err{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 11px;border-radius:13px;background:#FFF8EC;border:1.5px solid #F1DDBB;font-size:11px;font-weight:750;color:#8A6A45;line-height:1.5}
-.ex-err[hidden]{display:none}
-.ex-err.bad{background:#FFF3EC;border-color:#F3CDBB;color:#A45B3C}
-.ex-err .xe-ic{font-size:15px;line-height:1;flex:0 0 auto}
-.ex-err .xe-tx{flex:1 1 170px;min-width:0;display:flex;flex-direction:column;gap:1px}
-.ex-err .xe-tx b{font-size:11.5px;font-weight:900;letter-spacing:-.02em}
-.ex-err .xe-tx span{font-weight:700;color:#9A8068;font-size:10.5px}
-.ex-err.bad .xe-tx span{color:#B07C63}
-.ex-err .xe-tx .xe-det{font-size:9.5px;font-weight:650;color:#B49A83;line-height:1.45;word-break:break-word;user-select:text;-webkit-user-select:text}
-.ex-err.bad .xe-tx .xe-det{color:#A97C66}
-.ex-err .xe-btn{flex:0 0 auto;border:1.5px solid #EBCDAF;background:#fff;color:#B4653F;font-family:inherit;font-size:11px;font-weight:850;padding:7px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
-.ex-err .xe-btn:hover{background:#FFF6EE}
+/* ---------- 화면 틀 ---------- */
+.xl-bg{position:fixed;inset:0;z-index:95;background:rgba(58,42,28,.38);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
+.xl-bg[hidden]{display:none!important}
+.xl-wrap{width:100%;max-width:1180px;max-height:100%;background:var(--bg);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px rgba(50,32,18,.28);display:flex;flex-direction:column;overflow:hidden}
+.xl-top{display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(180deg,#FFFDF7,#FFF8EC);border-bottom:1px solid #F1E0CD;flex:0 0 auto}
+.xl-back{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#8A6A4E;font-size:15px;cursor:pointer;flex:0 0 auto}
+.xl-tt{min-width:0}
+.xl-tt h2{margin:0;font-size:16px;font-weight:900;letter-spacing:-.03em}
+.xl-tt p{margin:2px 0 0;font-size:10.5px;font-weight:750;color:#A28D7E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xl-fmt{margin-left:auto;flex:0 0 auto;font-family:'Pretendard',sans-serif;font-size:9.5px;font-weight:800;letter-spacing:.02em;color:#8A6330;background:#FFF6E2;border:1px solid #EFD9B2;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.xl-cols{display:grid;grid-template-columns:360px minmax(0,1fr);align-content:start;align-items:start;gap:14px;padding:14px 16px 16px;overflow:auto;min-height:0;flex:1 1 auto}
+.xl-side{padding:12px 12px 11px;display:flex;flex-direction:column;gap:9px;align-self:start}
+.xl-drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:20px 14px 17px;border-radius:16px;border:1.6px dashed #E4CBA6;background:linear-gradient(160deg,#FFFCF4,#FBF1DE);transition:border-color .16s,background .16s}
+.xl-drop[hidden]{display:none}
+.xl-drop.over{border-color:#E08B62;background:linear-gradient(160deg,#FFF8EC,#FBEBD2)}
+.xl-drop-ic{font-size:28px;line-height:1}
+.xl-drop b{font-size:12.5px;font-weight:900;letter-spacing:-.02em;color:#6E5338}
+.xl-drop small{font-size:10px;font-weight:750;color:#A28D7E;line-height:1.5}
+.xl-drop small b{font-size:10px;color:#8A6A4B;font-weight:850}
+.xl-pick{margin-top:6px;border:0;border-radius:11px;background:linear-gradient(165deg,#F3A184,#E27454);color:#FFF9F2;font-family:inherit;font-size:12px;font-weight:850;letter-spacing:-.02em;padding:9px 16px;cursor:pointer;box-shadow:0 7px 14px rgba(190,100,70,.22),inset 0 1px 0 rgba(255,255,255,.3)}
+.xl-file{margin:2px 0 0;font-family:'Pretendard',sans-serif;font-size:10px;font-weight:750;color:#8A6A4B;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xl-prog{padding:8px 11px 9px;border-radius:12px;background:#FFF9EC;border:1px solid #F3E3C6}
+.xl-prog[hidden]{display:none}
+.xl-prog-t{margin:0 0 6px;font-size:10.5px;font-weight:750;color:#8A6A4B}
+.xl-prog-t b{font-family:'Pretendard',sans-serif;font-weight:850;color:#B4653F}
+.xl-bar{height:6px;border-radius:4px;background:#F1E3CB;overflow:hidden}
+.xl-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#F3B48F,#E4815E);transition:width .25s}
+.xl-sum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:10.5px;font-weight:750;color:#8D7866;padding:0 2px}
+.xl-sum[hidden]{display:none}
+.xl-sum b{font-family:'Pretendard',sans-serif;font-weight:850;color:#6E5338}
+.xl-sum .d b{color:#C25F45}
+.xl-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:#FFFDF7;border:1px solid #F2E2C9}
+.xl-tools[hidden]{display:none}
+.xl-chk{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:850;color:#8A7358;cursor:pointer}
+.xl-ck,.xl-chk .chk{position:relative;flex:0 0 auto;width:18px;height:18px;cursor:pointer;display:inline-block}
+.xl-ck input,.xl-chk .chk input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.xl-ck i,.xl-chk .chk i{position:absolute;inset:0;pointer-events:none;border-radius:6px;border:1.6px solid #DFC9AC;background:#FFFDF8;display:grid;place-items:center;font-size:11px;font-style:normal;color:transparent;transition:.12s}
+.xl-ck input:checked+i,.xl-chk .chk input:checked+i{background:linear-gradient(180deg,#7FBF9C,#5FA983);border-color:#5A9E7B;color:#fff}
+.xl-sel{font-family:'Pretendard',sans-serif;font-size:10px;font-weight:850;color:#B08447;background:#FDF1DE;border:1px solid #F0DDBF;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.xl-chips{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.xl-chip{display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:10px;font-weight:850;color:#8B6A4B;background:#FFFCF4;border:1.4px solid #EBD6B8;border-radius:8px;padding:5px 8px;white-space:nowrap;cursor:pointer}
+.xl-chip:hover{background:#FFF6E8}
+.xl-chip.on{background:#FFF0E5;border-color:#F6CBB4;color:#C25F45}
+.xl-bd{display:none;font-family:inherit;font-size:10.5px;font-weight:750;padding:5px 7px;border:1px solid #E7D2B2;border-radius:8px;background:#fff;color:#6E5338}
+.xl-bd.on{display:inline-block}
+.xl-help{padding:8px 10px;border-radius:11px;background:#F7FBF6;border:1px dashed #D5E8DA}
+.xl-help[hidden]{display:none}
+.xl-help p{margin:0;font-size:9.5px;font-weight:750;color:#6F8A74;line-height:1.55}
+.xl-help b{color:#4F7358}
+.xl-acts{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.xl-primary{border:0;border-radius:12px;background:linear-gradient(160deg,#F98E72,#E9674C);color:#fff;font-family:inherit;font-size:12.5px;font-weight:850;letter-spacing:-.02em;padding:12px 14px;cursor:pointer;box-shadow:0 8px 16px rgba(224,103,76,.24),inset 0 1px 0 rgba(255,255,255,.3)}
+.xl-primary:disabled{background:#F1E3D2;color:#B29C8C;box-shadow:none;cursor:default}
+.xl-note{margin:0;font-size:10px;font-weight:750;color:#A28D7E;line-height:1.5}
+
+/* ---------- 오른쪽 책 목록 ---------- */
+.xl-main{display:flex;flex-direction:column;gap:8px;min-width:0}
+.xl-mhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.xl-mhead h2{margin:0;font-size:15px;font-weight:900;letter-spacing:-.03em;display:flex;align-items:baseline;gap:6px}
+.xl-n{font-family:'Pretendard',sans-serif;font-size:12px;font-weight:800;color:var(--coral-deep)}
+.xl-clear{border:1px solid #EFDCC3;background:#fff;color:#8A6A4E;font-family:inherit;font-size:10px;font-weight:850;padding:5px 9px;border-radius:999px;cursor:pointer}
+.xl-clear[hidden]{display:none}
+.xl-msub{margin:0;font-size:10.5px;font-weight:750;color:#A28D7E}
+.xl-err{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 11px;border-radius:13px;background:#FFF8EC;border:1.5px solid #F1DDBB;font-size:11px;font-weight:750;color:#8A6A45;line-height:1.5}
+.xl-err[hidden]{display:none}
+.xl-err .xe-ic{font-size:15px;line-height:1;flex:0 0 auto}
+.xl-err .xe-tx{flex:1 1 170px;min-width:0;display:flex;flex-direction:column;gap:1px}
+.xl-err .xe-tx b{font-size:11.5px;font-weight:900;letter-spacing:-.02em}
+.xl-err .xe-tx span{font-weight:700;color:#9A8068;font-size:10.5px}
+.xl-err .xe-btn{flex:0 0 auto;border:1.5px solid #EBCDAF;background:#fff;color:#B4653F;font-family:inherit;font-size:11px;font-weight:850;padding:7px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.xl-list{list-style:none;margin:0;padding:4px 6px;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);overflow:auto;max-height:calc(100vh - 230px)}
+.xl-list:empty{display:none}
+.xl-empty{padding:26px 10px;text-align:center;font-size:11.5px;font-weight:750;color:#B29C8C;background:var(--card);border:1px dashed #EBD9C2;border-radius:16px}
+.xl-empty[hidden]{display:none}
+.xl-row{display:grid;grid-template-columns:20px 34px minmax(0,1fr) auto;gap:9px;align-items:center;padding:7px 6px;border-radius:10px;min-width:0}
+.xl-row+.xl-row{border-top:1px dashed #F3E6D4}
+.xl-row.off .xl-tt,.xl-row.off .xl-right{opacity:.5}
+.xl-row.open{background:#FFFDF6}
+.xl-cv{position:relative;width:34px;height:46px;border-radius:2px 5px 5px 2px;overflow:hidden;background:linear-gradient(160deg,#F4E7D2,#EBDBBF);box-shadow:0 3px 7px rgba(140,100,60,.18),inset 0 0 0 1px rgba(90,60,30,.08);display:grid;place-items:center;flex:0 0 auto}
+.xl-cv img{width:100%;height:100%;object-fit:cover;display:block}
+.xl-cv-ph{font-size:14px;opacity:.75}
+.xl-tt{min-width:0;display:flex;flex-direction:column;gap:1px}
+.xl-t1{display:flex;align-items:center;gap:5px;min-width:0}
+.xl-t1 b{font-size:12px;font-weight:850;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.xl-badge{flex:0 0 auto;font-family:'Pretendard',sans-serif;font-style:normal;font-size:8.5px;font-weight:850;letter-spacing:0;color:#B4653F;background:#FFF1E6;border:1px solid #F3D2BE;border-radius:5px;padding:1px 5px;white-space:nowrap}
+.xl-row.dup .xl-t1 b{color:#96786A}
+.xl-tt small{font-size:9.5px;font-weight:750;color:#A28D7E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.xl-pg{font-family:'Pretendard',sans-serif;font-weight:850;color:#8A7358}
+.xl-right{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.xl-pgin{display:inline-flex;align-items:center;gap:2px;border:1.2px solid #EBD9C2;border-radius:8px;background:#FFFDF9;padding:2px 6px}
+.xl-pgin input{width:44px;border:0;outline:0;background:transparent;font-family:'Pretendard',sans-serif;font-size:11px;font-weight:800;color:#6E5338;text-align:right;padding:2px 0}
+.xl-pgin input::-webkit-outer-spin-button,.xl-pgin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.xl-pgin i{font-family:'Pretendard',sans-serif;font-style:normal;font-size:9px;font-weight:800;color:#A28D7E}
+.xl-dpill{display:inline-flex;align-items:center;gap:3px;font-family:'Pretendard',sans-serif;font-size:9.5px;font-weight:800;background:#EAF4EC;color:#3F7F5F;border:1px solid #CDE7D6;border-radius:8px;padding:5px 8px;white-space:nowrap;cursor:pointer}
+.xl-dpill.none{background:#FFF9EC;color:#A8835F;border-color:#EFDCC3;border-style:dashed}
+.xl-dedit{grid-column:1 / -1;display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:2px 0 1px 29px}
+.xl-dedit input{font-family:inherit;font-size:10.5px;font-weight:750;padding:5px 7px;border:1px solid #E7D2B2;border-radius:8px;background:#fff;color:#6E5338}
+.xl-dbtn{border:1.2px solid #EBD6B8;background:#FFFCF4;color:#8B6A4B;font-family:inherit;font-size:10px;font-weight:850;padding:5px 8px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.xl-dbtn.ghost{border-color:#EADFD0;background:#fff;color:#A28D7E}
+.xl-st{font-family:'Pretendard',sans-serif;font-size:9px;font-weight:800;white-space:nowrap}
+.xl-st.look{color:#B08447}
+.xl-st.miss{border:1px solid #EBD6B8;background:#FFFCF4;color:#B4653F;font-family:inherit;font-size:9px;font-weight:850;padding:2px 6px;border-radius:6px;cursor:pointer}
+
 @media(max-width:900px){
-  .photo-cols{grid-template-columns:1fr}
-  .photos{order:0}
-  .photo-bg{padding:0}
-  .photo-wrap{border-radius:0;max-width:none}
+  .xl-cols{grid-template-columns:1fr}
+  .xl-side{order:-1}
+  .xl-bg{padding:0}
+  .xl-wrap{border-radius:0;max-width:none}
+  .xl-list{max-height:none}
 }
 @media(max-width:760px){
-  .photo-top{padding:10px 12px;gap:8px}
-  .photo-tt h2{font-size:14px}
-  .photo-tt p{display:none}
-  .badge-key{font-size:9px;padding:5px 8px}
-  .photo-cols{padding:10px 11px 14px;gap:10px}
-  .pstage{min-height:150px}
-  .pex-acts button{flex:1 1 100%}
-  .hm-btn.photo{font-size:11.5px;padding:0 12px}
+  .xl-top{padding:10px 12px;gap:8px}
+  .xl-tt h2{font-size:14px}
+  .xl-tt p{display:none}
+  .xl-fmt{font-size:8.5px;padding:4px 8px}
+  .xl-cols{padding:10px 11px 14px;gap:10px}
+  .hm-btn.xlsx{font-size:11.5px;padding:0 12px}
+  .xl-row{grid-template-columns:20px 30px minmax(0,1fr);grid-template-areas:"ck cv tt" ". . right";row-gap:5px}
+  .xl-ck{grid-area:ck}
+  .xl-cv{grid-area:cv;width:30px;height:41px}
+  .xl-tt{grid-area:tt}
+  .xl-right{grid-area:right;justify-content:flex-start;flex-wrap:wrap}
+  .xl-dedit{margin-left:0}
 }
-
 /* ---------- 추천도서: 출처·수준 유목화 · 상세 ---------- */
 .rec-sheet{max-width:520px}
 .rd-hero{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:start}
@@ -2074,7 +2071,7 @@ body{
       </div>
     </div>
     <div class="top-actions">
-      <button type="button" class="settings-pill" id="syncOpenBtn" title="설정 · 기기 연동 · Gemini 키 · AR 지수">
+      <button type="button" class="settings-pill" id="syncOpenBtn" title="설정 · 기기 연동 · AR 지수 · 정보나루 키">
         <span aria-hidden="true">⚙️</span> 설정 <i class="set-dot" id="syncDot" aria-hidden="true"></i>
         <span id="syncBtnTxt" class="sr-only">설정</span>
       </button>
@@ -2137,7 +2134,7 @@ body{
             <div class="hm-cta">
               <button type="button" class="hm-btn primary" id="btnScan"><span aria-hidden="true">📷</span> 바코드 찍기</button>
               <button type="button" class="hm-btn ghost" id="btnManual"><span aria-hidden="true">✏️</span> 직접 입력</button>
-              <button type="button" class="hm-btn photo" id="btnPhotoImport"><span aria-hidden="true">📷</span> 독서일지 사진 등록 <span class="new">NEW</span></button>
+              <button type="button" class="hm-btn xlsx" id="btnExcelImport"><span aria-hidden="true">📊</span> 엑셀로 등록 <span class="new">NEW</span></button>
               <div class="hm-lent2" id="hmLent2" role="group" aria-label="빌린 책 담기" hidden>
                 <button type="button" class="hm-btn primary" data-lentget="barcode" title="바코드를 찍어 빌린 책으로 담기"><span aria-hidden="true">📷</span> 바코드 찍기</button>
                 <button type="button" class="hm-btn ghost" data-lentget="direct" title="직접 적어 빌린 책 담기"><span aria-hidden="true">✏️</span> 직접 입력</button>
@@ -2809,75 +2806,66 @@ body{
   </div>
 </div>
 
-<div class="photo-bg" id="photoOverlay" hidden>
-  <div class="photo-wrap" role="dialog" aria-modal="true" aria-labelledby="photoTitle">
-    <header class="photo-top">
-      <button class="photo-back" id="photoClose" type="button" aria-label="책장으로 돌아가기">←</button>
-      <div class="photo-tt">
-        <h2 id="photoTitle">📷 독서일지 사진 등록</h2>
-        <p id="photoSub">종이 독서일지를 사진으로 찍으면 제목·날짜를 읽어서 한 번에 옮겨요</p>
+<div class="xl-bg" id="excelOverlay" hidden>
+  <div class="xl-wrap" role="dialog" aria-modal="true" aria-labelledby="excelTitle">
+    <header class="xl-top">
+      <button class="xl-back" id="excelClose" type="button" aria-label="책장으로 돌아가기">←</button>
+      <div class="xl-tt">
+        <h2 id="excelTitle">📊 엑셀로 책 등록</h2>
+        <p id="excelSub">엑셀 목록의 제목·지은이로 표지와 쪽수를 찾아 한 번에 담아요</p>
       </div>
-      <span class="badge-key" id="geminiBadge"><span class="dot"></span>🔑 Gemini 키 확인 중</span>
+      <span class="xl-fmt">XLSX · XLS · CSV</span>
     </header>
 
-    <div class="photo-cols">
-      <aside class="card photos">
-        <div class="ph-head">
-          <div class="ph-title"><span aria-hidden="true">📷</span> 올린 독서일지 <span class="ph-n" id="phCount">0장</span></div>
-          <button class="ph-add" type="button" id="btnAddPhoto">＋ 사진</button>
-          <input type="file" id="photoInput" accept="image/*" multiple hidden>
+    <div class="xl-cols">
+      <aside class="xl-side card">
+        <div class="xl-drop" id="xlDrop">
+          <span class="xl-drop-ic" aria-hidden="true">📊</span>
+          <b>엑셀 파일을 올려 주세요</b>
+          <small>표에 <b>제목 · 지은이 · 읽은 날짜 · 쪽수</b> 칸이 있으면 돼요<br>칸 이름이 조금 달라도 알아봐요</small>
+          <button type="button" class="xl-pick" id="xlPick">＋ 파일 선택</button>
+          <input type="file" id="excelInput" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>
+          <p class="xl-file" id="xlFile" hidden></p>
         </div>
-        <div class="pstage" id="pstage">
-          <div class="pstage-empty" id="pstageEmpty"><span aria-hidden="true">📄</span><b>독서일지 사진을 올려 주세요</b><small>여러 장을 한 번에 고를 수 있어요</small></div>
-          <img id="pstageImg" alt="올린 독서일지" hidden>
+
+        <div class="xl-prog" id="xlProg" hidden>
+          <p class="xl-prog-t" id="xlProgT">표지·쪽수 검색 중</p>
+          <div class="xl-bar" aria-hidden="true"><i id="xlBar" style="width:0%"></i></div>
         </div>
-        <div class="pthumbs" id="pthumbs"></div>
-        <button class="ph-read" id="btnReadPhoto" type="button">🔍 사진 읽기</button>
-        <div class="read-sum">
-          <span class="rs-k">사진에서 읽은 책</span><span class="rs-v num" id="sumAll">0권</span>
-          <div class="rs-split"><span class="g ok" id="sumOk">✅ 날짜 확인 0</span><span class="g ask" id="sumAsk">📥 날짜 없음 0</span></div>
+
+        <div class="xl-sum" id="xlSum" hidden></div>
+
+        <div class="xl-tools" id="xlTools" hidden>
+          <label class="xl-chk"><span class="chk"><input type="checkbox" id="xlAll"><i>✓</i></span> 전체 선택</label>
+          <span class="xl-sel" id="xlSel">0권 선택</span>
+          <div class="xl-chips">
+            <button type="button" class="xl-chip" data-xlbulk="date" id="xlBulkDateBtn">📅 날짜 일괄</button>
+            <button type="button" class="xl-chip" data-xlbulk="month" id="xlBulkMonthBtn">🗓️ 연·월 일괄</button>
+            <button type="button" class="xl-chip" data-xlbulk="none">❓ 모름</button>
+            <input type="date" class="xl-bd" id="xlBulkDate" aria-label="일괄 읽은 날짜">
+            <input type="month" class="xl-bd" id="xlBulkMonth" aria-label="일괄 읽은 연·월">
+          </div>
         </div>
-        <div class="ptip"><span aria-hidden="true">💡</span><p>밝은 곳에서 <b>반듯하게</b> 찍으면 더 잘 읽어요. 사진이 <b>옆으로 누워 있어도</b> 글자를 바로 세워 읽어요. 연도 없이 <b>3월 17일</b>처럼 적힌 날짜는 올해로 채우니 목록에서 바로 고칠 수 있어요.<br>사진은 <b>글자 인식용으로만</b> Gemini에 보내고, 결과는 이 기기·내 구글 시트에만 저장해요.</p></div>
-        <div class="photo-keymsg" id="photoKeyMsg" hidden>
-          <p><b>🔑 Gemini 무료 키가 필요해요.</b><br>설정에서 키를 넣으면 사진을 읽을 수 있어요.</p>
-          <button type="button" id="photoGoSettings">⚙️ 설정 열기</button>
+
+        <div class="xl-help" id="xlHelp">
+          <p><b>💡 이렇게 읽어요</b><br>제목 칸이 <b>제목·도서명·책제목·title</b> 중 무엇이어도 찾고, 지은이·날짜·쪽수 칸도 이름이 달라도 알아봐요. 날짜가 <b>45678</b> 같은 숫자여도, <b>2025. 3. 14.</b>·<b>3월 14일</b>이어도 괜찮아요.</p>
+        </div>
+
+        <div class="xl-acts">
+          <button type="button" class="xl-primary" id="xlRegister" disabled>✅ 선택한 0권 읽은 책에 추가</button>
+          <p class="xl-note" id="xlNote">등록한 책은 지난 책 서고에 쌓이고, 표지·쪽수는 자동으로 채워요.</p>
         </div>
       </aside>
 
-      <div class="extract">
-        <div class="ex-head">
-          <h2>사진에서 찾은 책 <span class="ex-n" id="exN">0권</span></h2>
-          <button class="ex-clear" id="btnClearExtract" type="button" hidden>목록 비우기</button>
+      <div class="xl-main">
+        <div class="xl-mhead">
+          <h2><span id="xlH2">엑셀에서 읽은 책</span> <span class="xl-n" id="xlN">0권</span></h2>
+          <button type="button" class="xl-clear" id="xlClear" hidden>목록 비우기</button>
         </div>
-        <p class="ex-sub" id="exSub">맞는지 한 번만 봐 주세요 · 체크한 책만 책장에 들어가요</p>
-        <div class="ex-err" id="exErr" hidden></div>
-
-        <section class="pgrp pgrp-ok" aria-label="날짜 확인된 책">
-          <header><h3>✅ 날짜 확인됨</h3><span class="cnt" id="okCnt">0권</span><span class="gsub">바로 등록 가능</span></header>
-          <ul id="okList"></ul>
-        </section>
-
-        <section class="pgrp pgrp-ask" aria-label="입력 대기 중인 책">
-          <header><h3>📥 입력 대기 중</h3><span class="cnt" id="askCnt">0권</span><span class="gsub">날짜가 없거나 흐려요</span></header>
-          <div class="pbulk" id="pBulk">
-            <label class="bchk"><span class="chk"><input type="checkbox" id="askAll"><i>✓</i></span> 전체 선택</label>
-            <span class="bsel" id="askSel">0권 선택</span>
-            <div class="bchips">
-              <button type="button" class="bchip" data-bulk="pickdate">📅 날짜 일괄</button>
-              <button type="button" class="bchip" data-bulk="pickmonth">🗓️ 연·월 일괄</button>
-              <button type="button" class="bchip" data-bulk="none">❓ 모름</button>
-              <input type="date" id="bulkDate" hidden aria-label="일괄 날짜">
-              <input type="month" id="bulkMonth" hidden aria-label="일괄 연·월">
-            </div>
-          </div>
-          <ul id="askList"></ul>
-        </section>
-
-        <div class="pex-acts">
-          <button type="button" class="pex-primary" id="btnRegisterOk">✅ 확인된 0권 책장에 등록</button>
-          <button type="button" class="pex-ghost" id="btnKeepPending">📥 대기 중에만 보관</button>
-        </div>
-        <p class="pex-note" id="pexNote">등록한 책은 지난 책 서고에 쌓이고, 대기 중인 책은 책장의 📥 입력 대기함에 남아요.</p>
+        <p class="xl-msub" id="xlSub">맞는지 한 번만 봐 주세요 · 체크한 책만 서고에 들어가요</p>
+        <div class="xl-err" id="xlErr" hidden></div>
+        <ul class="xl-list" id="xlList"></ul>
+        <div class="xl-empty" id="xlEmpty">엑셀 파일을 올리면 여기에 책이 줄지어 나타나요</div>
       </div>
     </div>
   </div>
@@ -2898,13 +2886,6 @@ body{
           <button type="button" id="syncNowBtn">☁️ 지금 동기화</button>
           <button type="button" id="syncReloadBtn">🔄 새로고침</button>
         </div>
-      </section>
-
-      <section class="set-sec">
-        <div class="set-title"><span aria-hidden="true">🔑</span> Gemini API 키 <em class="set-opt">독서일지 사진 인식</em></div>
-        <p class="sync-sub">종이 독서일지 사진에서 제목·날짜를 읽을 때 씁니다. 무료 등급 키로 충분해요. 키는 이 기기와 내 구글 시트(설정 탭)에만 저장됩니다.</p>
-        <input class="sync-in" id="geminiKeyIn" type="password" autocomplete="off" spellcheck="false" placeholder="AIza… (Google AI Studio 무료 키)" aria-label="Gemini API 키">
-        <p class="set-hint" id="geminiHint">무료 등급은 보낸 사진이 Google 제품 개선에 쓰일 수 있어요. 아이 손글씨 사진이 걱정되면 유료 등급을 쓰거나 사진 없이 직접 입력해 주세요.</p>
       </section>
 
       <section class="set-sec">
@@ -2931,8 +2912,8 @@ body{
       </section>
 
       <section class="set-sec">
-        <div class="set-title"><span aria-hidden="true">📷</span> 독서일지 사진 등록</div>
-        <p class="sync-sub">책장 화면의 <b>📷 독서일지 사진 등록</b> 버튼으로 열 수 있어요. 날짜를 못 읽은 책은 📥 입력 대기함에 남습니다.</p>
+        <div class="set-title"><span aria-hidden="true">📊</span> 엑셀로 책 등록</div>
+        <p class="sync-sub">책장 화면의 <b>📊 엑셀로 등록</b> 버튼으로 열 수 있어요. 엑셀(.xlsx·.xls)이나 CSV에 제목·지은이·읽은 날짜·쪽수를 적어 올리면 표지와 쪽수를 찾아 채워요. 날짜가 없는 책은 📥 입력 대기함에 담아 둘 수 있어요.</p>
       </section>
     </div>
     <div class="set-foot">
@@ -4670,8 +4651,8 @@ function fillMissing(target, src) {
    키는 공개 HTML에 넣지 않고 기기 저장소에만 둔다. */
 
 /* =========================================================
-   v3.1.0 📷 독서일지 사진 등록 · 📥 입력 대기함
-   - 사진은 기기에서만 줄여 Gemini(무료 키)로 보내고, 결과는 이 기기·내 구글 시트에 저장
+   📥 입력 대기함 — 엑셀에서 읽은 날짜를 못 정한 책을 잠시 담아 두는 곳
+   (이 기기·내 구글 시트에만 저장)
    ========================================================= */
 const PENDING_KEY = "luka.bookshelf.pending.v1";
 let PENDING = [];
@@ -4730,722 +4711,691 @@ function renderInbox() {
   el.hidden = !live.length;
   if (!live.length) { el.innerHTML = ""; return; }
   el.innerHTML = '<div class="ib-head"><span aria-hidden="true">📥</span> 입력 대기함 <span class="ib-n">' + live.length + '권</span></div>' +
-    '<p class="ib-sub">사진에 날짜가 없던 책이에요.<br>월이나 날짜를 정해 주세요.</p>' +
+    '<p class="ib-sub">엑셀에서 날짜가 없던 책이에요.<br>월이나 날짜를 정해 주세요.</p>' +
     '<ul>' + live.slice(0, 3).map(it =>
       '<li><i style="background:#D9B98E"></i><b>' + esc(it.title) + '</b>' + (it.author ? '<span>' + esc(it.author) + '</span>' : "") + '</li>'
     ).join("") + "</ul>" +
     (live.length > 3 ? '<p class="ib-sub" style="margin-top:5px">외 ' + (live.length - 3) + "권</p>" : "") +
     '<button type="button" class="ib-go" id="inboxGo">날짜 정하러 가기 →</button>';
   const go = $("inboxGo");
-  if (go) go.addEventListener("click", () => openPhotoImport("inbox"));
+  if (go) go.addEventListener("click", () => openExcelImport("inbox"));
 }
 
-/* ---------- 사진 등록 화면 ---------- */
-const PH = { photos: [], items: [], busy: false, openDate: null, mode: "photo", err: null, zero: false };
-function photoChecked(it) { return it.checked !== false; }
-function newPhotoItem(src, why) {
-  return {
-    id: "p" + Math.random().toString(36).slice(2, 10),
-    title: String(src.title || "").trim().slice(0, 90),
-    author: String(src.author || "").trim().slice(0, 70),
-    date: normDateKind(src.date),
-    pages: Math.max(0, Math.min(9999, Math.round(Number(src.pages) || 0))),
-    confidence: String(src.confidence || ""),
-    checked: true
-  };
+/* =========================================================
+   v3.1.0 📊 엑셀 업로드 책 등록 · 📥 입력 대기함
+   - .xlsx / .xls 는 SheetJS(CDN)로, .csv 는 자체 파서로 읽는다
+   - 행의 제목·지은이로 표지·쪽수를 찾아 채우고, 읽은 날짜를 정해 지난 책 서고에 한 번에 담는다
+   ========================================================= */
+const XL_SHEETJS = [
+  "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+  "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",
+  "https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"
+];
+let xlLibPromise = null;
+/* 엑셀 읽기 도구(SheetJS)는 .xlsx를 올릴 때만 CDN에서 한 번 받아 둔다 */
+function xlLoadLib() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (xlLibPromise) return xlLibPromise;
+  xlLibPromise = new Promise((resolve, reject) => {
+    const tryAt = i => {
+      if (i >= XL_SHEETJS.length) { xlLibPromise = null; reject(new Error("no_xlsx")); return; }
+      const s = document.createElement("script");
+      s.src = XL_SHEETJS[i];
+      s.async = true;
+      s.onload = () => (window.XLSX ? resolve(window.XLSX) : tryAt(i + 1));
+      s.onerror = () => tryAt(i + 1);
+      document.head.appendChild(s);
+    };
+    tryAt(0);
+  });
+  return xlLibPromise;
 }
-function isComicTitle(t) {
-  return /(만화|학습만화|코믹|카툰|Why\?|Who\?|who\?|살아남기|보물찾기|흔한남매|쿠키런|신비아파트|마법천자문|내일은 실험왕|내일은 발명왕|엉덩이 탐정|도티|잠뜰|옐로우 큐의)/i.test(String(t || ""));
-}
-function openPhotoImport(mode) {
-  PH.mode = mode || "photo";
-  if (PH.mode === "inbox") {
-    PH.items = pendingLive().slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).map(x => ({
-      id: x.id, title: x.title, author: x.author, date: x.date, pages: x.pages, confidence: "", checked: true, pending: true
-    }));
-    PH.photos = [];
+
+/* ---------- 파일 읽기: CSV는 자체 파서, 엑셀은 SheetJS ---------- */
+function xlPickDelimiter(s) {
+  const head = String(s || "").split(/\r?\n/).slice(0, 5).join("\n");
+  const counts = { ",": 0, ";": 0, "\t": 0 };
+  let q = false;
+  for (const c of head) {
+    if (c === '"') q = !q;
+    else if (!q && c in counts) counts[c]++;
   }
-  PH.openDate = null;
-  $("photoOverlay").hidden = false;
-  document.body.style.overflow = "hidden";
-  $("photoTitle").textContent = PH.mode === "inbox" ? "📥 입력 대기함" : "📷 독서일지 사진 등록";
-  $("photoSub").textContent = PH.mode === "inbox"
-    ? "날짜를 정하면 책장에 등록할 수 있어요"
-    : "종이 독서일지를 사진으로 찍으면 제목·날짜를 읽어서 한 번에 옮겨요";
-  updateGeminiBadge();
-  renderPhoto();
-  if (PH.mode === "inbox") $("btnAddPhoto").textContent = "＋ 사진";
+  return Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || ",";
 }
-function closePhotoImport() {
-  $("photoOverlay").hidden = true;
-  document.body.style.overflow = "";
-  PH.openDate = null;
-}
-function updateGeminiBadge() {
-  const el = $("geminiBadge");
-  if (!el) return;
-  const has = !!getGeminiKey();
-  el.classList.toggle("off", !has);
-  el.innerHTML = '<span class="dot"></span>' + (has ? "🔑 Gemini 키 연결됨" : "🔑 Gemini 키 없음");
-  const msg = $("photoKeyMsg");
-  if (msg) msg.hidden = has || PH.mode === "inbox";
-}
-function photoCounts() {
-  const ok = PH.items.filter(it => it.date && photoChecked(it)).length;
-  const ask = PH.items.filter(it => !it.date).length;
-  return { ok, ask, total: PH.items.length };
-}
-function renderPhoto() {
-  const c = photoCounts();
-  text("phCount", PH.photos.length + "장");
-  text("sumAll", PH.items.length + "권");
-  text("sumOk", "✅ 날짜 확인 " + c.ok);
-  text("sumAsk", "📥 날짜 없음 " + c.ask);
-  text("exN", PH.items.length + "권");
-  text("okCnt", c.ok + "권");
-  text("askCnt", c.ask + "권");
-  const btn = $("btnRegisterOk");
-  if (btn) { btn.textContent = "✅ 확인된 " + c.ok + "권 책장에 등록"; btn.disabled = !c.ok; }
-  const clear = $("btnClearExtract");
-  if (clear) clear.hidden = !PH.items.length;
-  const note = $("pexNote");
-  if (note) note.textContent = PH.mode === "inbox"
-    ? "날짜를 정한 책은 책장에 등록되고, 나머지는 대기함에 그대로 남아요."
-    : "등록한 책은 지난 책 서고에 쌓이고, 대기 중인 책은 책장의 📥 입력 대기함에 남아요.";
-
-  /* 사진 읽기 실패·0권 안내 — 왜 안 떴는지 오른쪽에 그대로 보여 준다 */
-  const errBox = $("exErr");
-  if (errBox) {
-    let html = "";
-    if (!PH.busy && PH.err) {
-      html = '<span class="xe-ic" aria-hidden="true">⚠️</span>' +
-        '<div class="xe-tx"><b>' + esc(PH.err.title || "사진을 읽지 못했어요") + '</b><span>' + esc(PH.err.body || "") + '</span>' + (PH.err.detail ? '<small class="xe-det">' + esc(PH.err.detail) + '</small>' : '') + '</div>' +
-        '<button type="button" class="xe-btn" id="btnRetryRead">🔄 다시 읽기</button>';
-    } else if (!PH.busy && !PH.err && PH.zero && !PH.items.length) {
-      html = '<span class="xe-ic" aria-hidden="true">🔍</span>' +
-        '<div class="xe-tx"><b>인식된 책이 0권이에요</b><span>글자가 잘 보이게 밝은 곳에서 반듯하게 다시 찍어 보세요. 사진을 한 장씩 올리면 더 잘 읽어요.</span></div>' +
-        '<button type="button" class="xe-btn" id="btnRetryRead">🔄 다시 읽기</button>';
-    }
-    errBox.hidden = !html;
-    errBox.className = "ex-err" + (PH.err ? " bad" : "");
-    errBox.innerHTML = html;
+function xlParseCsv(src) {
+  const s = String(src || "").replace(/^\uFEFF/, "");
+  const delim = xlPickDelimiter(s);
+  const rows = [];
+  let row = [], cell = "", q = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) {
+      if (c === '"') { if (s[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === delim) { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && s[i + 1] === "\n") i++;
+      row.push(cell); cell = ""; rows.push(row); row = [];
+    } else cell += c;
   }
-
-  /* 🔍 사진 읽기 버튼 — 안 읽은 사진을 읽고, 다 읽었으면 언제든 다시 */
-  const readBtn = $("btnReadPhoto");
-  if (readBtn) {
-    const unread = PH.photos.filter(p => !p.read).length;
-    if (PH.busy) {
-      readBtn.textContent = "⏳ 인식하는 중…";
-      readBtn.disabled = true;
-    } else {
-      readBtn.disabled = !PH.photos.length;
-      readBtn.textContent = unread ? (unread < PH.photos.length ? "🔍 사진 읽기 (" + unread + "장 남음)" : "🔍 사진 읽기")
-        : (PH.photos.length ? "🔄 사진 다시 읽기" : "🔍 사진 읽기");
-    }
-    readBtn.classList.toggle("busy", !!PH.busy);
-  }
-
-  /* 사진 */
-  const stageImg = $("pstageImg"), empty = $("pstageEmpty");
-  if (stageImg) {
-    const cur = PH.photos[PH.cur != null ? PH.cur : PH.photos.length - 1];
-    if (cur) { stageImg.src = cur.url; stageImg.hidden = false; if (empty) empty.hidden = true; }
-    else { stageImg.hidden = true; if (empty) empty.hidden = false; }
-  }
-  const thumbs = $("pthumbs");
-  if (thumbs) thumbs.innerHTML = PH.photos.map((p, i) =>
-    '<button type="button" class="pthumb' + ((PH.cur != null ? PH.cur : PH.photos.length - 1) === i ? " on" : "") + '" data-ph="' + i + '"><img src="' + p.url + '" alt="">' +
-    '<em>사진 ' + (i + 1) + "</em></button>").join("") +
-    (PH.mode === "inbox" ? "" : '<button type="button" class="pthumb add" id="pthumbAdd" aria-label="사진 추가">＋</button>');
-
-  /* 확인된 책 */
-  const okList = $("okList");
-  const okRows = PH.items.filter(it => it.date);
-  if (okList) okList.innerHTML = okRows.length ? okRows.map(it =>
-    '<li class="prow">' +
-      '<label class="chk"><input type="checkbox" data-pck="' + it.id + '"' + (photoChecked(it) ? " checked" : "") + '><i>✓</i></label>' +
-      '<span class="datepill">📅 ' + esc(isMonthDate(it.date) ? dateShortLabel(it.date) : dateShortLabel(it.date)) + '</span>' +
-      '<span class="ptitle">' + esc(it.title) + '</span>' +
-      (it.author ? '<span class="pau">' + esc(it.author) + '</span>' : "") +
-      (it.pending ? '<span class="src">대기함</span>' : (it.confidence === "low" ? '<span class="src">확인 필요</span>' : "")) +
-    "</li>").join("") : '<li class="pex-empty">날짜가 확인된 책이 아직 없어요.</li>';
-
-  /* 대기 중 */
-  const askList = $("askList");
-  const askRows = PH.items.filter(it => !it.date);
-  if (askList) askList.innerHTML = askRows.length ? askRows.map(it =>
-    '<li class="prow sep">' +
-      '<label class="chk"><input type="checkbox" data-pck="' + it.id + '"' + (photoChecked(it) ? " checked" : "") + '><i>✓</i></label>' +
-      '<span class="ptitle">' + esc(it.title) + '</span>' +
-      (it.author ? '<span class="pau">' + esc(it.author) + '</span>' : "") +
-      '<span class="pacts">' +
-        '<button type="button" data-pd="date" data-pid="' + it.id + '"' + (PH.openDate && PH.openDate.id === it.id && PH.openDate.kind === "date" ? ' class="on"' : "") + '>📅 날짜</button>' +
-        '<button type="button" data-pd="month" data-pid="' + it.id + '"' + (PH.openDate && PH.openDate.id === it.id && PH.openDate.kind === "month" ? ' class="on"' : "") + '>🗓️ 연·월</button>' +
-        '<button type="button" data-pd="none" data-pid="' + it.id + '">❓ 모름</button>' +
-      "</span>" +
-      (PH.openDate && PH.openDate.id === it.id
-        ? '<span class="pdate">' + (PH.openDate.kind === "date"
-            ? '<input type="date" data-pdinput="date" data-pid="' + it.id + '"><button type="button" class="bchip" data-pdapply="1" data-pid="' + it.id + '">확인</button>'
-            : '<input type="month" data-pdinput="month" data-pid="' + it.id + '"><button type="button" class="bchip" data-pdapply="1" data-pid="' + it.id + '">확인</button>') + "</span>"
-        : "") +
-    "</li>").join("") : '<li class="pex-empty">날짜를 기다리는 책이 없어요 ✅</li>';
-
-  const selN = PH.items.filter(it => !it.date && photoChecked(it)).length;
-  text("askSel", selN + "권 선택");
-  const askAll = $("askAll");
-  if (askAll) askAll.checked = askRows.length > 0 && selN === askRows.length;
-  if (PH.busy) {
-    const busy = '<li class="pex-loading">사진에서 책을 읽고 있어요… ✍️</li>';
-    if (!okRows.length && okList) okList.innerHTML = busy;
-    if (!askRows.length && askList) askList.innerHTML = busy;
-  }
-  updateGeminiBadge();
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return [{ name: "CSV", aoa: rows }];
 }
-
-function itemById(id) { return PH.items.find(x => x.id === id) || null; }
-function setItemDate(id, kind, value) {
-  const it = itemById(id);
-  if (!it) return;
-  if (kind === "none") it.date = "";
-  else if (kind === "date") it.date = normDateKind(value || "");
-  else if (kind === "month") it.date = isMonthDate(value) ? value : (normDateKind(value) ? dYM(normDateKind(value)) : "");
-  it.checked = true;
-  PH.openDate = null;
-  renderPhoto();
-}
-
-/* 사진 줄이기 — 긴 쪽 1600px, JPEG 0.82 */
-function shrinkImage(file) {
+function xlFileRows(file) {
+  const name = String(file.name || "").toLowerCase();
+  const isCsv = /\.csv$/.test(name) || /csv/.test(String(file.type || ""));
+  if (isCsv) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => { try { resolve(xlParseCsv(fr.result)); } catch (e) { reject(e); } };
+      fr.onerror = () => reject(new Error("read_failed"));
+      fr.readAsText(file, "utf-8");
+    });
+  }
   return new Promise((resolve, reject) => {
     const fr = new FileReader();
     fr.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const max = 1600;
-        const r = Math.min(1, max / Math.max(img.width, img.height));
-        const w = Math.max(1, Math.round(img.width * r)), h = Math.max(1, Math.round(img.height * r));
-        const cv = document.createElement("canvas");
-        cv.width = w; cv.height = h;
-        const cx = cv.getContext("2d");
-        cx.fillStyle = "#fff"; cx.fillRect(0, 0, w, h);
-        cx.drawImage(img, 0, 0, w, h);
-        resolve(cv.toDataURL("image/jpeg", 0.82));
-      };
-      img.onerror = () => reject(new Error("image_load"));
-      img.src = fr.result;
+      xlLoadLib().then(X => {
+        try {
+          const wb = X.read(new Uint8Array(fr.result), { type: "array" });
+          const sheets = [];
+          (wb.SheetNames || []).forEach(nm => {
+            const ws = wb.Sheets[nm];
+            if (!ws) return;
+            const aoa = X.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "", blankrows: false });
+            if (aoa && aoa.length) sheets.push({ name: nm, aoa: aoa });
+          });
+          resolve(sheets);
+        } catch (e) { reject(e); }
+      }).catch(reject);
     };
-    fr.onerror = () => reject(new Error("file_read"));
-    fr.readAsDataURL(file);
+    fr.onerror = () => reject(new Error("read_failed"));
+    fr.readAsArrayBuffer(file);
   });
 }
 
-/* ---------- Gemini 사진 읽기 ----------
-   무료 키에서 쓸 수 있는 모델은 키·지역에 따라 달라서, 고정 목록이 모두 실패하면
-   `GET /v1beta/models` 로 그 키의 실제 모델 목록을 받아 flash 계열부터 차례로 시도한다. */
-const GEMINI_API = "https://generativelanguage.googleapis.com";
-let GEMINI_VER = "v1beta";   /* 이 키에서 통한 API 버전 — `API version` 404 가 나면 v1 도 한 번 시도한다 */
-const GEMINI_MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
-const GEMINI_SCHEMA = {
-  type: "OBJECT",
-  properties: {
-    books: { type: "ARRAY", items: { type: "OBJECT", properties: {
-      title: { type: "STRING" }, author: { type: "STRING" }, date: { type: "STRING" },
-      pages: { type: "INTEGER" }, confidence: { type: "STRING" }
-    }, required: ["title"] } }
-  },
-  required: ["books"]
+/* ---------- 표 읽기: 칸 이름이 달라도 알아본다 ---------- */
+const XL_COLS = {
+  title: ["제목", "도서명", "책제목", "책이름", "서명", "도서", "title", "booktitle", "book", "name"],
+  author: ["지은이", "저자", "지음", "글쓴이", "글", "작가", "author", "writer", "by"],
+  date: ["읽은날짜", "읽은날", "독서일", "완독일", "완료일", "완독", "날짜", "date", "readdate", "read", "finished"],
+  pages: ["쪽수", "페이지수", "총페이지", "페이지", "분량", "page", "pages", "length"],
+  publisher: ["출판사", "출판", "publisher", "press"]
 };
-const GEMINI_PROMPT = [
-  "너는 초등학생의 종이 독서일지를 읽는 도우미야. 사진에 손글씨로 적힌 책 기록을 빠짐없이 뽑아 줘.",
-  "사진이 옆으로(90도)·거꾸로(180도)·270도 돌아가 있어도 글자가 바로 서는 방향을 스스로 찾아서 읽어. 표가 옆으로 누워 있으면 머릿속으로 바로 세워 놓고, 표의 머리글 칸과 줄을 맞춰 한 줄에 한 권씩 읽어.",
-  "보통 표의 칸은 `제목 | 지은이 | 읽은 날짜 | 느낀 점` 순서야. 맨 앞의 11, 12 같은 번호는 줄 번호이니 제목에 넣지 말고, `느낀 점` 칸의 감상 문장도 제목·지은이에 섞지 마.",
-  "올린 사진이 휴대폰 화면을 찍은 캡처라면 화면 안쪽 종이의 표만 읽고, 앱 버튼·메뉴·알림 글자는 모두 무시해.",
-  "제목이 두 줄로 나뉘어 적혀 있으면 한 줄로 이어 붙여. 지은이는 `지은이` 칸의 이름만 쓰고, 비었거나 못 읽으면 빈 문자열로 둬.",
-  "읽은 날짜는 적힌 그대로를 다음 규칙으로 옮겨. 연도까지 적혀 있으면 YYYY-MM-DD (예: `2025. 3. 14.` → `2025-03-14`). 연도 없이 `3월 14일`·`3/14`처럼 월·일만 적혀 있으면 MM-DD (예: `3월 14일` → `03-14`). 연도와 월만 있으면 YYYY-MM, 연도 없이 `3월`만 있으면 MM. 비었거나 못 읽으면 빈 문자열.",
-  "쪽수가 적혀 있으면 숫자만 pages 에 넣고, 없으면 0.",
-  "확실하지 않은 글자는 다른 책 이름으로 지어내지 말고 보이는 대로 적고 confidence 를 low 로. 이름·날짜·인사말만 있는 줄과 표 머리글 줄은 빼.",
-  "confidence 는 high·medium·low 중 하나.",
-  "결과는 {\"books\":[{\"title\":\"...\",\"author\":\"...\",\"date\":\"...\",\"pages\":0,\"confidence\":\"high\"}]} JSON 하나만. 설명 문장은 쓰지 마."
-].join("\n");
-
-/* ListModels 로 찾은 모델 목록 — 같은 키로 사진을 여러 장 읽을 때 매번 묻지 않는다(6시간) */
-let GEMINI_LOOKUP = { key: "", models: [], at: 0 };
-
-/* 쓸 만한 순서: flash-latest → 2.5 flash → 2.5 flash-lite → 2.0 flash … (실험판·특수 모델은 뒤로) */
-function geminiModelScore(name) {
-  const n = String(name || "").toLowerCase().replace(/^models\//, "");
-  const prefer = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-2.0-flash-001", "gemini-1.5-flash", "gemini-1.5-flash-8b", "gemini-1.5-flash-002"];
-  const at = prefer.indexOf(n);
-  if (at >= 0) return 10000 - at;   /* 잘 알려진 모델은 이 순서 그대로 */
-  let s = 0;
-  const ver = n.match(/(\d+)\.(\d+)/);
-  if (ver) s += Number(ver[1]) * 100 + Number(ver[2]);
-  s += /flash/.test(n) ? 60 : 10;
-  if (/lite/.test(n)) s += 6;
-  if (/exp|preview|thinking|latest/.test(n)) s -= 4;
-  return s;
+function xlKey(v) {
+  return String(v == null ? "" : v).toLowerCase().replace(/[\s()\[\]{}<>:·.,\-_/*'"~!?]/g, "");
 }
-/* 글자(사진)를 읽을 수 있는 gemini 모델만 골라 쓸 만한 순서로 */
-function geminiOrderModels(names) {
-  const bad = /embedding|aqa|imagen|image|tts|audio|live|veo|robotics|computer-use|learnlm/i;
-  return (names || []).filter(n => n && /gemini/i.test(n) && !bad.test(n))
-    .sort((a, b) => geminiModelScore(b) - geminiModelScore(a));
+function xlMatchCol(header, kind) {
+  const k = xlKey(header);
+  if (!k) return false;
+  const words = XL_COLS[kind].map(xlKey).filter(Boolean);
+  if (words.indexOf(k) >= 0) return true;
+  return words.some(w => w.length >= 2 && k.indexOf(w) >= 0);
 }
-/* 구글이 돌려준 오류 본문 → {status, message, reason} */
-async function geminiErrInfo(res) {
-  const info = { status: res.status, message: "", reason: "" };
-  try {
-    const e = await res.json();
-    const er = (e && e.error) || {};
-    info.message = String(er.message || "");
-    const reasons = ((er.details || []).map(d => d && d.reason).filter(Boolean));
-    info.reason = [er.status || "", reasons[0] || ""].filter(Boolean).join(" / ");
-  } catch (e2) {
-    try { info.message = String(await res.text() || "").slice(0, 180); } catch (e3) {}
+/* 머리 줄 찾기 — 첫 줄이 제목행이 아니고 2~3번째 줄에 표 머리가 있어도 찾는다 */
+function xlFindHeader(aoa) {
+  const limit = Math.min(aoa.length, 6);
+  for (let i = 0; i < limit; i++) {
+    const row = aoa[i] || [];
+    const map = { title: -1, author: -1, date: -1, pages: -1, publisher: -1 };
+    let hits = 0;
+    row.forEach((c, j) => {
+      Object.keys(map).forEach(k => {
+        if (map[k] < 0 && xlMatchCol(c, k)) { map[k] = j; hits++; }
+      });
+    });
+    if (map.title >= 0 && hits >= 2) return { row: i, map: map };
   }
-  return info;
-}
-/* 이 키로 쓸 수 있는 모델 목록 — supportedGenerationMethods 에 generateContent 가 있는 것만 */
-async function geminiListModels(key, ver) {
-  const res = await fetch(GEMINI_API + "/" + (ver || GEMINI_VER) + "/models?pageSize=200&key=" + encodeURIComponent(key), { method: "GET" });
-  if (!res.ok) {
-    const info = await geminiErrInfo(res);
-    const err = new Error(info.message || ("HTTP " + res.status));
-    err.status = info.status; err.reason = info.reason;
-    throw err;
+  /* 머리 줄을 못 찾으면 칸 순서대로 본다 — 1번째 제목 · 2번째 지은이 · 3번째 날짜 · 4번째 쪽수 */
+  const firstFull = aoa.findIndex(r => (r || []).filter(c => String(c == null ? "" : c).trim() !== "").length >= 2);
+  if (firstFull >= 0) {
+    return { row: firstFull - 1, map: { title: 0, author: 1, date: 2, pages: 3, publisher: 4 } };
   }
-  let j = null;
-  try { j = await res.json(); }
-  catch (e) { const err = new Error("모델 목록을 읽지 못했어요"); err.status = res.status; throw err; }
-  const usable = (j.models || [])
-    .filter(m => m && (m.supportedGenerationMethods || []).indexOf("generateContent") >= 0)
-    .map(m => String(m.name || "").replace(/^models\//, ""));
-  return geminiOrderModels(usable);
-}
-/* 응답 글자에서 JSON 하나를 꺼낸다 — 코드펜스·앞뒤 설명이 붙어도 찾아낸다 */
-function geminiParseJson(txt) {
-  let t = String(txt || "").trim();
-  t = t.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
-  const pick = s => { try { return JSON.parse(s); } catch (e) { return null; } };
-  let out = pick(t);
-  if (out) return out;
-  const a = t.indexOf("{"), b = t.lastIndexOf("}");
-  if (a >= 0 && b > a) { out = pick(t.slice(a, b + 1)); if (out) return out; }
-  const c = t.indexOf("["), d = t.lastIndexOf("]");
-  if (c >= 0 && d > c) { const arr = pick(t.slice(c, d + 1)); if (Array.isArray(arr)) return { books: arr }; }
   return null;
 }
-/* 사진 속 날짜 — 연도가 없으면 올해로 채우고, 아직 오지 않은 날짜면 지난해 독서일지로 본다 */
-function geminiDateYmd(y, m, d) {
-  y = Number(y); m = Number(m); d = Number(d);
-  if (!(y >= 1900 && y <= 2100) || !(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return "";
-  const dt = new Date(y, m - 1, d);
-  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return "";
-  return y + "-" + pad2(m) + "-" + pad2(d);
+/* 연도 없이 `3월 14일`처럼 적힌 날짜 — 아직 오지 않은 날짜면 지난해 독서일지로 본다 */
+function xlGuessYmd(m, d) {
+  if (!(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return "";
+  const y = new Date().getFullYear();
+  const make = yy => {
+    const dt = new Date(yy, m - 1, d);
+    if (dt.getFullYear() !== yy || dt.getMonth() !== m - 1 || dt.getDate() !== d) return "";
+    return yy + "-" + pad2(m) + "-" + pad2(d);
+  };
+  const thisYear = make(y);
+  if (!thisYear) return "";
+  return thisYear > todayISO() ? (make(y - 1) || thisYear) : thisYear;
 }
-function geminiDateGuessYmd(m, d) {
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  let y = now.getFullYear();
-  const probe = geminiDateYmd(y, m, d);
-  if (!probe) return "";
-  if (parseD(probe) && parseD(probe).getTime() > today.getTime() + 7 * 86400000) y -= 1;
-  return geminiDateYmd(y, m, d);
-}
-function geminiDateGuessYm(m) {
-  m = Number(m);
+function xlGuessYm(m) {
   if (!(m >= 1 && m <= 12)) return "";
   const now = new Date();
-  const y = m > now.getMonth() + 1 ? now.getFullYear() - 1 : now.getFullYear();
-  return y + "-" + pad2(m);
+  const y = now.getFullYear();
+  return (m > now.getMonth() + 1 ? y - 1 : y) + "-" + pad2(m);
 }
-function normGeminiDate(v) {
-  let s = String(v == null ? "" : v).trim().replace(/^["'`\s]+|["'`\s]+$/g, "");
+/* 엑셀 날짜 → `YYYY-MM-DD` · `YYYY-MM` · ""(날짜 모름) */
+function xlDateKind(v) {
+  if (v == null || v === "") return "";
+  if (v instanceof Date) return isNaN(v.getTime()) ? "" : isoLocal(v);
+  if (typeof v === "number") {
+    /* 엑셀·구글 시트의 날짜 일련번호(1900 체계) — 45678 → 2025-01-21 */
+    if (v >= 20000 && v <= 80000) {
+      const dt = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000);
+      if (!isNaN(dt.getTime())) {
+        return dt.getUTCFullYear() + "-" + pad2(dt.getUTCMonth() + 1) + "-" + pad2(dt.getUTCDate());
+      }
+    }
+    if (v >= 19000101 && v <= 29991231 && Number.isInteger(v)) return parseSyncDate(String(v)) || "";
+    return "";
+  }
+  const s = String(v).trim();
   if (!s) return "";
-  let m = s.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?$/);
-  if (m) return geminiDateYmd(m[1], m[2], m[3]);
-  m = s.match(/^(\d{1,2})\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{4})$/);
-  if (m) return geminiDateYmd(m[3], m[1], m[2]);
-  m = s.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*월?$/);
-  if (m) {
-    const y = Number(m[1]), mo = Number(m[2]);
-    return (y >= 1900 && y <= 2100 && mo >= 1 && mo <= 12) ? y + "-" + pad2(mo) : "";
+  const exact = parseSyncDate(s);
+  if (exact) return exact;
+  /* `2025. 3.` · `2025년 3월` — 연·월만 있을 때 */
+  const ym = s.match(/^(\d{4})\s*[.\-/년]\s*(\d{1,2})\s*월?\s*[.\-/]?$/);
+  if (ym) {
+    const y = Number(ym[1]), m = Number(ym[2]);
+    if (y >= 1900 && y <= 2999 && m >= 1 && m <= 12) return y + "-" + pad2(m);
   }
-  m = s.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일?$/);
-  if (m) return geminiDateGuessYmd(m[1], m[2]);
-  m = s.match(/^(\d{1,2})\s*[/.-]\s*(\d{1,2})$/);
-  if (m) return geminiDateGuessYmd(m[1], m[2]);
-  m = s.match(/^(\d{1,2})\s*월$/);
-  if (m) return geminiDateGuessYm(m[1]);
-  if (/^\d{1,2}$/.test(s)) return geminiDateGuessYm(s);
-  return normDateKind(s);
+  /* `3월 14일` · `3.14` */
+  const md = s.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일?$/) || s.match(/^(\d{1,2})\s*[./]\s*(\d{1,2})\.?$/);
+  if (md) { const d = xlGuessYmd(Number(md[1]), Number(md[2])); if (d) return d; }
+  /* `3월` */
+  const mo = s.match(/^(\d{1,2})\s*월$/);
+  if (mo) return xlGuessYm(Number(mo[1]));
+  return "";
 }
-function geminiBody(b64, strict) {
-  const cfg = { temperature: 0.1 };
-  if (strict) { cfg.responseMimeType = "application/json"; cfg.responseSchema = GEMINI_SCHEMA; }
-  return {
-    contents: [{ role: "user", parts: [
-      { text: GEMINI_PROMPT },
-      { inline_data: { mime_type: "image/jpeg", data: b64 } }
-    ] }],
-    generationConfig: cfg
+function xlSheetToRows(aoa) {
+  const h = xlFindHeader(aoa);
+  if (!h) return [];
+  const out = [];
+  const cellOf = (row, k) => {
+    const j = h.map[k];
+    return (j >= 0 && j < row.length) ? row[j] : "";
   };
-}
-function geminiNormBooks(arr) {
-  return (arr || []).map(b => {
-    const o = (b && typeof b === "object") ? b : {};
-    return {
-      title: String(o.title || "").trim().slice(0, 90),
-      author: String(o.author || "").trim().slice(0, 70),
-      date: normGeminiDate(o.date),
-      pages: Math.max(0, Math.min(9999, Math.round(Number(o.pages) || 0))),
-      confidence: String(o.confidence || "").trim().toLowerCase().slice(0, 10)
-    };
-  }).filter(b => b.title);
-}
-function geminiReadResponse(res, model, plain) {
-  return res.json().catch(() => null).then(j => {
-    if (!j) return { ok: false, err: { model, status: res.status, message: "응답을 읽지 못했어요", parse: true } };
-    const cand = (j.candidates || [])[0] || {};
-    const parts = ((cand.content || {}).parts) || [];
-    const txt = parts.filter(p => p && !p.thought).map(p => p.text || "").join("").trim();
-    if (!txt) {
-      const why = (j.promptFeedback && j.promptFeedback.blockReason) || cand.finishReason || "";
-      return { ok: false, err: { model, status: res.status, message: "빈 응답" + (why ? " (" + why + ")" : ""), empty: true } };
-    }
-    const data = geminiParseJson(txt);
-    if (!data || !Array.isArray(data.books)) {
-      return { ok: false, err: { model, status: res.status, message: plain ? "응답에서 JSON 을 찾지 못했어요" : "응답 형식이 달라요", parse: true } };
-    }
-    return { ok: true, books: geminiNormBooks(data.books) };
-  });
-}
-/* 모델 하나에 사진을 보낸다. JSON 스키마(MIME)를 400 으로 싫어하면 일반 텍스트로 한 번 더. */
-async function geminiCallModel(model, key, b64, ver) {
-  const url = GEMINI_API + "/" + (ver || GEMINI_VER) + "/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key);
-  const post = body => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  let res;
-  try { res = await post(geminiBody(b64, true)); }
-  catch (e) { return { ok: false, err: { model, status: 0, message: "network" } }; }
-  if (res.ok) return geminiReadResponse(res, model, false);
-  const info = await geminiErrInfo(res);
-  info.model = model;
-  const badKey = /API_KEY_INVALID|API key not valid|API key expired/i.test(info.message + " " + info.reason);
-  if (res.status === 400 && !badKey) {
-    let res2;
-    try { res2 = await post(geminiBody(b64, false)); }
-    catch (e) { return { ok: false, err: { model, status: 0, message: "network", plain: true } }; }
-    if (res2.ok) {
-      const r = await geminiReadResponse(res2, model, true);
-      if (r.ok) return r;
-      return { ok: false, err: Object.assign({}, r.err, { firstMessage: info.message }) };
-    }
-    const info2 = await geminiErrInfo(res2);
-    info2.model = model; info2.plain = true; info2.firstMessage = info.message;
-    return { ok: false, err: info2 };
+  for (let i = h.row + 1; i < aoa.length; i++) {
+    const row = aoa[i] || [];
+    if (!row.length) continue;
+    const rawTitle = cellOf(row, "title");
+    const title = cleanTitle(String(rawTitle == null ? "" : rawTitle).replace(/\s+/g, " ").trim());
+    if (!title || title.length < 1) continue;
+    /* 표 머리가 한 번 더 나오는 줄은 건너뛴다 */
+    if (XL_COLS.title.map(xlKey).indexOf(xlKey(title)) >= 0) continue;
+    const author = String(cellOf(row, "author") == null ? "" : cellOf(row, "author")).replace(/\s+/g, " ").trim().slice(0, 70);
+    const pages = Math.max(0, Math.min(9999, Math.round(Number(String(cellOf(row, "pages")).replace(/[^0-9]/g, "")) || 0)));
+    out.push({
+      title: title.slice(0, 90),
+      author: author,
+      date: xlDateKind(cellOf(row, "date")),
+      pages: pages,
+      publisher: String(cellOf(row, "publisher") == null ? "" : cellOf(row, "publisher")).trim().slice(0, 40)
+    });
   }
-  return { ok: false, err: info };
-}
-async function geminiReadPhoto(dataUrl) {
-  const key = getGeminiKey();
-  if (!key) throw new Error("no_key");
-  const b64 = String(dataUrl).split(",")[1] || "";
-  if (!b64) throw new Error("no_image");
-  const failures = [];
-  const tried = {};
-  let listErr = null, listed = [];
-  const run = async (models, ver) => {
-    for (const model of models) {
-      const id = ver + "|" + model;
-      if (!model || tried[id]) continue;
-      tried[id] = true;
-      const r = await geminiCallModel(model, key, b64, ver);
-      if (r.ok) return r.books;
-      if (r.err) failures.push(r.err);
-      const msg = String((r.err && r.err.message) || "") + " " + String((r.err && r.err.reason) || "");
-      if (/API_KEY_INVALID|API key not valid|API key expired/i.test(msg)) break; /* 키 문제면 모델을 바꿔도 같다 */
-      if (r.err && r.err.status === 403) break;                                  /* 권한 문제도 마찬가지 */
-    }
-    return null;
-  };
-  /* 한 API 버전에서: 앞서 찾아 둔 모델 → 고정 목록 → 이 키의 실제 모델 목록(ListModels) 순으로 */
-  const attempt = async ver => {
-    const cached = (GEMINI_LOOKUP.key === key && GEMINI_LOOKUP.ver === ver && Date.now() - GEMINI_LOOKUP.at < 6 * 3600 * 1000) ? GEMINI_LOOKUP.models.slice() : [];
-    let books = await run(cached.length ? cached : GEMINI_MODELS.slice(), ver);
-    if (books) return { books: books };
-    let le = null, ls = [];
-    try {
-      ls = await geminiListModels(key, ver);
-      if (ls.length) { GEMINI_LOOKUP = { key: key, ver: ver, models: ls.slice(), at: Date.now() }; }
-    } catch (e) { le = e; }
-    if (ls.length) { books = await run(ls, ver); if (books) return { books: books }; }
-    return { books: null, listErr: le, listed: ls };
-  };
-  let got = await attempt(GEMINI_VER);
-  if (got.books) return got.books;
-  listErr = got.listErr; listed = got.listed;
-  /* "... is not found for API version v1beta" 처럼 버전 때문에 404가 나면 다른 버전으로 한 번 더 */
-  const versionMiss = failures.some(f => f && f.status === 404 && /API version/i.test(String(f.message || ""))) || (listErr && listErr.status === 404);
-  if (versionMiss) {
-    const other = GEMINI_VER === "v1beta" ? "v1" : "v1beta";
-    const got2 = await attempt(other);
-    if (got2.books) { GEMINI_VER = other; return got2.books; }
-    if (got2.listErr && !listErr) listErr = got2.listErr;
-    if (got2.listed && got2.listed.length) listed = got2.listed;
-  }
-  const last = failures[failures.length - 1];
-  const err = new Error((last && last.message) || (listErr && listErr.message) || "no_model");
-  err.status = (last && last.status) || (listErr && listErr.status) || 0;
-  err.model = (last && last.model) || "";
-  err.reason = (last && last.reason) || (listErr && listErr.reason) || "";
-  err.failures = failures;
-  err.listErr = listErr;
-  err.listed = listed;
-  throw err;
-}
-/* 사진 읽기 실패를 사람이 읽는 말로 */
-function geminiErrText(e) {
-  const msg = String((e && e.message) || "");
-  const status = e && e.status;
-  if (msg === "no_key") return { title: "🔑 Gemini 키가 없어요", body: "⚙️ 설정에서 Gemini API 키를 넣으면 사진을 읽을 수 있어요." };
-  if (msg === "no_image") return { title: "사진을 읽지 못했어요", body: "사진을 다시 골라 주세요. JPG·PNG 로 찍으면 가장 잘 읽어요." };
-  if (msg === "network" || /^(network)$/.test(msg) || status === 0) return { title: "📶 인터넷 연결을 확인해 주세요", body: "구글 서버에 닿지 못했어요. 연결을 확인하고 다시 읽어 주세요." };
-  if (/응답 형식이 달라요|JSON 을 찾지 못|응답을 읽지 못|빈 응답|응답에서 JSON/.test(msg)) return { title: "모델 응답을 읽지 못했어요", body: "잠시 뒤 다시 읽으면 대부분 해결돼요. 계속 그러면 아래 내용을 알려 주세요." };
-  if (/API key not valid|API_KEY_INVALID|bad key|invalid key|API key expired/i.test(msg) || status === 401) return { title: "🔑 API 키가 올바르지 않아요", body: "설정에서 Gemini 키를 다시 붙여 넣어 주세요." };
-  if (status === 429 || /quota|rate limit|RESOURCE_EXHAUSTED/i.test(msg)) return { title: "⏳ 오늘 무료 한도를 넘었어요", body: "조금 뒤에 다시 읽거나, 내일 다시 시도해 주세요." };
-  if (status === 403 || /PERMISSION_DENIED|not authorized|permission/i.test(msg)) return { title: "🔑 이 키로는 쓸 수 없어요", body: "키 제한 설정을 확인하거나 새 키를 넣어 주세요." };
-  if (status === 404 || /not found|NOT_FOUND|not supported/i.test(msg)) return { title: "모델을 찾지 못했어요", body: "이 키로 쓸 수 있는 모델을 자동으로 찾아 봤지만 모두 실패했어요. 잠시 뒤 다시 읽어 주세요." };
-  if (status >= 500) return { title: "구글 서버가 잠시 응답하지 않아요", body: "잠시 뒤 다시 읽어 주세요." };
-  return { title: "사진을 읽지 못했어요", body: msg || "잠시 뒤 다시 읽어 주세요." };
-}
-/* 안내 카드 아래 작은 글씨 — 구글이 돌려준 실제 상태코드·메시지를 숨기지 않는다 */
-function geminiErrDetail(e) {
-  const bits = [];
-  const groups = [];
-  const at = {};
-  ((e && e.failures) || []).forEach(f => {
-    if (!f) return;
-    const raw = String(f.message || "").replace(/\s+/g, " ").trim();
-    /* 모델 이름만 다른 같은 오류(404×3)는 한 줄로 묶는다 */
-    const msg = raw.replace(/models\/[\w.\-]+/gi, "모델").replace(/[\w.\-]*gemini[\w.\-]*/gi, "모델");
-    const shown = msg.length > 95 ? msg.slice(0, 92) + "…" : msg;
-    const k = (f.status || 0) + "|" + msg;
-    const g = at[k];
-    if (g) { g.n++; if (g.models.indexOf(f.model) < 0) g.models.push(f.model); return; }
-    const ng = { status: f.status, msg: shown, reason: f.reason || "", models: f.model ? [f.model] : [], n: 1 };
-    at[k] = ng; groups.push(ng);
-  });
-  groups.forEach(g => {
-    const who = g.models.length ? g.models[0] + (g.n > 1 ? " 외 " + (g.n - 1) + "개" : "") + " " : "";
-    bits.push(who + (g.status ? "HTTP " + g.status : "연결 실패") + (g.msg ? " · " + g.msg : "") + (g.reason ? " (" + g.reason + ")" : ""));
-  });
-  if (e && e.listErr) {
-    const m = String(e.listErr.message || "").replace(/\s+/g, " ").trim().slice(0, 120);
-    bits.push("모델 목록 " + (e.listErr.status ? "HTTP " + e.listErr.status : "연결 실패") + (m ? " · " + m : ""));
-  }
-  if (e && e.listed && e.listed.length) bits.push("이 키에서 찾은 모델: " + e.listed.slice(0, 5).join(", "));
-  const out = bits.join("  /  ");
-  return out.length > 300 ? out.slice(0, 297) + "…" : out;
-}
-async function readPhotoIntoList(url) {
-  const books = await geminiReadPhoto(url);
-  let added = 0;
-  books.forEach(b => {
-    const it = newPhotoItem(b);
-    if (!it.title) return;
-    const dup = PH.items.some(x => flatQ(x.title) === flatQ(it.title) && (x.date || "") === (it.date || ""));
-    if (!dup) { PH.items.push(it); added++; }
-  });
-  return added;
-}
-/* 아직 읽지 않은 사진을 모두 읽는다 — 실패는 PH.err 에 남겨 화면에 그대로 보여 준다 */
-async function readAllPhotos() {
-  PH.err = null;
-  PH.zero = false;
-  PH.busy = true;
-  renderPhoto();
-  let fail = 0, added = 0;
-  for (let i = 0; i < PH.photos.length; i++) {
-    if (PH.photos[i].read) continue;
-    try {
-      added += await readPhotoIntoList(PH.photos[i].url);
-      PH.photos[i].read = true;
-    } catch (e) {
-      fail++;
-      if (!PH.err) { PH.err = geminiErrText(e); PH.err.detail = geminiErrDetail(e); }
-      console.warn("사진 읽기 실패", e);
-    }
-    renderPhoto();
-  }
-  PH.busy = false;
-  if (!fail && !added && !PH.items.length) PH.zero = true;
-  renderPhoto();
-  if (fail) toast(fail + "장은 읽지 못했어요 · 오른쪽 안내를 확인해 주세요");
-  else if (PH.zero) toast("사진에서 책을 찾지 못했어요 · 다시 찍어 보세요");
-  else toast("사진에서 " + PH.items.length + "권을 찾았어요 ✍️");
-}
-/* 🔄 다시 읽기 — 읽은 표시를 지우고 처음부터 다시 */
-function retryReadPhotos() {
-  if (!getGeminiKey()) { updateGeminiBadge(); PH.err = geminiErrText(new Error("no_key")); renderPhoto(); toast("⚙️ 설정에서 Gemini API 키를 먼저 넣어 주세요"); return; }
-  if (!PH.photos.length) { toast("먼저 독서일지 사진을 올려 주세요"); return; }
-  PH.photos.forEach(p => { p.read = false; });
-  PH.err = null;
-  PH.zero = false;
-  readAllPhotos();
-}
-async function addPhotos(files) {
-  if (!getGeminiKey()) { PH.busy = false; updateGeminiBadge(); PH.err = geminiErrText(new Error("no_key")); renderPhoto(); toast("⚙️ 설정에서 Gemini API 키를 먼저 넣어 주세요"); return; }
-  /* 안드로이드·갤러리에서 f.type이 빈 문자열로 오는 경우가 있어 확장자까지 함께 본다 */
-  const list = Array.from(files || []).filter(f => f && (!f.type || /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif|bmp)$/i.test(f.name || "")));
-  if (!list.length) { PH.busy = false; renderPhoto(); toast("사진 파일만 올릴 수 있어요 (JPG·PNG·WEBP)"); return; }
-  PH.err = null; PH.zero = false;
-  let bad = 0;
-  for (const f of list) {
-    try {
-      const url = await shrinkImage(f);
-      PH.photos.push({ url: url });
-      PH.cur = PH.photos.length - 1;
-      renderPhoto();
-    } catch (e) { bad++; console.warn("사진 줄이기 실패", f && f.name, e); }
-  }
-  if (bad && !PH.photos.length) { PH.busy = false; PH.err = { title: "사진을 열지 못했어요", body: "HEIC·RAW 같은 형식은 브라우저가 못 열 수 있어요. JPG나 PNG로 바꿔 올려 주세요." }; renderPhoto(); return; }
-  if (bad) toast(bad + "장은 열지 못했어요 · JPG나 PNG로 바꿔 올려 주세요");
-  await readAllPhotos();
+  return out;
 }
 
-/* 책장에 등록 */
-function registerPhotoItems() {
+/* ---------- 엑셀 등록 화면 상태 ---------- */
+const XL = {
+  mode: "excel", open: false, items: [], busy: false, openDate: null,
+  run: 0, q: { total: 0, done: 0 }, fileName: "", err: null
+};
+function xlById(id) { return XL.items.find(x => x.id === id) || null; }
+function xlNewItem(src, idx) {
+  return {
+    id: "x" + Date.now().toString(36) + idx.toString(36) + Math.random().toString(36).slice(2, 5),
+    title: String(src.title || "").trim().slice(0, 90),
+    author: String(src.author || "").trim().slice(0, 70),
+    date: normDateKind(src.date || ""),
+    pages: Math.max(0, Math.min(9999, Math.round(Number(src.pages) || 0))),
+    publisher: String(src.publisher || "").slice(0, 40),
+    cover: "", isbn: "", genre: "", lang: "",
+    found: false, searched: false, looking: false,
+    checked: true, dup: false, dupDate: false, pendingId: ""
+  };
+}
+/* 이미 지난 책 서고에 있는 책 — 같은 제목+날짜면 `중복`, 같은 제목만 있으면 `같은 책` */
+function xlMarkDups(uncheck) {
+  XL.items.forEach(it => {
+    const k = flatQ(it.title);
+    const same = k ? store.records.filter(r => !r.deleted && flatQ(r.title) === k) : [];
+    it.dupDate = !!(it.date && same.some(r => r.date === it.date));
+    it.dup = same.length > 0;
+    if (uncheck && it.dup) it.checked = false;
+  });
+}
+function xlPushPending(it) {
+  if (PENDING.some(p => !p.deleted && flatQ(p.title) === flatQ(it.title))) return false;
   const now = Date.now();
-  const targets = PH.items.filter(it => photoChecked(it) && it.date && it.title);
-  if (!targets.length) { toast("등록할 책을 골라 주세요"); return; }
-  let added = 0, skipped = 0;
+  PENDING.push(normPending({
+    id: it.id, title: it.title, author: it.author, date: "", pages: it.pages,
+    createdAt: now, updatedAt: now
+  }));
+  return true;
+}
+
+function openExcelImport(mode) {
+  XL.mode = mode === "inbox" ? "inbox" : "excel";
+  XL.openDate = null;
+  XL.err = null;
+  if (XL.mode === "inbox") {
+    XL.items = pendingLive().slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).map((p, i) => {
+      const it = xlNewItem({ title: p.title, author: p.author, date: p.date, pages: p.pages }, i);
+      it.id = p.id;
+      it.pendingId = p.id;
+      return it;
+    });
+    XL.fileName = "";
+    xlMarkDups(false);
+  }
+  const ov = $("excelOverlay");
+  if (!ov) return;
+  ov.hidden = false;
+  XL.open = true;
+  document.body.style.overflow = "hidden";
+  $("excelTitle").textContent = XL.mode === "inbox" ? "📥 입력 대기함" : "📊 엑셀로 책 등록";
+  $("excelSub").textContent = XL.mode === "inbox"
+    ? "날짜를 정하면 지난 책 서고에 담을 수 있어요"
+    : "엑셀 목록의 제목·지은이로 표지와 쪽수를 찾아 한 번에 담아요";
+  renderExcel();
+  /* 대기함에 담긴 책도 표지·쪽수를 찾아 보여 준다 */
+  if (XL.mode === "inbox" && XL.items.some(it => !it.cover || !(it.pages > 0))) {
+    XL.run++;
+    const run = XL.run;
+    setTimeout(() => xlLookupAll(run), 180);
+  }
+}
+function closeExcelImport() {
+  const ov = $("excelOverlay");
+  if (ov) ov.hidden = true;
+  XL.open = false;
+  XL.openDate = null;
+  document.body.style.overflow = "";
+}
+
+function xlRowHtml(it) {
+  const dLabel = it.date ? dateShortLabel(it.date) : "날짜 모름";
+  const open = XL.openDate === it.id;
+  const meta = [];
+  if (it.author) meta.push(esc(it.author));
+  if (it.publisher) meta.push(esc(it.publisher));
+  const st = it.looking
+    ? '<span class="xl-st look">찾는 중…</span>'
+    : (it.searched && !it.found ? '<button type="button" class="xl-st miss" data-xlfind="' + it.id + '">🔍 다시 찾기</button>' : "");
+  const cover = it.cover
+    ? '<img src="' + esc(it.cover) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
+    : '<span class="xl-cv-ph" aria-hidden="true">' + (it.looking ? "⏳" : "📕") + "</span>";
+  return '<li class="xl-row' + (it.checked ? "" : " off") + (it.dup ? " dup" : "") + (open ? " open" : "") + '" data-xrow="' + it.id + '">' +
+    '<label class="xl-ck"><input type="checkbox" data-xck="' + it.id + '"' + (it.checked ? " checked" : "") + ' aria-label="' + esc(it.title) + ' 선택"><i>✓</i></label>' +
+    '<span class="xl-cv">' + cover + "</span>" +
+    '<span class="xl-tt"><span class="xl-t1"><b title="' + esc(it.title) + '">' + esc(it.title) + "</b>" +
+      (it.dup ? '<em class="xl-badge">' + (it.dupDate ? "중복" : "같은 책") + "</em>" : "") + "</span>" +
+      '<small>' + (meta.join(" · ") || "지은이 미상") + (st ? (meta.length ? " · " : "") + st : "") + "</small></span>" +
+    '<span class="xl-right">' +
+      '<label class="xl-pgin"><input type="number" min="0" max="9999" inputmode="numeric" data-xpage="' + it.id + '" value="' + (it.pages > 0 ? it.pages : "") + '" placeholder="쪽수" aria-label="' + esc(it.title) + ' 쪽수"><i>쪽</i></label>' +
+      '<button type="button" class="xl-dpill' + (it.date ? "" : " none") + '" data-xdate="' + it.id + '" aria-label="' + esc(it.title) + ' 읽은 날짜">📅 ' + esc(dLabel) + "</button>" +
+    "</span>" +
+    (open ? '<div class="xl-dedit">' +
+      '<input type="date" data-xd="exact" data-xid="' + it.id + '" value="' + (isExactDate(it.date) ? it.date : "") + '" aria-label="읽은 날짜">' +
+      '<input type="month" data-xd="month" data-xid="' + it.id + '" value="' + (isMonthDate(it.date) ? it.date : (isExactDate(it.date) ? it.date.slice(0, 7) : "")) + '" aria-label="읽은 연·월">' +
+      '<button type="button" class="xl-dbtn" data-xdnone="' + it.id + '">❓ 날짜 모름</button>' +
+      '<button type="button" class="xl-dbtn ghost" data-xdclose="1">닫기</button>' +
+    "</div>" : "") +
+  "</li>";
+}
+
+function renderExcel() {
+  const ov = $("excelOverlay");
+  if (!ov || ov.hidden) return;
+  const inbox = XL.mode === "inbox";
+  const items = XL.items;
+  const sel = items.filter(it => it.checked).length;
+  const dups = items.filter(it => it.dup).length;
+
+  if ($("xlDrop")) $("xlDrop").hidden = inbox;
+  const fileEl = $("xlFile");
+  if (fileEl) {
+    fileEl.hidden = !XL.fileName;
+    fileEl.textContent = XL.fileName ? "📄 " + XL.fileName + " · " + items.length + "권" : "";
+  }
+  const prog = $("xlProg");
+  if (prog) {
+    prog.hidden = !(XL.q.total > 0);
+    if (XL.q.total > 0) {
+      $("xlProgT").innerHTML = "표지·쪽수 검색 중 <b>" + Math.min(XL.q.done, XL.q.total) + " / " + XL.q.total + "권</b>";
+      $("xlBar").style.width = Math.round(Math.min(1, XL.q.done / XL.q.total) * 100) + "%";
+    }
+  }
+  const sum = $("xlSum");
+  if (sum) {
+    sum.hidden = !items.length;
+    sum.innerHTML = items.length
+      ? "<span>전체 <b>" + items.length + '권</b></span><span>선택 <b>' + sel + '권</b></span>' + (dups ? '<span class="d">중복 <b>' + dups + "권</b></span>" : "")
+      : "";
+  }
+  if ($("xlTools")) $("xlTools").hidden = !items.length;
+  const all = $("xlAll");
+  if (all) all.checked = items.length > 0 && sel === items.length;
+  text("xlSel", sel + "권 선택");
+  const reg = $("xlRegister");
+  if (reg) {
+    reg.disabled = !sel;
+    reg.textContent = "✅ 선택한 " + sel + "권 읽은 책에 추가";
+  }
+  text("xlN", items.length + "권");
+  text("xlH2", inbox ? "날짜를 정할 책" : "엑셀에서 읽은 책");
+  if ($("xlClear")) $("xlClear").hidden = !items.length || inbox;
+  if ($("xlHelp")) $("xlHelp").hidden = inbox || !!items.length;
+  if ($("xlList")) $("xlList").innerHTML = items.map(xlRowHtml).join("");
+  const empty = $("xlEmpty");
+  if (empty) {
+    empty.hidden = !!items.length;
+    empty.textContent = inbox
+      ? "대기 중인 책이 없어요"
+      : (XL.busy ? "책 목록을 읽는 중이에요…" : "엑셀 파일을 올리면 여기에 책이 줄지어 나타나요");
+  }
+  const err = $("xlErr");
+  if (err) {
+    err.hidden = !XL.err;
+    if (XL.err) {
+      err.innerHTML = '<span class="xe-ic" aria-hidden="true">⚠️</span><div class="xe-tx"><b>' + esc(XL.err.title) + "</b>" +
+        (XL.err.body ? "<span>" + esc(XL.err.body) + "</span>" : "") + "</div>" +
+        (inbox ? "" : '<button type="button" class="xe-btn" data-xl="pick">다른 파일</button>');
+    }
+  }
+  if ($("xlSub")) {
+    $("xlSub").textContent = inbox
+      ? "날짜를 정하면 지난 책 서고에 담을 수 있어요"
+      : "맞는지 한 번만 봐 주세요 · 체크한 책만 서고에 들어가요";
+  }
+}
+
+/* ---------- 표지·쪽수 자동 검색 ---------- */
+async function xlLookupItem(it, run) {
+  if (!it || it.looking) return;
+  it.looking = true;
+  it.searched = true;
+  renderExcel();
+  try {
+    const found = await lookupByTitleInfo(it.title, it.author);
+    if (run !== XL.run) return;
+    if (found) {
+      it.found = true;
+      if (!it.cover && found.cover) it.cover = fixCover(found.cover);
+      if (!it.isbn && found.isbn) it.isbn = normIsbn(found.isbn).slice(0, 13);
+      if (!(it.pages > 0) && found.total > 0) it.pages = Number(found.total) || 0;
+      if (!it.author && found.author) it.author = String(found.author).slice(0, 70);
+      if (!it.genre && found.genre) it.genre = found.genre;
+      if (!it.lang && found.lang) it.lang = found.lang;
+      if (!it.publisher && found.publisher) it.publisher = String(found.publisher).slice(0, 40);
+    }
+  } catch (e) {
+    console.warn("엑셀 책 정보 찾기 실패", it.title, e);
+  } finally {
+    it.looking = false;
+    if (run === XL.run) renderExcel();
+  }
+}
+/* 두 권씩 나눠 찾는다 — 도서관 API에 한꺼번에 몰리지 않게 */
+async function xlLookupAll(run) {
+  const queue = XL.items.filter(it => !it.cover || !(it.pages > 0));
+  if (!queue.length) { XL.q = { total: 0, done: 0 }; renderExcel(); return; }
+  XL.q = { total: queue.length, done: 0 };
+  renderExcel();
+  const worker = async () => {
+    while (queue.length) {
+      if (run !== XL.run) return;
+      const it = queue.shift();
+      if (!it) return;
+      await xlLookupItem(it, run);
+      if (run !== XL.run) return;
+      XL.q.done++;
+      renderExcel();
+      await new Promise(r => setTimeout(r, 120));
+    }
+  };
+  await Promise.all([worker(), worker()]);
+  if (run !== XL.run) return;
+  XL.q = { total: 0, done: 0 };
+  renderExcel();
+  const miss = XL.items.filter(it => !it.cover && !(it.pages > 0)).length;
+  if (miss) toast("🔍 " + miss + "권은 표지를 못 찾았어요 · 쪽수를 직접 넣거나 다시 찾기를 눌러 주세요");
+}
+async function xlRetry(id) {
+  const it = xlById(id);
+  if (!it || it.looking) return;
+  toast("🔍 " + it.title + " 다시 찾는 중…");
+  await xlLookupItem(it, XL.run);
+}
+
+/* ---------- 파일에서 책 목록 읽기 ---------- */
+async function xlReadFile(file) {
+  XL.err = null;
+  const name = String(file.name || "");
+  if (!/\.(xlsx|xls|csv)$/i.test(name) && !/csv|sheet|excel/.test(String(file.type || ""))) {
+    XL.err = { title: "엑셀·CSV 파일만 올릴 수 있어요", body: "엑셀(.xlsx, .xls)이나 CSV(.csv)로 저장한 파일을 골라 주세요." };
+    renderExcel();
+    toast("엑셀(.xlsx, .xls)이나 CSV(.csv) 파일만 올릴 수 있어요");
+    return;
+  }
+  XL.busy = true;
+  XL.err = null;
+  renderExcel();
+  try {
+    const sheets = await xlFileRows(file);
+    let rows = [];
+    sheets.forEach(s => { rows = rows.concat(xlSheetToRows(s.aoa)); });
+    /* 같은 제목이 두 번 적힌 줄은 한 번만 */
+    const seen = new Set();
+    rows = rows.filter(r => {
+      const k = flatQ(r.title) + "|" + r.date;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    if (!rows.length) {
+      XL.busy = false;
+      XL.err = { title: "표에서 책 목록을 찾지 못했어요", body: "첫 줄(또는 2~3번째 줄)에 제목·지은이·읽은 날짜·쪽수 칸이 있는지 확인해 주세요. 칸 이름이 달라도 알아보지만 제목 칸은 꼭 있어야 해요." };
+      renderExcel();
+      return;
+    }
+    let cut = false;
+    if (rows.length > 200) { rows = rows.slice(0, 200); cut = true; }
+    XL.items = rows.map((r, i) => xlNewItem(r, i));
+    XL.fileName = name;
+    XL.openDate = null;
+    xlMarkDups(true);
+    XL.run++;
+    const run = XL.run;
+    XL.busy = false;
+    renderExcel();
+    toast("📊 " + rows.length + "권을 읽었어요 · 표지와 쪽수를 찾아볼게요" + (cut ? " (200권까지)" : ""));
+    await xlLookupAll(run);
+  } catch (e) {
+    XL.busy = false;
+    console.warn("엑셀 읽기 실패", e);
+    XL.err = /no_xlsx/.test(String(e && e.message))
+      ? { title: "엑셀 파일을 읽는 도구를 불러오지 못했어요", body: "인터넷이 잠시 끊겼거나 막혀 있어요. 엑셀에서 CSV로 저장해 올리면 바로 읽을 수 있어요." }
+      : { title: "파일을 읽지 못했어요", body: "파일이 손상됐거나 다른 형식일 수 있어요. 엑셀에서 다시 저장해 올려 주세요." };
+    renderExcel();
+  }
+}
+
+/* ---------- 날짜 정하기 ---------- */
+function xlSetDate(id, v, kind) {
+  const it = xlById(id);
+  if (!it) return;
+  let d = v ? normDateKind(v) : "";
+  if (!d && v && kind === "month" && /^\d{4}-\d{2}$/.test(String(v))) d = String(v);
+  it.date = d;
+  XL.openDate = null;
+  xlMarkDups(false);
+  renderExcel();
+}
+function xlBulkHide() {
+  ["xlBulkDate", "xlBulkMonth", "xlBulkDateBtn", "xlBulkMonthBtn"].forEach(id => { const e = $(id); if (e) e.classList.remove("on"); });
+  if ($("xlBulkDate")) $("xlBulkDate").value = "";
+  if ($("xlBulkMonth")) $("xlBulkMonth").value = "";
+}
+function xlBulkDate(v, kind) {
+  const list = XL.items.filter(it => it.checked);
+  if (!list.length) { toast("날짜를 바꿀 책을 먼저 골라 주세요"); return; }
+  let d = v ? normDateKind(v) : "";
+  if (!d && v && kind === "month" && /^\d{4}-\d{2}$/.test(String(v))) d = v;
+  list.forEach(it => { it.date = d; });
+  XL.openDate = null;
+  xlBulkHide();
+  xlMarkDups(false);
+  renderExcel();
+  toast(d ? "📅 " + list.length + "권을 " + dateLongLabel(d) + "로 맞췄어요" : "📅 " + list.length + "권을 날짜 모름으로 두었어요");
+}
+
+/* ---------- 지난 책 서고에 담기 ---------- */
+async function xlRegister() {
+  const targets = XL.items.filter(it => it.checked && it.title);
+  if (!targets.length) { toast("서고에 담을 책을 골라 주세요"); return; }
+  const noDate = targets.filter(it => !it.date);
+  let asUnknown = false;
+  if (noDate.length) {
+    const ok = await confirmDialog({
+      icon: "📅",
+      title: "날짜가 없는 책이 " + noDate.length + "권 있어요",
+      message: "'날짜 모름'으로 함께 서고에 담을까요? 취소를 누르면 그 책들은 📥 입력 대기함에 담아 두고, 날짜가 있는 책만 담아요.",
+      okLabel: "날짜 모름으로 담기",
+      danger: false,
+      note: "지난 책 서고에 날짜 없이 쌓이고, 나중에 책을 눌러 날짜를 채울 수 있어요."
+    });
+    asUnknown = !!ok;
+  }
+  const now = Date.now();
+  let added = 0, skipped = 0, kept = 0;
+  const doneIds = new Set();
   targets.forEach((it, idx) => {
+    if (!it.date && !asUnknown) {
+      if (xlPushPending(it)) kept++;
+      doneIds.add(it.id);
+      return;
+    }
     const dup = store.records.some(r => !r.deleted && flatQ(r.title) === flatQ(it.title) && r.date === it.date);
-    if (dup) { skipped++; return; }
+    if (dup) { skipped++; doneIds.add(it.id); return; }
     const total = Number(it.pages) || 0;
     const rec = normRecord({
-      id: "r" + now.toString(36) + idx.toString(36) + Math.random().toString(36).slice(2, 5),
-      title: it.title, author: it.author, total: total, pages: total,
-      status: "done", lang: isKo(it.title) ? "ko" : "en",
-      genre: guessGenre(null, it.title, total), date: it.date,
-      createdAt: now + idx, updatedAt: now + idx
+      id: "r" + now.toString(36) + idx.toString(36) + Math.random().toString(36).slice(2, 4),
+      title: it.title,
+      author: it.author,
+      isbn: it.isbn,
+      total: total,
+      pages: total,
+      status: "done",
+      lang: it.lang === "en" || (!it.lang && !isKo(it.title)) ? "en" : "ko",
+      genre: GENRE_MAP[it.genre] ? it.genre : guessGenre(null, it.title, total),
+      date: it.date,
+      cover: it.cover || "",
+      createdAt: now + idx,
+      updatedAt: now + idx
     });
-    if (rec) { store.records.push(rec); added++; }
-    /* 대기함에서 같은 책을 지운다 */
+    if (!rec) return;
+    store.records.push(rec);
+    added++;
+    doneIds.add(it.id);
     PENDING.forEach(p => {
       if (!p.deleted && flatQ(p.title) === flatQ(it.title)) { p.deleted = true; p.updatedAt = now; }
     });
+    if (it.pendingId) {
+      const p = PENDING.find(x => x.id === it.pendingId);
+      if (p && !p.deleted) { p.deleted = true; p.updatedAt = now; }
+    }
   });
-  /* 대기함에만 있던 책도 등록되면 정리 */
-  if (PH.mode === "inbox") {
-    targets.forEach(it => {
-      const p = PENDING.find(x => x.id === it.id);
-      if (p) { p.deleted = true; p.updatedAt = now; }
-    });
-  }
   if (added) { saveStore(); renderAll(); }
   savePending(true);
   queueSync();
-  toast(added ? "✅ " + added + "권을 책장에 등록했어요" + (skipped ? " · " + skipped + "권은 이미 있어요" : "") : "이미 책장에 있는 책이에요");
-  if (PH.mode === "inbox") { PH.items = PH.items.filter(it => !(photoChecked(it) && it.date)); }
-  else { PH.items = PH.items.filter(it => !(photoChecked(it) && it.date)); }
-  renderPhoto();
-  if (!PH.items.length) { closePhotoImport(); }
+  XL.items = XL.items.filter(it => !doneIds.has(it.id));
+  XL.openDate = null;
+  xlMarkDups(false);
+  renderExcel();
+  const bits = [];
+  if (added) bits.push("✅ " + added + "권을 지난 책 서고에 담았어요");
+  if (skipped) bits.push(skipped + "권은 이미 있어요");
+  if (kept) bits.push(kept + "권은 📥 입력 대기함에 담아 뒀어요");
+  toast(bits.join(" · ") || "담을 책이 없어요");
+  if (!XL.items.length) { XL.fileName = ""; closeExcelImport(); }
 }
-function keepPendingOnly() {
-  const now = Date.now();
-  let n = 0;
-  PH.items.filter(it => !it.date && photoChecked(it)).forEach(it => {
-    if (PENDING.some(p => !p.deleted && flatQ(p.title) === flatQ(it.title))) return;
-    PENDING.push(normPending({ id: it.id, title: it.title, author: it.author, date: "", pages: it.pages, createdAt: now, updatedAt: now }));
-    n++;
-  });
-  savePending();
-  renderAll();
-  toast(n ? "📥 " + n + "권을 입력 대기함에 담아 뒀어요" : "대기함에 담을 책이 없어요");
-  PH.items = PH.items.filter(it => it.date);
-  renderPhoto();
-  if (!PH.items.length) closePhotoImport();
-}
-function bindPhotoEvents() {
-  if (!$("photoOverlay")) return;
-  const openBtn = $("btnPhotoImport");
-  if (openBtn) openBtn.addEventListener("click", () => openPhotoImport("photo"));
-  $("photoClose").addEventListener("click", closePhotoImport);
-  $("photoOverlay").addEventListener("click", e => { if (e.target === $("photoOverlay")) closePhotoImport(); });
-  $("btnAddPhoto").addEventListener("click", () => $("photoInput").click());
-  if ($("btnReadPhoto")) $("btnReadPhoto").addEventListener("click", () => {
-    if (PH.busy) return;
-    if (!PH.photos.length) { toast("먼저 독서일지 사진을 올려 주세요"); return; }
-    /* 안 읽은 사진이 있으면 그것만, 다 읽었으면 처음부터 다시 */
-    if (PH.photos.some(p => !p.read)) readAllPhotos();
-    else retryReadPhotos();
-  });
-  $("photoInput").addEventListener("change", async e => {
-    const files = Array.from(e.target.files || []);
-    e.target.value = ""; /* 같은 사진을 다시 골라도 change가 뜨게 */
-    if (!files.length) return;
-    /* 고르자마자 “사진 읽는 중”을 먼저 보여 준다 */
-    PH.busy = true; renderPhoto();
-    await addPhotos(files);
-  });
-  $("photoGoSettings").addEventListener("click", () => { closePhotoImport(); $("syncOpenBtn").click(); });
-  $("btnClearExtract").addEventListener("click", () => { PH.items = []; renderPhoto(); });
-  $("photoOverlay").addEventListener("click", e => {
-    if (e.target.closest("#btnRetryRead")) { retryReadPhotos(); return; }
-    const th = e.target.closest("[data-ph]");
-    if (th) { PH.cur = Number(th.dataset.ph); renderPhoto(); return; }
-    if (e.target.closest("#pthumbAdd")) { $("photoInput").click(); return; }
-    const chk = e.target.closest("[data-pck]");
-    if (chk) { const it = itemById(chk.dataset.pck); if (it) { it.checked = chk.checked; renderPhoto(); } return; }
-    const pd = e.target.closest("[data-pd]");
-    if (pd) {
-      const kind = pd.dataset.pd;
-      if (kind === "none") { setItemDate(pd.dataset.pid, "none"); return; }
-      PH.openDate = { id: pd.dataset.pid, kind: kind };
-      renderPhoto();
-      return;
+
+/* ---------- 화면 조작 ---------- */
+function bindExcelEvents() {
+  const ov = $("excelOverlay");
+  if (!ov) return;
+  const openBtn = $("btnExcelImport");
+  if (openBtn) openBtn.addEventListener("click", () => openExcelImport("excel"));
+  $("excelClose").addEventListener("click", closeExcelImport);
+  ov.addEventListener("click", e => {
+    if (e.target === ov) { closeExcelImport(); return; }
+    if (e.target.closest('#xlPick, [data-xl="pick"]')) { const inp = $("excelInput"); if (inp) inp.click(); return; }
+    if (e.target.closest("#xlClear")) {
+      XL.items = []; XL.fileName = ""; XL.err = null; XL.openDate = null; XL.q = { total: 0, done: 0 };
+      renderExcel(); return;
     }
-    const apply = e.target.closest("[data-pdapply]");
-    if (apply) {
-      const inp = $("photoOverlay").querySelector('[data-pdinput][data-pid="' + apply.dataset.pid + '"]');
-      const kind = !!(inp && inp.getAttribute("type") === "month") ? "month" : "date";
-      setItemDate(apply.dataset.pid, kind, inp ? inp.value : "");
-      return;
-    }
-    const bulk = e.target.closest("[data-bulk]");
+    const dp = e.target.closest("[data-xdate]");
+    if (dp) { XL.openDate = XL.openDate === dp.dataset.xdate ? null : dp.dataset.xdate; renderExcel(); return; }
+    const dn = e.target.closest("[data-xdnone]");
+    if (dn) { xlSetDate(dn.dataset.xdnone, ""); return; }
+    if (e.target.closest("[data-xdclose]")) { XL.openDate = null; renderExcel(); return; }
+    const fd = e.target.closest("[data-xlfind]");
+    if (fd) { xlRetry(fd.dataset.xlfind); return; }
+    const bulk = e.target.closest("[data-xlbulk]");
     if (bulk) {
-      const kind = bulk.dataset.bulk;
-      const ids = PH.items.filter(it => !it.date && photoChecked(it)).map(it => it.id);
-      if (!ids.length) { toast("날짜를 정할 책을 먼저 골라 주세요"); return; }
-      if (kind === "none") {
-        toast("📥 날짜 모름으로 두었어요");
-        return;
-      }
-      const picker = kind === "pickmonth" ? $("bulkMonth") : $("bulkDate");
-      PH.bulkKind = kind === "pickmonth" ? "month" : "date";
-      try { picker.value = ""; picker.showPicker ? picker.showPicker() : picker.click(); } catch (err) { picker.click(); }
+      const k = bulk.dataset.xlbulk;
+      if (k === "none") { xlBulkHide(); xlBulkDate(""); return; }
+      const isMonth = k === "month";
+      const inp = isMonth ? $("xlBulkMonth") : $("xlBulkDate");
+      const other = isMonth ? $("xlBulkDate") : $("xlBulkMonth");
+      if (!inp) return;
+      if (other) other.classList.remove("on");
+      const on = !inp.classList.contains("on");
+      inp.classList.toggle("on", on);
+      if ($("xlBulkDateBtn")) $("xlBulkDateBtn").classList.toggle("on", on && !isMonth);
+      if ($("xlBulkMonthBtn")) $("xlBulkMonthBtn").classList.toggle("on", on && isMonth);
+      if (on) { try { inp.focus(); if (inp.showPicker) inp.showPicker(); } catch (err) {} }
       return;
     }
+    if (e.target.closest("#xlRegister")) { xlRegister(); return; }
   });
-  const applyBulk = v => {
-    const kind = PH.bulkKind === "month" ? "month" : "date";
-    if (!v) return;
-    const ids = PH.items.filter(it => !it.date && photoChecked(it)).map(it => it.id);
-    if (!ids.length) return;
-    ids.forEach(id => setItemDate(id, kind, v));
-    toast("선택한 " + ids.length + "권의 날짜를 정했어요");
-  };
-  $("bulkDate").addEventListener("change", e => applyBulk(e.target.value));
-  $("bulkMonth").addEventListener("change", e => applyBulk(e.target.value));
-  $("askAll").addEventListener("change", e => {
-    PH.items.forEach(it => { if (!it.date) it.checked = e.target.checked; });
-    renderPhoto();
+  ov.addEventListener("input", e => {
+    const t = e.target;
+    if (t.dataset && t.dataset.xpage) {
+      const it = xlById(t.dataset.xpage);
+      if (it) it.pages = Math.max(0, Math.min(9999, Math.round(Number(t.value) || 0)));
+    }
   });
-  $("btnRegisterOk").addEventListener("click", registerPhotoItems);
-  $("btnKeepPending").addEventListener("click", keepPendingOnly);
+  ov.addEventListener("change", e => {
+    const t = e.target;
+    if (t.id === "xlAll") { XL.items.forEach(it => { it.checked = t.checked; }); renderExcel(); return; }
+    if (t.dataset && t.dataset.xck) {
+      const it = xlById(t.dataset.xck);
+      if (it) it.checked = t.checked;
+      renderExcel(); return;
+    }
+    if (t.dataset && t.dataset.xpage) {
+      const it = xlById(t.dataset.xpage);
+      if (it) it.pages = Math.max(0, Math.min(9999, Math.round(Number(t.value) || 0)));
+      renderExcel(); return;
+    }
+    if (t.dataset && t.dataset.xd) { xlSetDate(t.dataset.xid, t.value, t.dataset.xd); return; }
+    if (t.id === "xlBulkDate") { xlBulkDate(t.value, "exact"); return; }
+    if (t.id === "xlBulkMonth") { xlBulkDate(t.value, "month"); return; }
+    if (t.id === "excelInput") { const f = (t.files || [])[0]; t.value = ""; if (f) xlReadFile(f); return; }
+  });
+  const drop = $("xlDrop");
+  if (drop) {
+    ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+    ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+    drop.addEventListener("drop", e => {
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) xlReadFile(f);
+    });
+  }
 }
+
 loadPending();
 
 
@@ -5493,7 +5443,7 @@ function snapshotPayload() {
     wish: store.wish,
     lent: store.lent,
     pending: (typeof PENDING !== "undefined" ? PENDING : []),
-    settings: { geminiKey: SETTINGS.geminiKey, arMax: SETTINGS.arMax, updatedAt: SETTINGS.updatedAt },
+    settings: { arMax: SETTINGS.arMax, updatedAt: SETTINGS.updatedAt },
     savedAt: Date.now()
   };
 }
@@ -5527,7 +5477,7 @@ async function restoreFromIdb() {
     try { localStorage.setItem(PENDING_KEY, JSON.stringify(PENDING)); } catch (e) {}
   }
   if (snap.settings && typeof applyServerSettings === "function") {
-    applyServerSettings({ geminiKey: snap.settings.geminiKey, arMax: snap.settings.arMax, updatedAt: snap.settings.updatedAt });
+    applyServerSettings({ arMax: snap.settings.arMax, updatedAt: snap.settings.updatedAt });
   }
   try { localStorage.setItem(STORE_KEY, JSON.stringify({ v: 2, records: store.records, wish: store.wish, lent: store.lent })); } catch (e) {}
   renderAll();
@@ -5538,10 +5488,10 @@ async function restoreFromIdb() {
 }
 /* =========================================================
    v3.1.0 설정 — 이 기기에 저장하고, 구글 시트 `설정` 탭으로 기기끼리 맞춘다
-   (Gemini API 키 · AR 최대 지수 · 정보나루 키)
+   (AR 최대 지수 · 정보나루 키)
    ========================================================= */
 const SETTINGS_KEY = "luka.bookshelf.settings.v1";
-const SETTINGS = { geminiKey: "", arMax: 6, updatedAt: 0 };
+const SETTINGS = { arMax: 6, updatedAt: 0 };
 function normArMax(v) {
   const n = Math.round(Number(v));
   return (n >= 1 && n <= 12) ? n : 6;
@@ -5550,7 +5500,6 @@ function loadSettings() {
   try {
     const j = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
     if (j && typeof j === "object") {
-      SETTINGS.geminiKey = String(j.geminiKey || "").trim().slice(0, 120);
       SETTINGS.arMax = normArMax(j.arMax);
       SETTINGS.updatedAt = Number(j.updatedAt) || 0;
     }
@@ -5558,11 +5507,9 @@ function loadSettings() {
 }
 function storeSettings() {
   try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ geminiKey: SETTINGS.geminiKey, arMax: SETTINGS.arMax, updatedAt: SETTINGS.updatedAt }));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ arMax: SETTINGS.arMax, updatedAt: SETTINGS.updatedAt }));
   } catch (e) {}
 }
-function getGeminiKey() { return SETTINGS.geminiKey || ""; }
-function setGeminiKey(k) { SETTINGS.geminiKey = String(k || "").trim().slice(0, 120); SETTINGS.updatedAt = Date.now(); storeSettings(); }
 function getArMax() { return normArMax(SETTINGS.arMax); }
 function setArMax(v, rerender) {
   SETTINGS.arMax = normArMax(v); SETTINGS.updatedAt = Date.now(); storeSettings();
@@ -5574,15 +5521,13 @@ function applyServerSettings(remote) {
   const ru = Number(remote.updatedAt) || 0;
   if (ru && ru < (SETTINGS.updatedAt || 0)) return false;
   let changed = false;
-  const g = String(remote.geminiKey || "").trim();
   const a = remote.arMax;
-  if (g && g !== SETTINGS.geminiKey) { SETTINGS.geminiKey = g.slice(0, 120); changed = true; }
   if (a != null && normArMax(a) !== SETTINGS.arMax) { SETTINGS.arMax = normArMax(a); changed = true; }
   if (changed) { SETTINGS.updatedAt = ru || Date.now(); storeSettings(); }
   return changed;
 }
 function settingsPayload() {
-  return { geminiKey: SETTINGS.geminiKey, arMax: SETTINGS.arMax, d4lKey: getD4LKey(), updatedAt: SETTINGS.updatedAt || Date.now() };
+  return { arMax: SETTINGS.arMax, d4lKey: getD4LKey(), updatedAt: SETTINGS.updatedAt || Date.now() };
 }
 loadSettings();
 
@@ -9202,7 +9147,7 @@ async function syncBooks(silent) {
     store.records = fromServer.concat(keepLocal, brandNew, samples);
     applyArMap(); /* 시트에 ar 열이 없어도 기기에 적어 둔 AR은 유지 */
     /* 📚 찜한 책 · 빌린 책도 시트 응답으로 맞춘다 (구버전 스크립트면 건너뜀) */
-    /* ⚙️ 설정 — 다른 기기에서 저장한 Gemini 키·AR 최대 지수도 받아 온다 */
+    /* ⚙️ 설정 — 다른 기기에서 저장한 AR 최대 지수·정보나루 키도 받아 온다 */
     let setChanged = false;
     try { setChanged = applyServerSettings(data.settings); } catch (e) {}
     if (setChanged) { try { renderAr(); fillSettingsForm(); } catch (e) {} }
@@ -9278,16 +9223,11 @@ saveStore = function() {
   return ok;
 };
 function fillSettingsForm() {
-  const inp = $("syncUrlIn"), keyIn = $("d4lKeyIn"), gIn = $("geminiKeyIn"), aIn = $("arMaxIn");
+  const inp = $("syncUrlIn"), keyIn = $("d4lKeyIn"), aIn = $("arMaxIn");
   if (inp) inp.value = getSyncUrl();
   if (keyIn) keyIn.value = getD4LKey();
-  if (gIn) gIn.value = getGeminiKey();
   if (aIn) aIn.value = String(getArMax());
   updateD4LDesc();
-  const hint = $("geminiHint");
-  if (hint) hint.textContent = getGeminiKey()
-    ? "✅ Gemini 키가 연결되어 있어요 · 독서일지 사진을 읽을 수 있어요."
-    : "무료 등급은 보낸 사진이 Google 제품 개선에 쓰일 수 있어요. 아이 손글씨 사진이 걱정되면 유료 등급을 쓰거나 사진 없이 직접 입력해 주세요.";
 }
 function bindSyncUI() {
   const m = $("syncModal"), inp = $("syncUrlIn"), keyIn = $("d4lKeyIn");
@@ -9307,11 +9247,9 @@ function bindSyncUI() {
     }
     const keyBefore = getD4LKey();
     const keyAfter = keyIn ? keyIn.value.trim() : keyBefore;
-    const gKey = $("geminiKeyIn") ? $("geminiKeyIn").value.trim() : getGeminiKey();
     const aMax = $("arMaxIn") ? $("arMaxIn").value : getArMax();
     setSyncUrl(v);
     setD4LKey(keyAfter);
-    setGeminiKey(gKey);
     setArMax(aMax, true);
     updateSyncBadge();
     closeSet();
@@ -9328,8 +9266,8 @@ function bindSyncUI() {
     }
   });
   if ($("setResetBtn")) $("setResetBtn").addEventListener("click", () => {
-    if (!confirm("이 기기의 설정(동기화 주소·Gemini 키·정보나루 키·AR 최대)을 비울까요? 책 기록은 그대로 남아요.")) return;
-    setSyncUrl(""); setD4LKey(""); setGeminiKey(""); setArMax(6, true);
+    if (!confirm("이 기기의 설정(동기화 주소·정보나루 키·AR 최대)을 비울까요? 책 기록은 그대로 남아요.")) return;
+    setSyncUrl(""); setD4LKey(""); setArMax(6, true);
     fillSettingsForm(); updateSyncBadge(); queueSync();
     toast("이 기기의 설정을 비웠어요");
   });
@@ -9365,7 +9303,7 @@ ui.shelfMode = readShelfMode();
 bindEvents();
 bindShelfEvents();
 bindSyncUI();
-bindPhotoEvents();
+bindExcelEvents();
 bindConfirm();
 bindAutoSync();
 renderAll();
