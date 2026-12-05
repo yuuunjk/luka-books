@@ -1069,6 +1069,15 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
   .weekbar{grid-column:auto}
 }
 .statgrid .weekcard .mini-sum{border-top:1px dashed var(--line);margin-top:9px;padding-top:8px}
+/* 보고서 › 이번 주 요약 — 라벨 왼쪽 · 수치 오른쪽 4줄 */
+.wk-sum{display:flex;flex-direction:column;margin-top:9px;padding-top:6px;border-top:1px dashed var(--line)}
+.wk-sum .wk-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:5px 1px;font-size:11.5px;font-weight:750;color:#8D7866;line-height:1.3}
+.wk-sum .wk-row + .wk-row{border-top:1px solid rgba(160,130,100,.10)}
+.wk-sum .wk-k{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.wk-sum .wk-v{margin-left:auto;text-align:right;white-space:nowrap;color:#5D4A3B;font-variant-numeric:tabular-nums}
+.wk-sum .wk-v b{font-family:'Pretendard',sans-serif;font-weight:850;font-size:13px;letter-spacing:-.02em;color:#3E2F24}
+.wk-sum .wk-row.best .wk-v{color:#B4653F}
+.wk-sum .wk-row.best .wk-v b{color:#B4653F;font-size:12.5px}
 #recentCard{margin-top:16px}
 
 /* 이번 주 읽은 책 · 장르 카드 다듬기 */
@@ -2411,7 +2420,7 @@ body{
                 </div>
                 <div class="wchart" id="weekChart"></div>
                 <ul class="slist wk-list" id="weekBooks"></ul>
-                <div class="mini-sum" id="weekMini"></div>
+                <div class="wk-sum" id="weekMini" aria-label="이번 주 요약"></div>
               </section>
               <section class="card kpicard" aria-label="장르별 비율">
                 <div class="sc-head"><div class="sc-title"><span class="star" aria-hidden="true">🎨</span> 장르별 비율</div><span class="sc-badge" id="genreScope">올해</span></div>
@@ -3648,11 +3657,17 @@ function renderWeek() {
   const wl = langSplit(w);
   let best = { pages: -1, name: "-" };
   rows.forEach(r => { if (r.pages > best.pages) best = { pages: r.pages, name: DAY_LONG[r.dow] }; });
+  /* 이번 주 요약 — 라벨은 왼쪽, 수치는 오른쪽에 딱 맞춰 4줄로 */
+  const miniRow = (label, dot, n, p) =>
+    '<div class="wk-row"><span class="wk-k">' + (dot ? '<span class="dot ' + dot + '"></span>' : "") + label + "</span>" +
+    '<span class="wk-v"><b>' + fmt(n) + "</b>권 <b>" + fmt(p) + "</b>쪽</span></div>";
   const mini =
-    "이번 주 <b>" + w.length + "권</b> · <b>" + fmt(sumPages(w)) + "쪽</b>" +
-    '<span class="dot ko"></span>한글 ' + wl.ko.b + "권 " + fmt(wl.ko.p) + "쪽 " +
-    '<span class="dot en"></span>영어 ' + wl.en.b + "권 " + fmt(wl.en.p) + "쪽 · " +
-    (best.pages > 0 ? "가장 많이 읽은 날 <b>" + best.name + "</b>" : "아직 읽은 날이 없어요");
+    miniRow("전체", "", w.length, sumPages(w)) +
+    miniRow("한글", "ko", wl.ko.b, wl.ko.p) +
+    miniRow("영어", "en", wl.en.b, wl.en.p) +
+    '<div class="wk-row best"><span class="wk-k">가장 많이 읽은 날</span><span class="wk-v">' +
+      (best.pages > 0 ? best.name + " <b>(" + fmt(best.pages) + "쪽)</b>" : "아직 없어요") +
+    "</span></div>";
   const mEl = $("weekMini");
   if (mEl) mEl.innerHTML = mini;
   text("weekBadge", w.length ? (w.length + "권 · " + fmt(sumPages(w)) + "쪽") : "0권");
