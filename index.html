@@ -4762,7 +4762,7 @@ function normPending(x) {
     /* v3.1.0 r12: ISBN으로 찾은 표지·출판사까지 대기함에 남겨 둔다 */
     isbn: normIsbn(x.isbn || "").slice(0, 13),
     publisher: String(x.publisher || "").slice(0, 40),
-    cover: String(x.cover || "").slice(0, 300),
+    cover: String(x.cover || "").slice(0, 1000),
     createdAt: Number(x.createdAt) || Date.now(),
     updatedAt: Number(x.updatedAt) || Number(x.createdAt) || Date.now(),
     deleted: !!x.deleted
@@ -6025,7 +6025,7 @@ async function restoreFromIdb() {
     try { localStorage.setItem(PENDING_KEY, JSON.stringify(PENDING)); } catch (e) {}
   }
   if (snap.settings && typeof applyServerSettings === "function") {
-    applyServerSettings({ arMax: snap.settings.arMax, updatedAt: snap.settings.updatedAt });
+    applyServerSettings(snap.settings);   /* 구버전 스냅샷({arMax, updatedAt})도 그대로 읽힌다 */
   }
   try { localStorage.setItem(STORE_KEY, JSON.stringify({ v: 2, records: store.records, wish: store.wish, lent: store.lent })); } catch (e) {}
   renderAll();
