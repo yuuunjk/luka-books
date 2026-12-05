@@ -873,7 +873,9 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 
 /* ---------- 상단 탭 바 (761px~) ---------- */
 .topbar{position:sticky;top:0;z-index:50;margin:-18px -24px 12px;padding:16px 24px 9px}
-.topbar::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background:rgba(255,248,238,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(241,224,205,.7);z-index:-1}
+/* v3.1.0 r13: 100vw 배경이 스크롤바 폭(6px)만큼 가로로 삐져나와 가로 스크롤이 생기던 것을 막는다 */
+html{overflow-x:hidden;overflow-x:clip}
+.topbar::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;max-width:100vw;transform:translateX(-50%);background:rgba(255,248,238,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(241,224,205,.7);z-index:-1}
 .tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px;box-shadow:var(--shadow-sm);margin:0 0 16px;position:sticky;top:76px;z-index:44}
 @media(max-width:1024px){.tabbar{top:72px}}
 .tabbar::after{content:"";position:absolute;left:12px;right:12px;bottom:-9px;height:8px;border-radius:0 0 14px 14px;background:linear-gradient(180deg,rgba(190,140,95,.10),rgba(190,140,95,0));pointer-events:none;opacity:0;transition:opacity .15s}
@@ -3011,7 +3013,7 @@ body{
 
       <section class="set-sec">
         <div class="set-title"><span aria-hidden="true">📚</span> 표지·쪽수 보정</div>
-        <p class="sync-sub">표지나 쪽수가 비어 있는 책을 서초구립도서관 · Google Books · Open Library에서 다시 찾아 채워요. 찾은 값은 다른 기기와 구글 시트에도 함께 저장됩니다.</p>
+        <p class="sync-sub">표지나 쪽수가 비어 있는 책을 서초구립도서관 · Google Books · Open Library에서 다시 찾아 채워요. 카카오 키를 넣으면 전집·시리즈 표지도 카카오에서 한 번 더 찾아요. 찾은 값은 다른 기기와 구글 시트에도 함께 저장됩니다.</p>
         <div class="sync-btns small"><button type="button" id="setBackfillBtn" data-backfill>🔄 빈 표지·쪽수 다시 찾기</button></div>
         <p class="set-hint" id="setBackfillNote">빈 책이 없으면 바로 끝나요.</p>
       </section>
