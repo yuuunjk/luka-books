@@ -4428,6 +4428,10 @@ const gEntries = feed => asArr(feed && (feed.entry || feed.entries));
 const httpsUrl = u => String(u || "").trim().replace(/^http:/, "https:");
 
 /* ISBN-13 앞자리로 한국 도서인지 본다 (978-89 · 979-11) */
+/* 만화·학습만화 제목 — 인기 목록과 추천에서 뺀다 (사진 등록 기능을 걷어낼 때 함께 지워져 추천도서가 안 뜨던 것을 되살림) */
+function isComicTitle(t) {
+  return /(만화|학습만화|코믹|카툰|Why\?|Who\?|who\?|살아남기|보물찾기|흔한남매|쿠키런|신비아파트|마법천자문|내일은 실험왕|내일은 발명왕|엉덩이 탐정|도티|잠뜰|옐로우 큐의)/i.test(String(t || ""));
+}
 function isKoreanIsbn(isbn) {
   const s = String(isbn || "");
   /* 978-89 · 978-10 · 978-11 · 979-11 이 한국 ISBN, 10자리는 89로 시작 */
