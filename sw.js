@@ -1,6 +1,6 @@
 /* 루카의 서재 · 오프라인 캐시 (앱 껍데기만 저장, 책 조회 API는 항상 네트워크)
-   r1  — v3.2.0 🛡️ 가족 동기화 암호 · API 키는 서버에 · 저장은 바뀐 행만 */
-const VERSION = "books-v3.2.0-r1";
+   r2  — v3.2.0 동기화 실패 시 표지 찾기 안내·실행을 막음 */
+const VERSION = "books-v3.2.0-r2";
 const CORE = [
   "./",
   "./index.html",

@@ -9745,12 +9745,14 @@ function syncErrorText(code) {
   return "동기화 주소를 다시 확인해 주세요";
 }
 
+/* 동기화를 실제로 마쳤으면 true, 못 했으면(주소 없음·이미 진행 중·암호 없음·
+   서버/네트워크 오류·늦은 응답 버림) false — 부르는 쪽이 성공 여부를 알 수 있게 한다 */
 async function syncBooks(silent) {
   const url = getSyncUrl();
-  if (!url || syncBusy) return;
+  if (!url || syncBusy) return false;
   /* 표지를 채우는 중에는 시트에서 받아 덮어쓰지 않는다 (채운 값이 날아가지 않게) */
-  if (bfRunning) { bfSyncPending = true; return; }
-  if (!hasPasscode()) { updateSyncBadge("err"); promptPasscode(); return; }
+  if (bfRunning) { bfSyncPending = true; return false; }
+  if (!hasPasscode()) { updateSyncBadge("err"); promptPasscode(); return false; }
   syncBusy = true;
   const seq = ++syncSeq;
   if (!silent) updateSyncBadge("syncing");
@@ -9770,7 +9772,7 @@ async function syncBooks(silent) {
       pending: PENDING, settings: settingsPayload()
     });
     /* 응답이 오는 사이에 더 새 요청이 나갔으면 이 응답은 버린다 (늦게 온 옛 응답이 최신 데이터를 덮지 않게) */
-    if (seq !== syncSeq) return;
+    if (seq !== syncSeq) return false;
     if (!data || !Array.isArray(data.records)) throw new SyncError("sync_failed");
     const samples = store.records.filter(r => r.sample);
     const localNow = store.records.filter(r => !r.sample);
@@ -9828,6 +9830,7 @@ async function syncBooks(silent) {
     } else {
       toast("책장을 동기화했어요 ☁️");
     }
+    return true;
   } catch (e) {
     console.warn("sync failed", (e && e.code) || e);
     updateSyncBadge("err");
@@ -9844,6 +9847,7 @@ async function syncBooks(silent) {
     }
     /* 네트워크·시간초과는 로컬 기록을 그대로 두고 점진적으로 다시 시도한다 */
     if (code === "network" || code === "timeout" || code === "http_502" || code === "http_503") scheduleSyncRetry();
+    return false;
   } finally {
     syncBusy = false;
     if (needsPush) queueSync();
@@ -9984,10 +9988,11 @@ function bindSyncUI() {
     closeSet();
     /* 키를 새로 넣었으면 표지 캐시·재시도 기록을 지우고 처음부터 다시 찾는다 */
     if (keyChanged) { try { localStorage.removeItem(ISBN_CACHE_KEY); } catch (e) {} }
-    if (v) await syncBooks(false);
-    else { queueSync(); toast("설정을 이 기기에 저장했어요"); }
-    /* 빈 표지·쪽수를 끝까지 채운다 — 채운 책은 바로 화면과 시트에 반영 */
-    if (keyChanged || blankCoverCount()) {
+    const syncOk = v ? await syncBooks(false) : true;
+    if (!v) { queueSync(); toast("설정을 이 기기에 저장했어요"); }
+    /* 빈 표지·쪽수를 끝까지 채운다 — 채운 책은 바로 화면과 시트에 반영
+       단, 동기화가 끝난 뒤에만 (실패·암호 미설정·보류일 때는 성공한 것처럼 보이지 않게) */
+    if (syncOk && (keyChanged || blankCoverCount())) {
       toast("표지·쪽수를 다시 찾아볼게요 🔎");
       backfillBooks({ force: true });
     }
@@ -10008,8 +10013,8 @@ function bindSyncUI() {
   $("syncNowBtn").addEventListener("click", async () => {
     const typed = passIn ? passIn.value.trim() : "";
     if (typed) setPasscode(typed);
-    await syncBooks(false);
-    backfillBooks({ force: true });
+    const ok = await syncBooks(false);
+    if (ok) backfillBooks({ force: true });
   });
   $("syncReloadBtn").addEventListener("click", async () => {
     try {
