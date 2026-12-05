@@ -2891,17 +2891,6 @@ body{
 
         <div class="xl-sum" id="xlSum" hidden></div>
 
-        <div class="xl-tools" id="xlTools" hidden>
-          <span class="xl-sel" id="xlSel">0권 선택</span>
-          <div class="xl-chips">
-            <button type="button" class="xl-chip" data-xlbulk="date" id="xlBulkDateBtn">📅 날짜 일괄</button>
-            <button type="button" class="xl-chip" data-xlbulk="month" id="xlBulkMonthBtn">🗓️ 연·월 일괄</button>
-            <button type="button" class="xl-chip" data-xlbulk="none">❓ 모름</button>
-            <input type="date" class="xl-bd" id="xlBulkDate" aria-label="일괄 읽은 날짜">
-            <input type="month" class="xl-bd" id="xlBulkMonth" aria-label="일괄 읽은 연·월">
-          </div>
-        </div>
-
         <div class="xl-help" id="xlHelp">
           <p><b>💡 이렇게 읽어요</b><br>제목 칸이 <b>제목·도서명·책제목·title</b> 중 무엇이어도 찾고, 지은이·날짜·쪽수 칸도 이름이 달라도 알아봐요. 날짜가 <b>45678</b> 같은 숫자여도, <b>2025. 3. 14.</b>·<b>3월 14일</b>이어도 괜찮아요.<br><b>🔍 검색 안 됨</b> 책은 <b>✏️ 수정</b>으로 제목을 고쳐 다시 찾거나, 📥 입력 대기함에 담아 둬요.</p>
         </div>
@@ -5217,13 +5206,11 @@ function renderExcel() {
         (miss && !inbox ? '<span class="m">🔍 검색 안 됨 <b>' + miss + "권</b></span>" : "")
       : "";
   }
-  if ($("xlTools")) $("xlTools").hidden = !items.length;
   const allBtn = $("xlAllBtn");
   if (allBtn) {
     allBtn.hidden = !items.length;
     allBtn.textContent = items.length > 0 && sel === items.length ? "전체 해제" : "전체 선택";
   }
-  text("xlSel", sel + "권 선택");
   const reg = $("xlRegister");
   if (reg) {
     reg.disabled = !sel || searching;
@@ -5512,24 +5499,6 @@ function xlSetDate(id, v, kind) {
   xlMarkDups(false);
   renderExcel();
 }
-function xlBulkHide() {
-  ["xlBulkDate", "xlBulkMonth", "xlBulkDateBtn", "xlBulkMonthBtn"].forEach(id => { const e = $(id); if (e) e.classList.remove("on"); });
-  if ($("xlBulkDate")) $("xlBulkDate").value = "";
-  if ($("xlBulkMonth")) $("xlBulkMonth").value = "";
-}
-function xlBulkDate(v, kind) {
-  const list = XL.items.filter(it => it.checked);
-  if (!list.length) { toast("날짜를 바꿀 책을 먼저 골라 주세요"); return; }
-  let d = v ? normDateKind(v) : "";
-  if (!d && v && kind === "month" && /^\d{4}-\d{2}$/.test(String(v))) d = v;
-  list.forEach(it => { it.date = d; });
-  XL.openDate = null;
-  xlBulkHide();
-  xlMarkDups(false);
-  renderExcel();
-  toast(d ? "📅 " + list.length + "권을 " + dateLongLabel(d) + "로 맞췄어요" : "📅 " + list.length + "권을 날짜 모름으로 두었어요");
-}
-
 /* ---------- 지난 책 서고에 담기 ---------- */
 async function xlRegister() {
   if (XL.q.total > 0) { toast("표지·쪽수를 찾는 중이에요 · 잠시만 기다려 주세요"); return; }
@@ -5654,22 +5623,6 @@ function bindExcelEvents() {
       renderExcel(); return;
     }
     if (e.target.closest("#xlMoveInbox")) { xlMoveToInbox(); return; }
-    const bulk = e.target.closest("[data-xlbulk]");
-    if (bulk) {
-      const k = bulk.dataset.xlbulk;
-      if (k === "none") { xlBulkHide(); xlBulkDate(""); return; }
-      const isMonth = k === "month";
-      const inp = isMonth ? $("xlBulkMonth") : $("xlBulkDate");
-      const other = isMonth ? $("xlBulkDate") : $("xlBulkMonth");
-      if (!inp) return;
-      if (other) other.classList.remove("on");
-      const on = !inp.classList.contains("on");
-      inp.classList.toggle("on", on);
-      if ($("xlBulkDateBtn")) $("xlBulkDateBtn").classList.toggle("on", on && !isMonth);
-      if ($("xlBulkMonthBtn")) $("xlBulkMonthBtn").classList.toggle("on", on && isMonth);
-      if (on) { try { inp.focus(); if (inp.showPicker) inp.showPicker(); } catch (err) {} }
-      return;
-    }
     if (e.target.closest("#xlRegister")) { xlRegister(); return; }
   });
   ov.addEventListener("input", e => {
@@ -5724,8 +5677,6 @@ function bindExcelEvents() {
       return;
     }
     if (t.dataset && t.dataset.xd) { xlSetDate(t.dataset.xid, t.value, t.dataset.xd); return; }
-    if (t.id === "xlBulkDate") { xlBulkDate(t.value, "exact"); return; }
-    if (t.id === "xlBulkMonth") { xlBulkDate(t.value, "month"); return; }
     if (t.id === "excelInput") { const f = (t.files || [])[0]; t.value = ""; if (f) xlReadFile(f); return; }
   });
   const drop = $("xlDrop");
@@ -7805,7 +7756,10 @@ function cleanupShelves(rec) {
   store.wish = store.wish.filter(it => !same(it));
   if (l) store.lent = store.lent.filter(it => !same(it));
   saveStore();
-  renderShelf();
+  /* 빌려온 책 선반·홈·책바구니를 바로 다시 그려, 다음 반납 예정일 책이 그 자리에 채워지게 한다 */
+  renderAll();
+  /* 시트의 borrowed 목록에도 삭제 표식이 올라가 다른 기기에서 되살아나지 않게 */
+  queueSync();
   return w + l;
 }
 
