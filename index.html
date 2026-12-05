@@ -1038,6 +1038,42 @@ html{overflow-x:hidden;overflow-x:clip}
 .comicbar .cb-note{font-size:10px;font-weight:750;color:#A98D77;margin-left:0}
 .statgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:16px;align-items:start}
 .yearcard{padding:15px 17px 12px;min-width:0}
+/* v3.1.0 r17: 기간별 통계 아래 — 📖 글밥 분포 · ✍️ 다독 작가 */
+.statrow2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch;margin-top:16px}
+.statrow2>.yearcard{height:100%;display:flex;flex-direction:column}
+.xsub{margin:5px 0 9px;font-size:11px;font-weight:750;color:#96825F}
+.xfoot{margin:auto 0 0;padding-top:9px;font-size:10px;font-weight:700;color:#B5A08F;line-height:1.45}
+.rl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;flex:1 1 auto;justify-content:space-evenly}
+.rl-row{display:grid;grid-template-columns:74px minmax(0,1fr) 36px 34px;align-items:center;gap:8px}
+.rl-k{font-size:11.5px;font-weight:800;color:#6F5A49;white-space:nowrap}
+.rl-track{height:9px;border-radius:999px;background:#F6EBDD;overflow:hidden}
+.rl-track i{display:block;height:100%;border-radius:999px}
+.rl-row b{font-size:12px;font-weight:850;color:var(--ink);text-align:right;white-space:nowrap}
+.rl-row b small{font-size:9.5px;font-weight:800;color:var(--ink-3);margin-left:1px}
+.rl-row em{font-style:normal;font-size:10.5px;font-weight:800;color:#A28D7E;text-align:right}
+.au-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.au-row{display:grid;grid-template-columns:23px minmax(0,1fr);gap:9px;align-items:center}
+.au-rk{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-family:'Pretendard',sans-serif;font-size:11px;font-weight:800;background:#F3E7D7;color:#8A6A52}
+.au-row:nth-child(1) .au-rk{background:linear-gradient(180deg,#FFE9AE,#F7CF74);color:#8A5E14}
+.au-row:nth-child(2) .au-rk{background:#E4EFE2;color:#5C7F5F}
+.au-row:nth-child(3) .au-rk{background:#FBE3D6;color:#A7613F}
+.au-main{min-width:0}
+.au-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.au-line b{font-size:12px;font-weight:850;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.au-line span{font-size:10px;font-weight:800;color:#A28D7E;white-space:nowrap;flex:0 0 auto}
+.au-track{height:5px;border-radius:999px;background:#F6EBDD;overflow:hidden;margin-top:4px}
+.au-track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#F4C99B,#E79A7F)}
+.rl-empty,.au-empty{font-size:11.5px;font-weight:700;color:#B29C8C;padding:14px 2px;text-align:center;list-style:none}
+.hb-all{font-weight:800;color:#A08A79;margin-right:6px}
+/* v3.1.0 r17: 서고 「전체 보기」는 카드 안에서 스크롤해 책장 높이를 밀지 않는다 */
+.home-books.expanded .hb-list{overflow:auto;max-height:min(50vh,440px)}
+@media(max-width:1023px){.statrow2{grid-template-columns:1fr;gap:12px}}
+@media(max-width:760px){
+  .statrow2{gap:12px;margin-top:12px}
+  .rl-row{grid-template-columns:66px minmax(0,1fr) 32px 30px;gap:6px}
+  .rl-k{font-size:11px}
+  .rl-row b{font-size:11.5px}
+}
 .yc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .yc-y{font-size:19px;font-weight:850;letter-spacing:-.03em;line-height:1.15;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .yc-sub{font-size:11.5px;color:#726152;margin:6px 0 0;font-weight:650}
@@ -2420,7 +2456,6 @@ body{
           <button type="button" class="on" data-subtab="period" role="tab" aria-selected="true"><span class="stbi" aria-hidden="true">📅</span> 기간별 통계</button>
           <button type="button" data-subtab="ar" role="tab" aria-selected="false"><span class="stbi" aria-hidden="true">📈</span> 영어책 AR</button>
           <button type="button" data-subtab="series" role="tab" aria-selected="false"><span class="stbi" aria-hidden="true">📚</span> 시리즈</button>
-          <button type="button" data-subtab="list" role="tab" aria-selected="false"><span class="stbi" aria-hidden="true">📋</span> 읽은 책 전체</button>
         </div>
         <div class="pb" id="repPb"></div>
       </div>
@@ -2477,6 +2512,28 @@ body{
                 </div>
               </section>
             </aside>
+          </div>
+
+          <div class="statrow2">
+            <section class="card yearcard lvlcard" aria-label="글밥(쪽수 구간) 분포">
+              <div class="sc-head">
+                <div class="sc-title"><span class="star" aria-hidden="true">📖</span> 글밥(쪽수 구간) 분포</div>
+                <span class="sc-badge" id="rlBadge">0권</span>
+              </div>
+              <p class="xsub" id="rlNote">쪽수를 넣은 책 0권 중</p>
+              <ul class="rl-list" id="rlList"></ul>
+              <p class="xfoot">쪽수가 입력된 책만 세요 · 위 만화 포함/빼고 기준</p>
+            </section>
+
+            <section class="card yearcard aucard" aria-label="다독 작가 TOP 5">
+              <div class="sc-head">
+                <div class="sc-title"><span class="star" aria-hidden="true">✍️</span> 다독 작가 TOP 5</div>
+                <span class="sc-badge" id="auBadge">0명</span>
+              </div>
+              <p class="xsub" id="auNote">지은이가 적힌 책 0권 · 작가 0명</p>
+              <ol class="au-list" id="auList"></ol>
+              <p class="xfoot">지은이가 적힌 책만 세요 · 같은 권수면 쪽수가 많은 순</p>
+            </section>
           </div>
         </div>
 
@@ -2580,49 +2637,6 @@ body{
         </section>
       </div>
 
-      <!-- ================= 📋 읽은 책 전체 ================= -->
-      <div class="repview" id="repViewList" hidden>
-        <section class="card recent" id="recentCard">
-          <div class="r-head">
-            <div class="sc-title"><span class="star" aria-hidden="true">📋</span> 읽은 책 전체</div>
-            <div class="r-head-right">
-              <span class="r-count">이번 달 <span id="rCount">0</span>권</span>
-              <div class="list-mode" id="listMode" role="group" aria-label="목록 보기 방식">
-                <button type="button" data-mode="recent" class="on">최신순</button>
-                <button type="button" data-mode="month">🗓️ 월별</button>
-              </div>
-            </div>
-          </div>
-          <div class="r-tools" id="rTools">
-            <div class="r-search-row">
-              <div class="r-search">
-                <span class="rs-ico" aria-hidden="true">🔍</span>
-                <input id="rSearch" type="search" autocomplete="off" placeholder="제목이나 지은이로 찾기" aria-label="최근 읽은 책 검색">
-                <button class="rsx" id="rSearchClear" type="button" hidden aria-label="검색어 지우기">✕</button>
-              </div>
-              <label class="r-dpill" id="rDatePill" title="날짜로 찾기">
-                <span id="rDateTxt">🗓️ 날짜</span>
-                <input type="date" id="rDateFilter" aria-label="읽은 날짜로 찾기">
-              </label>
-              <button class="r-dclr" id="rDateClear" type="button" hidden aria-label="날짜 필터 지우기">✕</button>
-            </div>
-            <div class="frow" id="filters">
-              <button class="fchip on" data-f="all" type="button">전체 <span class="n" id="nAll">0</span></button>
-              <button class="fchip" data-f="ko" type="button">한글책 <span class="n" id="nKo">0</span></button>
-              <button class="fchip en" data-f="en" type="button">영어책 <span class="n" id="nEn">0</span></button>
-              <button class="fchip" data-c="comic" type="button" aria-pressed="false">만화책 <span class="n" id="nComic">0</span></button>
-              <span class="fgrp">
-                <button class="fchip st" data-s="done" type="button" aria-pressed="false">⭐ 다 읽은 책 <span class="n" id="nDone">0</span></button>
-                <button class="fchip st" data-s="reading" type="button" aria-pressed="false">읽는 중 <span class="n" id="nReading">0</span></button>
-              </span>
-            </div>
-            <div class="frow" id="gFilters"></div>
-          </div>
-          <div class="mon-chips" id="monChips" hidden></div>
-          <ul class="rlist" id="rlist"></ul>
-          <div class="pager" id="pager"></div>
-        </section>
-      </div>
     </section>
   </main>
 
@@ -3615,7 +3629,6 @@ function renderTiles() {
   text("tWeek", fmt(w.length));
   text("tMonth", fmt(m.length));
   text("tYear", fmt(y.length));
-  text("rCount", fmt(m.length));
 }
 
 /* 이번 주 책 넘김 — 이번 주 월~일 종이 달력 (오늘은 테두리로만) */
@@ -3962,6 +3975,73 @@ function renderYear() {
   if (foot) { foot.textContent = ""; foot.hidden = true; }
   const rsub = $("repSub");
   if (rsub) rsub.innerHTML = '연간 · <b>' + y + '년 전체</b>를 먼저 보고, 궁금한 달은 눌러서 들어가요';
+  renderReadLevel();
+  renderTopAuthors();
+}
+
+/* ---------- 📖 글밥(쪽수 구간) 분포 · ✍️ 다독 작가 TOP 5 ---------- */
+const PAGE_BUCKETS = [
+  { k: "short", label: "50쪽 미만", test: p => p < 50, c: "linear-gradient(90deg,#D7E9DA,#A9CDB1)" },
+  { k: "mid", label: "50~150쪽", test: p => p >= 50 && p < 150, c: "linear-gradient(90deg,#FFE3BE,#F0BC7C)" },
+  { k: "long", label: "150쪽 이상", test: p => p >= 150, c: "linear-gradient(90deg,#FFD8C6,#EA9C7D)" }
+];
+function renderReadLevel() {
+  const el = $("rlList");
+  if (!el) return;
+  const y = ui.pYear;
+  const rows = statRecords().filter(r => dY(r.date) === String(y) && Number(r.pages) > 0);
+  const total = rows.length;
+  text("rlBadge", fmt(total) + "권");
+  text("rlNote", "쪽수를 넣은 책 " + fmt(total) + "권 중");
+  if (!total) {
+    el.innerHTML = '<li class="rl-empty">쪽수가 입력된 책이 아직 없어요</li>';
+    return;
+  }
+  const counts = PAGE_BUCKETS.map(b => rows.filter(r => b.test(Number(r.pages))).length);
+  let acc = 0;
+  el.innerHTML = PAGE_BUCKETS.map((b, i) => {
+    const n = counts[i];
+    const pc = i === PAGE_BUCKETS.length - 1 ? Math.max(0, 100 - acc) : Math.round(n / total * 100);
+    acc += pc;
+    return '<li class="rl-row">' +
+      '<span class="rl-k">' + b.label + '</span>' +
+      '<span class="rl-track"><i style="width:' + (n ? Math.max(3, pc) : 0) + '%;background:' + b.c + '"></i></span>' +
+      '<b>' + fmt(n) + '<small>권</small></b>' +
+      '<em>' + pc + '%</em></li>';
+  }).join("");
+}
+
+function renderTopAuthors() {
+  const el = $("auList");
+  if (!el) return;
+  const y = ui.pYear;
+  const rows = statRecords().filter(r => dY(r.date) === String(y));
+  const map = new Map();
+  rows.forEach(r => {
+    const name = String(r.author || "").replace(/\s+/g, " ").trim();
+    if (!name) return;
+    if (!map.has(name)) map.set(name, { name: name, n: 0, pages: 0 });
+    const it = map.get(name);
+    it.n += 1;
+    it.pages += Number(r.pages) || 0;
+  });
+  const list = [...map.values()]
+    .sort((a, b) => b.n - a.n || b.pages - a.pages || a.name.localeCompare(b.name, "ko"))
+    .slice(0, 5);
+  text("auBadge", fmt(map.size) + "명");
+  text("auNote", "지은이가 적힌 책 " + fmt(rows.filter(r => String(r.author || "").trim()).length) + "권 · 작가 " + fmt(map.size) + "명");
+  if (!list.length) {
+    el.innerHTML = '<li class="au-empty">지은이가 적힌 책이 아직 없어요</li>';
+    return;
+  }
+  const max = list[0].n || 1;
+  el.innerHTML = list.map((a, i) =>
+    '<li class="au-row">' +
+      '<span class="au-rk">' + (i + 1) + '</span>' +
+      '<div class="au-main">' +
+        '<div class="au-line"><b>' + esc(a.name) + '</b><span>' + fmt(a.n) + '권 · ' + fmt(a.pages) + '쪽</span></div>' +
+        '<div class="au-track"><i style="width:' + Math.round(a.n / max * 100) + '%"></i></div>' +
+      '</div></li>').join("");
 }
 
 function renderGenre() {
@@ -4008,18 +4088,17 @@ function renderReportPb() {
     pb.innerHTML = '<span class="pb-now">영어책만 · 읽은 날 기준</span>';
   } else if (ui.sub === "series") {
     pb.innerHTML = '<span class="pb-now">2권 이상 읽은 시리즈</span>';
-  } else {
-    pb.innerHTML = '<span class="pb-now">전체 기록 · 최신순/월별</span>';
   }
 }
 function renderReport() {
-  const sub = ui.sub || "period";
+  const sub = (ui.sub === "ar" || ui.sub === "series") ? ui.sub : "period";
+  ui.sub = sub;
   document.querySelectorAll("#repSubtabs [data-subtab]").forEach(b => {
     const on = b.dataset.subtab === sub;
     b.classList.toggle("on", on);
     b.setAttribute("aria-selected", on ? "true" : "false");
   });
-  const map = { period: "repViewPeriod", ar: "repViewAr", series: "repViewSeries", list: "repViewList" };
+  const map = { period: "repViewPeriod", ar: "repViewAr", series: "repViewSeries" };
   Object.keys(map).forEach(k => { const el = $(map[k]); if (el) el.hidden = k !== sub; });
   const yv = $("viewYear"), mv = $("viewMonth");
   if (yv) yv.hidden = sub !== "period" || ui.period !== "year";
@@ -4029,8 +4108,7 @@ function renderReport() {
     if (ui.period === "month") { renderMonthDetail(); renderGenre(); }
     else { renderYear(); renderWeek(); renderGenre(); }
   } else if (sub === "ar") { renderAr(); }
-  else if (sub === "series") { renderSeries(); }
-  else { renderList(); }
+  else { renderSeries(); }
 }
 
 function sortedRecords() {
@@ -4040,154 +4118,7 @@ function sortedRecords() {
   });
 }
 
-const LIST_LIMIT = 10;
 const GENRE_SHORT = { story: "동화", picture: "그림책", science: "과학", history: "역사", comic: "만화", etc: "기타" };
-
-function isFiltering() {
-  return !!flatQ(ui.q) || ui.st.done || ui.st.reading || ui.lang !== "all" || ui.genre !== "all";
-}
-
-// dim = "lang" | "genre" | "status" — 그 축의 조건은 빼고 따져서 칩 옆 숫자를 센다
-function matchList(r, dim) {
-  const q = flatQ(ui.q);
-  if (q && !flatQ(r.title + " " + (r.author || "")).includes(q)) return false;
-  if (ui.date && r.date !== ui.date) return false;
-  if (dim !== "lang" && ui.lang !== "all" && r.lang !== ui.lang) return false;
-  if (dim !== "genre" && ui.genre !== "all" && r.genre !== ui.genre) return false;
-  if (dim !== "status" && (ui.st.done || ui.st.reading) && !ui.st[r.status]) return false;
-  return true;
-}
-
-function listRows() {
-  const base = ui.genre === "comic"
-    ? store.records.slice().sort((a, b) => a.date === b.date ? b.createdAt - a.createdAt : (a.date < b.date ? 1 : -1))
-    : sortedRecords();
-  return base.filter(r => matchList(r));
-}
-
-function syncFilterChips() {
-  document.querySelectorAll("#filters .fchip[data-f]").forEach(b => b.classList.toggle("on", b.dataset.f === ui.lang));
-  document.querySelectorAll("#filters .fchip[data-s]").forEach(b => {
-    const on = !!ui.st[b.dataset.s];
-    b.classList.toggle("on", on);
-    b.setAttribute("aria-pressed", on ? "true" : "false");
-  });
-  document.querySelectorAll("#gFilters .fchip[data-g]").forEach(b => b.classList.toggle("on", b.dataset.g === ui.genre));
-  const cc = document.querySelector("#filters .fchip[data-c=\"comic\"]");
-  if (cc) { const on = ui.genre === "comic"; cc.classList.toggle("on", on); cc.setAttribute("aria-pressed", on ? "true" : "false"); }
-  $("rSearchClear").hidden = !ui.q;
-  const dp = $("rDatePill"), dt = $("rDateTxt"), dc = $("rDateClear");
-  if (dp && dt && dc) {
-    dp.classList.toggle("on", !!ui.date);
-    dt.textContent = ui.date ? "🗓️ " + ui.date.slice(2).replace(/-/g, ".") : "🗓️ 날짜";
-    dc.hidden = !ui.date;
-  }
-}
-
-function resetListFilters() {
-  ui.q = ""; $("rSearch").value = ""; ui.date = ""; $("rDateFilter").value = "";
-  ui.lang = "all"; ui.genre = "all"; ui.st = { done: false, reading: false }; ui.expanded = false; ui.page = 1;
-  renderList();
-}
-
-function renderList() {
-  const all = store.records.length;
-  $("rTools").hidden = !all;
-
-  // 칩 알림숫자 — 다른 조건들을 적용한 상태에서 몇 권이 남는지 보여 준다
-  text("nAll", fmt(store.records.filter(r => matchList(r, "lang")).length));
-  text("nKo", fmt(store.records.filter(r => matchList(r, "lang") && r.lang === "ko").length));
-  text("nEn", fmt(store.records.filter(r => matchList(r, "lang") && r.lang === "en").length));
-  text("nComic", fmt(store.records.filter(r => matchList(r, "genre") && r.genre === "comic").length));
-  text("nDone", fmt(store.records.filter(r => matchList(r, "status") && r.status === "done").length));
-  text("nReading", fmt(store.records.filter(r => matchList(r, "status") && r.status === "reading").length));
-  syncFilterChips();
-  document.querySelectorAll("#listMode button").forEach(b => b.classList.toggle("on", b.dataset.mode === ui.mode));
-  const el = $("rlist");
-  const pager = $("pager");
-  const monChips = $("monChips");
-  if (pager) pager.innerHTML = "";
-  if (monChips) { monChips.hidden = true; monChips.innerHTML = ""; }
-
-  if (!all) {
-    el.innerHTML =
-      '<li class="empty-state">' +
-        '<div class="es-emoji">🌱</div>' +
-        '<p class="es-t">아직 담긴 책이 없어요</p>' +
-        '<p class="es-s">책 뒤 바코드를 찍으면 첫 기록이 시작돼요.</p>' +
-        '<div class="es-btns">' +
-          '<button type="button" class="es-btn" data-act="scan">📷 첫 책 담기</button>' +
-          '<button type="button" class="es-btn ghost" data-act="manual">⌨️ 직접 입력</button>' +
-        "</div>" +
-        '<button type="button" class="sample-link" data-act="sample">샘플 데이터로 미리 보기</button>' +
-      "</li>";
-    return;
-  }
-
-  let rows = listRows();
-
-  // 🗓️ 월별 모아보기 — 달을 고르면 그 달 책만 10권씩
-  if (ui.mode === "month") {
-    const months = [];
-    const counts = {};
-    rows.forEach(r => {
-      const m = dYM(r.date) || "unknown";
-      if (!counts[m]) { counts[m] = 0; months.push(m); }
-      counts[m]++;
-    });
-    if (monChips && months.length) {
-      monChips.hidden = false;
-      monChips.innerHTML = months.slice(0, 24).map(m => {
-        const parts = m.split("-");
-        const lbl = m === "unknown" ? "날짜 모름" : parts[0].slice(2) + "." + parts[1];
-        return '<button type="button" class="monch' + (m === ui.month ? " on" : "") + '" data-mon="' + m + '">' +
-          lbl + ' <small>' + counts[m] + "</small></button>";
-      }).join("");
-    }
-    if (months.length) {
-      if (!ui.month || !counts[ui.month]) ui.month = months[0];
-      rows = rows.filter(r => (dYM(r.date) || "unknown") === ui.month);
-    }
-  }
-
-  if (!rows.length) {
-    el.innerHTML = '<li class="empty-note">🔍 조건에 맞는 책이 없어요<br>' +
-      '<button type="button" class="rst" data-act="reset">검색·필터 지우기</button></li>';
-    return;
-  }
-
-  const pages = Math.max(1, Math.ceil(rows.length / LIST_LIMIT));
-  ui.page = clamp(ui.page || 1, 1, pages);
-  const shown = rows.slice((ui.page - 1) * LIST_LIMIT, ui.page * LIST_LIMIT);
-  const todayStr = todayISO();
-  const listHtml = shown.map(r => {
-    const g = GENRE_MAP[r.genre] || GENRE_MAP.etc;
-    const done = r.status === "done";
-    const total = r.total > 0 ? r.total : 0;
-    const amount = total > 0 ? (done ? fmt(total) + "쪽" : fmt(r.pages) + "/" + fmt(total) + "쪽") : (r.pages > 0 ? fmt(r.pages) + "쪽" : "");
-    const pd = parseD(r.date);
-    const dLabel = dateShortLabel(r.date, todayStr);
-    return '<li class="book" data-id="' + esc(r.id) + '">' +
-      '<div class="cover" style="background:linear-gradient(160deg,' + g.c + '44,' + g.c + '22)">' +
-        (r.cover ? '<img src="' + esc(r.cover) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
-        '<span class="ph">📖</span></div>' +
-      '<div class="b-main">' +
-        '<div class="b-titlerow"><h4>' + esc(r.title) + '</h4></div>' +
-        '<div class="b-sub"><span>' + esc(r.author || "지은이 미상") + '</span><span>·</span>' +
-          '<span class="gtag">' + (GENRE_SHORT[r.genre] || g.n) + '</span>' +
-          (r.lang === "en" && r.ar > 0 ? '<span>·</span><span class="ar-tag">AR ' + Number(r.ar).toFixed(1) + '</span>' : '') +
-          (amount ? '<span>·</span><span>' + amount + '</span>' : '') +
-          (!done ? '<span class="rdg">· 읽는 중</span>' : '') +
-          '<span>·</span><span class="rdate">' + dLabel + '</span></div>' +
-      '</div>' +
-      '<div class="b-side"><div class="acts"><button type="button" data-act="edit" title="수정" aria-label="수정">✏️</button>' +
-        '<button type="button" data-act="del" title="삭제" aria-label="삭제">🗑️</button></div></div>' +
-    '</li>';
-  }).join("");
-  el.innerHTML = listHtml;
-  if (pager) pager.innerHTML = pagerHtml(ui.page, pages);
-
-}
 
 /* ---------- 📊 영어책 AR 구간 통계 ---------- */
 /* ⚙️ 설정의 `AR 최대 지수`만큼만 표시한다 (기본 6 → 6.0~6.9까지).
@@ -4348,7 +4279,7 @@ function fitArchiveSearch() {
 }
 
 function renderHomeBooks() {
-  const el = $("homeBookList"), foot = $("homeBookFoot");
+  const el = $("homeBookList"), foot = $("homeBookFoot"), card = $("homeBooksCard");
   if (!el) return;
   fitArchiveSearch();
   const q = flatQ(ui.homeQ || "");
@@ -4364,11 +4295,16 @@ function renderHomeBooks() {
     if (foot) foot.hidden = true;
     return;
   }
-  const limit = q ? 30 : HOME_LIST_LIMIT;
+  const expanded = !!ui.homeAll;
+  if (card) card.classList.toggle("expanded", expanded);
+  const limit = expanded ? rows.length : (q ? 30 : HOME_LIST_LIMIT);
   el.innerHTML = rows.slice(0, limit).map(homeBookRowHtml).join("");
   if (foot) {
-    foot.hidden = rows.length <= limit;
-    foot.innerHTML = '외 ' + fmt(rows.length - limit) + '권 <button type="button" data-hgo="stats">전체 보기 →</button>';
+    const more = rows.length > limit;
+    foot.hidden = !expanded && !more;
+    foot.innerHTML = expanded
+      ? '<span class="hb-all">' + (q ? "검색 결과 " : "전체 ") + fmt(rows.length) + '권</span> <button type="button" data-hgo="less">접기 ↑</button>'
+      : '외 ' + fmt(rows.length - limit) + '권 <button type="button" data-hgo="more">전체 보기 →</button>';
   }
 }
 
@@ -4470,7 +4406,6 @@ function renderAll() {
   renderYear();
   renderMonthDetail();
   renderGenre();
-  renderList();
   renderAr();
   renderSeries();
   renderShelf();
@@ -6658,7 +6593,7 @@ const ui = {
   genre: "all",
   st: { done: false, reading: false },
   q: "", date: "",
-  homeQ: "", wishLoan: "all", dateKind: "exact",
+  homeQ: "", homeAll: false, wishLoan: "all", dateKind: "exact",
   hideComic: true,
   expanded: false,
   page: 1,
@@ -7676,54 +7611,6 @@ function bindEvents() {
     if (mid) { openEdit(mid.dataset.mid); return; }
   });
 
-  $("filters").addEventListener("click", e => {
-    const cb = e.target.closest(".fchip[data-c]");
-    if (cb) { ui.genre = ui.genre === "comic" ? "all" : "comic"; ui.expanded = false; ui.page = 1; renderList(); return; }
-    const sb = e.target.closest("button[data-s]");
-    if (sb) {
-      const k = sb.dataset.s;
-      ui.st[k] = !ui.st[k];
-      ui.expanded = false; ui.page = 1;
-      renderList();
-      return;
-    }
-    const b = e.target.closest("button[data-f]");
-    if (!b) return;
-    ui.lang = b.dataset.f;
-    ui.expanded = false; ui.page = 1;
-    renderList();
-  });
-
-  // 장르 필터 칩 (전체 장르 · 동화 · 그림책 · 과학 · 역사 · 만화 · 기타)
-  $("gFilters").innerHTML = '<button class="fchip" data-g="all" type="button">전체 장르</button>' +
-    GENRES.map(g => '<button class="fchip" data-g="' + g.k + '" type="button">' +
-      '<span class="d" style="background:' + g.c + '"></span>' + GENRE_SHORT[g.k] + "</button>").join("");
-  $("gFilters").addEventListener("click", e => {
-    const b = e.target.closest("button[data-g]");
-    if (!b) return;
-    ui.genre = b.dataset.g;
-    ui.expanded = false; ui.page = 1;
-    renderList();
-  });
-
-  $("rSearch").addEventListener("input", e => {
-    ui.q = e.target.value;
-    ui.expanded = false; ui.page = 1;
-    renderList();
-  });
-  $("rSearch").addEventListener("search", e => { ui.q = e.target.value; renderList(); });
-    $("rDateFilter").addEventListener("change", e => {
-    ui.date = e.target.value || ""; ui.expanded = false; ui.page = 1; renderList();
-  });
-  $("rDateClear").addEventListener("click", () => {
-    ui.date = ""; $("rDateFilter").value = ""; ui.expanded = false; ui.page = 1; renderList();
-  });
-  $("rSearchClear").addEventListener("click", () => {
-    ui.q = ""; $("rSearch").value = "";
-    renderList();
-    $("rSearch").focus();
-  });
-
   // 통계 기준: 만화 포함 / 만화 빼고
   $("comicSeg").addEventListener("click", e => {
     const b = e.target.closest("button[data-comic]");
@@ -7733,21 +7620,6 @@ function bindEvents() {
     ui.hideComic = next;
     renderAll();
     toast(ui.hideComic ? "학습만화는 빼고 세어 볼게요 📖" : "학습만화도 함께 세어 볼게요 💬");
-  });
-
-  $("rlist").addEventListener("click", e => {
-    const btn = e.target.closest("[data-act]");
-    if (!btn) return;
-    const act = btn.dataset.act;
-    if (act === "scan") { openScan(true); return; }
-    if (act === "manual") { openScan(false); $("isbnInput").focus(); return; }
-    if (act === "sample") { addSamples(); return; }
-    if (act === "reset") { resetListFilters(); return; }
-    const li = e.target.closest(".book");
-    if (!li) return;
-    const id = li.dataset.id;
-    if (act === "del") onDelete(id);
-    else if (act === "edit") openEdit(id);
   });
 
   $("btnClearSample").addEventListener("click", clearSamples);
@@ -9411,7 +9283,14 @@ function bindShelfEvents() {
     openEdit(li.dataset.hid);
   });
   if ($("homeBookFoot")) $("homeBookFoot").addEventListener("click", e => {
-    if (e.target.closest("[data-hgo]")) switchPane("stats");
+    const b = e.target.closest("[data-hgo]");
+    if (!b) return;
+    ui.homeAll = b.dataset.hgo === "more";
+    renderHomeBooks();
+    if (ui.homeAll) {
+      const card = $("homeBooksCard");
+      if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
   });
   /* 통계: 시리즈 → 도서관 검색 (링크로 새 탭에서 열린다) */
   /* 📚 빌린 책 등록 4경로 (책바구니 카드·홈 빌려온 책 선반) */
@@ -9733,28 +9612,6 @@ function bindShelfEvents() {
     if (row && row.dataset.id) openEdit(row.dataset.id);
   });
 
-  $("listMode").addEventListener("click", e => {
-    const b = e.target.closest("button[data-mode]");
-    if (!b) return;
-    ui.mode = b.dataset.mode;
-    ui.page = 1;
-    renderList();
-  });
-  $("monChips").addEventListener("click", e => {
-    const b = e.target.closest("[data-mon]");
-    if (!b) return;
-    ui.month = b.dataset.mon;
-    ui.page = 1;
-    renderList();
-  });
-  $("pager").addEventListener("click", e => {
-    const b = e.target.closest("button[data-page]");
-    if (!b || b.disabled) return;
-    ui.page = Number(b.dataset.page) || 1;
-    renderList();
-    const sec = document.querySelector(".recent");
-    if (sec && sec.getBoundingClientRect().top < 0) sec.scrollIntoView({ block: "start", behavior: "smooth" });
-  });
 }
 
 
