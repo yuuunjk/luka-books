@@ -7565,14 +7565,18 @@ function bindEvents() {
       return;
     }
     const mo = e.target.closest("[data-ym]");
-    if (mo) {
+    /* v3.1.0 r15: 연간 상단 권수/쪽수 토글도 data-ym을 써서 여기까지 올라왔다 —
+       토글이면 달 이동으로 처리하지 않는다 (NaN년 NaN월로 넘어가던 버그) */
+    if (mo && !mo.closest("#yrSeg")) {
       const p = mo.dataset.ym.split("-");
-      ui.pYear = Number(p[0]); ui.pMonth = Number(p[1]);
-      ui.period = "month";
-      ui.monthPage = 1;
-      renderReport();
-      window.scrollTo(0, 0);
-      return;
+      if (p.length === 2 && p[0] && p[1]) {
+        ui.pYear = Number(p[0]); ui.pMonth = Number(p[1]);
+        ui.period = "month";
+        ui.monthPage = 1;
+        renderReport();
+        window.scrollTo(0, 0);
+        return;
+      }
     }
     const mu = e.target.closest("[data-mu]");
     if (mu) {
