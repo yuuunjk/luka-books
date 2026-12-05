@@ -2969,11 +2969,10 @@ body{
       </section>
 
       <section class="set-sec">
-        <div class="set-title"><span aria-hidden="true">📕</span> 네이버 책 검색 API <em class="set-opt">선택</em></div>
-        <p class="sync-sub" id="naverDesc">전집·단행본 표지를 네이버에서 더 찾아요. 네이버 개발자 센터에서 만든 Client ID·Secret을 넣으면 표지·지은이·출판사가 더 잘 채워져요. 키는 이 기기와 구글 시트 <b>설정</b> 탭에만 저장돼요.</p>
-        <input class="sync-in" id="naverIdIn" type="text" autocomplete="off" spellcheck="false" placeholder="네이버 Client ID" aria-label="네이버 Client ID">
-        <input class="sync-in" id="naverSecretIn" type="password" autocomplete="off" spellcheck="false" placeholder="네이버 Client Secret" aria-label="네이버 Client Secret">
-        <p class="set-hint" id="naverNote">설정을 저장하면 표지가 빈 책을 네이버에서 다시 찾아요.</p>
+        <div class="set-title"><span aria-hidden="true">📕</span> 카카오 책 검색 API <em class="set-opt">선택</em></div>
+        <p class="sync-sub" id="kakaoDesc">전집·단행본 표지를 카카오에서 더 찾아요. 카카오 디벨로퍼스에서 받은 <b>REST API 키</b>를 넣으면 표지·지은이·출판사가 더 잘 채워져요. 키는 이 기기와 구글 시트 <b>설정</b> 탭에만 저장돼요.</p>
+        <input class="sync-in" id="kakaoKeyIn" type="text" autocomplete="off" spellcheck="false" placeholder="카카오 REST API 키" aria-label="카카오 책 검색 REST API 키">
+        <p class="set-hint" id="kakaoNote">설정을 저장하면 표지가 빈 책을 카카오에서 다시 찾아요.</p>
       </section>
 
       <section class="set-sec">
@@ -4838,7 +4837,7 @@ function renderInbox() {
    v3.1.0 📊 엑셀 업로드 책 등록 · 📥 입력 대기함
    - .xlsx / .xls 는 SheetJS(CDN)로, .csv 는 자체 파서로 읽는다
    - 행의 제목·지은이로 표지·쪽수를 찾아 채우고, 읽은 날짜를 정해 지난 책 서고에 한 번에 담는다
-   - r12: 📥 입력 대기 중 ✏️ 수정에서 ISBN을 넣으면 쪽수·표지가 자동으로 연동되고, 필요 없는 책은 🗑️로 지운다
+   - r12: 📥 입력 대기 중 ✏️ 수정에서 ISBN을 넣으면 쪽수·표지가 자동으로 연동되고, 필요 없는 책은 🗑️로 지운다 (표지는 카카오 책 검색으로도 보강)
    ========================================================= */
 const XL_SHEETJS = [
   "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
@@ -6069,11 +6068,10 @@ function applyServerSettings(remote) {
   let changed = false;
   const a = remote.arMax;
   if (a != null && normArMax(a) !== SETTINGS.arMax) { SETTINGS.arMax = normArMax(a); changed = true; }
-  /* 📕 네이버 책 검색 키 — 다른 기기에서 넣은 값도 받아 온다 (빈 값은 덮지 않음) */
-  const nid = String(remote.naverClientId || "").trim();
-  const nsec = String(remote.naverClientSecret || "").trim();
-  if ((nid && nid !== getNaverId()) || (nsec && nsec !== getNaverSecret())) {
-    setNaverKeys(nid || getNaverId(), nsec || getNaverSecret());
+  /* 📕 카카오 책 검색 키 — 다른 기기에서 넣은 값도 받아 온다 (빈 값은 덮지 않음) */
+  const kk = String(remote.kakaoBookKey || "").trim();
+  if (kk && kk !== getKakaoKey()) {
+    setKakaoKey(kk);
     changed = true;
   }
   if (changed) { SETTINGS.updatedAt = ru || Date.now(); storeSettings(); }
@@ -6083,8 +6081,7 @@ function settingsPayload() {
   return {
     arMax: SETTINGS.arMax,
     d4lKey: getD4LKey(),
-    naverClientId: getNaverId(),
-    naverClientSecret: getNaverSecret(),
+    kakaoBookKey: getKakaoKey(),
     updatedAt: SETTINGS.updatedAt || Date.now()
   };
 }
@@ -6101,28 +6098,26 @@ function getD4LKey() { try { return (localStorage.getItem(D4L_KEY_KEY) || "").tr
 function setD4LKey(k) {
   try { if (k) localStorage.setItem(D4L_KEY_KEY, String(k).trim()); else localStorage.removeItem(D4L_KEY_KEY); SETTINGS.updatedAt = Date.now(); storeSettings(); } catch (e) {}
 }
-/* 📕 네이버 책 검색 API — 키는 이 기기에만 두고, 실제 호출은 Apps Script 프록시가 대신 한다
-   (브라우저에서 네이버 OpenAPI를 직접 부르면 키가 노출되고 CORS에 막힌다) */
-const NAVER_KEY = "luka.bookshelf.naver.v1";
-const NAVER = { id: "", secret: "" };
-function loadNaver() {
-  try {
-    const j = JSON.parse(localStorage.getItem(NAVER_KEY) || "{}");
-    NAVER.id = String((j && j.id) || "").trim();
-    NAVER.secret = String((j && j.secret) || "").trim();
-  } catch (e) { NAVER.id = ""; NAVER.secret = ""; }
+/* 📕 카카오 책 검색 API — REST API 키만 있으면 브라우저에서 바로 부를 수 있다(CORS 허용).
+   전집·시리즈처럼 서초도서관·정보나루에 표지가 없는 책도 카카오에서는 표지가 나온다. */
+const KAKAO_KEY_KEY = "luka.bookshelf.kakao.v1";
+let KAKAO_KEY = "";
+function loadKakaoKey() {
+  try { KAKAO_KEY = String(localStorage.getItem(KAKAO_KEY_KEY) || "").trim(); }
+  catch (e) { KAKAO_KEY = ""; }
 }
-function getNaverId() { return NAVER.id; }
-function getNaverSecret() { return NAVER.secret; }
-function setNaverKeys(id, secret) {
-  NAVER.id = String(id == null ? NAVER.id : id).trim();
-  NAVER.secret = String(secret == null ? NAVER.secret : secret).trim();
-  try { localStorage.setItem(NAVER_KEY, JSON.stringify({ id: NAVER.id, secret: NAVER.secret })); } catch (e) {}
+function getKakaoKey() { return KAKAO_KEY; }
+function setKakaoKey(k) {
+  KAKAO_KEY = String(k == null ? "" : k).trim();
+  try {
+    if (KAKAO_KEY) localStorage.setItem(KAKAO_KEY_KEY, KAKAO_KEY);
+    else localStorage.removeItem(KAKAO_KEY_KEY);
+  } catch (e) {}
   SETTINGS.updatedAt = Date.now();
   storeSettings();
 }
-function naverReady() { return !!(getSyncUrl() && NAVER.id && NAVER.secret); }
-function cleanNaverText(s) {
+function kakaoReady() { return !!KAKAO_KEY; }
+function cleanKakaoText(s) {
   return String(s == null ? "" : s)
     .replace(/<[^>]*>/g, "")
     .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#39;/g, "'")
@@ -6130,72 +6125,63 @@ function cleanNaverText(s) {
     .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ").trim();
 }
-/* 네이버 책 item → 앱 책 모양 (title HTML <b> 제거 · author `^` 구분자 정리) */
-function parseNaver(it) {
-  if (!it) return null;
-  const title = cleanTitle(cleanNaverText(it.title));
+/* 카카오 책 document → 앱 책 모양 (title 의 <b> 제거 · isbn 은 13자리 우선) */
+function parseKakao(d) {
+  if (!d) return null;
+  const title = cleanTitle(cleanKakaoText(d.title));
   if (!title) return null;
-  const parts = String(it.author || "").split("^").map(s => cleanNaverText(s)).filter(Boolean);
-  const skip = /(옮김|옮긴이|역자|역|감수|그림|삽화|일러스트|사진|번역|illustrat|translat|edited)/i;
-  const strip = /\s*(지음|지은이|글|쓴것|쓴이|저자|저|엮음|기획|원작|글·그림)$/;
-  const main = parts.filter(p => !skip.test(p)).map(p => p.replace(strip, "").trim()).filter(Boolean);
-  const author = (main.length ? main : parts).join(", ").slice(0, 70);
-  const isbns = String(it.isbn || "").split(/\s+/).map(s => normIsbn(s)).filter(s => s.length === 13 || s.length === 10);
+  const authors = asArr(d.authors).map(cleanKakaoText).filter(Boolean);
+  const author = authors.join(", ").slice(0, 70);
+  const isbns = String(d.isbn || "").split(/\s+/).map(s => normIsbn(s)).filter(s => s.length === 13 || s.length === 10);
   const isbn = isbns.find(s => s.length === 13) || isbns[0] || "";
-  const cover = httpsUrl(it.image || "");
+  const cover = httpsUrl(d.thumbnail || "");
   return {
     title: title,
     author: author,
     isbn: isbn,
-    total: 0,                       /* 네이버 책 검색은 쪽수를 주지 않는다 */
+    total: 0,                       /* 카카오 책 검색은 쪽수를 주지 않는다 */
     cover: COVER_PLACEHOLDER.test(cover) ? "" : cover,
-    publisher: cleanNaverText(it.publisher).slice(0, 40),
+    publisher: cleanKakaoText(d.publisher).slice(0, 40),
     lang: (isKo(title) || isKoreanIsbn(isbn)) ? "ko" : "en",
     subjects: [],
     genre: guessGenre([], title, 0)
   };
 }
-/* Apps Script 프록시 호출 — items 배열 또는 null */
-async function naverBookApi(body, ms) {
-  const url = getSyncUrl();
-  if (!url || !NAVER.id || !NAVER.secret) return null;
+/* GET https://dapi.kakao.com/v3/search/book — target: ""(제목 등) · "isbn" */
+async function kakaoSearch(query, target) {
+  const q = String(query || "").trim();
+  if (!q || !KAKAO_KEY) return [];
+  const url = "https://dapi.kakao.com/v3/search/book?query=" + encodeURIComponent(q) + "&size=10" +
+    (target ? "&target=" + encodeURIComponent(target) : "");
   const c = new AbortController();
-  const t = setTimeout(() => c.abort(), ms || 9000);
+  const t = setTimeout(() => c.abort(), 9000);
   try {
     const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(Object.assign({ action: "naverBook", naverId: NAVER.id, naverSecret: NAVER.secret }, body || {})),
-      signal: c.signal
+      method: "GET",
+      headers: { Authorization: "KakaoAK " + KAKAO_KEY },
+      signal: c.signal,
+      cache: "no-store"
     });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const j = await res.json();
-    if (!j || j.ok === false || !Array.isArray(j.items)) return null;
-    return j.items;
+    return asArr(j && j.documents).map(parseKakao).filter(Boolean);
   } catch (e) {
-    console.warn("네이버 책 검색을 못 했어요", e);
-    return null;
+    console.warn("카카오 책 검색을 못 했어요", e);
+    return [];
   } finally {
     clearTimeout(t);
   }
 }
-async function naverSearch(query, n) {
-  const q = String(query || "").trim();
-  if (!q || !naverReady()) return [];
-  const items = await naverBookApi({ query: q, display: Math.min(20, Math.max(1, n || 8)) });
-  return (items || []).map(parseNaver).filter(Boolean).slice(0, n || 8);
-}
 /* 제목(+지은이)으로 한 권 고르기 — 제목이 같은 책만 쓴다 (다른 판본 표지가 붙지 않게) */
-async function naverByTitle(title, author) {
+async function kakaoByTitle(title, author) {
   const t = String(title || "").trim();
-  if (t.length < 2 || !naverReady()) return null;
+  if (t.length < 2 || !kakaoReady()) return null;
   const want = titleKey(t) || flatQ(t);
   const wantAuthor = flatQ(String(author || "").split(/[;,·/]/)[0]).slice(0, 6);
-  let items = await naverBookApi({ query: t });
-  if ((!items || !items.length) && author) items = await naverBookApi({ query: t + " " + author });
-  const books = (items || []).map(parseNaver).filter(Boolean);
+  let list = await kakaoSearch(t);
+  if (!list.length && author) list = await kakaoSearch(t + " " + author);
   let best = null, bestScore = -1;
-  for (const b of books) {
+  for (const b of list) {
     const bk = titleKey(b.title);
     if (!bk) continue;
     let score;
@@ -6210,14 +6196,13 @@ async function naverByTitle(title, author) {
   }
   return best;
 }
-async function naverByIsbn(isbn) {
+async function kakaoByIsbn(isbn) {
   const code = normIsbn(isbn).slice(0, 13);
-  if (!(code.length === 13 || code.length === 10) || !naverReady()) return null;
-  const items = await naverBookApi({ isbn: code });
-  const books = (items || []).map(parseNaver).filter(Boolean);
-  return books.find(b => normIsbn(b.isbn) === code) || books[0] || null;
+  if (!(code.length === 13 || code.length === 10) || !kakaoReady()) return null;
+  const list = await kakaoSearch(code, "isbn");
+  return list.find(b => normIsbn(b.isbn) === code) || list[0] || null;
 }
-loadNaver();
+loadKakaoKey();
 
 /* 기기에 정보나루 키가 있으면 서초구 도서관 인기 도서를 지금 바로 다시 받아 온다 */
 const POP_KID_PUB = /(창비|길벗스쿨|비룡소|아울북|북뱅크|위즈덤하우스|따끈따끈책방|책읽는곰|휴먼큐브|단꿈아이|미래엔|푸른날개|시공주니어|시공사|아이세움|예림당|웅진주니어|주니어김영사|다산어린이|보림|사계절|스콜라|상상의집|노란상상|키다리|토토북|한솔수북|아이스크림|천개의바람|문학동네|논장|풀빛|개암나무|봄나무|주니어RHK|김영사|북멘토|가나출판|라곰스쿨|꿈터|다산북스)/;
@@ -6449,12 +6434,12 @@ async function improveByTitle(book) {
     const byTitle = await lookupByTitleInfo(book.title, book.author);
     if (byTitle) fillMissing(book, byTitle);
   } catch (e) { console.warn("제목으로 표지 찾기 실패", e); }
-  /* 📕 그래도 표지가 비었으면 네이버에서 한 번 더 */
-  if (!book.cover && naverReady()) {
+  /* 📕 그래도 표지가 비었으면 카카오에서 한 번 더 */
+  if (!book.cover && kakaoReady()) {
     try {
-      const nv = await naverByTitle(book.title, book.author);
-      if (nv) fillMissing(book, nv);
-    } catch (e) { console.warn("네이버 표지 찾기 실패", e); }
+      const kk = await kakaoByTitle(book.title, book.author);
+      if (kk) fillMissing(book, kk);
+    } catch (e) { console.warn("카카오 표지 찾기 실패", e); }
   }
   return book;
 }
@@ -6488,6 +6473,13 @@ async function lookupByIsbn(rawIsbn, opts) {
   ]);
   const merged = mergeBook(isbn, { seocho: seo, d4l: d4, gdata: gd, openlib: ol });
   if (merged) await improveByTitle(merged);
+  /* 표지가 그래도 비었으면 카카오에서 ISBN으로 한 번 더 (전집·시리즈 표지) */
+  if (merged && !merged.cover && kakaoReady()) {
+    try {
+      const kk = await kakaoByIsbn(isbn);
+      if (kk) fillMissing(merged, kk);
+    } catch (e) { console.warn("카카오 ISBN 표지 실패", e); }
+  }
   /* 표지도 쪽수도 못 얻은 결과는 저장하지 않는다 — 다음에 다시 찾아볼 수 있게 */
   if (merged && (merged.cover || merged.total > 0)) putIsbnCache(isbn, merged);
   return merged;
@@ -6523,12 +6515,12 @@ async function lookupByTitleInfo(title, author) {
       } catch (e) { console.warn("Google 제목 조회 실패", e); }
     }
   }
-  /* 📕 네이버 책 검색 — 서초·정보나루·구글에 표지가 없을 때 (전집·시리즈도 건넌뛰지 않는다) */
-  if ((!out || !out.cover) && naverReady()) {
+  /* 📕 카카오 책 검색 — 서초·정보나루·구글에 표지가 없을 때 (전집·시리즈도 건너뛰지 않는다) */
+  if ((!out || !out.cover) && kakaoReady()) {
     try {
-      const nv = await naverByTitle(t, author);
-      if (nv) out = fillMissing(out || {}, nv);
-    } catch (e) { console.warn("네이버 제목 조회 실패", e); }
+      const kk = await kakaoByTitle(t, author);
+      if (kk) out = fillMissing(out || {}, kk);
+    } catch (e) { console.warn("카카오 제목 조회 실패", e); }
   }
   return out;
 }
@@ -6563,10 +6555,10 @@ async function searchByTitle(q) {
       const j = await fetchJSON(GDATA + "?q=" + encodeURIComponent(query) + "&alt=json&max-results=8", 8000);
       return gEntries(j.feed).map(e => parseG(e, "")).filter(Boolean);
     })(),
-    /* 📕 네이버 책 검색 — 전집·시리즈 표지 후보도 함께 */
+    /* 📕 카카오 책 검색 — 전집·시리즈 표지 후보도 함께 */
     (async () => {
-      if (!naverReady()) return [];
-      return await naverSearch(query, 8);
+      if (!kakaoReady()) return [];
+      return await kakaoSearch(query);
     })()
   ];
   const results = await Promise.allSettled(tasks);
@@ -9900,23 +9892,21 @@ saveStore = function() {
   }
   return ok;
 };
-function updateNaverNote() {
-  const el = $("naverNote");
+function updateKakaoNote() {
+  const el = $("kakaoNote");
   if (!el) return;
-  if (!getSyncUrl()) el.textContent = "Apps Script 주소(기기 연동)를 먼저 넣어야 네이버 검색이 동작해요.";
-  else if (!getNaverId() || !getNaverSecret()) el.textContent = "Client ID·Secret을 넣으면 전집·단행본 표지를 네이버에서 더 찾아요.";
-  else el.textContent = "네이버 책 검색이 연결됐어요 · 표지가 빈 책은 저장할 때 다시 찾아요.";
+  if (!getKakaoKey()) el.textContent = "REST API 키를 넣으면 전집·단행본 표지를 카카오에서 더 찾아요.";
+  else el.textContent = "카카오 책 검색이 연결됐어요 · 표지가 빈 책은 저장할 때 다시 찾아요.";
 }
 function fillSettingsForm() {
   const inp = $("syncUrlIn"), keyIn = $("d4lKeyIn"), aIn = $("arMaxIn");
   if (inp) inp.value = getSyncUrl();
   if (keyIn) keyIn.value = getD4LKey();
   if (aIn) aIn.value = String(getArMax());
-  const nidIn = $("naverIdIn"), nsecIn = $("naverSecretIn");
-  if (nidIn) nidIn.value = getNaverId();
-  if (nsecIn) nsecIn.value = getNaverSecret();
+  const kkIn = $("kakaoKeyIn");
+  if (kkIn) kkIn.value = getKakaoKey();
   updateD4LDesc();
-  updateNaverNote();
+  updateKakaoNote();
 }
 function bindSyncUI() {
   const m = $("syncModal"), inp = $("syncUrlIn"), keyIn = $("d4lKeyIn");
@@ -9937,31 +9927,30 @@ function bindSyncUI() {
     const keyBefore = getD4LKey();
     const keyAfter = keyIn ? keyIn.value.trim() : keyBefore;
     const aMax = $("arMaxIn") ? $("arMaxIn").value : getArMax();
-    const nidBefore = getNaverId(), nsecBefore = getNaverSecret();
-    const nidAfter = $("naverIdIn") ? $("naverIdIn").value.trim() : nidBefore;
-    const nsecAfter = $("naverSecretIn") ? $("naverSecretIn").value.trim() : nsecBefore;
+    const kkBefore = getKakaoKey();
+    const kkAfter = $("kakaoKeyIn") ? $("kakaoKeyIn").value.trim() : kkBefore;
     setSyncUrl(v);
     setD4LKey(keyAfter);
     setArMax(aMax, true);
-    setNaverKeys(nidAfter, nsecAfter);
+    setKakaoKey(kkAfter);
     updateSyncBadge();
-    updateNaverNote();
+    updateKakaoNote();
     closeSet();
     /* 키를 새로 넣거나 바꿨으면 표지 캐시·재시도 기록을 지우고 처음부터 다시 찾는다 */
-    if ((keyAfter && keyAfter !== keyBefore) || nidAfter !== nidBefore || nsecAfter !== nsecBefore) {
+    if ((keyAfter && keyAfter !== keyBefore) || kkAfter !== kkBefore) {
       try { localStorage.removeItem(ISBN_CACHE_KEY); } catch (e) {}
     }
     if (v) await syncBooks(false);
     else { queueSync(); toast("설정을 이 기기에 저장했어요"); }
     /* 빈 표지·쪽수를 끝까지 채운다 — 채운 책은 바로 화면과 시트에 반영 */
-    if (keyAfter || nidAfter || blankCoverCount()) {
+    if (keyAfter || kkAfter || blankCoverCount()) {
       toast("표지·쪽수를 다시 찾아볼게요 🔎");
       backfillBooks({ force: true });
     }
   });
   if ($("setResetBtn")) $("setResetBtn").addEventListener("click", () => {
-    if (!confirm("이 기기의 설정(동기화 주소·정보나루 키·네이버 키·AR 최대)을 비울까요? 책 기록은 그대로 남아요.")) return;
-    setSyncUrl(""); setD4LKey(""); setArMax(6, true); setNaverKeys("", "");
+    if (!confirm("이 기기의 설정(동기화 주소·정보나루 키·카카오 키·AR 최대)을 비울까요? 책 기록은 그대로 남아요.")) return;
+    setSyncUrl(""); setD4LKey(""); setArMax(6, true); setKakaoKey("");
     fillSettingsForm(); updateSyncBadge(); queueSync();
     toast("이 기기의 설정을 비웠어요");
   });
