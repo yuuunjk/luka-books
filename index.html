@@ -1827,8 +1827,6 @@ body{
 .pb button:hover{background:#FFF6E7}
 .pb .pb-now{font-size:11.5px;font-weight:850;color:#8A6A46;background:#FFF3DE;border:1px solid #EFD3AC;border-radius:999px;padding:5px 10px;white-space:nowrap}
 .repview{animation:fade .18s ease}
-.rep-hint{font-size:10px;font-weight:800;color:#B08E6C;margin-left:6px;white-space:nowrap}
-.rep-cur{color:#C0A48E;font-weight:800;font-size:10px}
 .yc-badge{font-size:10px;font-weight:850;color:#7E6A54;background:#FBF1E4;border:1px solid #EFDFCA;padding:3px 8px;border-radius:999px}
 .yc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .rep-foot{margin:10px 2px 0;font-size:10.5px;font-weight:750;color:#A28D7E;line-height:1.5}
@@ -2478,7 +2476,6 @@ body{
               <div class="yc-head" style="margin-top:8px">
                 <div class="yc-t">
                   <span class="yc-badge" id="yDated">12개월 중 0개월 기록</span>
-                  <span class="rep-hint">👆 달을 누르면 주별 기록</span>
                 </div>
               </div>
               <p class="yr-sub" id="ySubLine">한글 0권 · 영어 0권</p>
@@ -2487,7 +2484,7 @@ body{
                   <button type="button" class="on" data-ym="books">권수</button>
                   <button type="button" data-ym="pages">쪽수</button>
                 </div>
-                <div class="yr-leg"><span><span class="dot ko"></span> 한글</span><span><span class="dot en"></span> 영어</span><span class="rep-cur">▢ 테두리 = 이번 달</span></div>
+                <div class="yr-leg"><span><span class="dot ko"></span> 한글</span><span><span class="dot en"></span> 영어</span></div>
               </div>
               <div class="yr-grid12" id="yrGrid12"></div>
               <div class="yr-kpis" id="yrKpis"></div>
@@ -4092,7 +4089,7 @@ function renderReportPb() {
       '<button type="button" data-mv="next" aria-label="다음 달">›</button>' +
       '<button type="button" data-mv="back">← 연간 통계로</button>';
   } else if (ui.sub === "period") {
-    pb.innerHTML = '<span class="pb-now">' + ui.pYear + '년 연간</span><span class="rep-hint">👆 달 카드를 누르면 주별 기록</span>';
+    pb.innerHTML = '<span class="pb-now">' + ui.pYear + '년 연간</span>';
   } else if (ui.sub === "ar") {
     pb.innerHTML = '<span class="pb-now">영어책만 · 읽은 날 기준</span>';
   } else if (ui.sub === "series") {
