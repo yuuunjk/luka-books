@@ -1914,6 +1914,8 @@ body{
 .hm-inbox li i{width:4px;height:13px;border-radius:2px;flex:0 0 auto;background:#D9B98E}
 .hm-inbox li b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hm-inbox li span{margin-left:auto;font-size:9px;font-weight:750;color:#B08E6C;white-space:nowrap}
+.hm-inbox li .ib-del{flex:0 0 auto;width:18px;height:18px;padding:0;margin-left:4px;border:1px solid #EFD9B2;border-radius:6px;background:#FFFCF4;color:#A8792E;font-family:inherit;font-size:10px;font-weight:850;line-height:1;cursor:pointer}
+.hm-inbox li .ib-del:hover{background:#FFF1D2;border-color:#E5C786}
 .hm-inbox .ib-go{margin-top:8px;width:100%;height:31px;border-radius:10px;border:1.2px solid #EFD3AC;background:linear-gradient(180deg,#FFF4DE,#FFEACB);color:#9A6B34;font-family:inherit;font-size:11px;font-weight:850;cursor:pointer}
 
 /* ---------- 화면 틀 ---------- */
@@ -2031,6 +2033,12 @@ body{
 .xl-ef span{font-size:9px;font-weight:850;color:#A28D7E}
 .xl-ef input{width:100%;min-width:0;box-sizing:border-box;font-family:inherit;font-size:11px;font-weight:750;padding:6px 7px;border:1px solid #E7D2B2;border-radius:8px;background:#fff;color:#6E5338}
 .xl-ef input:focus{outline:2px solid #F3C9B2;outline-offset:0;border-color:#E9A47F}
+.xl-epanel .xl-ef.isbn{grid-column:1 / -1}
+.xl-isbn-note{grid-column:1 / -1;margin:0;font-size:9.5px;font-weight:800;color:#4F8A6D;line-height:1.35;min-width:0}
+.xl-isbn-note.look{color:#B08447}
+.xl-isbn-note.warn{color:#A9502C}
+.xl-delpill{border:1px solid #F0CFC0;background:#FFF7F2;color:#B4653F;font-family:inherit;font-size:11px;font-weight:850;line-height:1;padding:6px 7px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.xl-delpill:hover{background:#FFEDE4;border-color:#E9AE93}
 .xl-ebtns{grid-column:1 / -1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
 .xl-efind.soft{background:#FFF6EA;border-color:#EFD3AC;color:#9A6B34}
 .xl-efind{border:0;border-radius:8px;background:linear-gradient(160deg,#F3A184,#E27454);color:#FFF9F2;font-family:inherit;font-size:10.5px;font-weight:850;letter-spacing:-.02em;padding:7px 11px;cursor:pointer;white-space:nowrap;box-shadow:0 4px 9px rgba(190,100,70,.18)}
@@ -4746,6 +4754,10 @@ function normPending(x) {
     author: String(x.author || "").slice(0, 70),
     date: normDateKind(x.date),
     pages: Math.max(0, Math.min(9999, Math.round(Number(x.pages) || 0))),
+    /* v3.1.0 r12: ISBN으로 찾은 표지·출판사까지 대기함에 남겨 둔다 */
+    isbn: normIsbn(x.isbn || "").slice(0, 13),
+    publisher: String(x.publisher || "").slice(0, 40),
+    cover: String(x.cover || "").slice(0, 300),
     createdAt: Number(x.createdAt) || Date.now(),
     updatedAt: Number(x.updatedAt) || Number(x.createdAt) || Date.now(),
     deleted: !!x.deleted
@@ -4795,10 +4807,21 @@ function renderInbox() {
   el.innerHTML = '<div class="ib-head"><span aria-hidden="true">📥</span> 입력 대기함 <span class="ib-n">' + live.length + '권</span></div>' +
     '<p class="ib-sub">표지·쪽수를 못 찾았거나 날짜가 없던 책이에요.<br>제목을 고쳐 다시 찾거나, 날짜를 정해 주세요.</p>' +
     '<ul>' + live.slice(0, 3).map(it =>
-      '<li><i style="background:#D9B98E"></i><b>' + esc(it.title) + '</b>' + (it.author ? '<span>' + esc(it.author) + '</span>' : "") + '</li>'
+      '<li><i style="background:#D9B98E"></i><b>' + esc(it.title) + '</b>' + (it.author ? '<span>' + esc(it.author) + '</span>' : "") +
+        '<button type="button" class="ib-del" data-ibdel="' + it.id + '" aria-label="' + esc(it.title) + ' 입력 대기에서 삭제" title="입력 대기에서 삭제">✕</button></li>'
     ).join("") + "</ul>" +
     (live.length > 3 ? '<p class="ib-sub" style="margin-top:5px">외 ' + (live.length - 3) + "권</p>" : "") +
     '<button type="button" class="ib-go" id="inboxGo">고치고 다시 찾으러 가기 →</button>';
+  if (!el.dataset.delBound) {
+    el.dataset.delBound = "1";
+    el.addEventListener("click", ev => {
+      const d = ev.target.closest("[data-ibdel]");
+      if (!d) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      xlAskDeletePending(d.dataset.ibdel);
+    });
+  }
   const go = $("inboxGo");
   if (go) go.addEventListener("click", () => openExcelImport("inbox"));
 }
@@ -4807,6 +4830,7 @@ function renderInbox() {
    v3.1.0 📊 엑셀 업로드 책 등록 · 📥 입력 대기함
    - .xlsx / .xls 는 SheetJS(CDN)로, .csv 는 자체 파서로 읽는다
    - 행의 제목·지은이로 표지·쪽수를 찾아 채우고, 읽은 날짜를 정해 지난 책 서고에 한 번에 담는다
+   - r12: 📥 입력 대기 중 ✏️ 수정에서 ISBN을 넣으면 쪽수·표지가 자동으로 연동되고, 필요 없는 책은 🗑️로 지운다
    ========================================================= */
 const XL_SHEETJS = [
   "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
@@ -5037,7 +5061,7 @@ function xlById(id) { return XL.items.find(x => x.id === id) || XL.pend.find(x =
 /* 📥 입력 대기 중 — 기기 저장소(PENDING)에 있던 책도 함께 불러온다 */
 function xlPendItems() {
   return pendingLive().slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).map((p, i) => {
-    const it = xlNewItem({ title: p.title, author: p.author, date: p.date, pages: p.pages }, i);
+    const it = xlNewItem({ title: p.title, author: p.author, date: p.date, pages: p.pages, isbn: p.isbn, publisher: p.publisher, cover: p.cover }, i);
     it.id = p.id;
     it.pendingId = p.id;
     it.pend = true;
@@ -5056,7 +5080,7 @@ function xlNewItem(src, idx) {
     date: normDateKind(src.date || ""),
     pages: Math.max(0, Math.min(9999, Math.round(Number(src.pages) || 0))),
     publisher: String(src.publisher || "").slice(0, 40),
-    cover: "", isbn: "", genre: "", lang: "",
+    cover: String(src.cover || ""), isbn: normIsbn(src.isbn || "").slice(0, 13), genre: "", lang: "",
     found: false, searched: false, looking: false,
     checked: true, dup: false, dupDate: false, pendingId: ""
   };
@@ -5070,9 +5094,124 @@ function xlSyncPending(it) {
   p.title = String(it.title || "").slice(0, 90);
   p.author = String(it.author || "").slice(0, 70);
   p.pages = Math.max(0, Math.min(9999, Math.round(Number(it.pages) || 0)));
+  p.isbn = normIsbn(it.isbn || "").slice(0, 13);
+  p.publisher = String(it.publisher || "").slice(0, 40);
+  p.cover = String(it.cover || "").slice(0, 300);
   p.updatedAt = Date.now();
   try { localStorage.setItem(PENDING_KEY, JSON.stringify(PENDING)); } catch (e) {}
   queueSync();
+}
+
+/* ---------- ISBN → 쪽수 자동 연동 (📥 입력 대기 중 ✏️ 수정) ----------
+   ISBN을 넣거나 붙여넣고 잠시 멈추거나(⇢ 800ms) 칸을 벗어나면 스스로 찾아
+   쪽수·표지·출판사를 채운다. 같은 ISBN은 한 번만 찾는다. */
+const XL_ISBN_T = {};   /* 책마다 디바운스 타이머 */
+function xlIsbnNote(it, msg, kind) {
+  if (!it) return;
+  it.isbnNote = msg || "";
+  it.isbnKind = kind || "";
+  const el = document.querySelector('[data-xisbnnote="' + it.id + '"]');
+  if (!el) return;
+  el.hidden = !msg;
+  el.textContent = msg || "";
+  el.className = "xl-isbn-note" + (kind ? " " + kind : "");
+}
+/* final=true — 칸을 벗어났거나 Enter: 10/13자리가 아니면 안내를 보여 준다 */
+function xlIsbnHint(it, final) {
+  if (!it) return;
+  const isbn = normIsbn(it.isbn || "");
+  const ok = isbn.length === 13 || isbn.length === 10;
+  if (it.isbnBusy) return;
+  if (!ok) {
+    if (final) {
+      xlIsbnNote(it, !isbn ? "" : "ISBN은 10자리나 13자리 숫자예요", isbn ? "warn" : "");
+    }
+    return;
+  }
+  /* 이미 이 ISBN으로 찾아봤으면 다시 찾지 않는다 (실패했을 때만 칸을 벗어날 때 한 번 더) */
+  if (it.isbnDone === isbn && (it.isbnOk || !final)) return;
+  xlIsbnAuto(it);
+}
+function xlIsbnWait(it) {
+  if (!it) return;
+  clearTimeout(XL_ISBN_T[it.id]);
+  XL_ISBN_T[it.id] = setTimeout(() => { XL_ISBN_T[it.id] = null; xlIsbnHint(it, false); }, 800);
+}
+async function xlIsbnAuto(it) {
+  if (!it) return;
+  const isbn = normIsbn(it.isbn || "");
+  if (!(isbn.length === 13 || isbn.length === 10) || it.isbnBusy) return;
+  it.isbnBusy = true;
+  it.isbnDone = isbn;
+  it.isbnOk = false;
+  xlIsbnNote(it, "ISBN으로 책 정보를 찾는 중…", "look");
+  let got = null;
+  try {
+    got = await lookupByIsbn(isbn, { refresh: true });
+  } catch (e) {
+    console.warn("ISBN 자동 찾기 실패", isbn, e);
+    got = null;
+  }
+  it.isbnBusy = false;
+  /* 찾는 사이에 다른 ISBN을 넣었으면 이 결과는 버린다 */
+  if (normIsbn(it.isbn || "") !== isbn) return;
+  const total = got && got.total > 0 ? Math.max(0, Math.min(9999, Math.round(Number(got.total) || 0))) : 0;
+  let keptManual = false;
+  if (got) {
+    if (total > 0) {
+      /* 같은 ISBN으로 이미 채운 쪽수는 사용자가 고쳤을 수 있으니 덮어쓰지 않는다.
+         새 ISBN을 넣었으면 그 ISBN의 쪽수로 새로 채운다. */
+      if (it.pagesAutoIsbn === isbn && it.pages > 0) keptManual = it.pages !== total;
+      else { it.pages = total; it.pagesAutoIsbn = isbn; }
+    }
+    if (!it.cover && got.cover) it.cover = fixCover(got.cover);
+    if (!it.title && got.title) it.title = String(got.title).slice(0, 90);
+    if (!it.author && got.author) it.author = String(got.author).slice(0, 70);
+    if (!it.publisher && got.publisher) it.publisher = String(got.publisher).slice(0, 40);
+    if (!it.genre && got.genre) it.genre = got.genre;
+    if (!it.lang && got.lang) it.lang = got.lang;
+    if (!it.isbn && got.isbn) it.isbn = normIsbn(got.isbn).slice(0, 13);
+  }
+  it.isbnOk = !!(total > 0 || (got && got.cover));
+  it.searched = true;
+  it.found = !!(it.cover || it.pages > 0);
+  xlSyncPending(it);
+  if (total > 0) xlIsbnNote(it, "ISBN으로 " + fmt(total) + "쪽 찾았어요" + (keptManual ? " · 직접 적은 쪽수는 그대로 뒀어요" : ""), "");
+  else if (got && got.cover) xlIsbnNote(it, "표지는 찾았어요 · 쪽수 정보는 없어요", "warn");
+  else xlIsbnNote(it, "해당 ISBN의 쪽수 정보를 못 찾았어요", "warn");
+  xlPatchRow(it);
+  xlMarkDups(false);
+}
+/* 다시 그리지 않고 이 책 줄의 값만 바로 고친다 — 입력 중 커서가 튀지 않게 */
+function xlPatchRow(it) {
+  if (!it) return;
+  const li = document.querySelector('[data-xrow="' + it.id + '"]');
+  if (!li) { renderExcel(); return; }
+  li.classList.toggle("miss", !!xlMiss(it));
+  li.classList.toggle("off", !it.checked);
+  const act = document.activeElement;
+  const setVal = (sel, val) => {
+    const el = li.querySelector(sel);
+    if (el && el !== act && el.value !== val) el.value = val;
+  };
+  const pg = it.pages > 0 ? String(it.pages) : "";
+  setVal('[data-xpage="' + it.id + '"]', pg);
+  setVal('[data-xepage="' + it.id + '"]', pg);
+  setVal('[data-xetitle="' + it.id + '"]', it.title || "");
+  setVal('[data-xeauthor="' + it.id + '"]', it.author || "");
+  setVal('[data-xeisbn="' + it.id + '"]', it.isbn || "");
+  const cv = li.querySelector(".xl-cv");
+  if (cv && it.cover && !cv.querySelector("img")) {
+    cv.innerHTML = '<img src="' + esc(it.cover) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">';
+  }
+  const b = li.querySelector(".xl-t1 b");
+  if (b && b.textContent !== it.title) { b.textContent = it.title || ""; b.title = it.title || ""; }
+  const small = li.querySelector(".xl-tt small");
+  if (small) {
+    const meta = [it.author, it.publisher].filter(Boolean).map(esc).join(" · ");
+    const txt = meta || "지은이 미상";
+    if (small.textContent !== txt) small.textContent = txt;
+  }
 }
 /* 이미 지난 책 서고에 있는 책 — 같은 제목+날짜면 `중복`, 같은 제목만 있으면 `같은 책` */
 function xlMarkDups(uncheck) {
@@ -5093,6 +5232,7 @@ function xlPushPending(it) {
   const now = Date.now();
   PENDING.push(normPending({
     id: it.id, title: it.title, author: it.author, date: "", pages: it.pages,
+    isbn: it.isbn, publisher: it.publisher, cover: it.cover,
     createdAt: now, updatedAt: now
   }));
   it.pendingId = it.id;
@@ -5139,6 +5279,41 @@ function xlCompletePending(id) {
   xlMarkDups(false);
   renderExcel();
   toast("✅ " + it.title + "을 엑셀에서 읽은 책으로 옮겼어요 · 체크된 채로 서고에 담을 수 있어요");
+}
+
+/* 🗑️ 입력 대기 중에서 지우기 — 기기·구글 시트에서도 함께 사라진다 */
+async function xlAskDeletePending(id) {
+  const it = xlById(id) || pendingLive().find(p => p.id === id) || null;
+  if (!it) return;
+  const title = String(it.title || "이 책");
+  const ok = await confirmDialog({
+    title: "입력 대기 중에서 지울까요?",
+    message: "이 책을 입력 대기함에서 지워요. 나중에 엑셀 파일을 다시 올리면 또 들어올 수 있어요.",
+    book: { title: title, meta: [it.author, it.pages > 0 ? fmt(it.pages) + "쪽" : ""].filter(Boolean).join(" · ") },
+    note: "지우면 다른 기기와 구글 시트에서도 함께 사라져요. 되돌릴 수 없어요.",
+    okLabel: "삭제"
+  });
+  /* 확인 창이 닫히며 풀린 스크롤 잠금을 되살린다 */
+  if (XL.open) document.body.style.overflow = "hidden";
+  if (!ok) return;
+  xlDeletePendingNow(it);
+}
+function xlDeletePendingNow(it) {
+  if (!it) return;
+  const now = Date.now();
+  const ids = [it.id, it.pendingId].filter(Boolean);
+  let hit = false;
+  PENDING.forEach(p => {
+    if (!p.deleted && ids.indexOf(p.id) >= 0) { p.deleted = true; p.updatedAt = now; hit = true; }
+  });
+  if (XL.editId === it.id) { XL.editId = null; XL.pickId = null; XL.pickList = []; XL.pickErr = ""; }
+  XL.pend = (XL.pend || []).filter(x => x.id !== it.id);
+  XL.items = (XL.items || []).filter(x => x.id !== it.id);
+  savePending(true);   /* 기기에 저장 + 책장 입력 대기함·배지 갱신 */
+  if (hit) queueSync(); /* 다른 기기·시트에서도 지운다 */
+  renderExcel();
+  renderInbox();
+  toast("🗑️ '" + it.title + "'을 입력 대기함에서 지웠어요");
 }
 
 function openExcelImport(mode) {
@@ -5204,19 +5379,22 @@ function xlRowHtml(it) {
     '<span class="xl-right">' +
       '<label class="xl-pgin"><input type="number" min="0" max="9999" inputmode="numeric" data-xpage="' + it.id + '" value="' + (it.pages > 0 ? it.pages : "") + '" placeholder="쪽수" aria-label="' + esc(it.title) + ' 쪽수"><i>쪽</i></label>' +
       '<button type="button" class="xl-dpill' + (it.date ? "" : " none") + '" data-xdate="' + it.id + '" aria-label="' + esc(it.title) + ' 읽은 날짜">📅 ' + esc(dLabel) + "</button>" +
+      (it.pend ? '<button type="button" class="xl-delpill" data-xdel="' + it.id + '" aria-label="' + esc(it.title) + ' 입력 대기에서 삭제" title="입력 대기에서 삭제">🗑️</button>' : "") +
     "</span>" +
     (editing ? '<div class="xl-epanel">' +
       '<label class="xl-ef"><span>제목</span><input type="text" data-xetitle="' + it.id + '" value="' + esc(it.title) + '" maxlength="90" aria-label="제목 수정"></label>' +
       '<label class="xl-ef"><span>지은이</span><input type="text" data-xeauthor="' + it.id + '" value="' + esc(it.author) + '" maxlength="70" aria-label="지은이 수정"></label>' +
       '<label class="xl-ef pages"><span>쪽수</span><input type="number" min="0" max="9999" inputmode="numeric" data-xepage="' + it.id + '" value="' + (it.pages > 0 ? it.pages : "") + '" aria-label="쪽수 수정"></label>' +
+      '<label class="xl-ef isbn"><span>ISBN</span><input type="text" inputmode="numeric" autocomplete="off" spellcheck="false" data-xeisbn="' + it.id + '" value="' + esc(it.isbn || "") + '" maxlength="17" placeholder="책 뒤 바코드 숫자 (10 · 13자리)" aria-label="ISBN 수정"></label>' +
+      '<p class="xl-isbn-note' + (it.isbnKind ? " " + it.isbnKind : "") + '" data-xisbnnote="' + it.id + '"' + (it.isbnNote ? "" : " hidden") + '>' + esc(it.isbnNote || "") + "</p>" +
       '<div class="xl-ebtns">' +
         '<button type="button" class="xl-efind" data-xfind="' + it.id + '">🔍 다시 찾기</button>' +
         '<button type="button" class="xl-efind soft" data-xpick="' + it.id + '">🔍 후보 고르기</button>' +
         (it.pend ? '<button type="button" class="xl-efind done" data-xdone="' + it.id + '">✅ 완료</button>' : "") +
         '<button type="button" class="xl-ebtn ghost" data-xeclose="1">닫기</button>' +
         '<span class="xl-ehint">' + (it.pend
-          ? "쪽수·날짜를 직접 적고 <b>✅ 완료</b>를 누르면 엑셀에서 읽은 책으로 올라가요"
-          : "검색이 엉뚱한 책을 찾았다면 「후보 고르기」에서 맞는 책을 눌러 주세요") + '</span>' +
+          ? "ISBN을 넣으면 쪽수를 자동으로 찾아요 · 쪽수·날짜를 직접 적고 <b>✅ 완료</b>를 누르면 엑셀에서 읽은 책으로 올라가요"
+          : "검색이 엉뚱한 책을 찾았다면 「후보 고르기」에서 맞는 책을 눌러 주세요 · ISBN을 넣어도 쪽수를 찾아요") + '</span>' +
       "</div>" +
       (XL.pickId === it.id ? xlPickHtml() : "") +
     "</div>" : "") +
@@ -5635,6 +5813,8 @@ function bindExcelEvents() {
       XL.items = []; XL.fileName = ""; XL.err = null; XL.openDate = null; XL.editId = null; XL.q = { total: 0, done: 0 };
       renderExcel(); return;
     }
+    const dl = e.target.closest("[data-xdel]");
+    if (dl) { xlAskDeletePending(dl.dataset.xdel); return; }
     const ed = e.target.closest("[data-xedit]");
     if (ed) {
       const id = ed.dataset.xedit;
@@ -5674,6 +5854,13 @@ function bindExcelEvents() {
       if (it) it.pages = Math.max(0, Math.min(9999, Math.round(Number(t.value) || 0)));
       return;
     }
+    if (t.dataset.xeisbn) {
+      const it = xlById(t.dataset.xeisbn);
+      if (!it) return;
+      it.isbn = normIsbn(t.value || "").slice(0, 13);
+      xlIsbnWait(it);
+      return;
+    }
     /* ✏️ 수정 칸 — 치는 동안은 다시 그리지 않고 값만 잡아 둔다 (커서가 튀지 않게) */
     if (t.dataset.xetitle || t.dataset.xeauthor || t.dataset.xepage) {
       const it = xlById(t.dataset.xetitle || t.dataset.xeauthor || t.dataset.xepage);
@@ -5688,6 +5875,14 @@ function bindExcelEvents() {
   ov.addEventListener("keydown", e => {
     const t = e.target;
     if (e.key !== "Enter" || !t.dataset) return;
+    if (t.dataset.xeisbn) {
+      const it = xlById(t.dataset.xeisbn);
+      if (!it) return;
+      e.preventDefault();
+      it.isbn = normIsbn(t.value || "").slice(0, 13);
+      xlIsbnHint(it, true);
+      return;
+    }
     const id = t.dataset.xetitle || t.dataset.xeauthor || t.dataset.xepage;
     if (!id) return;
     e.preventDefault();
@@ -5704,6 +5899,14 @@ function bindExcelEvents() {
       const it = xlById(t.dataset.xpage);
       if (it) it.pages = Math.max(0, Math.min(9999, Math.round(Number(t.value) || 0)));
       renderExcel(); return;
+    }
+    if (t.dataset && t.dataset.xeisbn) {
+      const it = xlById(t.dataset.xeisbn);
+      if (!it) return;
+      it.isbn = normIsbn(t.value || "").slice(0, 13);
+      if (t.value !== it.isbn) { try { t.value = it.isbn; } catch (err) {} }
+      xlIsbnHint(it, true);
+      return;
     }
     if (t.dataset && (t.dataset.xetitle || t.dataset.xeauthor || t.dataset.xepage)) {
       /* ✏️ 수정 칸은 blur 때 다시 그리지 않는다 — 다시 그리면 누르려던 「다시 찾기」가 사라진다 */
