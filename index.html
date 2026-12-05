@@ -1382,7 +1382,8 @@ body{
 /* ---------- 홈: 방 + 책장 + 레일 ---------- */
 /* v3.1.0 r13: 위 줄 = 책장 + 지난 책 서고, 아래 줄 = 이번 주·이번 달·입력대기함·담기 */
 .hm-room{display:flex;flex-direction:column;gap:16px;min-width:0}
-.hm-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:stretch;min-width:0}
+/* v3.1.0 r16: 위 줄은 책장 2/3 + 지난 책 서고 1/3 */
+.hm-top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:stretch;min-width:0}
 .hm-top>.hm-case{min-width:0}
 .hm-top>.home-books{margin-top:0;display:flex;flex-direction:column;height:100%;min-height:0}
 .hm-top .hb-list{flex:1 1 auto;overflow:auto;min-height:0}
@@ -1478,6 +1479,8 @@ body{
 .hm-flat i::after{content:"";display:block;height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,transparent 0 88%,#F9F1E0 88% 100%)}
 .hm-bookend{position:relative;flex:0 0 auto;width:14px;height:84px;align-self:flex-end;border-radius:3px 3px 2px 2px;background:linear-gradient(180deg,#E9D3AE,#D9BC91);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),2px 0 4px rgba(116,80,42,.16)}
 .hm-bookend::after{content:"";position:absolute;right:-20px;bottom:0;width:34px;height:11px;border-radius:2px;background:linear-gradient(180deg,#EBD7B4,#D5B88C);box-shadow:0 3px 5px rgba(116,80,42,.18)}
+/* v3.1.0 r16: 선반이 넓어 여유가 클 때(roomy)는 북엔드를 간다 — 넓은 선반에 하나만 떠 보이지 않게 */
+.hm-books.roomy .hm-bookend{display:none}
 .hm-plant{position:relative;flex:0 0 auto;width:56px;height:104px;margin-left:auto;margin-right:4px;align-self:flex-end}
 .hm-plant .leaf{position:absolute;bottom:32px;left:50%;width:15px;height:30px;border-radius:60% 60% 45% 45%;background:linear-gradient(160deg,#AEC7A5,#87A783);transform-origin:50% 100%;box-shadow:inset -2px 0 0 rgba(255,255,255,.26),inset 2px 0 0 rgba(80,110,70,.10)}
 .hm-plant .leaf::after{content:"";position:absolute;left:50%;top:16%;bottom:14%;width:1px;background:rgba(70,100,60,.22);transform:translateX(-50%)}
@@ -3541,12 +3544,27 @@ function fitBookShelf() {
   if (!top) return;
   top.style.removeProperty("--s");
   if (bottom) bottom.style.removeProperty("--s");
+  top.classList.remove("roomy");
+  if (bottom) bottom.classList.remove("roomy");
   const books = top.querySelectorAll(".hm-book");
-  if (!books.length) return;
+  if (!books.length && !top.querySelectorAll(".hm-sp").length) return; /* 빈 선반은 그대로 */
   const cs = getComputedStyle(top);
   const gap = parseFloat(cs.gap) || 8;
   const avail = top.clientWidth - 6; /* 반올림 여유 */
   if (!(avail > 0)) return; /* 화면에 없는 탭일 때는 건드리지 않는다(0px 폭에 배율을 줄이지 않게) */
+  /* v3.1.0 r16: 선반이 넓어(2/3 폭) 여유가 크면 책이 왼쪽에만 몰리고 받침만 떠 보이지 않도록 받침을 걷는다 */
+  const roomyCheck = () => {
+    const kids = Array.from(top.children).filter(k => !k.classList.contains("hm-empty"));
+    if (!kids.length) return false;
+    const used = kids.reduce((a, k) => a + (k.getBoundingClientRect().width || 0), 0) + gap * (kids.length - 1);
+    return avail - used > avail * 0.12;
+  };
+  const setRoomy = () => {
+    if (!roomyCheck()) return;
+    top.classList.add("roomy");
+    if (bottom) bottom.classList.add("roomy");
+  };
+  if (!books.length) { setRoomy(); return; } /* 표지 없이 책등만 꽂힌 선반 */
   let baseSum = 0;
   books.forEach(b => { baseSum += parseFloat(b.style.getPropertyValue("--w")) || 120; });
   /* 책등(bookend)만 자리를 차지한다고 보고 화분·납작이는 넘치면 잘리게 둔다 */
@@ -3554,7 +3572,10 @@ function fitBookShelf() {
     .filter(k => !k.classList.contains("hm-book") && !k.classList.contains("hm-plant") && !k.classList.contains("hm-flat"))
     .reduce((a, k) => a + (k.getBoundingClientRect().width || 0), 0);
   const gapTotal = gap * Math.max(0, top.children.length - 1);
-  if (baseSum + gapTotal + fixed <= avail) return; /* 기본 크기로 충분 */
+  if (baseSum + gapTotal + fixed <= avail) {
+    setRoomy();
+    return; /* 기본 크기로 충분 */
+  }
   const s = Math.max(0.34, (avail - gapTotal - fixed) / baseSum);
   top.style.setProperty("--s", s.toFixed(3));
   if (bottom) bottom.style.setProperty("--s", s.toFixed(3));
@@ -3565,6 +3586,7 @@ window.addEventListener("resize", () => {
   fitTimer = setTimeout(fitBookShelf, 160);
   clearTimeout(arTimer);
   arTimer = setTimeout(() => { try { renderAr(); } catch (e) {} }, 200);
+  setTimeout(() => { try { fitArchiveSearch(); } catch (e) {} }, 60);
 });
 /* 태블릿을 돌릴 때: 일부 기기는 방향 변경 시 resize가 늦게 오므로 한 번 더 맞춘다 */
 function refitShelfSoon() {
@@ -3917,12 +3939,12 @@ function renderYear() {
     '</button>';
   }).join("");
 
-  // Day stats — v3.1.0 r14: 「가장 많이 읽은 날」은 항상 쪽수 기준 (위 권수/쪽수 토글과 무관)
+  // Day stats — v3.1.0 r16: 「가장 많이 읽은 날」은 위 권수/쪽수 토글을 따른다 (동점이면 더 최근 날)
   var byDay = {};
   var dayKeys = [];
   all.filter(r => isExactDate(r.date)).forEach(r => {
     if (!(r.date in byDay)) { byDay[r.date] = 0; dayKeys.push(r.date); }
-    byDay[r.date] += Number(r.pages || 0);
+    byDay[r.date] += (yrState.metric === 'books' ? 1 : Number(r.pages || 0));
   });
   dayKeys.sort();
   var bestD = { d: '', v: 0 };
@@ -4317,9 +4339,18 @@ function homeBookRowHtml(r) {
       (r.status === "reading" ? ' · 읽는 중' : '') + '</p></div>' +
     '<span class="dt' + (none ? " none" : "") + '">' + (none ? "날짜 모름" : dateShortLabel(r.date)) + '</span></li>';
 }
+/* v3.1.0 r16: 서고 카드가 1/3 폭으로 좁아져도 검색창 안내문이 중간에 뚝 끊기지 않게 */
+function fitArchiveSearch() {
+  const inp = $("homeSearch"), card = $("homeBooksCard");
+  if (!inp || !card) return;
+  const ph = card.clientWidth >= 430 ? "이 책 읽었나? 제목·지은이로 바로 찾기" : "제목·지은이로 찾기";
+  if (inp.placeholder !== ph) inp.placeholder = ph;
+}
+
 function renderHomeBooks() {
   const el = $("homeBookList"), foot = $("homeBookFoot");
   if (!el) return;
+  fitArchiveSearch();
   const q = flatQ(ui.homeQ || "");
   const all = sortedRecords();
   const rows = q ? all.filter(r => flatQ(r.title).indexOf(q) >= 0 || flatQ(r.author || "").indexOf(q) >= 0) : all;
