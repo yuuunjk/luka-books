@@ -1378,7 +1378,20 @@ body{
 .tab.on .tbadge i.lent{background:#E7EEDF;color:#5D7B54}
 
 /* ---------- 홈: 방 + 책장 + 레일 ---------- */
-.hm-room{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:stretch}
+/* v3.1.0 r13: 위 줄 = 책장 + 지난 책 서고, 아래 줄 = 이번 주·이번 달·입력대기함·담기 */
+.hm-room{display:flex;flex-direction:column;gap:16px;min-width:0}
+.hm-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:stretch;min-width:0}
+.hm-top>.hm-case{min-width:0}
+.hm-top>.home-books{margin-top:0;display:flex;flex-direction:column;height:100%;min-height:0}
+.hm-top .hb-list{flex:1 1 auto;overflow:auto;min-height:0}
+.hm-bottom{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;min-width:0}
+.hm-bottom>*{min-width:0}
+.hm-bottom .hm-week{flex:1.3 1 300px}
+.hm-bottom .hm-month{flex:1 1 240px}
+.hm-bottom #contSlot{flex:1 1 250px}
+.hm-bottom .hm-inbox{flex:1 1 250px}
+.hm-bottom .hm-add{flex:1 1 230px;margin-top:0}
+#contSlot:empty{display:none}
 .hm-case{
   position:relative;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:26px;
   box-shadow:var(--shadow);padding:14px 15px 0;overflow:hidden;min-width:0;
@@ -1649,11 +1662,15 @@ body{
 
 /* 홈 반응형 */
 @media(max-width:1080px){
-  .hm-room{grid-template-columns:minmax(0,1fr)}
-  .hm-rail{display:flex;flex-direction:column;gap:14px}
+  .hm-top{grid-template-columns:minmax(0,1fr)}
+  .hm-top>.home-books{height:auto}
+  .hm-top .hb-list{overflow:visible;max-height:none}
 }
 @media(max-width:760px){
-  .hm-room{gap:13px}
+  .hm-room{gap:12px}
+  .hm-top{gap:12px}
+  .hm-bottom{gap:12px}
+  .hm-bottom>*{flex:1 1 100%}
   .hm-head{padding:0 2px 9px;min-height:0;flex-wrap:wrap;gap:8px}
   .hm-head h2{font-size:14px;width:100%;justify-content:space-between}
   .hm-head h2 .cnt{font-size:9.5px;padding:2px 7px}
@@ -1691,8 +1708,6 @@ body{
   .hm-btn{height:44px;font-size:14px}
   .hm-btn.ghost{height:40px;font-size:13px}
   .hm-rail{display:flex;flex-direction:column;gap:12px}
-  /* 폰에서는 책 담기 버튼을 책장 바로 아래로 */
-  .hm-rail .hm-add{order:-1}
   .hm-card{padding:14px;border-radius:19px}
   .hm-ch h3{font-size:13px}
   .hm-wdays{gap:4px}
@@ -2176,6 +2191,7 @@ body{
         <span class="db-go">🧺 책바구니 <span aria-hidden="true">→</span></span>
       </button>
       <div class="hm-room">
+        <div class="hm-top">
         <section class="hm-case" aria-label="내 책장">
           <div class="hm-head">
             <h2><span class="hm-switch" role="group" aria-label="책장 보기">
@@ -2204,14 +2220,32 @@ body{
           <div class="hm-desk" aria-hidden="true"></div>
         </section>
 
-        <aside class="hm-rail">
+        <section class="card home-books" id="homeBooksCard" aria-label="읽은 책">
+          <div class="hb-head">
+            <div class="s-title"><span class="star" aria-hidden="true">📦</span> 지난 책 서고</div>
+            <div class="hb-right">
+              <span class="hb-count" id="homeBookCount">0권</span>
+              <button class="hb-refetch" id="btnBackfill" data-backfill type="button" title="표지나 쪽수가 빈 책을 다시 찾아 채워요" aria-label="표지·쪽수 다시 찾기">🔄 <span>표지·쪽수</span></button>
+            </div>
+          </div>
+          <div class="hb-search">
+            <span class="rs-ico" aria-hidden="true">🔍</span>
+            <input id="homeSearch" type="search" autocomplete="off" placeholder="이 책 읽었나? 제목·지은이로 바로 찾기" aria-label="지난 책 서고 검색">
+            <button class="rsx" id="homeSearchClear" type="button" hidden aria-label="검색어 지우기">✕</button>
+          </div>
+          <ul class="hb-list" id="homeBookList"></ul>
+          <div class="hb-foot" id="homeBookFoot" hidden></div>
+        </section>
+        </div>
+
+        <div class="hm-bottom">
           <section class="hm-card hm-week" aria-label="이번 주 책 넘김">
             <span class="hm-tape" aria-hidden="true"></span>
             <div id="weekPaws"></div>
           </section>
+          <section class="hm-card hm-month" id="monthSlot" aria-label="이번 달 책 넘김"></section>
           <div id="contSlot"></div>
-          <section class="hm-card hm-inbox" id="inboxSlot" aria-label="입력 대기함" hidden></section>
-          <section class="hm-card hm-month" id="monthSlot" aria-label="이번 달 독서"></section>
+          <section class="hm-card hm-inbox" id="inboxSlot" aria-label="입력 대기함"></section>
           <section class="hm-card hm-add" aria-label="책 담기">
             <div class="hm-cta">
               <button type="button" class="hm-btn primary" id="btnScan"><span aria-hidden="true">📷</span> 바코드 찍기</button>
@@ -2223,7 +2257,7 @@ body{
               </div>
             </div>
           </section>
-        </aside>
+        </div>
       </div>
 
       <div class="sample-bar" id="sampleBar" hidden>
@@ -2231,22 +2265,6 @@ body{
         <button type="button" id="btnClearSample">샘플 지우고 시작하기</button>
       </div>
 
-      <section class="card home-books" id="homeBooksCard" aria-label="읽은 책">
-        <div class="hb-head">
-          <div class="s-title"><span class="star" aria-hidden="true">📦</span> 지난 책 서고</div>
-          <div class="hb-right">
-            <span class="hb-count" id="homeBookCount">0권</span>
-            <button class="hb-refetch" id="btnBackfill" data-backfill type="button" title="표지나 쪽수가 빈 책을 다시 찾아 채워요" aria-label="표지·쪽수 다시 찾기">🔄 <span>표지·쪽수</span></button>
-          </div>
-        </div>
-        <div class="hb-search">
-          <span class="rs-ico" aria-hidden="true">🔍</span>
-          <input id="homeSearch" type="search" autocomplete="off" placeholder="이 책 읽었나? 제목·지은이로 바로 찾기" aria-label="지난 책 서고 검색">
-          <button class="rsx" id="homeSearchClear" type="button" hidden aria-label="검색어 지우기">✕</button>
-        </div>
-        <ul class="hb-list" id="homeBookList"></ul>
-        <div class="hb-foot" id="homeBookFoot" hidden></div>
-      </section>
     </section>
 
     <!-- ================= 🧺 책바구니 (찜한 책 · 빌린 책) ================= -->
@@ -2433,7 +2451,7 @@ body{
               </div>
               <div class="yr-grid12" id="yrGrid12"></div>
               <div class="yr-kpis" id="yrKpis"></div>
-              <p class="rep-foot" id="yFoot"></p>
+              <p class="rep-foot" id="yFoot" hidden></p>
             </section>
 
             <aside class="side">
@@ -2969,13 +2987,6 @@ body{
       </section>
 
       <section class="set-sec">
-        <div class="set-title"><span aria-hidden="true">📕</span> 카카오 책 검색 API <em class="set-opt">선택</em></div>
-        <p class="sync-sub" id="kakaoDesc">전집·단행본 표지를 카카오에서 더 찾아요. 카카오 디벨로퍼스에서 받은 <b>REST API 키</b>를 넣으면 표지·지은이·출판사가 더 잘 채워져요. 키는 이 기기와 구글 시트 <b>설정</b> 탭에만 저장돼요.</p>
-        <input class="sync-in" id="kakaoKeyIn" type="text" autocomplete="off" spellcheck="false" placeholder="카카오 REST API 키" aria-label="카카오 책 검색 REST API 키">
-        <p class="set-hint" id="kakaoNote">설정을 저장하면 표지가 빈 책을 카카오에서 다시 찾아요.</p>
-      </section>
-
-      <section class="set-sec">
         <div class="set-title"><span aria-hidden="true">📈</span> AR 최대 지수</div>
         <p class="sync-sub">영어책 AR 구간 표에 표시할 가장 높은 지수예요. 기본 6 → 6.0~6.9까지 보여요.</p>
         <div class="set-row">
@@ -2989,6 +3000,13 @@ body{
         <p class="sync-sub" id="d4lDesc">표지를 더 찾고 싶을 때만 — 넣으면 서초도서관에 없는 책도 표지가 뜨고, 추천도서의 「서초구 도서관 인기」도 새로 받아올 수 있어요.</p>
         <input class="sync-in" id="d4lKeyIn" type="text" autocomplete="off" placeholder="도서관 정보나루 인증키(선택)" aria-label="도서관 정보나루 인증키">
         <div class="sync-btns small"><button type="button" id="syncPopBtn">🏛 인기 도서 새로고침</button></div>
+      </section>
+
+      <section class="set-sec">
+        <div class="set-title"><span aria-hidden="true">📕</span> 카카오 책 검색 API <em class="set-opt">선택</em></div>
+        <p class="sync-sub" id="kakaoDesc">전집·단행본 표지를 카카오에서 더 찾아요. 카카오 디벨로퍼스에서 받은 <b>REST API 키</b>를 넣으면 표지·지은이·출판사가 더 잘 채워져요. 키는 이 기기와 구글 시트 <b>설정</b> 탭에만 저장돼요.</p>
+        <input class="sync-in" id="kakaoKeyIn" type="text" autocomplete="off" spellcheck="false" placeholder="카카오 REST API 키" aria-label="카카오 책 검색 REST API 키">
+        <p class="set-hint" id="kakaoNote">설정을 저장하면 표지가 빈 책을 카카오에서 다시 찾아요.</p>
       </section>
 
       <section class="set-sec">
@@ -3647,7 +3665,7 @@ function renderRail() {
     const totalN = list.reduce((a, b) => a + b.cnt, 0) || 1;
     const bar = list.map(g => '<i style="width:' + (g.cnt / totalN * 100).toFixed(1) + '%;background:' + g.c + '"></i>').join("");
     const legend = list.slice(0, 3).map(g => '<span><i style="background:' + g.c + '"></i>' + GENRE_SHORT[g.k] + " " + g.cnt + '</span>').join("");
-    mslot.innerHTML = '<div class="hm-ch"><h3><span aria-hidden="true">📊</span> 이번 달</h3>' +
+    mslot.innerHTML = '<div class="hm-ch"><h3><span aria-hidden="true">📊</span> 이번 달 책 넘김</h3>' +
       '<span class="sub num">' + rows.length + '권 · ' + fmt(sumPages(rows)) + '쪽</span></div>' +
       (list.length ? '<div class="hm-gbar" aria-hidden="true">' + bar + '</div><div class="hm-gleg">' + legend + '</div>'
         : '<p class="hm-mnone">이번 달 기록이 아직 없어요</p>');
@@ -3913,8 +3931,9 @@ function renderYear() {
     '<div class="yr-kpi"><b>' + bestDLabel + '</b><span>가장 많이 읽은 날</span></div>';
 
   var latest = all.filter(r => isExactDate(r.date)).sort((a, b) => a.date < b.date ? 1 : -1)[0];
+  /* v3.1.0 r13: 하단 「가장 최근 기록은 …」 문구는 걷어냈다 (요청) */
   var foot = $("yFoot");
-  if (foot) foot.textContent = latest ? ("가장 최근 기록은 " + Number(latest.date.slice(5,7)) + "월 " + Number(latest.date.slice(8,10)) + "일 · " + latest.title) : "아직 기록이 없어요";
+  if (foot) { foot.textContent = ""; foot.hidden = true; }
   const rsub = $("repSub");
   if (rsub) rsub.innerHTML = '연간 · <b>' + y + '년 전체</b>를 먼저 보고, 궁금한 달은 눌러서 들어가요';
 }
@@ -4809,16 +4828,21 @@ function renderInbox() {
   const el = $("inboxSlot");
   if (!el) return;
   const live = pendingLive();
-  el.hidden = !live.length;
-  if (!live.length) { el.innerHTML = ""; return; }
-  el.innerHTML = '<div class="ib-head"><span aria-hidden="true">📥</span> 입력 대기함 <span class="ib-n">' + live.length + '권</span></div>' +
-    '<p class="ib-sub">표지·쪽수를 못 찾았거나 날짜가 없던 책이에요.<br>제목을 고쳐 다시 찾거나, 날짜를 정해 주세요.</p>' +
-    '<ul>' + live.slice(0, 3).map(it =>
-      '<li><i style="background:#D9B98E"></i><b>' + esc(it.title) + '</b>' + (it.author ? '<span>' + esc(it.author) + '</span>' : "") +
-        '<button type="button" class="ib-del" data-ibdel="' + it.id + '" aria-label="' + esc(it.title) + ' 입력 대기에서 삭제" title="입력 대기에서 삭제">✕</button></li>'
-    ).join("") + "</ul>" +
-    (live.length > 3 ? '<p class="ib-sub" style="margin-top:5px">외 ' + (live.length - 3) + "권</p>" : "") +
-    '<button type="button" class="ib-go" id="inboxGo">고치고 다시 찾으러 가기 →</button>';
+  el.hidden = false;   /* v3.1.0 r13: 0권이어도 자리를 지킨다 — 아래 줄 순서가 흔들리지 않게 */
+  if (!live.length) {
+    el.innerHTML = '<div class="ib-head"><span aria-hidden="true">📥</span> 입력 대기함 <span class="ib-n">0권</span></div>' +
+      '<p class="ib-sub">지금은 비어 있어요.<br>표지·쪽수를 못 찾은 책이 여기에 모여요.</p>' +
+      '<button type="button" class="ib-go" id="inboxGo">들여다보러 가기 →</button>';
+  } else {
+    el.innerHTML = '<div class="ib-head"><span aria-hidden="true">📥</span> 입력 대기함 <span class="ib-n">' + live.length + '권</span></div>' +
+      '<p class="ib-sub">표지·쪽수를 못 찾았거나 날짜가 없던 책이에요.<br>제목을 고쳐 다시 찾거나, 날짜를 정해 주세요.</p>' +
+      '<ul>' + live.slice(0, 3).map(it =>
+        '<li><i style="background:#D9B98E"></i><b>' + esc(it.title) + '</b>' + (it.author ? '<span>' + esc(it.author) + '</span>' : "") +
+          '<button type="button" class="ib-del" data-ibdel="' + it.id + '" aria-label="' + esc(it.title) + ' 입력 대기에서 삭제" title="입력 대기에서 삭제">✕</button></li>'
+      ).join("") + "</ul>" +
+      (live.length > 3 ? '<p class="ib-sub" style="margin-top:5px">외 ' + (live.length - 3) + "권</p>" : "") +
+      '<button type="button" class="ib-go" id="inboxGo">고치고 다시 찾으러 가기 →</button>';
+  }
   if (!el.dataset.delBound) {
     el.dataset.delBound = "1";
     el.addEventListener("click", ev => {
