@@ -5036,7 +5036,8 @@ function xlNewItem(src, idx) {
     checked: true, dup: false, dupDate: false, pendingId: ""
   };
 }
-/* 대기함에서 고친 제목·지은이·쪽수를 기기 저장소(PENDING)와 시트에 바로 잇는다 */
+/* 대기함에 담아 둔 책의 제목·지은이·쪽수를 기기 저장소(PENDING)와 시트에 바로 잇는다
+   (엑셀 목록에서 고쳐도 대기함에 같은 책이 있으면 함께 바뀐다) */
 function xlSyncPending(it) {
   if (!it) return;
   const p = PENDING.find(x => !x.deleted && (x.id === it.pendingId || x.id === it.id));
@@ -5305,7 +5306,7 @@ async function xlLookupItem(it, run, opts) {
     }
     /* 다시 찾아서 표지·쪽수가 채워지면 바로 서고에 담을 수 있게 체크해 둔다 */
     if (refresh && it.found) it.checked = true;
-    if (XL.mode === "inbox") xlSyncPending(it);
+    xlSyncPending(it);
     renderExcel();
   }
   return got || it.found;
@@ -5416,7 +5417,7 @@ async function xlApplyCandidate(id, idx) {
   it.found = !!(it.cover || it.pages > 0);
   if (it.found) it.checked = true;
   XL.editId = null;
-  if (XL.mode === "inbox") xlSyncPending(it);
+  xlSyncPending(it);
   xlMarkDups(false);
   renderExcel();
   toast(it.found ? "✅ " + it.title + " 정보를 채웠어요" : "제목·ISBN은 채웠는데 표지·쪽수는 못 찾았어요");
@@ -5686,7 +5687,7 @@ function bindExcelEvents() {
       if (t.dataset.xetitle) it.title = String(t.value || "").slice(0, 90);
       if (t.dataset.xeauthor) it.author = String(t.value || "").slice(0, 70);
       if (t.dataset.xepage) it.pages = Math.max(0, Math.min(9999, Math.round(Number(t.value) || 0)));
-      if (XL.mode === "inbox") xlSyncPending(it);
+      xlSyncPending(it);
     }
   });
   /* ✏️ 수정 칸에서 Enter 를 누르면 바로 다시 찾는다 */
@@ -5717,7 +5718,7 @@ function bindExcelEvents() {
         if (t.dataset.xetitle) it.title = String(t.value || "").slice(0, 90);
         if (t.dataset.xeauthor) it.author = String(t.value || "").slice(0, 70);
         if (t.dataset.xepage) it.pages = Math.max(0, Math.min(9999, Math.round(Number(t.value) || 0)));
-        if (XL.mode === "inbox") xlSyncPending(it);
+        xlSyncPending(it);
         xlMarkDups(false);
       }
       return;
