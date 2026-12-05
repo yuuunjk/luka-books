@@ -1359,9 +1359,9 @@ body{
 .tab.on .tbadge i.lent{background:#E7EEDF;color:#5D7B54}
 
 /* ---------- 홈: 방 + 책장 + 레일 ---------- */
-.hm-room{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.hm-room{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:stretch}
 .hm-case{
-  position:relative;background:var(--paper);border:1px solid var(--line);border-radius:26px;
+  position:relative;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:26px;
   box-shadow:var(--shadow);padding:14px 15px 0;overflow:hidden;min-width:0;
 }
 .hm-head{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:40px;padding:1px 4px 10px;flex-wrap:wrap}
@@ -1378,20 +1378,20 @@ body{
 .hm-stat .v small{font-size:10.5px;font-weight:600;color:var(--ink-2);margin-left:1px}
 
 .hm-frame{
-  position:relative;border-radius:20px;padding:9px;
+  position:relative;flex:1 1 auto;display:flex;flex-direction:column;min-height:0;border-radius:20px;padding:9px;
   background:linear-gradient(180deg,#F7E9D0 0%,#F0DCBB 24%,#E8D0A9 62%,#DFC49B 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(150,110,65,.14);
   overflow:hidden;
 }
 .hm-frame::before{content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;background:var(--wood-grain);opacity:.55}
 .hm-frame::after{content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;box-shadow:inset 18px 0 26px -22px rgba(120,84,44,.55),inset -18px 0 26px -22px rgba(120,84,44,.55)}
-.hm-tier{position:relative;overflow:hidden;background:linear-gradient(180deg,#FCF6EB,#FAF1E1 68%,#F7EDD9)}
+.hm-tier{position:relative;flex:1 1 0;overflow:hidden;background:linear-gradient(180deg,#FCF6EB,#FAF1E1 68%,#F7EDD9)}
 .hm-tier:first-of-type{border-radius:12px 12px 4px 4px}
 .hm-tier:last-of-type{border-radius:4px 4px 10px 10px}
 .hm-tier::before{content:"";position:absolute;left:0;right:0;top:0;height:38px;pointer-events:none;z-index:1;background:linear-gradient(180deg,rgba(135,96,52,.16),rgba(135,96,52,0))}
 .hm-tier::after{content:"";position:absolute;left:0;right:0;bottom:14px;height:16px;pointer-events:none;z-index:0;background:linear-gradient(180deg,rgba(150,110,65,.10),rgba(150,110,65,0))}
-.hm-tier.tall{height:214px}
-.hm-tier.short{height:210px}
+.hm-tier.tall{min-height:214px}
+.hm-tier.short{min-height:210px}
 .hm-books{position:absolute;left:18px;right:16px;bottom:14px;top:10px;z-index:2;display:flex;align-items:flex-end;gap:8px}
 .hm-board{position:absolute;left:0;right:0;bottom:0;height:14px;z-index:3;background:linear-gradient(180deg,#F7E7CA 0 18%,#EDD7B2 18% 55%,#E1C69D 55% 100%);box-shadow:0 -1px 0 rgba(255,255,255,.55) inset,0 7px 12px -4px rgba(120,84,44,.30)}
 .hm-board::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;background:linear-gradient(180deg,rgba(120,84,44,.20),rgba(120,84,44,0))}
@@ -1456,10 +1456,13 @@ body{
 .hm-plant .rim{position:absolute;left:50%;bottom:26px;width:44px;height:8px;transform:translateX(-50%);border-radius:4px;background:linear-gradient(180deg,#ECBFA4,#D69E80);box-shadow:0 2px 3px rgba(120,84,44,.16),inset 0 1px 0 rgba(255,255,255,.35)}
 .hm-plant::after{content:"";position:absolute;left:50%;bottom:-3px;width:52px;height:8px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(116,80,42,.24),rgba(116,80,42,0));z-index:-1}
 
-/* 책상 + 2줄 버튼 */
-.hm-desk{position:relative;margin:0 -15px;height:112px;border-radius:0 0 26px 26px;overflow:hidden;background:linear-gradient(180deg,#F4E4C8 0%,#ECD8B5 28%,#E3CBA4 64%,#DABF95 100%);display:flex;align-items:center;justify-content:center;gap:20px;padding:16px 24px 20px}
-.hm-desk::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(180deg,rgba(120,84,44,.22),rgba(120,84,44,0))}
-.hm-desk::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(2deg,rgba(255,255,255,.10) 0 2px,rgba(150,110,65,.05) 2px 4px,transparent 4px 11px);opacity:.8}
+/* 책상 상판 — 소품 없이 낮은 나무 상판만 남긴다 */
+.hm-desk{position:relative;flex:0 0 auto;margin:0 -15px;height:44px;border-radius:0 0 26px 26px;overflow:hidden;background:linear-gradient(180deg,#FCF3E2 0 2px,#F1DFC0 2px 17px,#C7A272 17px 19px,#E6CEA7 19px 66%,#D9BD93 100%);
+  box-shadow:inset 0 3px 5px -4px rgba(120,84,44,.45),inset 0 -1px 0 rgba(255,255,255,.22)}
+.hm-desk::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(180deg,rgba(120,84,44,.22),rgba(120,84,44,0))}
+.hm-desk::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:
+    linear-gradient(90deg,rgba(120,84,44,.16),rgba(120,84,44,0) 9%,rgba(120,84,44,0) 91%,rgba(120,84,44,.16)),
+    repeating-linear-gradient(1.6deg,rgba(255,255,255,.09) 0 2px,rgba(150,110,65,.045) 2px 4px,transparent 4px 10px)}
 .hm-cta{position:relative;z-index:2;display:flex;flex-direction:column;gap:8px;width:min(340px,100%);padding:11px;border-radius:18px;background:linear-gradient(180deg,rgba(255,252,245,.55),rgba(255,250,240,.38));border:1px solid rgba(255,255,255,.55);box-shadow:0 8px 18px rgba(120,84,44,.10),inset 0 1px 0 rgba(255,255,255,.6)}
 .hm-btn{border:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border-radius:13px;font-family:inherit;font-size:14.5px;font-weight:800;letter-spacing:-.03em;cursor:pointer;transition:transform .14s,box-shadow .14s}
 .hm-btn:active{transform:translateY(1px)}
@@ -1469,19 +1472,6 @@ body{
 /* 📖 빌려온 책 선반 — 등록 4경로 2×2 */
 .hm-lent2{display:flex;flex-direction:column;gap:8px}
 .hm-lent2 .hm-btn{height:40px;font-size:13.5px;font-weight:800;gap:6px;white-space:nowrap}
-.hm-obj{position:relative;z-index:2;display:flex;align-items:flex-end;gap:14px;margin:0}
-.hm-stack{display:flex;flex-direction:column;gap:3px;align-items:flex-end;margin-bottom:1px}
-.hm-stack i{position:relative;display:block;height:19px;width:var(--w);border-radius:2px 4px 4px 2px;background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:0 3px 4px rgba(110,75,40,.20),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(90,60,30,.10)}
-.hm-stack i::after{content:"";position:absolute;right:0;top:1px;bottom:1px;width:5px;border-radius:0 3px 3px 0;background:repeating-linear-gradient(180deg,#FBF3E2 0 1.2px,#E3D2B6 1.2px 2.2px);box-shadow:inset -1px 0 0 rgba(120,84,44,.10)}
-.hm-stack i::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:2px 0 0 2px;background:rgba(90,60,30,.16)}
-.hm-cup{position:relative;width:44px;height:50px;border-radius:5px 5px 13px 13px;background:linear-gradient(160deg,#FFFCF5,#EFDFC4 70%,#E4D0AE);box-shadow:0 6px 11px rgba(120,84,44,.20),inset 0 0 0 1px rgba(160,120,70,.16)}
-.hm-cup .p{position:absolute;bottom:34px;width:5px;border-radius:2px 2px 0 0;box-shadow:0 0 0 .5px rgba(120,84,44,.08)}
-.hm-cup .p::after{content:"";position:absolute;left:0;right:0;top:-4px;height:4px;clip-path:polygon(50% 0,100% 100%,0 100%);background:#EAD3B0}
-.hm-cup .p1{left:9px;height:34px;background:#D9A05E;transform:rotate(-9deg)}
-.hm-cup .p2{left:19px;height:40px;background:#9FB39B;transform:rotate(3deg)}
-.hm-cup .p3{left:29px;height:31px;background:#C98A76;transform:rotate(12deg)}
-.hm-cup::before{content:"";position:absolute;top:-4px;left:-2px;right:-2px;height:11px;border-radius:50%;background:linear-gradient(180deg,#FFFDF8,#F4E7D2);box-shadow:0 1px 2px rgba(120,84,44,.14),inset 0 -2px 3px rgba(150,110,65,.14)}
-.hm-cup::after{content:"";position:absolute;left:6px;right:6px;bottom:-4px;height:6px;border-radius:50%;background:radial-gradient(closest-side,rgba(116,80,42,.22),rgba(116,80,42,0))}
 
 /* 첫 책 안내 */
 .hm-empty{
@@ -1496,9 +1486,12 @@ body{
 /* 오른쪽 레일 */
 .hm-rail{display:flex;flex-direction:column;gap:12px;min-width:0}
 .hm-card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:16px 17px}
-/* 레일 맨 아래 — 책 담기 3버튼 */
-.hm-add{padding:12px 14px 13px}
-.hm-add .hm-cta{width:100%;padding:0;gap:8px;background:none;border:0;box-shadow:none}
+/* 레일 맨 아래 — 책 담기 3버튼 (레일이 짧아도 바닥선은 책장과 같은 높이) */
+.hm-add{padding:12px 14px 13px;margin-top:auto}
+.hm-add .hm-cta{width:100%;padding:0;gap:8px;background:none;border:0;box-shadow:none;display:flex;flex-direction:column}
+/* 버튼 순서 고정: 바코드 찍기 → 직접 입력 → 독서일지 사진 등록 (빌려온 책 선반에서도 같게) */
+.hm-add .hm-cta #hmLent2{order:1}
+.hm-add .hm-cta #btnPhotoImport{order:3}
 .hm-ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
 .hm-ch h3{display:flex;align-items:center;gap:7px;margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.035em}
 .hm-ch .sub{font-family:'Pretendard',sans-serif;font-size:10px;font-weight:600;color:var(--ink-3);letter-spacing:0;white-space:nowrap}
@@ -1655,8 +1648,8 @@ body{
   .hm-case{padding:11px 10px 0;border-radius:22px}
   .hm-frame{padding:6px;border-radius:16px}
   .hm-frame::after{border-radius:16px}
-  .hm-tier.tall{height:152px}
-  .hm-tier.short{height:150px}
+  .hm-tier.tall{flex:0 0 auto;height:152px;min-height:0}
+  .hm-tier.short{flex:0 0 auto;height:150px;min-height:0}
   .hm-books{left:11px;right:9px;bottom:11px;top:8px;gap:6px;--s:.62}
   /* 윗칸 5권을 모두 보여 준다 — 자리가 모자라면 fitBookShelf()가 책 크기를 줄인다 */
   .hm-tier.tall .hm-books>.hm-plant{display:none}
@@ -1678,7 +1671,6 @@ body{
   .hm-cta{width:100%;padding:9px;border-radius:15px}
   .hm-btn{height:44px;font-size:14px}
   .hm-btn.ghost{height:40px;font-size:13px}
-  .hm-obj{display:none}
   .hm-rail{display:flex;flex-direction:column;gap:12px}
   /* 폰에서는 책 담기 버튼을 책장 바로 아래로 */
   .hm-rail .hm-add{order:-1}
@@ -1695,8 +1687,8 @@ body{
 
 @media(max-width:380px){
   .hm-books{--s:.54}
-  .hm-tier.tall{height:140px}
-  .hm-tier.short{height:138px}
+  .hm-tier.tall{flex:0 0 auto;height:140px;min-height:0}
+  .hm-tier.short{flex:0 0 auto;height:138px;min-height:0}
 }
 .fmeta .tag.pub{background:#F4EFE6;color:#8A7358;border:1px solid #E8DCC9;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
@@ -2130,12 +2122,7 @@ body{
             </div>
           </div>
 
-          <div class="hm-desk">
-            <div class="hm-obj" aria-hidden="true">
-              <div class="hm-stack"><i style="--w:92px;--c1:#E2C392;--c2:#CBA677"></i><i style="--w:106px;--c1:#C89079;--c2:#AF7A64"></i><i style="--w:84px;--c1:#B2C2AA;--c2:#93A78B"></i></div>
-              <div class="hm-cup"><span class="p p1"></span><span class="p p2"></span><span class="p p3"></span></div>
-            </div>
-          </div>
+          <div class="hm-desk" aria-hidden="true"></div>
         </section>
 
         <aside class="hm-rail">
