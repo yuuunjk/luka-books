@@ -4865,7 +4865,6 @@ async function readPhotoIntoList(url) {
   books.forEach(b => {
     const it = newPhotoItem(b);
     if (!it.title) return;
-    if (isComicTitle(it.title)) return;
     const dup = PH.items.some(x => flatQ(x.title) === flatQ(it.title) && (x.date || "") === (it.date || ""));
     if (!dup) PH.items.push(it);
   });
