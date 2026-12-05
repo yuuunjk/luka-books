@@ -1929,6 +1929,7 @@ body{
 .xl-sum[hidden]{display:none}
 .xl-sum b{font-family:'Pretendard',sans-serif;font-weight:850;color:#6E5338}
 .xl-sum .d b{color:#C25F45}
+.xl-sum .m b{color:#B4703F}
 .xl-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:#FFFDF7;border:1px solid #F2E2C9}
 .xl-tools[hidden]{display:none}
 .xl-chk{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:850;color:#8A7358;cursor:pointer}
@@ -1950,6 +1951,9 @@ body{
 .xl-acts{display:flex;flex-direction:column;gap:6px;margin-top:2px}
 .xl-primary{border:0;border-radius:12px;background:linear-gradient(160deg,#F98E72,#E9674C);color:#fff;font-family:inherit;font-size:12.5px;font-weight:850;letter-spacing:-.02em;padding:12px 14px;cursor:pointer;box-shadow:0 8px 16px rgba(224,103,76,.24),inset 0 1px 0 rgba(255,255,255,.3)}
 .xl-primary:disabled{background:#F1E3D2;color:#B29C8C;box-shadow:none;cursor:default}
+.xl-secondary{border:1.4px solid #E9CFA9;border-radius:12px;background:#FFFCF3;color:#8A6330;font-family:inherit;font-size:11.5px;font-weight:850;letter-spacing:-.02em;padding:10px 12px;cursor:pointer}
+.xl-secondary:hover{background:#FFF5E2}
+.xl-secondary[hidden]{display:none}
 .xl-note{margin:0;font-size:10px;font-weight:750;color:#A28D7E;line-height:1.5}
 
 /* ---------- 오른쪽 책 목록 ---------- */
@@ -1982,6 +1986,22 @@ body{
 .xl-t1{display:flex;align-items:center;gap:5px;min-width:0}
 .xl-t1 b{font-size:12px;font-weight:850;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .xl-badge{flex:0 0 auto;font-family:'Pretendard',sans-serif;font-style:normal;font-size:8.5px;font-weight:850;letter-spacing:0;color:#B4653F;background:#FFF1E6;border:1px solid #F3D2BE;border-radius:5px;padding:1px 5px;white-space:nowrap}
+.xl-badge.miss{font-family:inherit;color:#A9502C;background:#FFEEDF;border-color:#EFC3A4;cursor:pointer}
+.xl-row.miss{background:#FFFAF0}
+.xl-row.miss .xl-cv{box-shadow:0 3px 7px rgba(140,100,60,.18),inset 0 0 0 1px rgba(90,60,30,.08),0 0 0 2px rgba(239,195,164,.45)}
+.xl-editbtn{flex:0 0 auto;border:1px solid #EBD9C2;background:#FFFCF5;color:#8A6A4E;font-family:inherit;font-size:9px;font-weight:850;padding:2px 6px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.xl-editbtn:hover{background:#FFF4E4}
+.xl-editbtn.on{background:#FFF0E5;border-color:#F6CBB4;color:#C25F45}
+.xl-epanel{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 86px;gap:6px;align-items:end;margin:5px 0 2px 29px;padding:8px 9px;border-radius:10px;background:#FFFDF6;border:1px dashed #EFDCC3;min-width:0}
+.xl-ef{display:flex;flex-direction:column;gap:2px;min-width:0}
+.xl-ef span{font-size:9px;font-weight:850;color:#A28D7E}
+.xl-ef input{width:100%;min-width:0;box-sizing:border-box;font-family:inherit;font-size:11px;font-weight:750;padding:6px 7px;border:1px solid #E7D2B2;border-radius:8px;background:#fff;color:#6E5338}
+.xl-ef input:focus{outline:2px solid #F3C9B2;outline-offset:0;border-color:#E9A47F}
+.xl-ebtns{grid-column:1 / -1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.xl-efind{border:0;border-radius:8px;background:linear-gradient(160deg,#F3A184,#E27454);color:#FFF9F2;font-family:inherit;font-size:10.5px;font-weight:850;letter-spacing:-.02em;padding:7px 11px;cursor:pointer;white-space:nowrap;box-shadow:0 4px 9px rgba(190,100,70,.18)}
+.xl-ebtn{border:1.2px solid #EBD6B8;background:#FFFCF4;color:#8B6A4B;font-family:inherit;font-size:10px;font-weight:850;padding:6px 9px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.xl-ebtn.ghost{border-color:#EADFD0;background:#fff;color:#A28D7E}
+.xl-ehint{font-size:9px;font-weight:750;color:#A28D7E;min-width:0;line-height:1.4}
 .xl-row.dup .xl-t1 b{color:#96786A}
 .xl-tt small{font-size:9.5px;font-weight:750;color:#A28D7E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
 .xl-pg{font-family:'Pretendard',sans-serif;font-weight:850;color:#8A7358}
@@ -2020,6 +2040,9 @@ body{
   .xl-tt{grid-area:tt}
   .xl-right{grid-area:right;justify-content:flex-start;flex-wrap:wrap}
   .xl-dedit{margin-left:0}
+  .xl-epanel{grid-column:1 / -1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-left:0;margin-right:0;padding:8px}
+  .xl-ef.pages{grid-column:1 / -1}
+  .xl-ehint{flex:1 1 100%}
 }
 /* ---------- 추천도서: 출처·수준 유목화 · 상세 ---------- */
 .rec-sheet{max-width:520px}
@@ -2848,12 +2871,13 @@ body{
         </div>
 
         <div class="xl-help" id="xlHelp">
-          <p><b>💡 이렇게 읽어요</b><br>제목 칸이 <b>제목·도서명·책제목·title</b> 중 무엇이어도 찾고, 지은이·날짜·쪽수 칸도 이름이 달라도 알아봐요. 날짜가 <b>45678</b> 같은 숫자여도, <b>2025. 3. 14.</b>·<b>3월 14일</b>이어도 괜찮아요.</p>
+          <p><b>💡 이렇게 읽어요</b><br>제목 칸이 <b>제목·도서명·책제목·title</b> 중 무엇이어도 찾고, 지은이·날짜·쪽수 칸도 이름이 달라도 알아봐요. 날짜가 <b>45678</b> 같은 숫자여도, <b>2025. 3. 14.</b>·<b>3월 14일</b>이어도 괜찮아요.<br><b>🔍 검색 안 됨</b> 책은 <b>✏️ 수정</b>으로 제목을 고쳐 다시 찾거나, 📥 입력 대기함에 담아 둬요.</p>
         </div>
 
         <div class="xl-acts">
           <button type="button" class="xl-primary" id="xlRegister" disabled>✅ 선택한 0권 읽은 책에 추가</button>
-          <p class="xl-note" id="xlNote">등록한 책은 지난 책 서고에 쌓이고, 표지·쪽수는 자동으로 채워요.</p>
+          <button type="button" class="xl-secondary" id="xlMoveInbox" hidden>📥 검색 안 된 책 입력 대기함에 넣기</button>
+          <p class="xl-note" id="xlNote">등록한 책은 지난 책 서고에 쌓이고, 검색 안 된 책은 📥 입력 대기함에 담아 둬요.</p>
         </div>
       </aside>
 
@@ -2913,7 +2937,7 @@ body{
 
       <section class="set-sec">
         <div class="set-title"><span aria-hidden="true">📊</span> 엑셀로 책 등록</div>
-        <p class="sync-sub">책장 화면의 <b>📊 엑셀로 등록</b> 버튼으로 열 수 있어요. 엑셀(.xlsx·.xls)이나 CSV에 제목·지은이·읽은 날짜·쪽수를 적어 올리면 표지와 쪽수를 찾아 채워요. 날짜가 없는 책은 📥 입력 대기함에 담아 둘 수 있어요.</p>
+        <p class="sync-sub">책장 화면의 <b>📊 엑셀로 등록</b> 버튼으로 열 수 있어요. 엑셀(.xlsx·.xls)이나 CSV에 제목·지은이·읽은 날짜·쪽수를 적어 올리면 표지와 쪽수를 찾아 채워요. 표지·쪽수를 못 찾은 책과 날짜가 없는 책은 📥 입력 대기함에 담아 두고, 제목을 고쳐 다시 찾을 수 있어요.</p>
       </section>
     </div>
     <div class="set-foot">
@@ -4711,12 +4735,12 @@ function renderInbox() {
   el.hidden = !live.length;
   if (!live.length) { el.innerHTML = ""; return; }
   el.innerHTML = '<div class="ib-head"><span aria-hidden="true">📥</span> 입력 대기함 <span class="ib-n">' + live.length + '권</span></div>' +
-    '<p class="ib-sub">엑셀에서 날짜가 없던 책이에요.<br>월이나 날짜를 정해 주세요.</p>' +
+    '<p class="ib-sub">표지·쪽수를 못 찾았거나 날짜가 없던 책이에요.<br>제목을 고쳐 다시 찾거나, 날짜를 정해 주세요.</p>' +
     '<ul>' + live.slice(0, 3).map(it =>
       '<li><i style="background:#D9B98E"></i><b>' + esc(it.title) + '</b>' + (it.author ? '<span>' + esc(it.author) + '</span>' : "") + '</li>'
     ).join("") + "</ul>" +
     (live.length > 3 ? '<p class="ib-sub" style="margin-top:5px">외 ' + (live.length - 3) + "권</p>" : "") +
-    '<button type="button" class="ib-go" id="inboxGo">날짜 정하러 가기 →</button>';
+    '<button type="button" class="ib-go" id="inboxGo">고치고 다시 찾으러 가기 →</button>';
   const go = $("inboxGo");
   if (go) go.addEventListener("click", () => openExcelImport("inbox"));
 }
@@ -4946,10 +4970,13 @@ function xlSheetToRows(aoa) {
 
 /* ---------- 엑셀 등록 화면 상태 ---------- */
 const XL = {
-  mode: "excel", open: false, items: [], busy: false, openDate: null,
+  mode: "excel", open: false, items: [], busy: false, openDate: null, editId: null,
   run: 0, q: { total: 0, done: 0 }, fileName: "", err: null
 };
 function xlById(id) { return XL.items.find(x => x.id === id) || null; }
+/* 검색은 끝났는데 표지도 쪽수도 못 얻은 책 — 서고 대신 📥 입력 대기함으로 보낸다 */
+function xlMiss(it) { return !!(it && it.searched && !it.looking && !it.cover && !(it.pages > 0)); }
+function xlMissList() { return XL.items.filter(it => it.title && xlMiss(it)); }
 function xlNewItem(src, idx) {
   return {
     id: "x" + Date.now().toString(36) + idx.toString(36) + Math.random().toString(36).slice(2, 5),
@@ -4962,6 +4989,18 @@ function xlNewItem(src, idx) {
     found: false, searched: false, looking: false,
     checked: true, dup: false, dupDate: false, pendingId: ""
   };
+}
+/* 대기함에서 고친 제목·지은이·쪽수를 기기 저장소(PENDING)와 시트에 바로 잇는다 */
+function xlSyncPending(it) {
+  if (!it || XL.mode !== "inbox") return;
+  const p = PENDING.find(x => !x.deleted && (x.id === it.pendingId || x.id === it.id));
+  if (!p) return;
+  p.title = String(it.title || "").slice(0, 90);
+  p.author = String(it.author || "").slice(0, 70);
+  p.pages = Math.max(0, Math.min(9999, Math.round(Number(it.pages) || 0)));
+  p.updatedAt = Date.now();
+  try { localStorage.setItem(PENDING_KEY, JSON.stringify(PENDING)); } catch (e) {}
+  queueSync();
 }
 /* 이미 지난 책 서고에 있는 책 — 같은 제목+날짜면 `중복`, 같은 제목만 있으면 `같은 책` */
 function xlMarkDups(uncheck) {
@@ -4982,10 +5021,28 @@ function xlPushPending(it) {
   }));
   return true;
 }
+/* 엑셀 목록의 검색 안 된 책을 한 번에 입력 대기함으로 옮긴다 */
+function xlMoveToInbox() {
+  if (XL.q.total > 0) { toast("표지·쪽수를 찾는 중이에요 · 잠시만 기다려 주세요"); return; }
+  const missing = xlMissList();
+  if (!missing.length) { toast("📥 대기함에 넣을 책이 없어요"); return; }
+  missing.forEach(it => xlPushPending(it));
+  const ids = new Set(missing.map(it => it.id));
+  XL.items = XL.items.filter(it => !ids.has(it.id));
+  XL.editId = null;
+  XL.openDate = null;
+  savePending(true);
+  queueSync();
+  xlMarkDups(false);
+  renderExcel();
+  toast("📥 " + missing.length + "권을 입력 대기함에 담아 뒀어요 · 제목을 고쳐 다시 찾아보세요");
+  if (!XL.items.length) { XL.fileName = ""; closeExcelImport(); }
+}
 
 function openExcelImport(mode) {
   XL.mode = mode === "inbox" ? "inbox" : "excel";
   XL.openDate = null;
+  XL.editId = null;
   XL.err = null;
   if (XL.mode === "inbox") {
     XL.items = pendingLive().slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).map((p, i) => {
@@ -5004,8 +5061,8 @@ function openExcelImport(mode) {
   document.body.style.overflow = "hidden";
   $("excelTitle").textContent = XL.mode === "inbox" ? "📥 입력 대기함" : "📊 엑셀로 책 등록";
   $("excelSub").textContent = XL.mode === "inbox"
-    ? "날짜를 정하면 지난 책 서고에 담을 수 있어요"
-    : "엑셀 목록의 제목·지은이로 표지와 쪽수를 찾아 한 번에 담아요";
+    ? "제목·지은이를 고쳐 다시 찾거나, 날짜를 정해 서고에 담아요"
+    : "맞는지 한 번만 봐 주세요 · 검색 안 된 책은 서고 대신 📥 입력 대기함으로 가요";
   renderExcel();
   /* 대기함에 담긴 책도 표지·쪽수를 찾아 보여 준다 */
   if (XL.mode === "inbox" && XL.items.some(it => !it.cover || !(it.pages > 0))) {
@@ -5019,31 +5076,45 @@ function closeExcelImport() {
   if (ov) ov.hidden = true;
   XL.open = false;
   XL.openDate = null;
+  XL.editId = null;
   document.body.style.overflow = "";
 }
 
 function xlRowHtml(it) {
   const dLabel = it.date ? dateShortLabel(it.date) : "날짜 모름";
   const open = XL.openDate === it.id;
+  const editing = XL.editId === it.id;
+  const miss = xlMiss(it);
   const meta = [];
   if (it.author) meta.push(esc(it.author));
   if (it.publisher) meta.push(esc(it.publisher));
-  const st = it.looking
-    ? '<span class="xl-st look">찾는 중…</span>'
-    : (it.searched && !it.found ? '<button type="button" class="xl-st miss" data-xlfind="' + it.id + '">🔍 다시 찾기</button>' : "");
+  const st = it.looking ? '<span class="xl-st look">찾는 중…</span>' : "";
   const cover = it.cover
     ? '<img src="' + esc(it.cover) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
     : '<span class="xl-cv-ph" aria-hidden="true">' + (it.looking ? "⏳" : "📕") + "</span>";
-  return '<li class="xl-row' + (it.checked ? "" : " off") + (it.dup ? " dup" : "") + (open ? " open" : "") + '" data-xrow="' + it.id + '">' +
+  return '<li class="xl-row' + (it.checked ? "" : " off") + (it.dup ? " dup" : "") + (miss ? " miss" : "") + (open ? " open" : "") + '" data-xrow="' + it.id + '">' +
     '<label class="xl-ck"><input type="checkbox" data-xck="' + it.id + '"' + (it.checked ? " checked" : "") + ' aria-label="' + esc(it.title) + ' 선택"><i>✓</i></label>' +
     '<span class="xl-cv">' + cover + "</span>" +
     '<span class="xl-tt"><span class="xl-t1"><b title="' + esc(it.title) + '">' + esc(it.title) + "</b>" +
-      (it.dup ? '<em class="xl-badge">' + (it.dupDate ? "중복" : "같은 책") + "</em>" : "") + "</span>" +
+      (it.dup ? '<em class="xl-badge">' + (it.dupDate ? "중복" : "같은 책") + "</em>" : "") +
+      (miss ? '<button type="button" class="xl-badge miss" data-xedit="' + it.id + '" title="제목을 고쳐 다시 찾아보세요">🔍 검색 안 됨</button>' : "") +
+      '<button type="button" class="xl-editbtn' + (editing ? " on" : "") + '" data-xedit="' + it.id + '" aria-label="' + esc(it.title) + ' 제목·지은이 수정">✏️ 수정</button>' +
+      "</span>" +
       '<small>' + (meta.join(" · ") || "지은이 미상") + (st ? (meta.length ? " · " : "") + st : "") + "</small></span>" +
     '<span class="xl-right">' +
       '<label class="xl-pgin"><input type="number" min="0" max="9999" inputmode="numeric" data-xpage="' + it.id + '" value="' + (it.pages > 0 ? it.pages : "") + '" placeholder="쪽수" aria-label="' + esc(it.title) + ' 쪽수"><i>쪽</i></label>' +
       '<button type="button" class="xl-dpill' + (it.date ? "" : " none") + '" data-xdate="' + it.id + '" aria-label="' + esc(it.title) + ' 읽은 날짜">📅 ' + esc(dLabel) + "</button>" +
     "</span>" +
+    (editing ? '<div class="xl-epanel">' +
+      '<label class="xl-ef"><span>제목</span><input type="text" data-xetitle="' + it.id + '" value="' + esc(it.title) + '" maxlength="90" aria-label="제목 수정"></label>' +
+      '<label class="xl-ef"><span>지은이</span><input type="text" data-xeauthor="' + it.id + '" value="' + esc(it.author) + '" maxlength="70" aria-label="지은이 수정"></label>' +
+      '<label class="xl-ef pages"><span>쪽수</span><input type="number" min="0" max="9999" inputmode="numeric" data-xepage="' + it.id + '" value="' + (it.pages > 0 ? it.pages : "") + '" aria-label="쪽수 수정"></label>' +
+      '<div class="xl-ebtns">' +
+        '<button type="button" class="xl-efind" data-xfind="' + it.id + '">🔍 다시 찾기</button>' +
+        '<button type="button" class="xl-ebtn ghost" data-xeclose="1">닫기</button>' +
+        '<span class="xl-ehint">제목·지은이를 고쳐 다시 찾으면 표지·쪽수를 새로 채워요</span>' +
+      "</div>" +
+    "</div>" : "") +
     (open ? '<div class="xl-dedit">' +
       '<input type="date" data-xd="exact" data-xid="' + it.id + '" value="' + (isExactDate(it.date) ? it.date : "") + '" aria-label="읽은 날짜">' +
       '<input type="month" data-xd="month" data-xid="' + it.id + '" value="' + (isMonthDate(it.date) ? it.date : (isExactDate(it.date) ? it.date.slice(0, 7) : "")) + '" aria-label="읽은 연·월">' +
@@ -5060,6 +5131,8 @@ function renderExcel() {
   const items = XL.items;
   const sel = items.filter(it => it.checked).length;
   const dups = items.filter(it => it.dup).length;
+  const miss = xlMissList().length;
+  const searching = XL.q.total > 0;
 
   if ($("xlDrop")) $("xlDrop").hidden = inbox;
   const fileEl = $("xlFile");
@@ -5079,7 +5152,9 @@ function renderExcel() {
   if (sum) {
     sum.hidden = !items.length;
     sum.innerHTML = items.length
-      ? "<span>전체 <b>" + items.length + '권</b></span><span>선택 <b>' + sel + '권</b></span>' + (dups ? '<span class="d">중복 <b>' + dups + "권</b></span>" : "")
+      ? "<span>전체 <b>" + items.length + '권</b></span><span>선택 <b>' + sel + '권</b></span>' +
+        (dups ? '<span class="d">중복 <b>' + dups + "권</b></span>" : "") +
+        (miss && !inbox ? '<span class="m">🔍 검색 안 됨 <b>' + miss + "권</b></span>" : "")
       : "";
   }
   if ($("xlTools")) $("xlTools").hidden = !items.length;
@@ -5088,11 +5163,13 @@ function renderExcel() {
   text("xlSel", sel + "권 선택");
   const reg = $("xlRegister");
   if (reg) {
-    reg.disabled = !sel;
+    reg.disabled = !sel || searching;
     reg.textContent = "✅ 선택한 " + sel + "권 읽은 책에 추가";
   }
+  const mv = $("xlMoveInbox");
+  if (mv) mv.hidden = inbox || !miss || searching;
   text("xlN", items.length + "권");
-  text("xlH2", inbox ? "날짜를 정할 책" : "엑셀에서 읽은 책");
+  text("xlH2", inbox ? "다시 찾거나 날짜를 정할 책" : "엑셀에서 읽은 책");
   if ($("xlClear")) $("xlClear").hidden = !items.length || inbox;
   if ($("xlHelp")) $("xlHelp").hidden = inbox || !!items.length;
   if ($("xlList")) $("xlList").innerHTML = items.map(xlRowHtml).join("");
@@ -5114,36 +5191,62 @@ function renderExcel() {
   }
   if ($("xlSub")) {
     $("xlSub").textContent = inbox
-      ? "날짜를 정하면 지난 책 서고에 담을 수 있어요"
-      : "맞는지 한 번만 봐 주세요 · 체크한 책만 서고에 들어가요";
+      ? "제목·지은이를 고쳐 🔍 다시 찾으면 표지·쪽수를 새로 채워요"
+      : (searching
+        ? "표지·쪽수를 찾는 중이에요 · 다 찾으면 검색 안 된 책은 자동으로 체크를 풀어 둬요"
+        : (miss
+          ? "🔍 검색 안 된 " + miss + "권은 서고 대신 📥 입력 대기함에 담아 둬요 · ✏️ 수정으로 제목을 고쳐 보세요"
+          : "맞는지 한 번만 봐 주세요 · 체크한 책만 서고에 들어가요"));
+  }
+  const note = $("xlNote");
+  if (note) {
+    note.textContent = inbox
+      ? "고친 제목·지은이는 대기함에 그대로 저장돼요."
+      : "등록한 책은 지난 책 서고에 쌓이고, 검색 안 된 책은 📥 입력 대기함에 담아 둬요.";
   }
 }
 
 /* ---------- 표지·쪽수 자동 검색 ---------- */
-async function xlLookupItem(it, run) {
-  if (!it || it.looking) return;
+async function xlLookupItem(it, run, opts) {
+  if (!it || it.looking) return false;
+  const refresh = !!(opts && opts.refresh);
+  /* 다시 찾기 — 고친 제목 기준으로 새로 찾으니 예전 표지·쪽수는 지우고 채운다 */
+  if (refresh) { it.cover = ""; it.isbn = ""; it.pages = 0; it.found = false; it.genre = ""; }
   it.looking = true;
   it.searched = true;
   renderExcel();
+  let got = false;
   try {
     const found = await lookupByTitleInfo(it.title, it.author);
-    if (run !== XL.run) return;
+    if (run !== XL.run) return false;
     if (found) {
-      it.found = true;
-      if (!it.cover && found.cover) it.cover = fixCover(found.cover);
-      if (!it.isbn && found.isbn) it.isbn = normIsbn(found.isbn).slice(0, 13);
-      if (!(it.pages > 0) && found.total > 0) it.pages = Number(found.total) || 0;
-      if (!it.author && found.author) it.author = String(found.author).slice(0, 70);
-      if (!it.genre && found.genre) it.genre = found.genre;
-      if (!it.lang && found.lang) it.lang = found.lang;
-      if (!it.publisher && found.publisher) it.publisher = String(found.publisher).slice(0, 40);
+      got = !!(found.cover || found.total > 0);
+      if (found.cover) { if (refresh || !it.cover) it.cover = fixCover(found.cover); }
+      if (found.isbn) { if (refresh || !it.isbn) it.isbn = normIsbn(found.isbn).slice(0, 13); }
+      if (found.total > 0 && (refresh || !(it.pages > 0))) it.pages = Number(found.total) || 0;
+      if (found.author && (refresh || !it.author)) it.author = String(found.author).slice(0, 70);
+      if (found.genre && (refresh || !it.genre)) it.genre = found.genre;
+      if (found.lang && (refresh || !it.lang)) it.lang = found.lang;
+      if (found.publisher && (refresh || !it.publisher)) it.publisher = String(found.publisher).slice(0, 40);
     }
   } catch (e) {
     console.warn("엑셀 책 정보 찾기 실패", it.title, e);
   } finally {
     it.looking = false;
-    if (run === XL.run) renderExcel();
+    if (run !== XL.run) return false;
+    /* 검색은 끝났는데 표지·쪽수를 못 얻은 책은 기본 체크를 풀어 둔다 (엑셀 목록) */
+    if (!it.cover && !(it.pages > 0)) {
+      it.found = false;
+      if (XL.mode === "excel") it.checked = false;
+    } else {
+      it.found = true;
+    }
+    /* 다시 찾아서 표지·쪽수가 채워지면 바로 서고에 담을 수 있게 체크해 둔다 */
+    if (refresh && it.found) it.checked = true;
+    if (XL.mode === "inbox") xlSyncPending(it);
+    renderExcel();
   }
+  return got || it.found;
 }
 /* 두 권씩 나눠 찾는다 — 도서관 API에 한꺼번에 몰리지 않게 */
 async function xlLookupAll(run) {
@@ -5167,14 +5270,27 @@ async function xlLookupAll(run) {
   if (run !== XL.run) return;
   XL.q = { total: 0, done: 0 };
   renderExcel();
-  const miss = XL.items.filter(it => !it.cover && !(it.pages > 0)).length;
-  if (miss) toast("🔍 " + miss + "권은 표지를 못 찾았어요 · 쪽수를 직접 넣거나 다시 찾기를 눌러 주세요");
+  const miss = xlMissList().length;
+  if (miss) toast(XL.mode === "inbox"
+    ? "🔍 " + miss + "권은 표지·쪽수를 못 찾았어요 · ✏️ 수정으로 제목을 고쳐 다시 찾아보세요"
+    : "🔍 " + miss + "권은 표지·쪽수를 못 찾았어요 · 제목을 고쳐 다시 찾거나 📥 입력 대기함에 담아 두세요");
 }
-async function xlRetry(id) {
+/* 고친 제목·지은이로 표지·쪽수를 새로 찾는다 */
+async function xlResearch(id) {
   const it = xlById(id);
-  if (!it || it.looking) return;
+  if (!it || it.looking) return false;
+  xlSyncPending(it);
   toast("🔍 " + it.title + " 다시 찾는 중…");
-  await xlLookupItem(it, XL.run);
+  const found = await xlLookupItem(it, XL.run, { refresh: true });
+  if (found) {
+    XL.editId = null;
+    xlMarkDups(false);
+    renderExcel();
+    toast("🔍 " + it.title + " 표지·쪽수를 찾았어요");
+  } else {
+    toast("🔍 못 찾았어요 · 제목·지은이를 확인해 다시 찾아보세요");
+  }
+  return found;
 }
 
 /* ---------- 파일에서 책 목록 읽기 ---------- */
@@ -5213,6 +5329,7 @@ async function xlReadFile(file) {
     XL.items = rows.map((r, i) => xlNewItem(r, i));
     XL.fileName = name;
     XL.openDate = null;
+    XL.editId = null;
     xlMarkDups(true);
     XL.run++;
     const run = XL.run;
@@ -5261,8 +5378,21 @@ function xlBulkDate(v, kind) {
 
 /* ---------- 지난 책 서고에 담기 ---------- */
 async function xlRegister() {
-  const targets = XL.items.filter(it => it.checked && it.title);
-  if (!targets.length) { toast("서고에 담을 책을 골라 주세요"); return; }
+  if (XL.q.total > 0) { toast("표지·쪽수를 찾는 중이에요 · 잠시만 기다려 주세요"); return; }
+  const inbox = XL.mode === "inbox";
+  const now = Date.now();
+  let added = 0, skipped = 0, kept = 0;
+  const doneIds = new Set();
+  /* 엑셀 목록 — 검색은 끝났는데 표지·쪽수를 못 찾은 책은 서고 대신 📥 입력 대기함으로 보낸다 */
+  if (!inbox) {
+    xlMissList().forEach(it => {
+      xlPushPending(it);
+      kept++;
+      doneIds.add(it.id);
+    });
+  }
+  const targets = XL.items.filter(it => it.checked && it.title && !doneIds.has(it.id));
+  if (!targets.length && !kept) { toast("서고에 담을 책을 골라 주세요"); return; }
   const noDate = targets.filter(it => !it.date);
   let asUnknown = false;
   if (noDate.length) {
@@ -5276,9 +5406,6 @@ async function xlRegister() {
     });
     asUnknown = !!ok;
   }
-  const now = Date.now();
-  let added = 0, skipped = 0, kept = 0;
-  const doneIds = new Set();
   targets.forEach((it, idx) => {
     if (!it.date && !asUnknown) {
       if (xlPushPending(it)) kept++;
@@ -5320,6 +5447,7 @@ async function xlRegister() {
   queueSync();
   XL.items = XL.items.filter(it => !doneIds.has(it.id));
   XL.openDate = null;
+  XL.editId = null;
   xlMarkDups(false);
   renderExcel();
   const bits = [];
@@ -5341,16 +5469,27 @@ function bindExcelEvents() {
     if (e.target === ov) { closeExcelImport(); return; }
     if (e.target.closest('#xlPick, [data-xl="pick"]')) { const inp = $("excelInput"); if (inp) inp.click(); return; }
     if (e.target.closest("#xlClear")) {
-      XL.items = []; XL.fileName = ""; XL.err = null; XL.openDate = null; XL.q = { total: 0, done: 0 };
+      XL.items = []; XL.fileName = ""; XL.err = null; XL.openDate = null; XL.editId = null; XL.q = { total: 0, done: 0 };
       renderExcel(); return;
     }
+    const ed = e.target.closest("[data-xedit]");
+    if (ed) {
+      const id = ed.dataset.xedit;
+      XL.editId = XL.editId === id ? null : id;
+      XL.openDate = null;
+      renderExcel();
+      if (XL.editId) { const inp = ov.querySelector('[data-xetitle="' + id + '"]'); if (inp) { inp.focus(); try { inp.select(); } catch (err) {} } }
+      return;
+    }
+    if (e.target.closest("[data-xeclose]")) { XL.editId = null; renderExcel(); return; }
+    const fnd = e.target.closest("[data-xfind]");
+    if (fnd) { xlResearch(fnd.dataset.xfind); return; }
     const dp = e.target.closest("[data-xdate]");
     if (dp) { XL.openDate = XL.openDate === dp.dataset.xdate ? null : dp.dataset.xdate; renderExcel(); return; }
     const dn = e.target.closest("[data-xdnone]");
     if (dn) { xlSetDate(dn.dataset.xdnone, ""); return; }
     if (e.target.closest("[data-xdclose]")) { XL.openDate = null; renderExcel(); return; }
-    const fd = e.target.closest("[data-xlfind]");
-    if (fd) { xlRetry(fd.dataset.xlfind); return; }
+    if (e.target.closest("#xlMoveInbox")) { xlMoveToInbox(); return; }
     const bulk = e.target.closest("[data-xlbulk]");
     if (bulk) {
       const k = bulk.dataset.xlbulk;
@@ -5371,10 +5510,30 @@ function bindExcelEvents() {
   });
   ov.addEventListener("input", e => {
     const t = e.target;
-    if (t.dataset && t.dataset.xpage) {
+    if (!t.dataset) return;
+    if (t.dataset.xpage) {
       const it = xlById(t.dataset.xpage);
       if (it) it.pages = Math.max(0, Math.min(9999, Math.round(Number(t.value) || 0)));
+      return;
     }
+    /* ✏️ 수정 칸 — 치는 동안은 다시 그리지 않고 값만 잡아 둔다 (커서가 튀지 않게) */
+    if (t.dataset.xetitle || t.dataset.xeauthor || t.dataset.xepage) {
+      const it = xlById(t.dataset.xetitle || t.dataset.xeauthor || t.dataset.xepage);
+      if (!it) return;
+      if (t.dataset.xetitle) it.title = String(t.value || "").slice(0, 90);
+      if (t.dataset.xeauthor) it.author = String(t.value || "").slice(0, 70);
+      if (t.dataset.xepage) it.pages = Math.max(0, Math.min(9999, Math.round(Number(t.value) || 0)));
+      if (XL.mode === "inbox") xlSyncPending(it);
+    }
+  });
+  /* ✏️ 수정 칸에서 Enter 를 누르면 바로 다시 찾는다 */
+  ov.addEventListener("keydown", e => {
+    const t = e.target;
+    if (e.key !== "Enter" || !t.dataset) return;
+    const id = t.dataset.xetitle || t.dataset.xeauthor || t.dataset.xepage;
+    if (!id) return;
+    e.preventDefault();
+    xlResearch(id);
   });
   ov.addEventListener("change", e => {
     const t = e.target;
@@ -5388,6 +5547,18 @@ function bindExcelEvents() {
       const it = xlById(t.dataset.xpage);
       if (it) it.pages = Math.max(0, Math.min(9999, Math.round(Number(t.value) || 0)));
       renderExcel(); return;
+    }
+    if (t.dataset && (t.dataset.xetitle || t.dataset.xeauthor || t.dataset.xepage)) {
+      /* ✏️ 수정 칸은 blur 때 다시 그리지 않는다 — 다시 그리면 누르려던 「다시 찾기」가 사라진다 */
+      const it = xlById(t.dataset.xetitle || t.dataset.xeauthor || t.dataset.xepage);
+      if (it) {
+        if (t.dataset.xetitle) it.title = String(t.value || "").slice(0, 90);
+        if (t.dataset.xeauthor) it.author = String(t.value || "").slice(0, 70);
+        if (t.dataset.xepage) it.pages = Math.max(0, Math.min(9999, Math.round(Number(t.value) || 0)));
+        if (XL.mode === "inbox") xlSyncPending(it);
+        xlMarkDups(false);
+      }
+      return;
     }
     if (t.dataset && t.dataset.xd) { xlSetDate(t.dataset.xid, t.value, t.dataset.xd); return; }
     if (t.id === "xlBulkDate") { xlBulkDate(t.value, "exact"); return; }
