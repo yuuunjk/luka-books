@@ -1,7 +1,7 @@
 {
-  "name": "루카의 책장",
-  "short_name": "루카의 책장",
-  "description": "책 뒤 바코드를 찍으면 읽은 날과 쪽수가 차곡차곡 쌓이는 독서기록",
+  "name": "루카의 서재",
+  "short_name": "루카의 서재",
+  "description": "바코드와 독서일지 사진으로 읽은 책을 차곡차곡 모으는 독서기록",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
