@@ -1671,6 +1671,9 @@ body{
 /* v3.2.0: 🗓️ 월만 알아요 — 연·월만 아는 책 (라벤더 톤) */
 .hb-chip.m.on{background:#F4F1FA;border-color:#D8CEEB;color:#6E6291;box-shadow:0 1px 0 rgba(110,90,150,.08)}
 .hb-chip.m.on b{color:#6E6291}
+/* v3.2.0 r17: 🔍 중복만 보기 — 제목·읽은 날짜가 모두 같은 책 (연벚꽃 핑크 톤) */
+.hb-chip.d.on{background:#FDF0F4;border-color:#EFC6D2;color:#A85570;box-shadow:0 1px 0 rgba(170,80,110,.08)}
+.hb-chip.d.on b{color:#A85570}
 /* v3.2.0: 📦 지난 책 서고 — 여러 권 골라 한 번에 지우기 (도구 줄은 한 줄) */
 .hb-selbtn{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 9px;border-radius:999px;border:1px solid #EBD9C2;background:#FFFDF7;color:#9A7C5D;font-family:inherit;font-size:10.5px;font-weight:850;letter-spacing:-.02em;cursor:pointer;white-space:nowrap;box-shadow:0 2px 5px rgba(150,110,70,.06)}
 .hb-selbtn:hover{background:#FFF6E7;color:#7A5A3E}
@@ -2338,6 +2341,7 @@ body{
             <button type="button" class="hb-chip" data-hbq="all" aria-pressed="true">전체 <b id="hbCountAll">0</b></button>
             <button type="button" class="hb-chip m" data-hbq="month" aria-pressed="false">🗓️ 월만 알아요 <b id="hbCountMonth">0</b></button>
             <button type="button" class="hb-chip q" data-hbq="none" aria-pressed="false">🌱 언젠가 읽음 <b id="hbCountNone">0</b></button>
+            <button type="button" class="hb-chip d" data-hbq="dup" aria-pressed="false" title="제목과 읽은 날짜가 모두 같은 책만 모아 봐요">🔍 중복만 보기 <b id="hbCountDup">0</b></button>
           </div>
           <div class="hb-selbar" id="hbSelBar" role="group" aria-label="선택한 책 지우기" hidden>
             <div class="hb-sfill">
@@ -4296,6 +4300,23 @@ function sortedRecords() {
   });
 }
 
+/* v3.2.0 r17: 🔍 중복만 보기 — 제목(flatQ)과 읽은 날짜 값(정확한 날·연월·언젠가 읽음)이
+   모두 같은 책이 2건 이상일 때만 중복. 같은 책이라도 날짜가 다르면 n회독이라 중복이 아니다. */
+function dupKeyOf(r) { return flatQ(r.title) + "|" + String(r.date == null ? "" : r.date); }
+function dupInfo(all) {
+  const map = new Map();
+  (all || statRecords()).forEach(r => {
+    if (!flatQ(r.title)) return;   /* 제목이 비면 같은 책인지 알 수 없어 중복 판정에서 뺀다 */
+    const k = dupKeyOf(r);
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(r);
+  });
+  const ids = new Set();
+  let groups = 0;
+  map.forEach(arr => { if (arr.length >= 2) { groups++; arr.forEach(r => ids.add(r.id)); } });
+  return { ids: ids, groups: groups, count: ids.size };
+}
+
 const GENRE_SHORT = { story: "동화", picture: "그림책", science: "과학", history: "역사", comic: "만화", etc: "기타" };
 
 /* ---------- 📊 영어책 AR 구간 통계 ---------- */
@@ -4469,31 +4490,45 @@ function renderHomeBooks() {
   const all = sortedRecords();
   const unknown = all.filter(r => !r.date);
   const months = all.filter(r => isMonthDate(r.date));
-  /* 지난 책 서고 필터: 전체 · 🗓️ 월만 알아요(연·월만 아는 책) · 🌱 언젠가 읽음(날짜 없는 책) */
+  /* 지난 책 서고 필터: 전체 · 🗓️ 월만 알아요(연·월만 아는 책) · 🌱 언젠가 읽음(날짜 없는 책) · 🔍 중복만 보기 */
   const fMonth = ui.homeDateFilter === "month";
   const fNone = !fMonth && ui.homeDateFilter === "none";
-  const fKind = fMonth ? "month" : (fNone ? "none" : "all");
+  const fDup = !fMonth && !fNone && ui.homeDateFilter === "dup";
+  const fKind = fMonth ? "month" : (fNone ? "none" : (fDup ? "dup" : "all"));
+  const dup = dupInfo(all);
   text("hbCountAll", fmt(all.length));
   text("hbCountMonth", fmt(months.length));
   text("hbCountNone", fmt(unknown.length));
+  text("hbCountDup", fmt(dup.count));
   document.querySelectorAll("#hbFilter [data-hbq]").forEach(b => {
     const on = b.dataset.hbq === fKind;
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
   });
-  const base = fMonth ? months : (fNone ? unknown : all);
-  const rows = q ? base.filter(r => flatQ(r.title).indexOf(q) >= 0 || flatQ(r.author || "").indexOf(q) >= 0) : base;
+  const base = fMonth ? months : (fNone ? unknown : (fDup ? all.filter(r => dup.ids.has(r.id)) : all));
+  let rows = q ? base.filter(r => flatQ(r.title).indexOf(q) >= 0 || flatQ(r.author || "").indexOf(q) >= 0) : base;
+  /* 🔍 중복만 보기: 같은 제목·같은 날짜끼리 나란히 붙게 제목 → 날짜 순으로 모은다 */
+  if (fDup) rows = rows.slice().sort((a, b) => {
+    const ta = flatQ(a.title), tb = flatQ(b.title);
+    if (ta !== tb) return ta < tb ? -1 : 1;
+    const da = String(a.date || ""), db = String(b.date || "");
+    if (da !== db) return da < db ? 1 : -1;   /* 최근 날짜 먼저, 「언젠가 읽음」은 맨 뒤 */
+    return (b.createdAt || 0) - (a.createdAt || 0);
+  });
   text("homeBookCount", q ? rows.length + "권 찾음" : fmt(rows.length) + "권");
   const clr = $("homeSearchClear");
   if (clr) clr.hidden = !ui.homeQ;
   if (!rows.length) {
-    el.innerHTML = '<li class="hb-empty' + ((fNone || fMonth) && !q ? ' q' : '') + '">' + (q
+    el.innerHTML = '<li class="hb-empty' + ((fNone || fMonth || fDup) && !q ? ' q' : '') + '">' + (q
       ? (fMonth ? '‘' + esc(ui.homeQ) + '’ 월만 알아요 책이 없어요'
-        : fNone ? '‘' + esc(ui.homeQ) + '’ 언젠가 읽음 책이 없어요' : '‘' + esc(ui.homeQ) + '’로 찾은 책이 없어요')
+        : fNone ? '‘' + esc(ui.homeQ) + '’ 언젠가 읽음 책이 없어요'
+        : fDup ? '‘' + esc(ui.homeQ) + '’ 중복 책이 없어요' : '‘' + esc(ui.homeQ) + '’로 찾은 책이 없어요')
       : fMonth
         ? '<b>월만 알아요인 책이 없어요</b><br>읽은 날을 연·월까지만 아는 책은 여기에 모여요 🗓️'
       : fNone
         ? '<b>언젠가 읽음인 책이 없어요</b><br>모든 책에 날짜가 채워져 있어요 🌱'
+      : fDup
+        ? '<b>날짜까지 같은 중복 책이 없어요!</b><br>같은 책이라도 읽은 날이 다르면 n회독이라 중복이 아니에요 🔍'
         : '아직 담긴 책이 없어요 🌱<br>바코드를 찍으면 여기에 쌓여요') + '</li>';
     if (foot) foot.hidden = true;
     hbSelSync();
@@ -4501,13 +4536,13 @@ function renderHomeBooks() {
   }
   const expanded = !!ui.homeAll;
   if (card) card.classList.toggle("expanded", expanded);
-  const limit = expanded ? rows.length : (q ? 30 : HOME_LIST_LIMIT);
+  const limit = expanded ? rows.length : ((q || fDup) ? 30 : HOME_LIST_LIMIT);
   el.innerHTML = rows.slice(0, limit).map(homeBookRowHtml).join("");
   if (foot) {
     const more = rows.length > limit;
     foot.hidden = !expanded && !more;
     foot.innerHTML = expanded
-      ? '<span class="hb-all">' + (q ? "검색 결과 " : "전체 ") + fmt(rows.length) + '권</span> <button type="button" data-hgo="less">접기 ↑</button>'
+      ? '<span class="hb-all">' + (q ? "검색 결과 " : (fDup ? "중복 " : "전체 ")) + fmt(rows.length) + '권</span> <button type="button" data-hgo="less">접기 ↑</button>'
       : '외 ' + fmt(rows.length - limit) + '권 <button type="button" data-hgo="more">전체 보기 →</button>';
   }
   hbSelSync();
@@ -4522,7 +4557,9 @@ function hbSelListIds() {
   const all = sortedRecords();
   const fMonth = ui.homeDateFilter === "month";
   const fNone = !fMonth && ui.homeDateFilter === "none";
-  const base = fMonth ? all.filter(r => isMonthDate(r.date)) : (fNone ? all.filter(r => !r.date) : all);
+  const fDup = !fMonth && !fNone && ui.homeDateFilter === "dup";
+  const dupIds = fDup ? dupInfo(all).ids : null;
+  const base = fMonth ? all.filter(r => isMonthDate(r.date)) : (fNone ? all.filter(r => !r.date) : (fDup ? all.filter(r => dupIds.has(r.id)) : all));
   const q = flatQ(ui.homeQ || "");
   return base.filter(r => !q || flatQ(r.title).indexOf(q) >= 0 || flatQ(r.author || "").indexOf(q) >= 0).map(r => r.id);
 }
@@ -4593,7 +4630,8 @@ async function hbSelDeleteNow() {
   if (ui.editing && ids.indexOf(ui.editing) >= 0) { ui.editing = null; try { closeModal(); } catch (e) {} }
   hbSel.ids.clear();
   renderAll();
-  hbSelSync();
+  /* v3.2.0 r17: 지운 뒤 지금 필터에 남은 책이 없으면 선택 도구바를 접어 빈 상태만 깔끔하게 */
+  if (!hbSelListIds().length) hbSelEnter(false); else hbSelSync();
   queueSync();
   toast(recs.length + "권을 지웠어요");
 }
@@ -9572,12 +9610,12 @@ function bindShelfEvents() {
     const t = document.querySelector('#shelfTabs [data-sub="lent"]');
     if (t) t.click();
   });
-  /* 홈: 지난 책 서고 전체 · 🗓️ 월만 알아요 · 🌱 언젠가 읽음 필터 */
+  /* 홈: 지난 책 서고 전체 · 🗓️ 월만 알아요 · 🌱 언젠가 읽음 · 🔍 중복만 보기 필터 */
   if ($("hbFilter")) $("hbFilter").addEventListener("click", e => {
     const b = e.target.closest("[data-hbq]");
     if (!b) return;
     const k = b.dataset.hbq;
-    ui.homeDateFilter = k === "month" || k === "none" ? k : "all";
+    ui.homeDateFilter = k === "month" || k === "none" || k === "dup" ? k : "all";
     ui.homeAll = false;
     renderHomeBooks();
   });
