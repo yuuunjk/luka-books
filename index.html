@@ -5847,7 +5847,7 @@ const httpsUrl = u => String(u || "").trim().replace(/^http:/, "https:");
 /* ISBN-13 앞자리로 한국 도서인지 본다 (978-89 · 979-11) */
 /* 만화·학습만화 제목 — 인기 목록과 추천에서 뺀다 (사진 등록 기능을 걷어낼 때 함께 지워져 추천도서가 안 뜨던 것을 되살림) */
 function isComicTitle(t) {
-  return /(만화|학습만화|코믹|카툰|Why\?|Who\?|who\?|살아남기|보물찾기|흔한남매|쿠키런|신비아파트|마법천자문|내일은 실험왕|내일은 발명왕|엉덩이 탐정|도티|잠뜰|옐로우 큐의)/i.test(String(t || ""));
+  return /(만화|학습만화|코믹|카툰|Why\?|Who\?|who\?|살아남기|보물찾기|흔한남매|쿠키런|신비아파트|마법천자문|내일은 실험왕|내일은 발명왕|엉덩이 탐정|도티|잠뜰|옐로우 큐의|설민석|카카오프렌즈)/i.test(String(t || ""));
 }
 function isKoreanIsbn(isbn) {
   const s = String(isbn || "");
@@ -7578,11 +7578,18 @@ async function kakaoByIsbn(isbn) {
 loadSettings();
 
 /* 정보나루 인기 도서를 서버에 부탁해 다시 받아 온다 */
-const POP_KID_PUB = /(창비|길벗스쿨|비룡소|아울북|북뱅크|위즈덤하우스|따끈따끈책방|책읽는곰|휴먼큐브|단꿈아이|미래엔|푸른날개|시공주니어|시공사|아이세움|예림당|웅진주니어|주니어김영사|다산어린이|보림|사계절|스콜라|상상의집|노란상상|키다리|토토북|한솔수북|아이스크림|천개의바람|문학동네|논장|풀빛|개암나무|봄나무|주니어RHK|김영사|북멘토|가나출판|라곰스쿨|꿈터|다산북스)/;
+/* 11~12세(초등 고학년)로 올릴 책인지 — 부가기호(첫째 자리 7=아동·4=청소년, 둘째 자리 7=그림책·만화)로 가른다 */
+const POP_PICTURE = /(그림책|유치원|팝업북|보드북|팬티|알사탕|선녀님|층짜리|100층|수영장|여름휴가|이상한 엄마|슈퍼 거북|정말 마음일까|아기|아장아장|떡집)/;
+function popHighOk(d) {
+  const sym = String(d.addition_symbol || "").trim();
+  if (sym.length < 3 || "74".indexOf(sym.charAt(0)) < 0 || sym.charAt(1) === "7") return false;
+  return !POP_PICTURE.test(String(d.bookname || ""));
+}
 async function refreshPopularLive() {
   if (!d4lReady()) { toast("도서관 정보나루 키가 서버에 없어요 · ⚙️ 설정에서 넣어 주세요"); return false; }
   toast("인기 도서를 받아오는 중이에요…");
   const merged = new Map();
+  const kidTitles = new Set();
   let fail = 0;
   const BANDS = [{ age: 8, lv: "mid" }, { age: 12, lv: "high" }];
   for (const band of BANDS) {
@@ -7593,8 +7600,9 @@ async function refreshPopularLive() {
         const d = wrap.doc || wrap;
         const t = String(d.bookname || "").trim();
         if (!t || isComicTitle(t)) return;
-        /* 12~13세 목록에는 중학생·어른 책이 섞인다 — 어린이 책 출판사 책만 11~12세로 둔다 */
-        if (band.lv === "high" && (!POP_KID_PUB.test(String(d.publisher || "")) || /(소설|산문|에세이|그림책|시집)/.test(t))) return;
+        /* 12~13세 목록에는 중학생·어른 책·그림책이 섞인다 — 부가기호로 초등 고학년 책만 11~12세로 둔다 */
+        if (band.lv === "high" && (!popHighOk(d) || kidTitles.has(flatQ(t)))) return;
+        if (band.lv === "mid") kidTitles.add(flatQ(t));
         const isbn = normIsbn(d.isbn13 || "");
         const k = isbn || flatQ(t);
         let it = merged.get(k);
@@ -10154,7 +10162,7 @@ async function loadPopular(force) {
   }
   REC.popLoading = true;
   try {
-    const res = await fetch("data/recommended-popular.json?v=3", { cache: force ? "no-cache" : "force-cache" });
+    const res = await fetch("data/recommended-popular.json?v=4", { cache: force ? "no-cache" : "force-cache" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const j = await res.json();
     REC.pop = (Array.isArray(j.items) ? j.items : []).map(normPopItem).filter(Boolean);
