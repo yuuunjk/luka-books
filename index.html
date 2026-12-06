@@ -972,6 +972,9 @@ html{overflow-x:hidden;overflow-x:clip}
 .recsubtabs button.on[data-recview="en"]{color:#A87A34}
 .recsubtabs .rsb{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:10.5px;font-weight:850;line-height:1;background:#DCEFE3;color:#3F7A5E;flex:0 0 auto;letter-spacing:0}
 .recsubtabs .rsb.en{background:#FCEAC6;color:#96692A;font-size:8.5px}
+.recsubtabs .rsb.ser{background:#F1ECFA;color:#7A5AA8;font-size:11px}
+.recsubtabs button.on[data-recview="series"]{color:#7A5AA8}
+.rbadge.ser{background:#F1ECFA;color:#7A5AA8;font-size:11px}
 @media(max-width:560px){.recsubtabs button{font-size:12.5px;padding:8px 4px}}
 .rec-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .rec-title{font-size:15.5px;font-weight:850;display:flex;align-items:center;gap:8px;letter-spacing:-.03em}
@@ -1818,11 +1821,18 @@ body{
 .wish-note{margin:7px 0 0;font-size:10.5px;font-weight:750;color:#A08872;line-height:1.5}
 .wish-note b{color:#4F8A6D;font-weight:850}
 
-.series-card{margin-top:16px}
+/* v3.4.0 r19 — 📚 시리즈는 ✨ 추천도서 탭 안에서 (보고서는 기록·통계만) */
+#recBlockSeries .series-index{margin:11px 0 9px}
 .series-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
 .series-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
 .series-row{display:block;padding:9px 11px;border:1px solid var(--line);border-radius:14px;background:#FFFDF9}
 .series-row.open{background:#FFFCF6;border-color:#F0DCC4}
+/* v3.4.0 r19 — 다음 권이 나왔는데 아직 안 읽은 시리즈는 진한 테두리로 */
+.series-row.next{border:2px solid #E0674C;background:#FFF8F3;box-shadow:0 6px 16px rgba(224,103,76,.12)}
+.series-row.next.open{background:#FFF5EE;border-color:#D9583F}
+.series-row.next .sr-toggle .sm b{color:#A8402A}
+.series-row.next .sr-toggle .sv{background:#FFE7DD;color:#B4482F}
+.sr-toggle .sm .snx{display:block;font-style:normal;font-size:10px;font-weight:850;color:#C2503A;margin-top:2px;letter-spacing:-.02em}
 .sr-head{display:flex;align-items:center;gap:8px}
 .sr-toggle{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:9px;border:0;background:none;font-family:inherit;color:inherit;padding:0;cursor:pointer;text-align:left}
 .sr-toggle .sv{flex:0 0 auto;min-width:30px;height:30px;padding:0 7px;border-radius:10px;background:#FBF1E4;color:#8A6A52;font-weight:850;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center}
@@ -2093,9 +2103,8 @@ body{
 .akpi span{font-size:10px;font-weight:750;color:#96825F}
 .akpi b{font-size:13.5px;font-weight:850;letter-spacing:-.03em;color:var(--ink);white-space:nowrap}
 .akpi b small{font-size:10px;font-weight:800;color:#A28D7E;margin-left:1px}
-/* 카드 여백 — 최근 읽은 책(.recent 16px 16px 10px)과 AR·시리즈 카드를 같게 */
+/* 카드 여백 — 최근 읽은 책(.recent 16px 16px 10px)과 AR 카드를 같게 */
 .arcard{padding:16px 16px 12px}
-.series-card{padding:16px 16px 12px}
 .arcard .ar-wrap{margin:0 -4px}
 .arcard .artab{width:100%}
 @media(max-width:1023px){
@@ -2120,7 +2129,7 @@ body{
   .wrow{grid-template-columns:78px minmax(0,1fr) 54px;gap:7px}
   .mc-month{font-size:23px}
   .mc-num b{font-size:18px}
-  .arcard,.series-card{padding:13px 13px 10px;border-radius:22px}
+  .arcard{padding:13px 13px 10px;border-radius:22px}
   .arkpis{grid-template-columns:1fr 1fr}
 }
 
@@ -2685,6 +2694,7 @@ body{
         <button type="button" class="on" data-recview="ko" aria-pressed="true"><span class="rsb ko" aria-hidden="true">한</span> 한글책</button>
         <button type="button" data-recview="en" aria-pressed="false"><span class="rsb en" aria-hidden="true">AR</span> 영어책</button>
         <button type="button" data-recview="lib" aria-pressed="false"><span class="rsb lib" aria-hidden="true">🔍</span> 도서관 검색</button>
+        <button type="button" data-recview="series" aria-pressed="false"><span class="rsb ser" aria-hidden="true">📚</span> 시리즈</button>
       </div>
 
       <section class="card recblock" id="recBlockKo">
@@ -2760,6 +2770,21 @@ body{
         <div class="rec-foot"><button class="more" id="libMore" type="button" hidden>20권 더 보기</button></div>
         <p class="rec-note" id="libNote">서초구립도서관 소장목록 기준 · 대출 상태는 조회한 시점 기준이라 달라질 수 있어요.</p>
       </section>
+
+      <section class="card recblock" id="recBlockSeries" hidden aria-labelledby="recSeriesTitle">
+        <div id="seriesCard" aria-label="읽던 시리즈 이어보기">
+          <div class="rec-h">
+            <div>
+              <div class="rec-title" id="recSeriesTitle"><span class="rbadge ser" aria-hidden="true">📚</span> 읽던 시리즈 이어보기</div>
+              <p class="rec-sub">2권 이상 읽은 시리즈 · 이름을 누르면 펼쳐져요</p>
+            </div>
+            <span class="rec-num" id="seriesCount">0개</span>
+          </div>
+          <div class="series-index" id="seriesIndex" role="group" aria-label="시리즈 이름 전체"></div>
+          <ul class="series-list" id="seriesList"></ul>
+          <div class="pager" id="seriesPager"></div>
+        </div>
+      </section>
     </section>
 
     <!-- ================= 📊 독서 통계 ================= -->
@@ -2782,7 +2807,6 @@ body{
         <div class="subtab" id="repSubtabs" role="tablist" aria-label="보고서 세부 탭">
           <button type="button" class="on" data-subtab="period" role="tab" aria-selected="true"><span class="stbi" aria-hidden="true">📅</span> 기간별 통계</button>
           <button type="button" data-subtab="ar" role="tab" aria-selected="false"><span class="stbi" aria-hidden="true">📈</span> 영어책 AR</button>
-          <button type="button" data-subtab="series" role="tab" aria-selected="false"><span class="stbi" aria-hidden="true">📚</span> 시리즈</button>
         </div>
         <div class="pb" id="repPb"></div>
       </div>
@@ -2992,7 +3016,7 @@ body{
                   <span class="wk-rule">ⓘ 목요일이 그 달에 있는 주로 세요</span>
                 </div>
                 <div id="mWeekDetail"></div>
-                <p class="wd-link">📈 영어책 AR · 📚 시리즈는 위 세부 탭에서 <b>연간 기준</b>으로 이어 볼 수 있어요
+                <p class="wd-link">📈 영어책 AR은 위 세부 탭에서 · 📚 읽던 시리즈는 ✨ 추천도서 탭에서 <b>연간 기준</b>으로 이어 볼 수 있어요
                   <button type="button" data-goto="ar">AR →</button><button type="button" data-goto="series">시리즈 →</button></p>
               </section>
 
@@ -3062,19 +3086,6 @@ body{
             <span class="cbt"><span class="lb">처음 넘은 챕터북</span><span class="tt" id="cbFirstT">아직 없어요</span></span>
             <span class="np" id="cbFirstP">—</span>
           </button>
-        </section>
-      </div>
-
-      <!-- ================= 📚 시리즈 ================= -->
-      <div class="repview" id="repViewSeries" hidden>
-        <section class="card series-card" id="seriesCard" aria-label="시리즈 묶어보기">
-          <div class="series-head">
-            <div class="sc-title"><span class="star" aria-hidden="true">📚</span> 시리즈 묶어보기</div>
-            <span class="sc-badge" id="seriesCount">0개</span>
-          </div>
-          <div class="series-index" id="seriesIndex" role="group" aria-label="시리즈 이름 전체"></div>
-          <ul class="series-list" id="seriesList"></ul>
-          <div class="pager" id="seriesPager"></div>
         </section>
       </div>
 
@@ -5103,8 +5114,6 @@ function renderReportPb() {
     pb.innerHTML = '<span class="pb-now">' + ui.pYear + '년 연간</span>';
   } else if (ui.sub === "ar") {
     pb.innerHTML = '<span class="pb-now">영어책만 · 읽은 날 기준</span>';
-  } else if (ui.sub === "series") {
-    pb.innerHTML = '<span class="pb-now">2권 이상 읽은 시리즈</span>';
   }
 }
 /* =========================================================
@@ -5320,14 +5329,14 @@ function renderChapter() {
 }
 
 function renderReport() {
-  const sub = (ui.sub === "ar" || ui.sub === "series") ? ui.sub : "period";
+  const sub = (ui.sub === "ar") ? ui.sub : "period";
   ui.sub = sub;
   document.querySelectorAll("#repSubtabs [data-subtab]").forEach(b => {
     const on = b.dataset.subtab === sub;
     b.classList.toggle("on", on);
     b.setAttribute("aria-selected", on ? "true" : "false");
   });
-  const map = { period: "repViewPeriod", ar: "repViewAr", series: "repViewSeries" };
+  const map = { period: "repViewPeriod", ar: "repViewAr" };
   Object.keys(map).forEach(k => { const el = $(map[k]); if (el) el.hidden = k !== sub; });
   const yv = $("viewYear"), mv = $("viewMonth");
   if (yv) yv.hidden = sub !== "period" || ui.period !== "year";
@@ -5337,7 +5346,6 @@ function renderReport() {
     if (ui.period === "month") { renderMonthDetail(); renderGenre(); }
     else { renderYear(); renderWeek(); renderGenre(); }
   } else if (sub === "ar") { renderAr(); }
-  else { renderSeries(); }
 }
 
 function sortedRecords() {
@@ -5685,17 +5693,45 @@ async function hbSelDeleteNow() {
   toast(recs.length + "권을 지웠어요");
 }
 
-/* ---------- 통계: 시리즈 묶어보기 ---------- */
-function seriesKeyOf(title) {
+/* ---------- 통계: 시리즈 묶어보기 (✨ 추천도서 탭 · 읽던 시리즈 이어보기) ---------- */
+/* v3.4.0 r19 — (개정판)·(양장)·(큰글자) 같은 부가 표기는 시리즈 이름이 아니다 */
+const SERIES_BRACKET_NOTE = /^(양장|반양장|개정판?|증보판?|초판|신판|큰글자판?|큰글씨판?|특별판|한정판|합본|완전판|컬러판?|보드북|무선|스프링|리커버|기념판|표지|개정|전집|세트)/;
+function seriesBracketIsNote(s) {
+  const q = flatQ(s);
+  if (!q) return true;
+  if (/^전?\d+권$/.test(q)) return true;         /* (전3권) · (3권) */
+  return q.length <= 8 && SERIES_BRACKET_NOTE.test(q);
+}
+/* 시리즈 이름을 제목에서 찾을 때 — 띄어쓰기가 달라도 같은 이름으로 본다 */
+function seriesNameRe(name) {
+  const parts = String(name || "").trim().split(/\s+/).filter(Boolean)
+    .map(p => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return parts.length ? new RegExp(parts.join("\\s*"), "i") : null;
+}
+/* 앞에 붙은 짧은 괄호 수식어를 뗀 제목 — `(수상한)호랑이 빵집 1` → `호랑이 빵집 1` */
+function seriesLeadless(title) {
   const t = String(title || "").replace(/\s+/g, " ").trim();
+  const lead = t.match(/^[(\[][^)\]]{1,12}[)\]]\s*/);
+  return (lead && flatQ(t.slice(lead[0].length)).length >= 3) ? t.slice(lead[0].length).trim() : t;
+}
+function seriesKeyOf(title) {
+  let t = seriesLeadless(title);
   if (!t) return null;
-  const br = t.match(/[\\(\[]([^\\)\\]]{2,})[\\)\\]]\s*$/);
+  /* 뒤에 붙은 괄호는 안이 시리즈 이름이면 그 이름으로, (개정판)처럼 부가 표기면 본제목으로 */
+  const br = t.match(/[(\[]([^)\]]{2,})[)\]]\s*$/);
   if (br) {
-    const inside = br[1].replace(/\s*\d+\s*(권|화)?\s*$/, "").trim();
-    if (flatQ(inside).length >= 3) return { key: "b:" + flatQ(inside), name: inside, bracket: true };
+    const insideRaw = br[1].trim();
+    const inside = insideRaw.replace(/\s*\d+\s*(권|화)?\s*$/, "").trim();
+    if (!seriesBracketIsNote(insideRaw) && flatQ(inside).length >= 3) {
+      return { key: "b:" + flatQ(inside), name: inside, bracket: true };
+    }
+    t = t.slice(0, br.index).trim();
   }
-  let base = t.split(/[,:·–—\|]/)[0].trim();
-  base = base.replace(/\s+\d+\s*(권|화)?\s*$/, "").trim();
+  let base = t.split(/[:·–—\|]|\s-\s/)[0].trim();
+  /* 권수 뒤에 오는 부제는 시리즈 이름이 아니다 — `호랑이 빵집. 1, 신단 쑥 위조 사건` */
+  base = base.replace(/(\d)\s*(권|화)?\s*,.*$/, "$1").trim();
+  /* 띄었든 붙었든 끝 숫자·권·화는 권차로 떼고 — 쉼표는 제목의 일부라 자르지 않는다 */
+  base = base.replace(/\s*\d+\s*(권|화)?\s*$/, "").trim().replace(/[\s.,·:;'"“”]+$/, "").trim();
   if (flatQ(base).length < 3) return null;
   return { key: "t:" + flatQ(base), name: base, bracket: false };
 }
@@ -5704,22 +5740,100 @@ function seriesGroups() {
   statRecords().forEach(r => {
     const s = seriesKeyOf(r.title);
     if (!s) return;
-    if (!s.bracket && flatQ(r.title).indexOf(s.key.slice(2)) !== 0) return;
+    if (!s.bracket && flatQ(seriesLeadless(r.title)).indexOf(s.key.slice(2)) !== 0) return;
     if (!map.has(s.key)) map.set(s.key, { name: s.name, items: [] });
-    map.get(s.key).items.push(r);
+    const g = map.get(s.key);
+    /* `호랑이빵집`보다 `호랑이 빵집`처럼 띄어 쓴 이름을 보여 준다 */
+    if (s.name.split(" ").length > g.name.split(" ").length) g.name = s.name;
+    g.items.push(r);
   });
   return [...map.values()].filter(g => g.items.length >= 2)
     .map(g => {
-      const vols = g.items.map(r => { const m = String(r.title).match(/(\d+)\s*(권|화)?\s*$/); return m ? Number(m[1]) : 0; });
+      const vols = g.items.map(r => seriesVolOf(r, g.name));
       const maxVol = Math.max(0, ...vols);
       return { name: g.name, count: g.items.length, next: maxVol ? maxVol + 1 : 0, items: g.items };
     })
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 const SERIES_LIMIT = 10;
-function seriesVolOf(r) {
-  const m = String(r.title || "").match(/(\d+)\s*(권|화)?\s*$/);
-  return m ? Number(m[1]) : 0;
+/* 시리즈 권수 — 제목 끝·부제(:) 앞·괄호 안 어디에 붙었어도 찾는다
+   예: `호랑이빵집 6` · `호랑이 빵집6 : 여름이야기` · `제인 구달(새싹 인물전 55)` */
+function seriesVolOf(r, sname) {
+  const t = String(r.title || "").replace(/\s+/g, " ").trim();
+  if (!t) return 0;
+  /* 앞 괄호 수식어를 뗀 제목 — (용감한)호랑이 빵집. 6, 도깨비 왕자와 피리 */
+  const clean = seriesLeadless(t);
+  const br = clean.match(/[(\[]([^)\]]{2,})[)\]]\s*$/);
+  const inside = br ? br[1] : "";
+  const head = clean.replace(/[(\[]([^)\]]{2,})[)\]]\s*$/, "").trim().split(/[:·–—\|]/)[0].trim();
+  const grab = s => { const m = String(s || "").match(/(\d+)\s*(권|화)?\s*$/); return m ? Number(m[1]) : 0; };
+  if (sname) {
+    const re = seriesNameRe(sname);
+    if (re) {
+      const m = clean.replace(re, "").match(/(?:^|[^\d])(\d{1,3})(?=\s*(?:권|화)?\s*(?:$|[.,·:;)\]–—|]|\s))/);
+      if (m) return Number(m[1]);
+    }
+  }
+  const h = grab(head);
+  if (h) return h;
+  if (sname && inside && flatQ(inside).indexOf(flatQ(sname)) === 0) {
+    const m = inside.match(/(\d+)\s*(권|화)?\s*$/);
+    if (m) return Number(m[1]);
+  }
+  return grab(t);
+}
+/* v3.4.0 r19 — 다음 권이 이미 나왔는데 아직 안 읽은 시리즈는 테두리를 진하게.
+   서초구립 도서관 소장목록에서 시리즈 이름으로 한 번만 찾아 3일 동안 기억한다. */
+const SERIES_NEXT_KEY = "luka.bookshelf.seriesNext.v1";
+const SERIES_NEXT_TTL = 3 * 24 * 60 * 60 * 1000;
+let seriesNextCache = {};
+try { const j = JSON.parse(localStorage.getItem(SERIES_NEXT_KEY) || "{}"); if (j && typeof j === "object") seriesNextCache = j; } catch (e) {}
+const seriesNextBusy = {};
+const seriesNextTried = {};
+function seriesNextSave() { try { localStorage.setItem(SERIES_NEXT_KEY, JSON.stringify(seriesNextCache)); } catch (e) {} }
+/* 다음 권이 나왔으면 그 권수, 아직 모르면 0 */
+function seriesNextOf(g) {
+  const c = seriesNextCache[flatQ(g.name)];
+  if (!c || !c.at) return 0;
+  if (Date.now() - c.at > SERIES_NEXT_TTL) return 0;
+  return Number(c.v) || 0;
+}
+function seriesMaxRead(g) { return Math.max(0, ...g.items.map(r => seriesVolOf(r, g.name))); }
+async function seriesNextLookup(g) {
+  const key = flatQ(g.name);
+  if (seriesNextBusy[key]) return;
+  seriesNextBusy[key] = true;
+  seriesNextTried[key] = true;
+  try {
+    const list = await seochoLib(g.name, "AA");
+    const max = seriesMaxRead(g);
+    /* 기록에 권수가 하나도 없으면 다음 권을 말할 수 없다 */
+    if (!max) { seriesNextCache[key] = { v: 0, at: Date.now() }; seriesNextSave(); return; }
+    let found = 0;
+    (list || []).forEach(b => {
+      const t = stripTags(b.originalTitle || b.title);
+      if (!t || flatQ(t).indexOf(key) < 0) return;
+      const v = seriesVolOf({ title: t }, g.name);
+      if (v > max && (!found || v < found)) found = v;
+    });
+    seriesNextCache[key] = { v: found, at: Date.now() };
+    seriesNextSave();
+    renderSeries();
+  } catch (e) {
+    /* 도서관 조회가 안 되면 테두리 없이 조용히 둔다 */
+  } finally {
+    seriesNextBusy[key] = false;
+  }
+}
+function seriesNextKick(list) {
+  if (!list || !list.length) return;
+  if (!$("pane-rec") || $("pane-rec").hidden || recView !== "series") return;
+  const todo = list.filter(g => !seriesNextOf(g) && !seriesNextBusy[flatQ(g.name)] && !seriesNextTried[flatQ(g.name)]);
+  /* 도서관 서버를 한꺼번에 두드리지 않게 조금씩 — 예약한 시리즈는 다시 예약하지 않는다 */
+  todo.slice(0, 6).forEach((g, i) => {
+    seriesNextTried[flatQ(g.name)] = true;
+    setTimeout(() => seriesNextLookup(g), 350 + i * 260);
+  });
 }
 function renderSeries() {
   const el = $("seriesList");
@@ -5748,19 +5862,20 @@ function renderSeries() {
   el.innerHTML = shown.map((g, k) => {
     const gi = (ui.seriesPage - 1) * SERIES_LIMIT + k;
     const open = !!ui.seriesOpen[g.name];
-    const items = g.items.slice().sort((a, b) => seriesVolOf(a) - seriesVolOf(b) || (a.date < b.date ? -1 : 1));
-    const vols = items.map(seriesVolOf);
-    const volTxt = (vols.every(v => v > 0) ? vols.join("·") + "권" : items.map(r => r.title).join(" · ")) + (g.next ? " · 다음 " + g.next + "권" : "");
+    const items = g.items.slice().sort((a, b) => seriesVolOf(a, g.name) - seriesVolOf(b, g.name) || (a.date < b.date ? -1 : 1));
+    const vols = items.map(r => seriesVolOf(r, g.name));
+    const nx = seriesNextOf(g);   /* 다음 권이 나왔는데 아직 안 읽었으면 테두리를 진하게 */
+    const volTxt = (vols.every(v => v > 0) ? vols.join("·") + "권" : items.map(r => r.title).join(" · ")) + (!nx && g.next ? " · 다음 " + g.next + "권" : "");
     const rows = items.map(r => {
       const gc = (GENRE_MAP[r.genre] || GENRE_MAP.etc).c;
       return '<li data-mid="' + esc(r.id) + '"><span class="sb-sp" style="background:' + gc + '"></span>' +
         '<b>' + esc(r.title) + '</b><i>' + esc(dateShortLabel(r.date, todayStr)) + (r.pages ? " · " + fmt(r.pages) + "쪽" : "") + '</i></li>';
     }).join("");
-    return '<li class="series-row' + (open ? " open" : "") + '" data-srow="' + gi + '">' +
+    return '<li class="series-row' + (open ? " open" : "") + (nx ? " next" : "") + '" data-srow="' + gi + '">' +
       '<div class="sr-head">' +
         '<button type="button" class="sr-toggle" data-series="' + esc(g.name) + '" aria-expanded="' + (open ? "true" : "false") + '">' +
           '<span class="sv">' + g.count + '권</span>' +
-          '<span class="sm"><b>' + esc(g.name) + '</b><span>' + esc(volTxt) + '</span></span>' +
+          '<span class="sm"><b>' + esc(g.name) + '</b><span>' + esc(volTxt) + '</span>' + (nx ? '<em class="snx">📗 ' + nx + '권 나왔어요</em>' : '') + '</span>' +
           '<span class="sw">' + (open ? "접기" : "전체 보기") + ' <i aria-hidden="true">' + (open ? "⌃" : "⌄") + '</i></span>' +
         '</button>' +
         '<a class="sgo" href="' + SEOCHO_SEARCH + encodeURIComponent(g.name) + '" target="_blank" rel="noopener">도서관 확인 →</a>' +
@@ -5769,6 +5884,7 @@ function renderSeries() {
       '</li>';
   }).join("");
   if (pager) pager.innerHTML = pages > 1 ? pagerHtml(ui.seriesPage, pages) : "";
+  seriesNextKick(shown);
 }
 
 function renderAll() {
@@ -9037,7 +9153,10 @@ function bindEvents() {
       return;
     }
     const go = e.target.closest("[data-goto]");
-    if (go) { ui.sub = go.dataset.goto === "series" ? "series" : "ar"; renderReport(); return; }
+    if (go) {
+      if (go.dataset.goto === "series") { switchPane("rec"); showRecView("series"); return; }
+      ui.sub = "ar"; renderReport(); return;
+    }
     const book = e.target.closest("[data-mid]");
     if (book) { openEdit(book.dataset.mid); return; }
   });
@@ -10182,24 +10301,26 @@ let recLang = "ko";
 let recView = "ko";
 try { const v = localStorage.getItem(REC_LANG_KEY); if (v === "ko" || v === "en") { recLang = v; recView = v; } } catch (e) {}
 
-/* 한글책 / 영어책 / 🔍 도서관 검색 중 고른 쪽만 보여 주고, 그때 처음 불러온다 */
+/* 한글책 / 영어책 / 🔍 도서관 검색 / 📚 시리즈 중 고른 쪽만 보여 주고, 그때 처음 불러온다 */
 function showRecView(view) {
-  if (view !== "ko" && view !== "en" && view !== "lib") view = "ko";
+  if (view !== "ko" && view !== "en" && view !== "lib" && view !== "series") view = "ko";
   recView = view;
-  if (view !== "lib") {
+  if (view === "ko" || view === "en") {
     recLang = view;
     try { localStorage.setItem(REC_LANG_KEY, view); } catch (e) {}
   }
-  const ko = $("recBlockKo"), en = $("recBlockEn"), lib = $("recBlockLib");
+  const ko = $("recBlockKo"), en = $("recBlockEn"), lib = $("recBlockLib"), se = $("recBlockSeries");
   if (ko) ko.hidden = view !== "ko";
   if (en) en.hidden = view !== "en";
   if (lib) lib.hidden = view !== "lib";
+  if (se) se.hidden = view !== "series";
   document.querySelectorAll("#pane-rec [data-recview]").forEach(b => {
     const on = b.dataset.recview === view;
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
   });
   if (view === "lib") { renderLibSearch(); return; }
+  if (view === "series") { renderSeries(); return; }
   loadRec(view);
   if (view === "ko") requestAnimationFrame(alignRecSub);
 }
@@ -10866,7 +10987,7 @@ function bindShelfEvents() {
       if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start", behavior: "smooth" });
     }
   });
-  /* 통계: 시리즈 → 도서관 검색 (링크로 새 탭에서 열린다) */
+  /* 📚 시리즈 → 도서관 확인 (링크로 새 탭에서 열린다) */
   /* 📚 빌린 책 등록 4경로 (책바구니 카드·홈 빌려온 책 선반) */
   document.querySelectorAll("[data-lentget]").forEach(b => b.addEventListener("click", () => {
     const k = b.dataset.lentget;
