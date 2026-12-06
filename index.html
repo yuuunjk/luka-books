@@ -5476,7 +5476,7 @@ function xlRowHtml(it) {
       '<small>' + (meta.join(" · ") || "지은이 미상") + (st ? (meta.length ? " · " : "") + st : "") + "</small></span>" +
     '<span class="xl-right">' +
       '<label class="xl-pgin"><input type="number" min="0" max="9999" inputmode="numeric" data-xpage="' + it.id + '" value="' + (it.pages > 0 ? it.pages : "") + '" placeholder="쪽수" aria-label="' + esc(it.title) + ' 쪽수"><i>쪽</i></label>' +
-      '<button type="button" class="xl-dpill' + (it.date ? "" : " none") + '" data-xdate="' + it.id + '" aria-label="' + esc(it.title) + ' 읽은 날짜">📅 ' + esc(dLabel) + "</button>" +
+      '<button type="button" class="xl-dpill' + (it.date ? "" : " none") + '" data-xdate="' + it.id + '" aria-label="' + esc(it.title) + ' 읽은 날짜">' + (it.date ? "📅 " : "") + esc(dLabel) + "</button>" +
       (it.pend ? '<button type="button" class="xl-delpill" data-xdel="' + it.id + '" aria-label="' + esc(it.title) + ' 입력 대기에서 삭제" title="입력 대기에서 삭제">🗑️</button>' : "") +
     "</span>" +
     (editing ? '<div class="xl-epanel">' +
