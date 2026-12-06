@@ -3549,9 +3549,14 @@ const HM_SPINE = [
 const HM_LOW = [
   { w: 96, h: 150, r: 1.2 }, { w: 92, h: 144, r: -8 }
 ];
-/* 빌린 책 아래칸의 정면 표지 — 책등 사이에 섞여도 어색하지 않게 살짝만 기울인다 */
+/* 빌린 책 윗칸의 정면 표지 — 아래칸보다 조금 큰 책 (화분·북엔드까지 한 줄에 들어가는 크기) */
+const HM_LENT_TOP = [
+  { w: 116, h: 176, r: 1.1 }, { w: 112, h: 171, r: -0.7 }, { w: 108, h: 165, r: 0.9 },
+  { w: 104, h: 159, r: -1.3 }, { w: 100, h: 153, r: 0.4 }
+];
+/* 빌린 책 아래칸의 정면 표지 — 7권까지 한 줄에 꽂히는 크기, 책등 사이에 섞여도 어색하지 않게 살짝만 기울인다 */
 const HM_LENT_LOW = [
-  { w: 96, h: 150, r: 1.2 }, { w: 92, h: 144, r: -1.6 }, { w: 94, h: 147, r: 0.6 }, { w: 90, h: 142, r: -2.2 }
+  { w: 83, h: 129, r: 1.2 }, { w: 79, h: 123, r: -1.6 }, { w: 81, h: 126, r: 0.6 }, { w: 77, h: 120, r: -2.2 }
 ];
 /* 윗칸에 꽂는 책등 — 윗칸 높이에 맞춰 조금 큰 편 */
 const HM_SPINE_TOP = [
@@ -3659,9 +3664,12 @@ function renderRoom() {
         '<button type="button" data-go="shelf">🧺 책바구니 열기</button></div>';
       bottomHtml = HM_BOOKEND + HM_FLAT;
     } else {
-      /* 빌린 책: 표지가 있으면 위·아래칸 모두 정면 표지로, 표지가 없을 때만 책등으로 꽂는다 */
-      topHtml = list.slice(0, 5).map((it, i) => (it.cover ? coverBookHtml(it, i, true) : spineBookHtml(it, i, true, HM_SPINE_TOP))).join("") + HM_BOOKEND + HM_PLANT;
-      bottomHtml = list.slice(5, 13).map((it, i) => (it.cover ? coverBookHtml(it, i, true, HM_LENT_LOW) : spineBookHtml(it, i, true))).join("") + HM_BOOKEND + HM_FLAT;
+      /* 빌린 책: 표지가 있으면 위·아래칸 모두 정면 표지로, 표지가 없을 때만 책등으로 꽂는다
+         선반에 보이는 건 총 12권(윗칸 5 + 아래칸 7)까지 — 표지가 작아지지 않게 여기서 끊는다 */
+      const lowList = list.slice(5, 12);
+      topHtml = list.slice(0, 5).map((it, i) => (it.cover ? coverBookHtml(it, i, true, HM_LENT_TOP) : spineBookHtml(it, i, true, HM_SPINE_TOP))).join("") + HM_BOOKEND + HM_PLANT;
+      /* 아래칸이 다 차면 납작이(누운 책) 장식은 뺀다 — 자리가 모자라 잘려 보이지 않게 */
+      bottomHtml = lowList.map((it, i) => (it.cover ? coverBookHtml(it, i, true, HM_LENT_LOW) : spineBookHtml(it, i, true))).join("") + HM_BOOKEND + (lowList.length <= 5 ? HM_FLAT : "");
     }
   } else {
     /* 📚 최근 읽은 책 선반 — 최근 10권 순서 그대로 (1~5위 윗칸 · 6~10위 아래칸), 표지 없는 책은 책등으로 */
@@ -3734,10 +3742,21 @@ function fitBookShelf() {
   const s = Math.min(needScale(top, books), needScale(bottom, booksLow));
   if (s >= 1) {
     setRoomy();
-    return; /* 기본 크기로 충분 */
+    /* 기본 크기로 충분 */
+  } else {
+    top.style.setProperty("--s", s.toFixed(3));
+    if (bottom) bottom.style.setProperty("--s", s.toFixed(3));
   }
-  top.style.setProperty("--s", s.toFixed(3));
-  if (bottom) bottom.style.setProperty("--s", s.toFixed(3));
+  if (ui.shelfMode !== "lent") return;
+  /* 빌려온 책 선반: 책 기울기·화분·북엔드까지 실제 폭에 넣고 한 권도 잘리지 않게 한 번 더 줄인다 */
+  let cur = s;
+  for (let i = 0; i < 3; i++) {
+    const over = Math.max(top.scrollWidth - top.clientWidth, bottom ? bottom.scrollWidth - bottom.clientWidth : 0, 0);
+    if (over <= 1) break;
+    cur = Math.max(0.3, cur * Math.max(0.6, 1 - over / Math.max(top.clientWidth, 1) - 0.01));
+    top.style.setProperty("--s", cur.toFixed(3));
+    if (bottom) bottom.style.setProperty("--s", cur.toFixed(3));
+  }
 }
 let arTimer = null;
 window.addEventListener("resize", () => {
