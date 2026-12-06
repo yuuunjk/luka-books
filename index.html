@@ -7588,7 +7588,10 @@ function popHighOk(d) {
 async function refreshPopularLive() {
   if (!d4lReady()) { toast("도서관 정보나루 키가 서버에 없어요 · ⚙️ 설정에서 넣어 주세요"); return false; }
   toast("인기 도서를 받아오는 중이에요…");
+  /* 정보나루는 나이별 100위까지만 준다 — 12~13세 100위 안에는 고학년 책이 거의 없어서
+     새로고침으로 11~12세 목록이 비지 않게, 이미 받아 둔 11~12세 책을 바탕에 깔고 새로 온 책만 더한다 */
   const merged = new Map();
+  (REC.pop || []).filter(x => x.lv === "high").forEach(x => merged.set(recKeyOf(x), Object.assign({}, x)));
   const kidTitles = new Set();
   let fail = 0;
   const BANDS = [{ age: 8, lv: "mid" }, { age: 12, lv: "high" }];
@@ -7618,12 +7621,15 @@ async function refreshPopularLive() {
   }
   const items = Array.from(merged.values());
   if (!items.length) { toast("인기 도서를 받지 못했어요 · 키를 확인해 주세요"); return false; }
-  items.sort((a, b) => (Math.min.apply(null, Object.values(a.rk)) || 999) - (Math.min.apply(null, Object.values(b.rk)) || 999));
-  REC.pop = items.map(normPopItem).filter(Boolean);
+  /* 같은 책이 ISBN만 달리해 두 번 들어오지 않게 제목으로도 한 번 더 걸러 낸다 */
+  const seenTitles = new Set();
+  const uniq = items.filter(x => { const t = flatQ(x && x.t); if (!t || seenTitles.has(t)) return false; seenTitles.add(t); return true; });
+  uniq.sort((a, b) => (Math.min.apply(null, Object.values(a.rk)) || 999) - (Math.min.apply(null, Object.values(b.rk)) || 999));
+  REC.pop = uniq.map(normPopItem).filter(Boolean);
   REC.popMeta = { updatedAt: todayISO(), total: REC.pop.length };
   try { localStorage.setItem(POP_KEY, JSON.stringify({ updatedAt: REC.popMeta.updatedAt, total: REC.pop.length, items: REC.pop })); } catch (e) {}
   renderRec();
-  toast("서초구 인기 도서 " + REC.pop.length + "권을 새로 받았어요 🏛" + (fail ? " (" + fail + "건 실패)" : ""));
+  toast("서초구 인기 도서 " + REC.pop.length + "권으로 맞췄어요 🏛" + (fail ? " (" + fail + "건 실패)" : ""));
   return true;
 }
 function parseD4L(b, isbn) {
