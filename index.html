@@ -685,6 +685,7 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 #overlay{z-index:70}
 #wishOverlay{z-index:80}
 #libOverlay{z-index:82}
+#lentDetailOverlay{z-index:84} /* 하단 탭바(60)보다 위 — 폰에서 상세 버튼이 탭바에 가리지 않게 */
 #lendOverlay{z-index:86}
 
 /* ---------- 찜한 책 · 빌린 책 ---------- */
@@ -741,6 +742,17 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .lend-book b{display:block;font-size:14px;font-weight:850;letter-spacing:-.03em;line-height:1.35}
 .lend-book small{display:block;font-size:11px;color:var(--ink-3);font-weight:650;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lend-lbl{display:block;font-size:11.5px;font-weight:800;color:var(--ink-3);margin:12px 0 6px}
+/* v3.4.0 r4 — 이미 담은 빌린 책의 이름·지은이를 고치는 칸 */
+.lend-txt{min-width:0}
+.lend-fields{display:flex;flex-direction:column;gap:5px;min-width:0}
+.lend-fields[hidden]{display:none!important}
+.lend-in{width:100%;min-width:0;font-family:inherit;border:1.5px solid #EFDCC7;border-radius:11px;background:#FFFDF9;padding:7px 10px;color:var(--ink);letter-spacing:-.02em}
+.lend-in.title{font-size:13.5px;font-weight:850;line-height:1.3}
+.lend-in.auth{font-size:11.5px;font-weight:700;color:#6E5338;line-height:1.3}
+.lend-in::placeholder{color:#e5e5e5;font-weight:700}
+.lend-in:focus{outline:0;border-color:#F0B79E;background:#fff;box-shadow:0 0 0 3px rgba(240,183,158,.22)}
+.lend-hint{margin:-4px 0 0;font-size:10.5px;font-weight:750;color:#A98F7C;line-height:1.45;letter-spacing:-.02em}
+.lend-hint[hidden]{display:none!important}
 .libpick{display:flex;gap:7px}
 .libpick button{flex:1;border:1.5px solid var(--line);background:#FFFDF9;border-radius:13px;padding:10px 6px;font-family:inherit;font-size:12px;font-weight:850;color:#9B8474;cursor:pointer;letter-spacing:-.02em}
 .libpick button.on{border-color:#A9D4BC;background:#EFF7F1;color:#4F8A6D}
@@ -3303,8 +3315,13 @@ body{
     </div>
     <div class="lend-book">
       <div class="cover" id="lendCover"><span class="ph">📖</span></div>
-      <div><b id="lendBookTitle">책 제목</b><small id="lendBookAuthor"></small></div>
+      <div class="lend-txt" id="lendStaticTxt"><b id="lendBookTitle">책 제목</b><small id="lendBookAuthor"></small></div>
+      <div class="lend-fields" id="lendFields" hidden>
+        <input class="lend-in title" id="lendTitleIn" type="text" maxlength="90" autocomplete="off" enterkeyhint="next" aria-label="책 이름" placeholder="책 이름">
+        <input class="lend-in auth" id="lendAuthorIn" type="text" maxlength="70" autocomplete="off" enterkeyhint="done" aria-label="지은이" placeholder="지은이">
+      </div>
     </div>
+    <p class="lend-hint" id="lendHint" hidden>바코드로 담은 이름이 달라도 여기서 고칠 수 있어요</p>
     <span class="lend-lbl">어느 도서관에서 빌렸나요?</span>
     <div class="libpick" id="lendLib">
       <button type="button" data-lib="wj">잠원</button>
@@ -3326,6 +3343,7 @@ body{
     </div>
     <div class="sheet-acts">
       <button class="sheet-act primary" id="lendSave" type="button">📚 빌린 책에 저장</button>
+      <button class="sheet-act del" id="lendDelete" type="button" hidden>🗑️ 빌린 책에서 지우기</button>
     </div>
   </div>
 </div>
@@ -3395,7 +3413,7 @@ body{
     </div>
     <div class="sheet-acts">
       <button class="sheet-act primary" id="ldRead" type="button">📖 읽은 기록 남기기</button>
-      <button class="sheet-act" id="ldDueBtn" type="button">📅 반납일 바꾸기</button>
+      <button class="sheet-act" id="ldEditBtn" type="button">✏️ 책 이름·반납일 고치기</button>
     </div>
   </div>
 </div>
@@ -9379,7 +9397,7 @@ function renderLent() {
             : '<span class="due none">반납일 미정</span>') +
         '<div class="wl-acts">' +
           '<button class="wl-btn pri" type="button" data-lact="return">✓ 반납</button>' +
-          '<button class="wl-btn dim" type="button" data-lact="due" aria-label="반납일 바꾸기">📅</button>' +
+          '<button class="wl-btn" type="button" data-lact="edit" title="책 이름·반납일 고치기">✏️ 고치기</button>' +
         "</div>" +
       "</div>" +
     "</li>";
@@ -9603,7 +9621,7 @@ function libStatusHtml(d) {
   return '<span class="stat wait">' + esc(d.loan) + "</span>";
 }
 
-function libCardHtml(k) {
+function libCardHtml(k, simple) {
   const d = libState.data && libState.data[k];
   const man = getManual(libState.key);
   const manual = man[k] && man[k].callNo;
@@ -9624,8 +9642,8 @@ function libCardHtml(k) {
   return '<div class="lib-card">' +
     '<div class="lib-card-head"><span class="lib-name">🏛️ ' + LIB_INFO[k].name + (manual ? ' <span class="wc man" style="padding:1px 6px">직접 입력</span>' : "") + '</span>' + libStatusHtml(d) + '</div>' +
     callBlock + loc +
-    '<div class="lib-btns"><button type="button" data-libact="edit" data-lib="' + k + '">✏️ 직접 입력</button>' +
-      '<button type="button" data-libact="reload" data-lib="' + k + '">🔄 다시 조회</button></div>' +
+    (simple ? "" : '<div class="lib-btns"><button type="button" data-libact="edit" data-lib="' + k + '">✏️ 직접 입력</button>' +
+      '<button type="button" data-libact="reload" data-lib="' + k + '">🔄 다시 조회</button></div>') +
     "</div>";
 }
 
@@ -9721,6 +9739,8 @@ function renderLibBody() {
   if (!it) { body.innerHTML = ""; return; }
   const man = getManual(libState.key);
   const inWish = store.wish.some(w => w.id === it.id || (it.isbn && w.isbn === it.isbn) || flatQ(w.title) === flatQ(it.title));
+  /* 📚 빌린 책을 눌렀을 때 — 군더더기 버튼 없이 ‘앱 열기 · 다 읽었어요 · 고치기 · 지우기’만 */
+  const lentItem = store.lent.find(b => b.id === it.id) || null;
   let html = '<div class="lib-book">' + coverBox(it) + '<div>' +
     '<div class="lib-title">' + esc(it.title) + '</div>' +
     '<div class="lib-author">' + esc(it.author || "지은이 미상") + '</div>' +
@@ -9728,11 +9748,13 @@ function renderLibBody() {
       (it.note ? '<span class="tag">' + esc(/추천|스스로/.test(it.note) ? it.note : "추천 " + it.note) + '</span>' : "") +
       (it.isbn ? '<span class="tag">ISBN ' + esc(it.isbn) + '</span>' : "") +
     "</div></div></div>";
-  if (libState.err) html += '<div class="lookup-status warn">' + esc(libState.err) + "</div>";
-  html += libCardHtml("wj") + libCardHtml("bp");
-  html += '<p class="lib-note">청구기호는 도서관 홈페이지에서 자동으로 확인해요. 다르게 나오면 직접 고쳐 저장할 수 있고, 대출 상태는 조회한 시점 기준이에요.</p>';
+  if (libState.err) html += '<div class="lookup-status warn">' + esc(lentItem ? "도서관 홈페이지에서 청구기호를 가져오지 못했어요." : libState.err) + "</div>";
+  html += libCardHtml("wj", !!lentItem) + libCardHtml("bp", !!lentItem);
+  html += lentItem
+    ? '<p class="lib-note">청구기호는 도서관 홈페이지에서 자동으로 확인해요. 대출 상태는 조회한 시점 기준이에요.</p>'
+    : '<p class="lib-note">청구기호는 도서관 홈페이지에서 자동으로 확인해요. 다르게 나오면 직접 고쳐 저장할 수 있고, 대출 상태는 조회한 시점 기준이에요.</p>';
 
-  const nx = nextVolumeTitle(it.title);
+  const nx = lentItem ? null : nextVolumeTitle(it.title);
   if (nx) {
     html += '<div class="lib-next"><h5><span>🔎 다음 권 청구기호</span>' +
       '<button class="wl-btn" type="button" data-libact="next">' + (libState.nextLoading ? "찾는 중…" : "다음 권 찾기") + "</button></h5>";
@@ -9753,14 +9775,21 @@ function renderLibBody() {
     html += "</div>";
   }
 
-  html += '<div class="sheet-acts">' +
-    '<button class="sheet-act primary" type="button" data-libact="openBp">🏛️ 서초구립반포도서관에서 보기</button>' +
-    '<button class="sheet-act" type="button" data-libact="openWj">🏛️ 잠원도서관 검색 열기</button>' +
-    '<button class="sheet-act mini" type="button" data-libact="app">📱 서초라이브러리# 앱 열기</button>' +
-    '<button class="sheet-act done" type="button" data-libact="read">✅ 다 읽었어요 (책장에 등록)</button>' +
-    '<button class="sheet-act" type="button" data-libact="lend">📚 빌린 책에 담기</button>' +
-    (inWish ? "" : '<button class="sheet-act mini" type="button" data-libact="wish">📖 찜한 책에 담기</button>') +
-    "</div>";
+  html += lentItem
+    ? '<div class="sheet-acts">' +
+        '<button class="sheet-act mini" type="button" data-libact="app">📱 서초라이브러리# 앱 열기</button>' +
+        '<button class="sheet-act done" type="button" data-libact="read">✅ 다 읽었어요 (책장에 넣기)</button>' +
+        '<button class="sheet-act" type="button" data-libact="lentEdit">✏️ 책 이름·반납일 고치기</button>' +
+        '<button class="sheet-act del" type="button" data-libact="lentDel">🗑️ 빌린 책에서 지우기</button>' +
+      "</div>"
+    : '<div class="sheet-acts">' +
+        '<button class="sheet-act primary" type="button" data-libact="openBp">🏛️ 서초구립반포도서관에서 보기</button>' +
+        '<button class="sheet-act" type="button" data-libact="openWj">🏛️ 잠원도서관 검색 열기</button>' +
+        '<button class="sheet-act mini" type="button" data-libact="app">📱 서초라이브러리# 앱 열기</button>' +
+        '<button class="sheet-act done" type="button" data-libact="read">✅ 다 읽었어요 (책장에 등록)</button>' +
+        '<button class="sheet-act" type="button" data-libact="lend">📚 빌린 책에 담기</button>' +
+        (inWish ? "" : '<button class="sheet-act mini" type="button" data-libact="wish">📖 찜한 책에 담기</button>') +
+      "</div>";
   body.innerHTML = html;
   const inp = $("libEditIn");
   if (inp) { inp.focus(); try { inp.select(); } catch (e) {} }
@@ -9768,6 +9797,19 @@ function renderLibBody() {
 
 function handleLibAct(act, el) {
   const k = el && el.dataset ? el.dataset.lib : "";
+  if (act === "lentEdit") {
+    const b = store.lent.find(x => x.id === (libState.item && libState.item.id));
+    if (!b) return;
+    closeSheet("libOverlay");
+    openLend(b, b.lib, "", b.id);
+    return;
+  }
+  if (act === "lentDel") {
+    const b = store.lent.find(x => x.id === (libState.item && libState.item.id));
+    if (!b) return;
+    removeLentItem(b.id).then(gone => { if (gone) closeSheet("libOverlay"); });
+    return;
+  }
   if (act === "edit") {
     const man = getManual(libState.key);
     const d = libState.data && libState.data[k];
@@ -9814,7 +9856,7 @@ function handleLibAct(act, el) {
   }
 }
 
-/* ---------- 빌린 책 담기 · 반납일 ---------- */
+/* ---------- 빌린 책 담기 · 반납일 · 이름 고치기 ---------- */
 const lendState = { src: null, fromWishId: "", lib: "", due: "" };
 
 function openLend(src, lib, fromWishId, editId) {
@@ -9825,12 +9867,17 @@ function openLend(src, lib, fromWishId, editId) {
   lendState.editId = editId || "";
   lendState.lib = lib || src.lib || "";
   lendState.due = src.due || "";
+  lendState.title = src.title || "";
+  lendState.author = src.author || "";
   $("lendBookTitle").textContent = src.title || "";
   $("lendBookAuthor").textContent = src.author || "";
   $("lendCover").innerHTML = (src.cover ? '<img src="' + esc(src.cover) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + '<span class="ph">📖</span>';
-  $("lendTitle").textContent = editId ? "📚 반납일 바꾸기" : "📚 빌린 책에 담기";
+  /* 고치기 모드일 때만 이름·지은이 칸을 채운다 (입력 중 커서가 튀지 않게 여기서 한 번만) */
+  if ($("lendTitleIn")) $("lendTitleIn").value = lendState.editId ? lendState.title : "";
+  if ($("lendAuthorIn")) $("lendAuthorIn").value = lendState.editId ? lendState.author : "";
   syncLendUI();
   openSheet("lendOverlay");
+  if (lendState.editId) setTimeout(() => { const el = $("lendTitleIn"); if (el) { try { el.focus(); el.select(); } catch (e) {} } }, 260);
 }
 /* 📷 바코드로 찾은 책을 빌린 책으로 바로 담는다 — 반납일은 오늘+14일 기본 */
 function openLendForScan(found) {
@@ -9846,6 +9893,7 @@ function openLendForScan(found) {
   $("lendTitle").textContent = "📷 바코드로 담은 책";
 }
 function syncLendUI() {
+  const editing = !!lendState.editId;
   document.querySelectorAll("#lendLib button").forEach(b => b.classList.toggle("on", (b.dataset.lib || "") === lendState.lib));
   $("lendDue").value = lendState.due || "";
   $("lendDateTxt").textContent = lendState.due ? "🗓️ " + lendState.due + " 반납" : "🗓️ 반납일 없음";
@@ -9854,7 +9902,38 @@ function syncLendUI() {
     ? "🗓️ " + dueText(lendState.due) + " 반납" + (di ? " · " + di.label : "")
     : "🗓️ 반납일 없음";
   document.querySelectorAll("#lendQuick button").forEach(b => b.classList.remove("on"));
+  /* 이름 고치기 모드 — 책 그림 옆 글자를 입력칸으로 바꿔 끼운다 */
+  if ($("lendStaticTxt")) $("lendStaticTxt").hidden = editing;
+  if ($("lendFields")) $("lendFields").hidden = !editing;
+  if ($("lendHint")) $("lendHint").hidden = !editing;
+  if ($("lendDelete")) $("lendDelete").hidden = !editing;
+  $("lendTitle").textContent = editing ? "✏️ 빌린 책 고치기"
+    : (lendState.fromScan ? "📷 바코드로 담은 책" : "📚 빌린 책에 담기");
+  $("lendSave").textContent = editing ? "💾 고친 내용 저장" : "📚 빌린 책에 저장";
 }
+/* 📚 이미 담은 빌린 책 지우기 — 확인을 받은 뒤 시트·다른 기기에서도 지운다 (반납·읽은 기록으로 옮기지 않고 그냥 삭제) */
+async function removeLentItem(id) {
+  const b = store.lent.find(x => x.id === id);
+  if (!b) return false;
+  const libName = LIB_INFO[b.lib] ? LIB_INFO[b.lib].short + "도서관" : "";
+  const ok = await confirmDialog({
+    icon: "🗑️",
+    title: "빌린 책에서 지울까요?",
+    message: "반납하지 않은 책도 목록에서 지울 수 있어요.",
+    book: { title: b.title, meta: [b.author || "지은이 미상", libName, b.due ? dueText(b.due) + " 반납" : "반납일 미정"].filter(Boolean).join(" · ") },
+    note: "지우면 다른 기기에서도 함께 사라져요. 되돌릴 수 없어요.",
+    okLabel: "지우기"
+  });
+  if (!ok) return false;
+  markGrave("lent", b); /* 시트에 deleted 표식이 올라가 다른 기기에서 되살아나지 않게 */
+  store.lent = store.lent.filter(x => x.id !== b.id);
+  saveStore();
+  renderShelf();
+  queueSync();
+  toast("빌린 책에서 지웠어요 🗑️");
+  return true;
+}
+
 function saveLend() {
   const src = lendState.src;
   if (!src) return;
@@ -9862,16 +9941,26 @@ function saveLend() {
   if (typed) lendState.due = typed;
   if (lendState.editId) {
     const b = store.lent.find(x => x.id === lendState.editId);
-    if (b) {
-      b.lib = lendState.lib;
-      b.due = lendState.due;
-      b.updatedAt = Date.now();
-      saveStore();
-      renderShelf();
-      closeSheet("lendOverlay");
-      toast("반납일을 저장했어요 📅");
+    if (!b) { closeSheet("lendOverlay"); return; }
+    const title = String(($("lendTitleIn") || {}).value || "").trim().replace(/\s+/g, " ").slice(0, 90);
+    if (!title) {
+      toast("책 이름을 넣어 주세요");
+      if ($("lendTitleIn")) $("lendTitleIn").focus();
       return;
     }
+    const author = String(($("lendAuthorIn") || {}).value || "").trim().replace(/\s+/g, " ").slice(0, 70);
+    const renamed = title !== b.title || author !== (b.author || "");
+    b.title = title;
+    b.author = author;
+    b.lib = lendState.lib;
+    b.due = lendState.due;
+    b.updatedAt = Date.now();
+    saveStore();
+    renderShelf();
+    queueSync(); /* 고친 이름·반납일을 시트·다른 기기에도 올린다 */
+    closeSheet("lendOverlay");
+    toast(renamed ? "고친 내용을 저장했어요 ✏️" : "반납일을 저장했어요 📅");
+    return;
   }
   addLentItem(src, lendState.lib, lendState.due, lendState.fromWishId);
   closeSheet("lendOverlay");
@@ -10788,11 +10877,11 @@ function bindShelfEvents() {
   $("lendClose").addEventListener("click", () => closeSheet("lendOverlay"));
   if ($("ldClose")) $("ldClose").addEventListener("click", () => closeSheet("lentDetailOverlay"));
   if ($("ldRead")) $("ldRead").addEventListener("click", lentToRecord);
-  if ($("ldDueBtn")) $("ldDueBtn").addEventListener("click", () => {
+  if ($("ldEditBtn")) $("ldEditBtn").addEventListener("click", () => {
     const it = store.lent.find(x => x.id === lentDetail.id);
     if (!it) return;
     closeSheet("lentDetailOverlay");
-    openLend({ title: it.title, author: it.author, isbn: it.isbn, cover: it.cover, lib: it.lib, due: it.due }, it.lib, "", it.id);
+    openLend(it, it.lib, "", it.id);
   });
   $("libClose").addEventListener("click", () => closeSheet("libOverlay"));
 
@@ -10829,10 +10918,11 @@ function bindShelfEvents() {
         store.lent = store.lent.filter(b => b.id !== it.id);
         saveStore();
         renderShelf();
+        queueSync();
         toast("'" + it.title + "' 반납 완료! 📚");
         return;
       }
-      if (act.dataset.lact === "due") { openLend(it, it.lib, "", it.id); return; }
+      if (act.dataset.lact === "edit") { openLend(it, it.lib, "", it.id); return; }
     }
     openLibModal(it);
   });
@@ -10871,6 +10961,24 @@ function bindShelfEvents() {
     if (n > 0) document.querySelectorAll("#lendQuick button").forEach(x => x.classList.toggle("on", x === b));
   });
   $("lendSave").addEventListener("click", saveLend);
+  /* 이름 칸에서 Enter — 이름 → 지은이 → 저장으로 이어진다 */
+  ["lendTitleIn", "lendAuthorIn"].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener("keydown", e => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      if (id === "lendTitleIn") { if ($("lendAuthorIn")) $("lendAuthorIn").focus(); return; }
+      saveLend();
+    });
+  });
+  /* 이미 담은 빌린 책 지우기 — 확인을 받은 뒤 시트·다른 기기에서도 지운다 */
+  if ($("lendDelete")) $("lendDelete").addEventListener("click", async () => {
+    const id = lendState.editId;
+    if (!id) return;
+    const gone = await removeLentItem(id);
+    if (gone) closeSheet("lendOverlay");
+  });
 
   if ($("wishTabs")) $("wishTabs").addEventListener("click", e => {
     const b = e.target.closest("[data-wtab]");
