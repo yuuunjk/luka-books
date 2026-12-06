@@ -1658,6 +1658,10 @@ body{
 .hb-row .by{margin:2px 0 0;font-size:10.5px;color:var(--ink-3);font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hb-row .dt{font-size:10px;font-weight:800;color:#A08A79;white-space:nowrap;flex:0 0 auto}
 .hb-row .dt.none{color:#B4682F;background:#FFF0DE;border:1px solid #F0CFA8;border-radius:8px;padding:2px 7px;font-weight:850}
+/* v3.2.0: 연·월만 아는 책은 「2026년 11월」 위에 「월만 알아요」 꼬리표 */
+.hb-row .dt.mon{display:flex;flex-direction:column;align-items:flex-end;gap:1px;line-height:1.15}
+.hb-row .dt.mon b{font-size:10px;font-weight:850;color:#7D7196;white-space:nowrap}
+.hb-row .dt.mon i{font-style:normal;font-size:8.5px;font-weight:800;color:#6E6291;background:#F4F1FA;border:1px solid #DFD6EE;border-radius:6px;padding:0 5px;line-height:1.35;letter-spacing:-.02em;white-space:nowrap}
 /* v3.2.0: 📦 지난 책 서고 「전체 · 🌱 언젠가 읽음」 필터 칩 */
 .hb-filter{display:flex;align-items:center;gap:6px;margin:-1px 0 9px;min-width:0;flex-wrap:wrap}
 .hb-chip{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);background:#FFFCF6;color:var(--ink-2);border-radius:999px;padding:4px 10px;font-family:inherit;font-size:11px;font-weight:800;letter-spacing:-.03em;line-height:1.25;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
@@ -1667,6 +1671,9 @@ body{
 .hb-chip.on b{color:var(--coral-deep)}
 .hb-chip.q.on{background:#FFF0DC;border-color:#EFC49B;color:#A9602E;box-shadow:0 1px 0 rgba(180,110,60,.08)}
 .hb-chip.q.on b{color:#A9602E}
+/* v3.2.0: 🗓️ 월만 알아요 — 연·월만 아는 책 (라벤더 톤) */
+.hb-chip.m.on{background:#F4F1FA;border-color:#D8CEEB;color:#6E6291;box-shadow:0 1px 0 rgba(110,90,150,.08)}
+.hb-chip.m.on b{color:#6E6291}
 /* v3.2.0: 📦 지난 책 서고 — 여러 권 골라 한 번에 지우기 (도구 줄은 한 줄) */
 .hb-selbtn{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 9px;border-radius:999px;border:1px solid #EBD9C2;background:#FFFDF7;color:#9A7C5D;font-family:inherit;font-size:10.5px;font-weight:850;letter-spacing:-.02em;cursor:pointer;white-space:nowrap;box-shadow:0 2px 5px rgba(150,110,70,.06)}
 .hb-selbtn:hover{background:#FFF6E7;color:#7A5A3E}
@@ -2332,6 +2339,7 @@ body{
           </div>
           <div class="hb-filter" id="hbFilter" role="group" aria-label="지난 책 서고 보기 필터">
             <button type="button" class="hb-chip" data-hbq="all" aria-pressed="true">전체 <b id="hbCountAll">0</b></button>
+            <button type="button" class="hb-chip m" data-hbq="month" aria-pressed="false">🗓️ 월만 알아요 <b id="hbCountMonth">0</b></button>
             <button type="button" class="hb-chip q" data-hbq="none" aria-pressed="false">🌱 언젠가 읽음 <b id="hbCountNone">0</b></button>
           </div>
           <div class="hb-selbar" id="hbSelBar" role="group" aria-label="선택한 책 지우기" hidden>
@@ -2585,9 +2593,9 @@ body{
           </div>
 
           <div class="statrow2">
-            <section class="card yearcard lvlcard" aria-label="글밥(쪽수 구간) 분포">
+            <section class="card yearcard lvlcard" aria-label="글밥 분포">
               <div class="sc-head">
-                <div class="sc-title"><span class="star" aria-hidden="true">📖</span> 글밥(쪽수 구간) 분포</div>
+                <div class="sc-title"><span class="star" aria-hidden="true">📖</span> 글밥 분포</div>
                 <span class="sc-badge" id="rlBadge">0권</span>
               </div>
               <p class="xsub" id="rlNote">쪽수를 넣은 책 0권 중</p>
@@ -3172,7 +3180,8 @@ function normDateKind(v) {
   if (v instanceof Date) return isNaN(v.getTime()) ? "" : isoLocal(v);
   const s = String(v == null ? "" : v).trim();
   if (!s) return "";
-  const ym = s.match(/^(\d{4})\s*[-./]\s*(\d{1,2})$/);
+  /* `2026-11` · `2026. 11.` · `2026년 11월` · `202611` — 연·월만 */
+  const ym = s.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*월?\s*[.\-/]?$/) || s.match(/^(\d{4})(0[1-9]|1[0-2])$/);
   if (ym) {
     const y = Number(ym[1]), m = Number(ym[2]);
     if (y >= 1000 && y <= 9999 && m >= 1 && m <= 12) return y + "-" + pad2(m);
@@ -3718,7 +3727,8 @@ screen.orientation && screen.orientation.addEventListener && screen.orientation.
 /* 책장 전환: 📚 최근 읽은 책 ↔ 📖 빌려온 책 */
 const SHELF_MODE_KEY = "luka.bookshelf.shelfmode.v1";
 function readShelfMode() {
-  try { return localStorage.getItem(SHELF_MODE_KEY) === "lent" ? "lent" : "read"; } catch (e) { return "read"; }
+  /* v3.2.0: 고른 적이 없으면 📖 빌려온 책부터 (한 번이라도 고른 기기는 그 선택을 지킨다) */
+  try { return localStorage.getItem(SHELF_MODE_KEY) === "read" ? "read" : "lent"; } catch (e) { return "lent"; }
 }
 function setShelfMode(mode) {
   ui.shelfMode = mode === "lent" ? "lent" : "read";
@@ -4379,6 +4389,7 @@ function renderDueBanner() {
 const HOME_LIST_LIMIT = 6;
 function homeBookRowHtml(r) {
   const none = !r.date;
+  const mon = isMonthDate(r.date);
   const sOn = hbSelOn();
   const picked = sOn && hbSelHas(r.id);
   return '<li class="hb-row' + (picked ? ' sel' : '') + '" data-hid="' + esc(r.id) + '" role="button" tabindex="0" aria-label="' + esc(r.title) + (sOn ? ' 선택' : ' 고치기') + '"' + (sOn ? ' aria-pressed="' + (picked ? 'true' : 'false') + '"' : '') + '>' +
@@ -4387,7 +4398,8 @@ function homeBookRowHtml(r) {
       '<span class="ph" aria-hidden="true">📖</span></div>' +
     '<div class="hb-main"><h4>' + esc(r.title) + '</h4><p class="by">' + esc(r.author || "지은이 미상") +
       (r.status === "reading" ? ' · 읽는 중' : '') + '</p></div>' +
-    '<span class="dt' + (none ? " none" : "") + '">' + (none ? "🌱 언젠가 읽음" : dateShortLabel(r.date)) + '</span></li>';
+    '<span class="dt' + (none ? " none" : (mon ? " mon" : "")) + '">' + (none ? "🌱 언젠가 읽음"
+      : (mon ? '<b>' + esc(dateShortLabel(r.date)) + '</b><i>월만 알아요</i>' : esc(dateShortLabel(r.date)))) + '</span></li>';
 }
 /* v3.1.0 r16: 서고 카드가 1/3 폭으로 좁아져도 검색창 안내문이 중간에 뚝 끊기지 않게 */
 function fitArchiveSearch() {
@@ -4404,23 +4416,30 @@ function renderHomeBooks() {
   const q = flatQ(ui.homeQ || "");
   const all = sortedRecords();
   const unknown = all.filter(r => !r.date);
-  /* 지난 책 서고 필터: 전체 · 🌱 언젠가 읽음(날짜 없는 책) */
-  const fNone = ui.homeDateFilter === "none";
+  const months = all.filter(r => isMonthDate(r.date));
+  /* 지난 책 서고 필터: 전체 · 🗓️ 월만 알아요(연·월만 아는 책) · 🌱 언젠가 읽음(날짜 없는 책) */
+  const fMonth = ui.homeDateFilter === "month";
+  const fNone = !fMonth && ui.homeDateFilter === "none";
+  const fKind = fMonth ? "month" : (fNone ? "none" : "all");
   text("hbCountAll", fmt(all.length));
+  text("hbCountMonth", fmt(months.length));
   text("hbCountNone", fmt(unknown.length));
   document.querySelectorAll("#hbFilter [data-hbq]").forEach(b => {
-    const on = (b.dataset.hbq === "none") === fNone;
+    const on = b.dataset.hbq === fKind;
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
   });
-  const base = fNone ? unknown : all;
+  const base = fMonth ? months : (fNone ? unknown : all);
   const rows = q ? base.filter(r => flatQ(r.title).indexOf(q) >= 0 || flatQ(r.author || "").indexOf(q) >= 0) : base;
   text("homeBookCount", q ? rows.length + "권 찾음" : fmt(rows.length) + "권");
   const clr = $("homeSearchClear");
   if (clr) clr.hidden = !ui.homeQ;
   if (!rows.length) {
-    el.innerHTML = '<li class="hb-empty' + (fNone && !q ? ' q' : '') + '">' + (q
-      ? (fNone ? '‘' + esc(ui.homeQ) + '’ 언젠가 읽음 책이 없어요' : '‘' + esc(ui.homeQ) + '’로 찾은 책이 없어요')
+    el.innerHTML = '<li class="hb-empty' + ((fNone || fMonth) && !q ? ' q' : '') + '">' + (q
+      ? (fMonth ? '‘' + esc(ui.homeQ) + '’ 월만 알아요 책이 없어요'
+        : fNone ? '‘' + esc(ui.homeQ) + '’ 언젠가 읽음 책이 없어요' : '‘' + esc(ui.homeQ) + '’로 찾은 책이 없어요')
+      : fMonth
+        ? '<b>월만 알아요인 책이 없어요</b><br>읽은 날을 연·월까지만 아는 책은 여기에 모여요 🗓️'
       : fNone
         ? '<b>언젠가 읽음인 책이 없어요</b><br>모든 책에 날짜가 채워져 있어요 🌱'
         : '아직 담긴 책이 없어요 🌱<br>바코드를 찍으면 여기에 쌓여요') + '</li>';
@@ -4449,8 +4468,9 @@ function hbSelHas(id) { return hbSel.ids.has(id); }
 /* 지금 필터·검색에 걸리는 책 전부 (화면에 다 그려지지 않아도 전체 선택 대상) */
 function hbSelListIds() {
   const all = sortedRecords();
-  const fNone = ui.homeDateFilter === "none";
-  const base = fNone ? all.filter(r => !r.date) : all;
+  const fMonth = ui.homeDateFilter === "month";
+  const fNone = !fMonth && ui.homeDateFilter === "none";
+  const base = fMonth ? all.filter(r => isMonthDate(r.date)) : (fNone ? all.filter(r => !r.date) : all);
   const q = flatQ(ui.homeQ || "");
   return base.filter(r => !q || flatQ(r.title).indexOf(q) >= 0 || flatQ(r.author || "").indexOf(q) >= 0).map(r => r.id);
 }
@@ -5220,18 +5240,24 @@ function xlDateKind(v) {
       }
     }
     if (v >= 19000101 && v <= 29991231 && Number.isInteger(v)) return parseSyncDate(String(v)) || "";
+    /* `202611` 처럼 숫자로 붙은 연·월 (엑셀 일련번호 범위 밖) */
+    if (v >= 190001 && v <= 299912 && Number.isInteger(v)) {
+      const m2 = Number(String(v).slice(4, 6));
+      if (m2 >= 1 && m2 <= 12) return String(v).slice(0, 4) + "-" + pad2(m2);
+    }
     return "";
   }
   const s = String(v).trim();
   if (!s) return "";
-  const exact = parseSyncDate(s);
-  if (exact) return exact;
-  /* `2025. 3.` · `2025년 3월` — 연·월만 있을 때 */
-  const ym = s.match(/^(\d{4})\s*[.\-/년]\s*(\d{1,2})\s*월?\s*[.\-/]?$/);
+  /* 연·월만 먼저 본다 — `2026-11` 을 그냥 Date 로 풀면 `2026-11-01` 이 되어 버린다 */
+  const ym = s.match(/^(\d{4})\s*[.\-/년]\s*(\d{1,2})\s*월?\s*[.\-/]?$/) || s.match(/^(\d{4})(0[1-9]|1[0-2])$/);
   if (ym) {
     const y = Number(ym[1]), m = Number(ym[2]);
     if (y >= 1900 && y <= 2999 && m >= 1 && m <= 12) return y + "-" + pad2(m);
+    return "";
   }
+  const exact = parseSyncDate(s);
+  if (exact) return exact;
   /* `3월 14일` · `3.14` */
   const md = s.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일?$/) || s.match(/^(\d{1,2})\s*[./]\s*(\d{1,2})\.?$/);
   if (md) { const d = xlGuessYmd(Number(md[1]), Number(md[2])); if (d) return d; }
@@ -6795,7 +6821,7 @@ const ui = {
   langTouched: false,
   cam: { stream: null, detector: null, timer: null, zxing: null, active: false, loading: false },
   scanFor: "",
-  shelfMode: "read",
+  shelfMode: "lent",   /* v3.2.0: 책장을 열면 📖 빌려온 책 선반부터 (기기에 고른 값이 있으면 그 값을 따른다) */
   sub: "period",
   period: "year",
   pYear: new Date().getFullYear(),
@@ -9452,11 +9478,12 @@ function bindShelfEvents() {
     const t = document.querySelector('#shelfTabs [data-sub="lent"]');
     if (t) t.click();
   });
-  /* 홈: 지난 책 서고 전체 · 🌱 언젠가 읽음 필터 */
+  /* 홈: 지난 책 서고 전체 · 🗓️ 월만 알아요 · 🌱 언젠가 읽음 필터 */
   if ($("hbFilter")) $("hbFilter").addEventListener("click", e => {
     const b = e.target.closest("[data-hbq]");
     if (!b) return;
-    ui.homeDateFilter = b.dataset.hbq === "none" ? "none" : "all";
+    const k = b.dataset.hbq;
+    ui.homeDateFilter = k === "month" || k === "none" ? k : "all";
     ui.homeAll = false;
     renderHomeBooks();
   });
