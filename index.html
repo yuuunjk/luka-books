@@ -2347,6 +2347,146 @@ body{
   .rd-hero{grid-template-columns:76px minmax(0,1fr)}
   .rd-cover{width:76px;height:108px}
 }
+
+/* =========================================================
+   2단계(중학년 전환기) — 읽기 독립성 · 체감 난도 · 글밥 · 장편 진행 · AR 성장
+   ========================================================= */
+/* ---- ① 입력 창: 🌱 자세히 기록하기 (선택) 접힘 영역 ---- */
+.more-field{margin-top:16px}
+.more-toggle{width:100%;display:flex;align-items:center;gap:8px;border:1.5px dashed #E7D6C0;background:#FFFDF7;border-radius:16px;padding:11px 13px;font-family:inherit;cursor:pointer;text-align:left;transition:.15s}
+.more-toggle:hover{border-color:#E9C7AE;background:#FFFAF0}
+.more-toggle .mt-ico{font-size:14px;flex:0 0 auto;line-height:1}
+.more-toggle .mt-tx{display:flex;align-items:baseline;gap:5px;min-width:0;flex:1 1 auto}
+.more-toggle .mt-tx b{font-size:12.5px;font-weight:850;color:#6E5338;letter-spacing:-.025em;white-space:nowrap}
+.more-toggle .mt-tx em{font-style:normal;font-size:10.5px;font-weight:750;color:#B29C8C;letter-spacing:-.01em;white-space:nowrap}
+.more-toggle .mt-chip{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:850;color:#4F8A6D;background:#EFF7F1;border:1px solid #D9EBDF;border-radius:999px;padding:2px 7px;white-space:nowrap;letter-spacing:-.01em}
+.more-toggle .mt-caret{width:7px;height:7px;border-right:2px solid #B79E86;border-bottom:2px solid #B79E86;transform:rotate(45deg);margin-top:-4px;transition:transform .18s;flex:0 0 auto;line-height:0;font-size:0}
+.more-toggle[aria-expanded="true"]{border-style:solid;border-color:#EAD8C0;background:#FFFCF5;box-shadow:inset 0 1px 0 #fff}
+.more-toggle[aria-expanded="true"] .mt-caret{transform:rotate(-135deg);margin-top:3px}
+.more-body{margin-top:8px;border:1px solid #F1E2CF;background:#FFFDF8;border-radius:16px;padding:11px 12px 12px;box-shadow:inset 0 1px 0 #fff}
+.more-note{margin:0 0 9px;font-size:10.5px;font-weight:750;color:#B29C8C;line-height:1.45}
+.mrow{display:block}
+.mrow + .mrow{margin-top:9px;padding-top:9px;border-top:1px dashed #F2E5D4}
+.mlabel{display:block;font-size:10px;font-weight:850;color:#9B8474;line-height:1.3;letter-spacing:-.02em;white-space:nowrap;margin-bottom:5px}
+.mchips{display:flex;flex-wrap:wrap;gap:4px}
+.mchip{border:1.5px solid #EDDFCC;background:#FFFDF9;color:#9B8474;font-family:inherit;font-size:10.5px;font-weight:800;padding:5px 8px;border-radius:999px;cursor:pointer;letter-spacing:-.025em;display:inline-flex;align-items:center;gap:4px;transition:.13s;white-space:nowrap}
+.mchip:hover{border-color:#F0D3BC;background:#FFFAF2}
+.mchip i{font-style:normal;font-size:9px;font-weight:850;color:#B29C8C;background:#F6EBDD;border-radius:5px;padding:1px 4px;line-height:1.35}
+#chipsIndep .mchip.on{background:#EFF7F1;border-color:#A9D4BC;color:#4F8A6D}
+#chipsDiff .mchip.on{background:#FFF3EA;border-color:#F4BFA6;color:#C25F45}
+#chipsDensity .mchip.on{background:#F3EFFA;border-color:#C9BDE6;color:#6C5A9E}
+#chipsDensity .mchip.on i{background:#E5DDF6;color:#6C5A9E}
+
+/* ---- ② 책장: 읽는 중 장편 진행바 ---- */
+.hm-progress{display:flex;flex-direction:column;gap:6px;margin:-1px 3px 9px}
+.hp-head{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:850;color:#A0836A;letter-spacing:-.02em}
+.hp-head b{font-size:9.5px;font-weight:850;color:#8B6A4C;background:#F8ECD8;border:1px solid #EFDDC0;border-radius:999px;padding:1px 6px;letter-spacing:0;font-family:'Pretendard',sans-serif}
+.hp-row{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;border:1px solid #F1DFC6;background:linear-gradient(180deg,#FFFDF8,#FFF8EC);border-radius:13px;padding:6px 8px;font-family:inherit;text-align:left;cursor:pointer;box-shadow:0 2px 7px rgba(160,120,70,.07);transition:.15s}
+.hp-row:hover{border-color:#EBC9A9;background:#FFFBF2}
+.hp-cv{width:26px;height:34px;border-radius:6px;overflow:hidden;position:relative;background:linear-gradient(160deg,#FFE9C9,#FFD9C6);box-shadow:0 2px 5px rgba(160,110,70,.18);display:block;flex:0 0 auto}
+.hp-cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hp-cv .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:12px}
+.hp-main{display:block;min-width:0}
+.hp-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
+.hp-top b{font-size:11.5px;font-weight:850;color:#493829;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp-top b em{font-style:normal;font-size:8.5px;font-weight:850;color:#A87A34;background:#FFF3D6;border:1px solid #F7E0A8;border-radius:5px;padding:0 4px;margin-left:4px;letter-spacing:0;vertical-align:1px}
+.hp-top span{font-size:9.5px;font-weight:850;color:#A28D7E;white-space:nowrap;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.hp-track{display:block;height:6px;border-radius:999px;background:#F3E6D3;overflow:hidden;margin-top:5px;box-shadow:inset 0 1px 2px rgba(150,110,65,.10)}
+.hp-track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#F8C79E,#EC8B63)}
+.hp-pct{min-width:36px;text-align:center;font-family:'Pretendard',sans-serif;font-size:11px;font-weight:800;color:#C2542F;background:#FFF1E8;border:1px solid #F6D9C7;border-radius:999px;padding:3px 6px;font-variant-numeric:tabular-nums;letter-spacing:0}
+
+/* ---- ③ 보고서: 읽기 독립성  체감 난도 · 글밥 카드 ---- */
+.s2grid{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.s2grid>.yearcard{display:flex;flex-direction:column;min-width:0}
+.s2-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#F6EBDD;margin:9px 0 0}
+.s2-bar i{display:block;height:100%;min-width:0}
+.s2-leg{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.s2-leg li{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:750;color:#8D7866;min-width:0;line-height:1.3}
+.s2-leg .dot{width:7px;height:7px;border-radius:999px;flex:0 0 auto}
+.s2-leg .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s2-leg b{margin-left:auto;font-size:10.5px;font-weight:850;color:#6F5A49;font-variant-numeric:tabular-nums;white-space:nowrap}
+.s2-leg em{font-style:normal;font-size:9.5px;font-weight:800;color:#B29C8C;font-variant-numeric:tabular-nums;margin-left:3px;white-space:nowrap}
+.s2-empty{margin:10px 0 0;padding:14px 10px;border:1.5px dashed #EFE0CD;border-radius:13px;background:#FDFAF3;font-size:10.5px;font-weight:750;color:#B29C8C;line-height:1.6;text-align:center}
+.s2-mon{display:flex;align-items:flex-end;gap:3px;height:52px;margin-top:10px;padding-top:12px;border-top:1px dashed #F0E2D0}
+.s2-mon .m{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%;position:relative}
+.s2-mon .b{width:100%;max-width:20px;height:32px;border-radius:4px;background:#F4E9DA;position:relative;overflow:hidden;display:flex;align-items:flex-end}
+.s2-mon .b i{display:block;width:100%;border-radius:4px;background:linear-gradient(180deg,#B9D3B9,#7FA383)}
+.s2-mon .b.none i{background:#EADFD0}
+.s2-mon .v{position:absolute;top:0;font-family:'Pretendard',sans-serif;font-size:8px;font-weight:800;color:#6F8F6F;letter-spacing:0;line-height:1;white-space:nowrap}
+.s2-mon .l{font-family:'Pretendard',sans-serif;font-size:8px;font-weight:700;color:#B9A692;letter-spacing:0;line-height:1}
+.s2-mon .m.cur .l{color:#C2542F;font-weight:800}
+.s2-move{margin:7px 0 0;font-size:10px;font-weight:800;color:#7B9179;line-height:1.45;letter-spacing:-.02em}
+.s2-move b{color:#4F8A6D;font-weight:850}
+.s2-move.flat{color:#A28D7E}
+.s2-move.flat b{color:#8D7866}
+.s2-foot-note{margin:auto 0 0;padding-top:9px;font-size:9.5px;font-weight:700;color:#B5A08F;line-height:1.45}
+
+/* ---- ④ 영어책 AR: 성장 추이 · 챕터북 진입 ---- */
+.artrend{margin-top:16px}
+.at-chart{position:relative;margin-top:4px;padding-top:18px}
+.at-plot{position:relative;display:flex;align-items:flex-end;gap:6px;height:126px;padding-right:56px}
+.at-col{flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;position:relative}
+.at-col .at-v{position:absolute;left:0;right:0;text-align:center;font-family:'Pretendard',sans-serif;font-size:9.5px;font-weight:800;color:#A98D77;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1}
+.at-col .at-v.cb{color:#4F8A6D}
+.at-col .at-b{width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#EBDCC8,#DCC7AB);box-shadow:inset 0 1px 0 rgba(255,255,255,.6);min-height:2px}
+.at-col .at-b.pre{background:linear-gradient(180deg,#F6C8A2,#E58C64)}
+.at-col .at-b.cb{background:linear-gradient(180deg,#A9D4BC,#6FA78A)}
+.at-col .at-b.none{background:#F1E7D9;box-shadow:none}
+.at-line{position:absolute;left:0;right:56px;border-top:1.5px dashed #C3ADD6;pointer-events:none;z-index:2}
+.at-line span{position:absolute;left:100%;bottom:-9px;margin-left:5px;font-size:8.5px;font-weight:850;color:#8E86AE;background:#FBF7FE;border:1px solid #E3D8EF;border-radius:999px;padding:1px 6px;letter-spacing:-.01em;line-height:1.5;white-space:nowrap}
+.at-xaxis{display:flex;gap:6px;margin-top:5px;padding-right:56px}
+.at-xaxis>span{flex:1 1 0;min-width:0;text-align:center;font-family:'Pretendard',sans-serif;font-size:9px;font-weight:700;color:#B29C8C;letter-spacing:0;line-height:1.3;white-space:nowrap}
+.at-xaxis>span i{display:block;font-style:normal;font-size:8px;font-weight:700;color:#C9B7A6;letter-spacing:0}
+.at-xaxis>span.cur{color:#C2542F}
+.cb-top{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:2px}
+.cb-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:10px;font-weight:800;color:#8D7866;letter-spacing:-.02em}
+.cb-legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.cb-legend .dot{width:7px;height:7px;border-radius:999px;flex:0 0 auto}
+.cb-legend b{color:#4F5F4E;font-weight:850;font-variant-numeric:tabular-nums}
+.cb-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.cb-kpi{border:1.5px solid #F1E3D1;background:#FFFCF6;border-radius:13px;padding:7px 10px 8px;min-width:0}
+.cb-kpi span{display:block;font-size:10px;font-weight:800;color:#A28D7E;letter-spacing:-.02em;white-space:nowrap}
+.cb-kpi b{display:block;font-size:18px;font-weight:850;color:var(--ink);line-height:1.15;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb-kpi b small{font-size:10.5px;font-weight:800;color:var(--ink-3);margin-left:2px;letter-spacing:-.01em}
+.cb-first{display:flex;align-items:center;gap:9px;margin-top:10px;border:1.5px solid #E6ECDF;background:#FBFDF8;border-radius:13px;padding:8px 10px;width:100%;font-family:inherit;text-align:left;cursor:pointer;min-width:0}
+.cb-first:hover{border-color:#CAD9BF;background:#F8FCF4}
+.cb-first .cover{width:26px;height:35px;border-radius:6px}
+.cb-first .cover .ph{font-size:13px}
+.cb-first .cbt{min-width:0;display:block}
+.cb-first .lb{display:block;font-size:9.5px;font-weight:800;color:#6F8F6F;letter-spacing:-.02em;line-height:1.2}
+.cb-first .tt{display:block;font-size:11px;font-weight:850;color:#493829;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.cb-first .np{margin-left:auto;font-size:11px;font-weight:850;color:#4F8A6D;font-variant-numeric:tabular-nums;white-space:nowrap;flex:0 0 auto}
+.cb-first.off{border-style:dashed;background:#FDFAF3;cursor:default}
+.cb-first.off .np{color:#D3C5B6}
+@media(max-width:1023px){
+  .s2grid{grid-template-columns:minmax(0,1fr)}
+}
+/* ---- 🏷️ 관심사 태그 ---- */
+.tagcard{margin-top:16px}
+.tagwrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tagchip{display:inline-flex;align-items:center;gap:5px;border:1.5px solid #F0E1CE;background:#FFFCF6;color:#8B6A4C;font-family:inherit;font-size:11px;font-weight:850;border-radius:999px;padding:5px 9px;cursor:pointer;letter-spacing:-.02em;transition:.13s;white-space:nowrap;line-height:1.25}
+.tagchip:hover{border-color:#EBC9A9;background:#FFF8EC}
+.tagchip b{font-family:'Pretendard',sans-serif;font-size:9.5px;font-weight:850;color:#B29C8C;letter-spacing:0;font-variant-numeric:tabular-nums}
+.tagchip.top{background:#F2F8F1;border-color:#CFE4D3;color:#4F8A6D}
+.tagchip.top b{color:#7FA383}
+.tagnone{margin-top:9px;padding:13px 10px;border:1.5px dashed #EFE0CD;border-radius:13px;background:#FDFAF3;font-size:10.5px;font-weight:750;color:#B29C8C;line-height:1.6;text-align:center}
+.tagfoot{margin-top:10px;display:flex;justify-content:flex-end}
+.tagfill{border:1.5px solid #EDDFCC;background:#FFFDF9;color:#8B6A4C;font-family:inherit;font-size:10.5px;font-weight:850;border-radius:999px;padding:6px 11px;cursor:pointer;letter-spacing:-.02em;white-space:nowrap}
+.tagfill:hover{border-color:#F0D3BC;background:#FFFAF2}
+.tagfill[disabled]{opacity:.5;cursor:default}
+@media(max-width:560px){
+  .mrow{grid-template-columns:minmax(0,1fr);gap:5px}
+  .mlabel{line-height:1.4}
+  .more-toggle{padding:10px 11px}
+  .hp-row{grid-template-columns:24px minmax(0,1fr) auto;gap:7px;padding:6px 7px}
+  .hp-cv{width:24px;height:31px}
+  .at-plot{height:112px;gap:4px}
+  .at-xaxis{gap:4px}
+  .at-xaxis>span{font-size:8px}
+  .cb-kpis{gap:6px}
+  .cb-kpi{padding:6px 8px 7px}
+  .cb-kpi b{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -2402,6 +2542,8 @@ body{
               <div class="hm-stat"><span class="k">올해</span><span class="v num"><span id="tYear">0</span><small>권</small></span></div>
             </div>
           </div>
+
+          <div class="hm-progress" id="shelfProgress" hidden></div>
 
           <div class="hm-frame">
             <div class="hm-tier tall">
@@ -2746,6 +2888,50 @@ body{
               <p class="xfoot">읽는 중인 책과 날짜 없는 「언젠가 읽음」은 순서를 알 수 없어 빼요 · 누르면 그 쪽수 이상 책을 모아 봐요</p>
             </section>
           </div>
+
+          <!-- 2단계 — 입력된 책이 있을 때만 채워지는 읽기 독립성 · 체감 난도 · 글밥 카드 -->
+          <div class="s2grid" id="s2Grid" aria-label="자세히 기록 통계">
+            <section class="card yearcard" aria-label="읽기 독립성">
+              <div class="sc-head">
+                <div class="sc-title"><span class="star" aria-hidden="true">🌿</span> 읽기 독립성</div>
+                <span class="sc-badge" id="s2IndepBadge">0권</span>
+              </div>
+              <p class="xsub" id="s2IndepNote">입력된 0권 기준</p>
+              <div id="s2IndepBody"></div>
+              <p class="s2-foot-note">혼자 읽은 책이 늘어나는 흐름을 봐요 · 입력한 책만 세요</p>
+            </section>
+
+            <section class="card yearcard" aria-label="체감 난도">
+              <div class="sc-head">
+                <div class="sc-title"><span class="star" aria-hidden="true">🪜</span> 체감 난도</div>
+                <span class="sc-badge" id="s2DiffBadge">0권</span>
+              </div>
+              <p class="xsub" id="s2DiffNote">입력된 0권 기준</p>
+              <div id="s2DiffBody"></div>
+              <p class="s2-foot-note">아이가 느낀 그대로예요 · 점수 대신 흐름만 봐요</p>
+            </section>
+
+            <section class="card yearcard" aria-label="글밥 분포">
+              <div class="sc-head">
+                <div class="sc-title"><span class="star" aria-hidden="true">📗</span> 글밥 분포</div>
+                <span class="sc-badge" id="s2DensBadge">0권</span>
+              </div>
+              <p class="xsub" id="s2DensNote">입력된 0권 기준</p>
+              <div id="s2DensBody"></div>
+              <p class="s2-foot-note">1 그림 중심 · 2 그림과 글 반반 · 3 줄글+삽화 · 4 줄글 중심 · 5 대부분 줄글</p>
+            </section>
+          </div>
+
+          <!-- 0원 자동 태그 — KDC·장르·제목 낱말(무료) + 문학만 Gemini -->
+          <section class="card yearcard tagcard" aria-label="관심사 태그">
+            <div class="sc-head">
+              <div class="sc-title"><span class="star" aria-hidden="true">🏷️</span> 관심사 태그</div>
+              <span class="sc-badge" id="tagBadge">0권</span>
+            </div>
+            <p class="xsub" id="tagNote">KDC 분류·제목 낱말로 0원 자동 · 문학은 AI가 소재를 붙여요</p>
+            <div class="tagwrap" id="tagCloud"></div>
+            <div class="tagfoot"><button type="button" class="tagfill" id="tagFill">🏷️ 남은 책 태그 채우기</button></div>
+          </section>
         </div>
 
         <div id="viewMonth" hidden>
@@ -2834,6 +3020,37 @@ body{
           <p class="ar-cap" id="arCap"></p>
           <div class="ar-wrap"><table class="artab" id="arTable"></table></div>
         </section>
+
+        <!-- 2단계 — AR 성장 추이 · 챕터북 진입 -->
+        <section class="card arcard artrend" aria-label="AR 성장 추이">
+          <div class="ar-head">
+            <div class="sc-title"><span class="star" aria-hidden="true">📈</span> AR 성장 추이 <span class="wk-tag" id="atTag">월별 평균</span></div>
+            <div class="ar-tools">
+              <div class="ar-seg" id="arTrendSeg" role="group" aria-label="AR 추이 보기">
+                <button type="button" class="on" data-artrend="month">월별</button>
+                <button type="button" data-artrend="quarter">분기별</button>
+              </div>
+            </div>
+          </div>
+          <p class="ar-sum" id="atSum">AR 지수가 적힌 영어책이 쌓이면 달마다 평균을 보여 줘요</p>
+          <div class="at-chart" id="atChart"></div>
+          <p class="ar-cap" id="atCap"></p>
+        </section>
+
+        <section class="card arcard artrend" aria-label="챕터북 진입">
+          <div class="ar-head">
+            <div class="sc-title"><span class="star" aria-hidden="true">📖</span> 챕터북 진입 <span class="wk-tag">AR 3.0 이상</span></div>
+            <span class="sc-badge" id="cbBadge">0권</span>
+          </div>
+          <p class="ar-sum" id="cbSum">AR 3.0부터를 챕터북으로 봐요 · AR 지수가 적힌 영어책만 세요</p>
+          <div class="cb-top" id="cbTop"></div>
+          <div class="cb-kpis" id="cbKpis"></div>
+          <button type="button" class="cb-first off" id="cbFirst">
+            <span class="cover" id="cbFirstCv"><span class="ph" aria-hidden="true">📖</span></span>
+            <span class="cbt"><span class="lb">처음 넘은 챕터북</span><span class="tt" id="cbFirstT">아직 없어요</span></span>
+            <span class="np" id="cbFirstP">—</span>
+          </button>
+        </section>
       </div>
 
       <!-- ================= 📚 시리즈 ================= -->
@@ -2852,7 +3069,7 @@ body{
     </section>
   </main>
 
-  <div class="footer"><span class="vn" id="appVer">루카의 서재 v3.3.0</span></div>
+  <div class="footer"><span class="vn" id="appVer">루카의 서재 v3.4.0</span></div>
 </div>
 
 <nav class="bottomnav" id="bottomnav" role="tablist" aria-label="메뉴">
@@ -2962,6 +3179,45 @@ body{
         </div>
         <div class="pages-field" id="pagesField" hidden>
           <input type="number" id="readPages" value="1" min="1" max="9999" inputmode="numeric" aria-label="읽은 쪽수"> 쪽까지 읽었어요 <span style="color:#B29C8C;font-weight:650">/ <span id="maxPages">?</span>쪽</span>
+        </div>
+      </div>
+
+      <div class="field more-field">
+        <button type="button" class="more-toggle" id="moreToggle" aria-expanded="false" aria-controls="moreBody">
+          <span class="mt-ico" aria-hidden="true">🌱</span>
+          <span class="mt-tx"><b>자세히 기록하기</b><em>(선택)</em></span>
+          <span class="mt-chip" id="moreChip" hidden>0개 적음</span>
+          <span class="mt-caret" aria-hidden="true"></span>
+        </button>
+        <div class="more-body" id="moreBody" hidden>
+          <p class="more-note">적고 싶은 것만 콕 눌러 주세요 · 안 적어도 괜찮아요</p>
+          <div class="mrow">
+            <span class="mlabel">읽기 독립성</span>
+            <div class="mchips" id="chipsIndep" role="group" aria-label="읽기 독립성">
+              <button type="button" class="mchip" data-indep="solo">혼자 읽음</button>
+              <button type="button" class="mchip" data-indep="help">도움 받아 읽음</button>
+              <button type="button" class="mchip" data-indep="together">함께 읽음</button>
+            </div>
+          </div>
+          <div class="mrow">
+            <span class="mlabel">체감 난도</span>
+            <div class="mchips" id="chipsDiff" role="group" aria-label="체감 난도">
+              <button type="button" class="mchip" data-diff="veryeasy">아주 쉬움</button>
+              <button type="button" class="mchip" data-diff="easy">편하게 읽음</button>
+              <button type="button" class="mchip" data-diff="hard">조금 어려움</button>
+              <button type="button" class="mchip" data-diff="veryhard">많이 어려움</button>
+            </div>
+          </div>
+          <div class="mrow">
+            <span class="mlabel">글밥 수준</span>
+            <div class="mchips" id="chipsDensity" role="group" aria-label="글밥 수준">
+              <button type="button" class="mchip" data-density="1"><i>1</i>그림</button>
+              <button type="button" class="mchip" data-density="2"><i>2</i>반반</button>
+              <button type="button" class="mchip" data-density="3"><i>3</i>삽화+줄글</button>
+              <button type="button" class="mchip" data-density="4"><i>4</i>줄글 중심</button>
+              <button type="button" class="mchip" data-density="5"><i>5</i>긴 줄글</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -3306,7 +3562,7 @@ const GENRE_MAP = Object.fromEntries(GENRES.map(g => [g.k, g]));
 const DAY_SHORT = ["일","월","화","수","목","금","토"];
 const DAY_LONG = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
 const STORE_KEY = "luka_bookshelf_v1";
-const VERSION = "3.3.0";   /* 화면·동기화 프로토콜 버전 (v3.3.0: 쪽수 분포 · 권당 평균/중앙값 · 성장 발자취) */
+const VERSION = "3.4.0";   /* 화면·동기화 프로토콜 버전 (v3.4.0: 2단계 중학년 독서기록 · 0원 자동 태그) */
 
 const $ = id => document.getElementById(id);
 const pad2 = n => String(n).padStart(2, "0");
@@ -3498,6 +3754,208 @@ function markGrave(kind, item) {
   writeGraves(g);
 }
 
+/* =========================================================
+   2단계(중학년 전환기) — 읽기 독립성 · 체감 난도 · 글밥 수준
+   책마다 선택으로 남기는 세 가지. 안 적으면 빈 값으로 두고 통계에서 뺀다.
+   ========================================================= */
+const S2_INDEP = [
+  { k: "solo", n: "혼자 읽음", dot: "#7FA383" },
+  { k: "help", n: "도움 받아 읽음", dot: "#D6B168" },
+  { k: "together", n: "함께 읽음", dot: "#8E86AE" }
+];
+const S2_DIFF = [
+  { k: "veryeasy", n: "아주 쉬움", dot: "#9BC09B", lv: 1 },
+  { k: "easy", n: "편하게 읽음", dot: "#DFC177", lv: 2 },
+  { k: "hard", n: "조금 어려움", dot: "#E8A484", lv: 3 },
+  { k: "veryhard", n: "많이 어려움", dot: "#C96A4F", lv: 4 }
+];
+const S2_DENS = [
+  { k: 1, n: "1 그림", dot: "#B9D3B9" },
+  { k: 2, n: "2 반반", dot: "#D8DB9E" },
+  { k: 3, n: "3 삽화+줄글", dot: "#F0CE92" },
+  { k: 4, n: "4 줄글 중심", dot: "#E7A98A" },
+  { k: 5, n: "5 긴 줄글", dot: "#CB7457" }
+];
+const S2_INDEP_OK = { solo: 1, help: 1, together: 1 };
+const S2_DIFF_OK = { veryeasy: 1, easy: 1, hard: 1, veryhard: 1 };
+const s2Indep = v => (S2_INDEP_OK[v] ? v : "");
+const s2Diff = v => (S2_DIFF_OK[v] ? v : "");
+const s2Dens = v => { const n = Math.round(Number(v) || 0); return n >= 1 && n <= 5 ? n : 0; };
+function s2CountOf(r) { return (r && r.indep ? 1 : 0) + (r && r.diff ? 1 : 0) + (r && r.density ? 1 : 0); }
+
+/* =========================================================
+   🏷️ 0원 자동 태그 — KDC·장르·제목 낱말은 무료, 문학만 Gemini
+   책마다 소재·주제 태그를 최대 3개. 키가 없거나 오류면 조용히 비워 둔다.
+   (수동 입력·저장은 태그와 상관없이 언제나 그대로 동작한다)
+   ========================================================= */
+const TAG_MAX = 3;
+/* KDC 두 자리 → 태그 (정보나루·서초도서관이 주는 분류기호 · 0원) */
+const KDC_TAGS = {
+  "00": "지식·백과", "01": "책·독서", "02": "문헌", "03": "백과", "04": "컴퓨터", "05": "컴퓨터",
+  "10": "철학", "11": "생각·마음", "12": "동양사상", "14": "서양사상", "18": "심리",
+  "20": "종교", "23": "불교", "24": "기독교", "28": "종교",
+  "30": "사회", "31": "통계", "32": "경제", "33": "사회문제", "34": "정치", "35": "행정", "36": "법", "37": "교육", "38": "풍속·예절", "39": "군사",
+  "40": "과학", "41": "수학", "42": "물리", "43": "화학", "44": "우주·별", "45": "지구", "46": "광물·암석", "47": "생명", "48": "식물", "49": "동물",
+  "50": "과학·기술", "51": "의학·건강", "52": "농업", "53": "공학", "54": "기계", "56": "전기·전자", "57": "화학공업", "58": "제조", "59": "요리·살림",
+  "60": "예술", "61": "건축", "62": "조각", "63": "공예", "64": "서예", "65": "미술", "66": "사진", "67": "음악", "68": "공연", "69": "운동·놀이",
+  "70": "언어", "71": "한국어", "72": "중국어", "73": "일본어", "74": "영어",
+  "80": "문학", "81": "시", "82": "소설", "83": "동화", "85": "연극", "86": "만화",
+  "90": "역사", "91": "한국사", "92": "아시아사", "93": "유럽사", "95": "아메리카사", "96": "세계사", "98": "지리·여행", "99": "전기"
+};
+const KDC_TOP = { "0": "지식·백과", "1": "철학", "2": "종교", "3": "사회", "4": "과학", "5": "과학·기술", "6": "예술", "7": "언어", "8": "문학", "9": "역사" };
+/* 장르만 알아도 붙는 태그 — 예전 기록은 KDC를 따로 들고 있지 않다 */
+const TAG_GENRE = { science: "과학·자연", history: "역사·인물" };
+/* 제목 낱말 → 태그 — 문학도 API 없이 붙는 몫 */
+const TAG_WORDS = [
+  [/공룡|디노/, "공룡"], [/우주|행성|별자리|은하|화성|달 탐사/, "우주"],
+  [/로봇|인공지능|코딩|프로그래밍/, "로봇·코딩"], [/마법|마녀|요술|해리 포터/, "마법"],
+  [/동물|곤충|벌레|고양이|강아지|호랑이|사자|코끼리|판다/, "동물"], [/바다|해양|물고기|상어|고래/, "바다"],
+  [/환경|지구 온난화|미세먼지|재활용|생태|지구를 지키/, "환경"], [/몸|소화|뇌|심장|혈액|세포|유전자/, "몸·건강"],
+  [/역사|조선|고구려|신라|백제|왕조|위인|인물/, "역사·인물"], [/세계사|로마|이집트|그리스/, "세계사"],
+  [/경제|돈|시장|은행|용돈/, "경제"], [/수학|숫자|도형|계산|분수/, "수학"],
+  [/요리|음식|빵|케이크|김치/, "요리"], [/축구|야구|농구|올림픽|태권도/, "운동"],
+  [/음악|오케스트라|피아노|바이올린|악기/, "음악"], [/미술|화가|색깔/, "미술"],
+  [/여행|탐험|모험|지도/, "모험·탐험"], [/우정|친구|가족|엄마|아빠|할머니/, "가족·우정"],
+  [/신화|영웅|전설/, "신화·영웅"], [/마음|감정|화가 나|용기/, "마음·감정"]
+];
+function normTagOne(v) {
+  const t = String(v == null ? "" : v).replace(/^[#\s]+/, "").replace(/[^0-9A-Za-z\uAC00-\uD7A3·-]/g, "");
+  return t.slice(0, 8);
+}
+/* 태그는 배열로 들고, 시트에서는 쉼표로 이어진 한 칸으로 오간다 */
+function normTagList(v) {
+  const raw = Array.isArray(v) ? v : String(v == null ? "" : v).split(",");
+  const out = [];
+  raw.forEach(x => {
+    const t = normTagOne(x);
+    if (t.length >= 2 && out.indexOf(t) < 0) out.push(t);
+  });
+  return out.slice(0, TAG_MAX);
+}
+function tagsFromKdc(kdc) {
+  const d = String(kdc == null ? "" : kdc).replace(/[^0-9]/g, "");
+  if (!d) return [];
+  const out = [];
+  const two = KDC_TAGS[d.slice(0, 2)];
+  const top = KDC_TOP[d.charAt(0)];
+  if (two) out.push(two);
+  if (top && out.indexOf(top) < 0) out.push(top);
+  return out;
+}
+function tagsFromWords(title) {
+  const t = String(title || "");
+  const out = [];
+  TAG_WORDS.forEach(w => { if (w[0].test(t) && out.indexOf(w[1]) < 0) out.push(w[1]); });
+  return out;
+}
+/* KDC → 장르 → 제목 낱말 순서로 무료 태그를 모은다 (최대 3개) */
+function tagsForBook(b) {
+  const out = [];
+  const push = list => list.forEach(t => { if (t && out.indexOf(t) < 0 && out.length < TAG_MAX) out.push(t); });
+  push(tagsFromKdc(b && b.kdc));
+  if (b && TAG_GENRE[b.genre]) push([TAG_GENRE[b.genre]]);
+  push(tagsFromWords(b && b.title));
+  return out.slice(0, TAG_MAX);
+}
+/* 문학·미분류만 Gemini — 서버에 키(KEY_GEMINI_V1)가 있을 때만, 실패하면 조용히 */
+function tagAiAllowed() { return SERVER_KEYS.gemini !== false && !!getSyncUrl() && hasPasscode(); }
+function tagPrompt(b) {
+  const g = GENRE_MAP[b.genre] ? GENRE_MAP[b.genre].n : "기타";
+  return "어린이 책 한 권의 소재와 주제를 한국어 단어 1~3개로만 답하세요.\n" +
+    "규칙: 설명·문장·번호·따옴표 없이 쉼표로만 구분, 각 단어 2~6자, 책 내용(소재·주제)만.\n" +
+    "예: 마법, 우정, 모험\n" +
+    "책 제목: " + String(b.title || "").slice(0, 90) + "\n" +
+    "지은이: " + String(b.author || "").slice(0, 50) + "\n" +
+    "분류: " + (b.lang === "en" ? "영어책" : "한국어책") + " · " + g + "\n" +
+    "쪽수: " + (Number(b.total) || 0) + "쪽";
+}
+async function aiTagsFor(b) {
+  if (!tagAiAllowed()) return [];
+  try {
+    const r = await serverApi_("gemini", { prompt: tagPrompt(b) });
+    const text0 = String((r && r.data && r.data.text) || "").replace(/[\n;。]+/g, ",");
+    return normTagList(text0.replace(/^[\s\-•*0-9.]+/, ""));
+  } catch (e) {
+    if (e && e.code === "no_key") SERVER_KEYS.gemini = false;
+    return [];
+  }
+}
+function setRecordTags(id, tags) {
+  const r = store.records.find(x => x.id === id);
+  if (!r || r.deleted) return false;
+  const next = normTagList(tags);
+  if (!next.length) return false;
+  r.tags = next;
+  r.updatedAt = Date.now();
+  return true;
+}
+/* 새 책을 담은 뒤 — 무료 태그가 없으면 AI(키 있을 때만). 저장·화면은 먼저 끝나 있다 */
+async function autoTagRecord(id, kdc) {
+  const r = store.records.find(x => x.id === id);
+  if (!r || r.deleted || (r.tags && r.tags.length)) return;
+  const free = tagsForBook({ kdc: kdc, genre: r.genre, title: r.title });
+  if (free.length) {
+    if (!setRecordTags(id, free)) return;
+    saveStore();
+    try { renderS2Cards(); } catch (e) {}
+    queueSync();
+    return;
+  }
+  const tags = await aiTagsFor(r);
+  if (tags.length && setRecordTags(id, tags)) {
+    saveStore();
+    try { renderS2Cards(); } catch (e) {}
+    queueSync();
+  }
+}
+let tagFillRunning = false;
+/* 남은 책 태그 채우기 — 무료 태그는 한 번에, AI는 6권까지만(0원 무료 티어) */
+async function fillTags() {
+  if (tagFillRunning) return;
+  tagFillRunning = true;
+  let free = 0, ai = 0;
+  try { renderS2Cards(); } catch (e) {}
+  const todo = statRecords().filter(r => !(r.tags && r.tags.length));
+  const left = [];
+  todo.forEach(r => {
+    const t = tagsForBook(r);
+    if (t.length && setRecordTags(r.id, t)) free++; else left.push(r);
+  });
+  if (left.length && tagAiAllowed()) {
+    const few = await Promise.all(left.slice(0, 6).map(async r => {
+      const t = await aiTagsFor(r);
+      return t.length && setRecordTags(r.id, t) ? 1 : 0;
+    }));
+    ai = few.reduce((a, b) => a + b, 0);
+  }
+  tagFillRunning = false;
+  if (free + ai) { saveStore(); queueSync(); }
+  try { renderS2Cards(); } catch (e) {}
+  const rest = statRecords().filter(r => !(r.tags && r.tags.length)).length;
+  if (free + ai) toast("🏷️ " + (free + ai) + "권에 태그를 붙였어요" + (rest ? " · " + rest + "권 남음" : ""));
+  else if (rest) toast("태그를 붙일 책을 찾지 못했어요");
+  else toast("태그가 모두 붙어 있어요 🏷️");
+}
+function renderTagCard() {
+  const el = $("tagCloud");
+  if (!el) return;
+  const rows = statRecords().filter(r => r.tags && r.tags.length);
+  const map = new Map();
+  rows.forEach(r => r.tags.forEach(t => map.set(t, (map.get(t) || 0) + 1)));
+  const list = [...map.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "ko")).slice(0, 10);
+  text("tagBadge", fmt(rows.length) + "권");
+  text("tagNote", "KDC 분류·제목 낱말로 0원 자동 · 문학은 AI가 소재를 붙여요" + (list.length ? " · 누르면 그 태그 책만" : ""));
+  el.innerHTML = list.length
+    ? list.map((x, i) => '<button type="button" class="tagchip' + (i < 3 ? " top" : "") + '" data-tag="' + esc(x[0]) + '">#' + esc(x[0]) + ' <b>' + fmt(x[1]) + '</b></button>').join("")
+    : '<div class="tagnone">책을 담으면 소재·주제 태그가 하나씩 쌓여요 🌱</div>';
+  const btn = $("tagFill");
+  if (btn) {
+    const left = statRecords().filter(r => !(r.tags && r.tags.length)).length;
+    btn.disabled = tagFillRunning || !left;
+    btn.textContent = tagFillRunning ? "태그 채우는 중…" : (left ? "🏷️ 남은 " + fmt(left) + "권 태그 채우기" : "🏷️ 태그 다 붙었어요");
+  }
+}
+
 function normRecord(r) {
   if (!r || typeof r !== "object" || typeof r.title !== "string") return null;
   const date = normDateKind(r.date);
@@ -3514,6 +3972,10 @@ function normRecord(r) {
     date: date,
     cover: fixCover(r.cover),
     ar: r.lang === "en" || normAr(r.ar) > 0 ? normAr(r.ar) : 0,
+    indep: s2Indep(r.indep),
+    diff: s2Diff(r.diff),
+    density: s2Dens(r.density),
+    tags: normTagList(r.tags),
     createdAt: Number(r.createdAt) || Date.now(),
     updatedAt: Number(r.updatedAt) || Number(r.createdAt) || Date.now(),
     deleted: !!r.deleted,
@@ -3786,6 +4248,31 @@ function emptyShelfHtml() {
     '<button type="button" data-act="scan">📷 첫 책 담기</button></div>';
 }
 
+/* 2단계 — 책장 위 《읽는 중》 장편 진행바 (읽는 중인 책이 있을 때만) */
+function renderShelfProgress() {
+  const el = $("shelfProgress");
+  if (!el) return;
+  const list = roomRecords().filter(r => r.status === "reading" && !r.deleted);
+  if (!list.length) { el.hidden = true; el.innerHTML = ""; el.dataset.h = ""; return; }
+  const rows = list.slice(0, 2);
+  const html = '<div class="hp-head">📖 읽는 중인 책 <b>' + list.length + '권</b></div>' +
+    rows.map(r => {
+      const total = Math.max(0, Math.round(Number(r.total) || 0));
+      const read = Math.max(0, Math.round(Number(r.pages) || 0));
+      const pct = total > 0 ? Math.max(0, Math.min(100, Math.round(read / total * 100))) : 0;
+      const meta = total > 0 ? fmt(read) + " / " + fmt(total) + "쪽" : fmt(read) + "쪽 읽음";
+      const longTag = total >= 150 ? "<em>장편</em>" : "";
+      return '<button type="button" class="hp-row" data-rec="' + esc(r.id) + '" aria-label="' + esc(r.title) + ' · ' + pct + '퍼센트 읽는 중 · 기록 보기">' +
+        '<span class="hp-cv">' + (r.cover ? '<img src="' + esc(r.cover) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + '<span class="ph" aria-hidden="true">📕</span></span>' +
+        '<span class="hp-main"><span class="hp-top"><b>' + esc(r.title) + longTag + '</b><span>' + meta + '</span></span>' +
+          '<span class="hp-track"><i style="width:' + Math.max(pct, 2) + '%"></i></span></span>' +
+        '<span class="hp-pct">' + pct + '%</span>' +
+      '</button>';
+    }).join("");
+  el.hidden = false;
+  if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
+}
+
 function renderRoom() {
   const top = $("shelfTop"), bottom = $("shelfBottom");
   if (!top || !bottom) return;
@@ -3841,6 +4328,7 @@ function renderRoom() {
   /* 같은 내용이면 다시 그리지 않는다 (표지 깜빡임 방지) */
   if (top.dataset.h !== topHtml) { top.innerHTML = topHtml; top.dataset.h = topHtml; }
   if (bottom.dataset.h !== bottomHtml) { bottom.innerHTML = bottomHtml; bottom.dataset.h = bottomHtml; }
+  renderShelfProgress();
   fitBookShelf();
 }
 
@@ -4307,6 +4795,7 @@ function renderYear() {
   renderTopAuthors();
   renderPagesTrend();
   renderMilestones();
+  renderS2Cards();
 }
 
 /* ---------- 📖 쪽수 분포 · 📏 월별 권당 분량 · 🏅 독서 성장 발자취 · ✍️ 다독 작가 TOP 5 ---------- */
@@ -4598,6 +5087,218 @@ function renderReportPb() {
     pb.innerHTML = '<span class="pb-now">2권 이상 읽은 시리즈</span>';
   }
 }
+/* =========================================================
+   2단계(중학년 전환기) — 보고서 카드 · AR 성장 추이 · 챕터북 진입
+   입력된 책만 세고, 몇 권을 기준으로 셈는지 항상 카드에 밝힌다.
+   ========================================================= */
+function s2ScopeRows() {
+  const monthView = ui.sub === "period" && ui.period === "month";
+  const rows = monthView
+    ? statRecords().filter(r => dYM(r.date) === ui.pYear + "-" + pad2(ui.pMonth))
+    : statRecords().filter(r => dY(r.date) === String(ui.pYear));
+  return { rows: rows, label: monthView ? (ui.pMonth + "월") : (ui.pYear + "년"), monthView: monthView };
+}
+function s2StackHtml(parts, total) {
+  if (!total) return "";
+  return '<div class="s2-bar" aria-hidden="true">' + parts.filter(p => p.count > 0)
+    .map(p => '<i style="width:' + (p.count / total * 100).toFixed(2) + '%;background:' + p.color + '"></i>').join("") + '</div>';
+}
+function s2LegendHtml(parts, total) {
+  return '<ul class="s2-leg">' + parts.map(p => '<li><span class="dot" style="background:' + p.color + '"></span>' +
+    '<span class="nm">' + p.label + '</span><b>' + fmt(p.count) + '권</b><em>' + (total ? Math.round(p.count / total * 100) : 0) + '%</em></li>').join("") + '</ul>';
+}
+
+function renderS2Cards() {
+  const sc = s2ScopeRows();
+  const rows = sc.rows;
+
+  /* 🌿 읽기 독립성 */
+  const ind = rows.filter(r => r.indep);
+  text("s2IndepBadge", fmt(ind.length) + "권");
+  text("s2IndepNote", "입력된 " + fmt(ind.length) + "권 기준 · " + sc.label);
+  const indBody = $("s2IndepBody");
+  if (indBody) {
+    if (!ind.length) {
+      indBody.innerHTML = '<div class="s2-empty">책마다 「혼자 · 도움 받아 · 함께」를<br>골라 두면 여기에 비율로 보여 줘요 🌱</div>';
+    } else {
+      const parts = S2_INDEP.map(x => ({ label: x.n, color: x.dot, count: ind.filter(r => r.indep === x.k).length }));
+      let html = s2StackHtml(parts, ind.length) + s2LegendHtml(parts, ind.length);
+      let first = null, last = null;
+      if (!sc.monthView) {
+        const months = [];
+        for (let m = 1; m <= 12; m++) {
+          const rs = ind.filter(r => dYM(r.date) === ui.pYear + "-" + pad2(m));
+          const solo = rs.filter(r => r.indep === "solo").length;
+          months.push({ m: m, n: rs.length, pc: rs.length ? Math.round(solo / rs.length * 100) : 0 });
+        }
+        const have = months.filter(x => x.n > 0);
+        first = have[0]; last = have[have.length - 1];
+        html += '<div class="s2-mon" aria-label="월별 혼자 읽음 비중">' + months.map(x =>
+          '<span class="m">' + (first && (x.m === first.m || (last && x.m === last.m && last.m !== first.m)) ? '<span class="v">' + x.pc + '%</span>' : '') +
+          '<span class="b' + (x.n ? "" : " none") + '"><i style="height:' + (x.n ? Math.max(8, x.pc) : 100) + '%"></i></span><span class="l">' + x.m + '</span></span>').join("") + '</div>';
+      }
+      if (first && last && first.m !== last.m) {
+        const d = last.pc - first.pc;
+        html += '<p class="s2-move' + (d > 0 ? "" : " flat") + '">' + first.m + '월 ' + first.pc + '% → ' + last.m + '월 ' + last.pc + '% · ' +
+          (d > 0 ? '<b>혼자 읽는 비중이 ' + d + '%p 늘었어요</b>' : (d < 0 ? '이번엔 함께·도움 읽기가 늘었어요' : '비슷하게 이어 가고 있어요')) + '</p>';
+      } else {
+        html += '<p class="s2-move flat">' + (sc.monthView ? (ui.pMonth + "월 기준 · 혼자 읽음 " + parts[0].count + "권") : "달이 쌓이면 혼자 읽는 비중이 느는지 보여 줄게요") + '</p>';
+      }
+      indBody.innerHTML = html;
+    }
+  }
+
+  /* 🪜 체감 난도 */
+  const dfs = rows.filter(r => r.diff);
+  text("s2DiffBadge", fmt(dfs.length) + "권");
+  text("s2DiffNote", "입력된 " + fmt(dfs.length) + "권 기준 · " + sc.label);
+  const diffBody = $("s2DiffBody");
+  if (diffBody) {
+    if (!dfs.length) {
+      diffBody.innerHTML = '<div class="s2-empty">읽고 나서 "쉬웠어, 좀 어려웠어"만<br>콕 눌러도 여기에 쌓여요</div>';
+    } else {
+      const parts = S2_DIFF.map(x => ({ label: x.n, color: x.dot, count: dfs.filter(r => r.diff === x.k).length }));
+      let html = s2StackHtml(parts, dfs.length) + s2LegendHtml(parts, dfs.length);
+      const lvOf = k => (S2_DIFF.find(x => x.k === k) || {}).lv || 0;
+      const avgOf = list => list.length ? list.reduce((a, r) => a + lvOf(r.diff), 0) / list.length : 0;
+      let first = null, last = null;
+      if (!sc.monthView) {
+        const months = [];
+        for (let m = 1; m <= 12; m++) {
+          const rs = dfs.filter(r => dYM(r.date) === ui.pYear + "-" + pad2(m));
+          if (rs.length) months.push({ m: m, avg: avgOf(rs) });
+        }
+        first = months[0]; last = months[months.length - 1];
+      }
+      if (first && last && first.m !== last.m) {
+        const d = Math.round((last.avg - first.avg) * 10) / 10;
+        html += '<p class="s2-move' + (d > 0 ? "" : " flat") + '">' + first.m + '월 평균 ' + first.avg.toFixed(1) + ' → ' + last.m + '월 ' + last.avg.toFixed(1) + ' · ' +
+          (d > 0 ? '<b>조금씩 어려운 책으로</b>' : (d < 0 ? '편한 책으로 쉬어 가는 중' : '비슷하게 이어 가고 있어요')) + '</p>';
+      } else {
+        html += '<p class="s2-move flat">어려운 책(조금+많이) <b>' + (parts[2].count + parts[3].count) + '권</b> · 편한 책 ' + (parts[0].count + parts[1].count) + '권</p>';
+      }
+      diffBody.innerHTML = html;
+    }
+  }
+
+  /* 📗 글밥 분포 */
+  const dns = rows.filter(r => r.density);
+  text("s2DensBadge", fmt(dns.length) + "권");
+  text("s2DensNote", "입력된 " + fmt(dns.length) + "권 기준 · " + sc.label);
+  const densBody = $("s2DensBody");
+  if (densBody) {
+    if (!dns.length) {
+      densBody.innerHTML = '<div class="s2-empty">그림 위주인지, 긴 줄글인지<br>1~5단계로만 남겨 두면 돼요</div>';
+    } else {
+      const parts = S2_DENS.map(x => ({ label: x.n, color: x.dot, count: dns.filter(r => Number(r.density) === x.k).length }));
+      let html = s2StackHtml(parts, dns.length) + s2LegendHtml(parts, dns.length);
+      const high = dns.filter(r => Number(r.density) >= 4);
+      const top = dns.slice().sort((a, b) => Number(b.density) - Number(a.density))[0];
+      html += '<p class="s2-move' + (high.length ? "" : " flat") + '">4단계부터 <b>' + high.length + '권</b> (' + Math.round(high.length / dns.length * 100) + '%)' +
+        (top && Number(top.density) >= 4 ? ' · 가장 높은 단계는 ' + S2_DENS[Number(top.density) - 1].n : '') + '</p>';
+      densBody.innerHTML = html;
+    }
+  }
+
+  renderTagCard();
+}
+
+/* ---- AR 성장 추이 (최근 12개월 / 최근 4분기 평균) ---- */
+function arBuckets() {
+  const now = new Date();
+  const out = [];
+  if (ui.arTrend === "quarter") {
+    const q = Math.floor(now.getMonth() / 3);
+    for (let i = 3; i >= 0; i--) {
+      const start = new Date(now.getFullYear(), (q - i) * 3, 1);
+      const keys = [0, 1, 2].map(k => {
+        const d = new Date(start.getFullYear(), start.getMonth() + k, 1);
+        return d.getFullYear() + "-" + pad2(d.getMonth() + 1);
+      });
+      out.push({ label: (start.getMonth() + 1) + "~" + (start.getMonth() + 3) + "월", sub: String(start.getFullYear()).slice(2), keys: keys });
+    }
+  } else {
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      out.push({ label: (d.getMonth() + 1) + "월", sub: i === 0 ? "이번" : "", keys: [d.getFullYear() + "-" + pad2(d.getMonth() + 1)] });
+    }
+  }
+  return out;
+}
+function renderArTrend() {
+  const el = $("atChart");
+  if (!el) return;
+  document.querySelectorAll("#arTrendSeg button").forEach(b => b.classList.toggle("on", b.dataset.artrend === (ui.arTrend || "month")));
+  const recs = statRecords().filter(r => r.lang === "en" && normAr(r.ar) > 0 && dYM(r.date));
+  const buckets = arBuckets().map(b => {
+    const rs = recs.filter(r => b.keys.indexOf(dYM(r.date)) >= 0);
+    const avg = rs.length ? rs.reduce((a, r) => a + Number(r.ar), 0) / rs.length : 0;
+    return Object.assign({}, b, { n: rs.length, avg: avg });
+  });
+  text("atTag", ui.arTrend === "quarter" ? "분기별 평균" : "월별 평균");
+  text("atCap", (ui.arTrend === "quarter" ? "최근 4분기" : "최근 12개월") + " · 읽은 날 기준 · AR 지수가 적힌 영어책만 · 점선은 챕터북 3.0");
+  const valued = buckets.filter(b => b.n > 0);
+  const top = valued.slice().sort((a, b) => b.avg - a.avg)[0];
+  const sum = $("atSum");
+  if (sum) sum.innerHTML = valued.length
+    ? 'AR 3.0 넘은 ' + (ui.arTrend === "quarter" ? "분기" : "달") + ' <b>' + valued.filter(b => b.avg >= 3).length + '개</b> · 가장 높았던 ' + (ui.arTrend === "quarter" ? "분기" : "달") + ' <b>' + top.label + ' ' + top.avg.toFixed(1) + '</b>'
+    : 'AR 지수가 적힌 영어책이 쌓이면 달마다 평균을 보여 줘요';
+  if (!valued.length) {
+    el.innerHTML = '<div class="s2-empty">아직 AR 지수가 적힌 영어책이 없어요</div>';
+    return;
+  }
+  const scale = Math.max(4, Math.ceil(top.avg * 2) / 2);
+  const bars = buckets.map(b => {
+    const h = b.n ? Math.max(4, b.avg / scale * 100) : 0;
+    const cls = b.n ? (b.avg >= 3 ? " cb" : " pre") : " none";
+    return '<div class="at-col">' +
+      (b.n ? '<span class="at-v' + (b.avg >= 3 ? " cb" : "") + '" style="bottom:calc(' + h.toFixed(1) + '% + 3px)">' + b.avg.toFixed(1) + '</span>' : "") +
+      '<div class="at-b' + cls + '" style="height:' + (b.n ? h.toFixed(1) + "%" : "2px") + '"></div></div>';
+  }).join("");
+  const axis = buckets.map(b => '<span>' + b.label + '<i>' + (b.n ? b.n + "권" : "—") + '</i></span>').join("");
+  el.innerHTML = '<div class="at-plot">' +
+    '<div class="at-line" style="bottom:' + (3 / scale * 100).toFixed(2) + '%"><span>AR 3.0</span></div>' +
+    bars + '</div><div class="at-xaxis">' + axis + '</div>';
+}
+function renderChapter() {
+  const recs = statRecords().filter(r => r.lang === "en" && normAr(r.ar) > 0);
+  const cb = recs.filter(r => Number(r.ar) >= 3);
+  const below = recs.length - cb.length;
+  text("cbBadge", fmt(cb.length) + "권");
+  const sum = $("cbSum");
+  if (sum) sum.innerHTML = recs.length
+    ? 'AR 3.0부터를 챕터북으로 봐요 · AR 지수가 적힌 영어책 <b>' + recs.length + '권</b> 중'
+    : 'AR 3.0부터를 챕터북으로 봐요 · AR 지수가 적힌 영어책만 세요';
+  const topEl = $("cbTop");
+  if (topEl) {
+    topEl.innerHTML = recs.length
+      ? '<div class="s2-bar" style="margin:0" aria-hidden="true">' +
+        (below ? '<i style="width:' + (below / recs.length * 100).toFixed(2) + '%;background:#B9D3B9"></i>' : "") +
+        (cb.length ? '<i style="width:' + (cb.length / recs.length * 100).toFixed(2) + '%;background:#6FA78A"></i>' : "") +
+        '</div><div class="cb-legend"><span><span class="dot" style="background:#B9D3B9"></span>3.0 미만 <b>' + below + '권</b></span>' +
+        '<span><span class="dot" style="background:#6FA78A"></span>3.0 이상(챕터북) <b>' + cb.length + '권</b></span></div>'
+      : '<div class="s2-empty" style="margin:0">AR 3.0을 넘으면 여기에 챕터북으로 쌓여요 📖</div>';
+  }
+  const kp = $("cbKpis");
+  if (kp) {
+    const avg = cb.length ? cb.reduce((a, r) => a + Number(r.ar), 0) / cb.length : 0;
+    kp.innerHTML =
+      '<div class="cb-kpi"><span>챕터북</span><b>' + cb.length + '<small>권</small></b></div>' +
+      '<div class="cb-kpi"><span>영어책 중 비율</span><b>' + (recs.length ? Math.round(cb.length / recs.length * 100) : 0) + '<small>%</small></b></div>' +
+      '<div class="cb-kpi"><span>챕터북 평균 AR</span><b>' + (cb.length ? avg.toFixed(1) : "—") + '</b></div>';
+  }
+  const firstBtn = $("cbFirst");
+  if (firstBtn) {
+    const first = cb.filter(r => isExactDate(r.date)).sort((a, b) => a.date < b.date ? -1 : (a.date > b.date ? 1 : 0))[0];
+    firstBtn.classList.toggle("off", !first);
+    firstBtn.dataset.id = first ? first.id : "";
+    firstBtn.setAttribute("aria-label", first ? ("처음 넘은 챕터북 · " + first.title + " · " + first.date + " · 기록 보기") : "처음 넘은 챕터북이 아직 없어요");
+    $("cbFirstCv").innerHTML = coverInner(first);
+    text("cbFirstT", first ? first.title : "아직 없어요");
+    text("cbFirstP", first ? "AR " + Number(first.ar).toFixed(1) + " · " + dateShortLabel(first.date) : "—");
+  }
+}
+
 function renderReport() {
   const sub = (ui.sub === "ar" || ui.sub === "series") ? ui.sub : "period";
   ui.sub = sub;
@@ -4743,6 +5444,8 @@ function renderAr() {
       '<div class="akpi"><span>영어책</span><b>' + recs.length + '<small>권</small></b></div>' +
       '<div class="akpi"><span>기간</span><b>' + period + '</b></div>';
   }
+  renderArTrend();
+  renderChapter();
 }
 
 function renderCalcBar() {
@@ -5402,6 +6105,7 @@ function mergeBook(isbn, sources) {
     lang: lang,
     subjects: subjects,
     genre: g,
+    kdc: kdc,
     sources: got.join("·")
   };
 }
@@ -7264,6 +7968,7 @@ const ui = {
   page: 1,
   arView: "year",
   arUnit: "books",
+  arTrend: "month",
   mode: "recent",
   month: "",
   editing: null,
@@ -7303,6 +8008,7 @@ function closeModal() {
   document.body.style.overflow = "";
   ui.editing = null;
   ui.draft = null;
+  setMoreOpen(false);
   renderResults([]);
   setLookup("");
   $("isbnInput").value = "";
@@ -7588,6 +8294,7 @@ function fillForm() {
   $("readPages").value = d.status === "reading" ? (d.pages || 1) : (d.total > 0 ? d.total : (d.pages || 1));
   const arIn = $("arInput");
   if (arIn) arIn.value = d.ar > 0 ? Number(d.ar).toFixed(1) : "";
+  paintS2();
   updateFillTools();
 }
 
@@ -7768,9 +8475,14 @@ function showFill(src, opts) {
     lang: lang,
     genre: genre,
     ar: normAr(src.ar),
+    indep: s2Indep(src.indep),
+    diff: s2Diff(src.diff),
+    density: s2Dens(src.density),
     date: isoLocal(new Date()),
     status: "done",
-    pages: total
+    pages: total,
+    kdc: String(src.kdc || ""),
+    tags: normTagList(src.tags)
   };
   ui.langTouched = !!src.lang;
   ui.editing = opts.id || null;
@@ -7783,6 +8495,7 @@ function showFill(src, opts) {
   badge.textContent = opts.found ? "✨ 책을 찾았어요!" : "✏️ 책 정보를 적어 주세요";
   badge.classList.toggle("miss", !opts.found);
   fillForm();
+  setMoreOpen(false);
   if (opts.found) {
     $("sheet").scrollTop = 0;
   }
@@ -7857,6 +8570,32 @@ function totalNow() {
   return Number.isFinite(v) && v > 0 ? Math.min(9999, v) : 0;
 }
 
+/* ---------- 🌱 자세히 기록하기 (선택) — 접어 둔 선택 기록 ---------- */
+let s2MoreOpen = false;
+function setMoreOpen(open) {
+  s2MoreOpen = !!open;
+  const t = $("moreToggle"), b = $("moreBody");
+  if (!t || !b) return;
+  t.setAttribute("aria-expanded", s2MoreOpen ? "true" : "false");
+  b.hidden = !s2MoreOpen;
+}
+function setS2(kind, v) {
+  if (!ui.draft) return;
+  if (kind === "indep") ui.draft.indep = ui.draft.indep === v ? "" : s2Indep(v);
+  else if (kind === "diff") ui.draft.diff = ui.draft.diff === v ? "" : s2Diff(v);
+  else if (kind === "density") { const n = s2Dens(v); ui.draft.density = ui.draft.density === n ? 0 : n; }
+  paintS2();
+}
+function paintS2() {
+  const d = ui.draft || {};
+  document.querySelectorAll("#chipsIndep .mchip").forEach(b => { const on = b.dataset.indep === (d.indep || ""); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  document.querySelectorAll("#chipsDiff .mchip").forEach(b => { const on = b.dataset.diff === (d.diff || ""); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  document.querySelectorAll("#chipsDensity .mchip").forEach(b => { const on = Number(b.dataset.density) === Number(d.density || 0); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  const n = (d.indep ? 1 : 0) + (d.diff ? 1 : 0) + (d.density ? 1 : 0);
+  const chip = $("moreChip");
+  if (chip) { chip.hidden = !n; chip.textContent = n + "개 적음"; }
+}
+
 function syncTotal() {
   const t = totalNow();
   if (ui.draft) ui.draft.total = t;
@@ -7902,6 +8641,10 @@ function onSave() {
     lang: ui.draft.lang === "en" ? "en" : "ko",
     genre: GENRE_MAP[ui.draft.genre] ? ui.draft.genre : "etc",
     ar: ui.draft.lang === "en" ? normAr($("arInput") ? $("arInput").value : ui.draft.ar) : 0,
+    indep: s2Indep(ui.draft.indep),
+    diff: s2Diff(ui.draft.diff),
+    density: s2Dens(ui.draft.density),
+    tags: normTagList(ui.draft.tags),
     date: dateVal,
     cover: ui.draft.cover || "",
     createdAt: Date.now(),
@@ -7911,6 +8654,9 @@ function onSave() {
   };
 
   const editing = !!ui.editing;
+  const draftKdc = ui.draft.kdc || "";
+  /* 새 책은 KDC·장르·제목 낱말로 바로 0원 태그 (없으면 저장 뒤 조용히 AI가 시도) */
+  if (!editing && !rec.tags.length) rec.tags = tagsForBook({ kdc: draftKdc, genre: rec.genre, title: rec.title });
   if (editing) {
     const i = store.records.findIndex(r => r.id === rec.id);
     if (i >= 0) {
@@ -7928,6 +8674,7 @@ function onSave() {
   renderAll();
   const cleaned = cleanupShelves(rec);
   toast((editing ? "기록을 고쳤어요 ✏️" : "책장에 담았어요 🌱") + (cleaned ? " · 책바구니에서 정리했어요" : ""));
+  if (!editing && !rec.tags.length) autoTagRecord(rec.id, draftKdc);
 }
 
 function openEdit(id) {
@@ -7936,7 +8683,8 @@ function openEdit(id) {
   overlayOpen();
   showFill({
     title: r.title, author: r.author, isbn: r.isbn, total: r.total, cover: r.cover,
-    lang: r.lang, genre: r.genre, ar: r.ar, subjects: []
+    lang: r.lang, genre: r.genre, ar: r.ar, subjects: [],
+    indep: r.indep, diff: r.diff, density: r.density, tags: r.tags
   }, { found: true, id: r.id });
   ui.langTouched = true;
   $("readDate").value = parseSyncDate(r.date) || todayISO();
@@ -8128,6 +8876,20 @@ function bindEvents() {
 
   $("chDone").addEventListener("click", () => setStatus("done"));
   $("chReading").addEventListener("click", () => setStatus("reading"));
+  /* 🌱 자세히 기록하기 (선택) — 접었다 펴는 아코디언과 원탭 칩 */
+  if ($("moreToggle")) $("moreToggle").addEventListener("click", () => setMoreOpen(!s2MoreOpen));
+  if ($("chipsIndep")) $("chipsIndep").addEventListener("click", e => {
+    const b = e.target.closest("[data-indep]");
+    if (b) setS2("indep", b.dataset.indep);
+  });
+  if ($("chipsDiff")) $("chipsDiff").addEventListener("click", e => {
+    const b = e.target.closest("[data-diff]");
+    if (b) setS2("diff", b.dataset.diff);
+  });
+  if ($("chipsDensity")) $("chipsDensity").addEventListener("click", e => {
+    const b = e.target.closest("[data-density]");
+    if (b) setS2("density", b.dataset.density);
+  });
   if ($("btnRefetch")) $("btnRefetch").addEventListener("click", refetchBookInfo);
   /* 빈 표지·쪽수 한 번에 다시 찾기 — 지난 책 서고 제목 줄 · 설정 */
   document.querySelectorAll("[data-backfill]").forEach(b => b.addEventListener("click", async () => {
@@ -8152,6 +8914,24 @@ function bindEvents() {
     if (!b) return;
     ui.arUnit = b.dataset.arunit === "pages" ? "pages" : "books";
     renderAr();
+  });
+  if ($("arTrendSeg")) $("arTrendSeg").addEventListener("click", e => {
+    const b = e.target.closest("[data-artrend]");
+    if (!b) return;
+    ui.arTrend = b.dataset.artrend === "quarter" ? "quarter" : "month";
+    renderArTrend();
+  });
+  if ($("tagCloud")) $("tagCloud").addEventListener("click", e => {
+    const b = e.target.closest("[data-tag]");
+    if (!b) return;
+    const tag = b.dataset.tag;
+    const books = statRecords().filter(r => (r.tags || []).indexOf(tag) >= 0);
+    openStatList(books, "#" + tag + " 책", fmt(books.length) + "권 · 최근 읽은 순");
+  });
+  if ($("tagFill")) $("tagFill").addEventListener("click", () => { fillTags(); });
+  if ($("cbFirst")) $("cbFirst").addEventListener("click", () => {
+    const id = $("cbFirst").dataset.id;
+    if (id) openEdit(id);
   });
   $("btnSave").addEventListener("click", onSave);
   if ($("btnDeleteRec")) $("btnDeleteRec").addEventListener("click", () => { if (ui.editing) onDelete(ui.editing); });
@@ -10408,7 +11188,7 @@ function updateSyncBadge(state) {
 /* 화면을 다시 그릴 필요가 있는지 가늠하는 지문(순서에 흔들리지 않게 정렬) */
 function recordsSignature(list) {
   return list.filter(r => !r.sample)
-    .map(r => [r.id, r.updatedAt, r.date, r.total, r.pages, r.status, r.genre, r.lang, r.ar || 0, r.title, r.author, r.cover, r.deleted ? 1 : 0].join("|"))
+    .map(r => [r.id, r.updatedAt, r.date, r.total, r.pages, r.status, r.genre, r.lang, r.ar || 0, r.indep || "", r.diff || "", r.density || 0, (r.tags || []).join("/"), r.title, r.author, r.cover, r.deleted ? 1 : 0].join("|"))
     .sort().join(";");
 }
 /* 시트에서 받은 찜·빌린 책으로 맞춘다 — 돌려주지 않는 구버전 스크립트면 기기 값을 그대로 둔다 */
