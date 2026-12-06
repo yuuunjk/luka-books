@@ -3950,9 +3950,11 @@ function renderTagCard() {
     : '<div class="tagnone">책을 담으면 소재·주제 태그가 하나씩 쌓여요 🌱</div>';
   const btn = $("tagFill");
   if (btn) {
+    const all = statRecords().length;
     const left = statRecords().filter(r => !(r.tags && r.tags.length)).length;
     btn.disabled = tagFillRunning || !left;
-    btn.textContent = tagFillRunning ? "태그 채우는 중…" : (left ? "🏷️ 남은 " + fmt(left) + "권 태그 채우기" : "🏷️ 태그 다 붙었어요");
+    btn.textContent = tagFillRunning ? "태그 채우는 중…"
+      : (!all ? "🏷️ 태그 채우기" : (left ? "🏷️ 남은 " + fmt(left) + "권 태그 채우기" : "🏷️ 태그 다 붙었어요"));
   }
 }
 
