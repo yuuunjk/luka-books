@@ -3446,6 +3446,10 @@ const HM_SPINE = [
 const HM_LOW = [
   { w: 96, h: 150, r: 1.2 }, { w: 92, h: 144, r: -8 }
 ];
+/* 빌린 책 아래칸의 정면 표지 — 책등 사이에 섞여도 어색하지 않게 살짝만 기울인다 */
+const HM_LENT_LOW = [
+  { w: 96, h: 150, r: 1.2 }, { w: 92, h: 144, r: -1.6 }, { w: 94, h: 147, r: 0.6 }, { w: 90, h: 142, r: -2.2 }
+];
 /* 윗칸에 꽂는 책등 — 윗칸 높이에 맞춰 조금 큰 편 */
 const HM_SPINE_TOP = [
   { w: 38, h: 188, r: 0 }, { w: 34, h: 184, r: 0 }, { w: 31, h: 178, r: 0 },
@@ -3552,9 +3556,9 @@ function renderRoom() {
         '<button type="button" data-go="shelf">🧺 책바구니 열기</button></div>';
       bottomHtml = HM_BOOKEND + HM_FLAT;
     } else {
-      /* 표지가 없는 책은 윗줄이라도 정면 단색 네모 대신 책등으로 꽂는다 */
+      /* 빌린 책: 표지가 있으면 위·아래칸 모두 정면 표지로, 표지가 없을 때만 책등으로 꽂는다 */
       topHtml = list.slice(0, 5).map((it, i) => (it.cover ? coverBookHtml(it, i, true) : spineBookHtml(it, i, true, HM_SPINE_TOP))).join("") + HM_BOOKEND + HM_PLANT;
-      bottomHtml = list.slice(5, 13).map((it, i) => (i < 3 || !it.cover ? spineBookHtml(it, i, true) : coverBookHtml(it, i - 3, true, HM_LOW))).join("") + HM_BOOKEND + HM_FLAT;
+      bottomHtml = list.slice(5, 13).map((it, i) => (it.cover ? coverBookHtml(it, i, true, HM_LENT_LOW) : spineBookHtml(it, i, true))).join("") + HM_BOOKEND + HM_FLAT;
     }
   } else {
     /* 📚 최근 읽은 책 선반 — 최근 10권 순서 그대로 (1~5위 윗칸 · 6~10위 아래칸), 표지 없는 책은 책등으로 */
@@ -3590,7 +3594,8 @@ function fitBookShelf() {
   top.classList.remove("roomy");
   if (bottom) bottom.classList.remove("roomy");
   const books = top.querySelectorAll(".hm-book");
-  if (!books.length && !top.querySelectorAll(".hm-sp").length) return; /* 빈 선반은 그대로 */
+  const booksLow = bottom ? bottom.querySelectorAll(".hm-book") : [];
+  if (!books.length && !booksLow.length && !top.querySelectorAll(".hm-sp").length) return; /* 빈 선반은 그대로 */
   const cs = getComputedStyle(top);
   const gap = parseFloat(cs.gap) || 8;
   const avail = top.clientWidth - 6; /* 반올림 여유 */
@@ -3607,19 +3612,27 @@ function fitBookShelf() {
     top.classList.add("roomy");
     if (bottom) bottom.classList.add("roomy");
   };
-  if (!books.length) { setRoomy(); return; } /* 표지 없이 책등만 꽂힌 선반 */
-  let baseSum = 0;
-  books.forEach(b => { baseSum += parseFloat(b.style.getPropertyValue("--w")) || 120; });
-  /* 책등(bookend)만 자리를 차지한다고 보고 화분·납작이는 넘치면 잘리게 둔다 */
-  const fixed = Array.from(top.children)
-    .filter(k => !k.classList.contains("hm-book") && !k.classList.contains("hm-plant") && !k.classList.contains("hm-flat"))
-    .reduce((a, k) => a + (k.getBoundingClientRect().width || 0), 0);
-  const gapTotal = gap * Math.max(0, top.children.length - 1);
-  if (baseSum + gapTotal + fixed <= avail) {
+  if (!books.length && !booksLow.length) { setRoomy(); return; } /* 표지 없이 책등만 꽂힌 선반 */
+  /* 한 칸(위·아래)이 넘칠 때 필요한 배율 — 두 칸 중 더 많이 줄여야 하는 쪽에 맞춘다 */
+  const needScale = (tier, list) => {
+    if (!tier || !list.length) return 1;
+    const availT = (tier.clientWidth || 0) - 6;
+    if (!(availT > 0)) return 1;
+    let sum = 0;
+    list.forEach(b => { sum += parseFloat(b.style.getPropertyValue("--w")) || 120; });
+    /* 책등(bookend)만 자리를 차지한다고 보고 화분·납작이는 넘치면 잘리게 둔다 */
+    const fixedT = Array.from(tier.children)
+      .filter(k => !k.classList.contains("hm-book") && !k.classList.contains("hm-plant") && !k.classList.contains("hm-flat"))
+      .reduce((a, k) => a + (k.getBoundingClientRect().width || 0), 0);
+    const gapT = gap * Math.max(0, tier.children.length - 1);
+    if (sum + gapT + fixedT <= availT) return 1;
+    return Math.max(0.34, (availT - gapT - fixedT) / sum);
+  };
+  const s = Math.min(needScale(top, books), needScale(bottom, booksLow));
+  if (s >= 1) {
     setRoomy();
     return; /* 기본 크기로 충분 */
   }
-  const s = Math.max(0.34, (avail - gapTotal - fixed) / baseSum);
   top.style.setProperty("--s", s.toFixed(3));
   if (bottom) bottom.style.setProperty("--s", s.toFixed(3));
 }
