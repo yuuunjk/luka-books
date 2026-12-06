@@ -11307,6 +11307,15 @@ async function syncBooks(silent) {
           n.updatedAt = Math.max(Number(n.updatedAt) || 0, Number(l.updatedAt) || 0, Date.now());
           recovered = true;
         }
+        /* 아직 새 스크립트로 안 바꾼 시트는 2단계·태그 칸을 모른다 —
+           응답에 그 칸이 아예 없으면 이 기기 값을 지킨다(시트를 올리면 다음 동기화에 그대로 올라간다).
+           다시 보내기를 걸지 않아 동기화가 끝없이 반복되지는 않는다. */
+        ["indep", "diff", "density", "tags"].forEach(f => {
+          const has = s && Object.prototype.hasOwnProperty.call(s, f);
+          const val = l[f];
+          const filled = Array.isArray(val) ? val.length > 0 : (val !== "" && val !== 0 && val != null);
+          if (!has && filled) n[f] = val;
+        });
       }
       return n;
     }).filter(Boolean);
