@@ -1667,7 +1667,31 @@ body{
 .hb-chip.on b{color:var(--coral-deep)}
 .hb-chip.q.on{background:#FFF0DC;border-color:#EFC49B;color:#A9602E;box-shadow:0 1px 0 rgba(180,110,60,.08)}
 .hb-chip.q.on b{color:#A9602E}
-.hb-hint{margin:-3px 0 8px;font-size:10.5px;font-weight:750;color:#A8896F;letter-spacing:-.02em;display:flex;align-items:center;gap:4px}
+/* v3.2.0: 📦 지난 책 서고 — 여러 권 골라 한 번에 지우기 (도구 줄은 한 줄) */
+.hb-selbtn{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 9px;border-radius:999px;border:1px solid #EBD9C2;background:#FFFDF7;color:#9A7C5D;font-family:inherit;font-size:10.5px;font-weight:850;letter-spacing:-.02em;cursor:pointer;white-space:nowrap;box-shadow:0 2px 5px rgba(150,110,70,.06)}
+.hb-selbtn:hover{background:#FFF6E7;color:#7A5A3E}
+.hb-selbtn.on{background:#FFEDE3;border-color:#EFB79E;color:#C0553A;box-shadow:0 2px 6px rgba(200,90,60,.10),inset 0 0 0 1px rgba(224,122,94,.10)}
+.home-books.selecting .hb-refetch{display:none}
+.hb-selbar{display:flex;align-items:center;gap:4px;margin:0 0 9px;padding:6px 7px;border-radius:14px;background:linear-gradient(180deg,#FFF8EE,#FFF3E4);border:1px solid #F2D9BE;box-shadow:inset 0 1px 0 #fff;animation:hbselin .14s ease}
+@keyframes hbselin{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.hb-selbar[hidden]{display:none!important}
+.hb-sfill{display:flex;align-items:center;gap:4px;flex:0 0 auto;min-width:0}
+.hb-sfill.end{flex:1 1 auto;justify-content:flex-end}
+.hb-schip{display:inline-flex;align-items:center;justify-content:center;height:25px;padding:0 8px;border-radius:999px;border:1.2px solid #E7D2B9;background:#FFFDF8;color:#8A6A50;font-family:inherit;font-size:10px;font-weight:850;letter-spacing:-.03em;cursor:pointer;white-space:nowrap}
+.hb-schip:hover{background:#FFF6E7;border-color:#E0C4A4}
+.hb-schip:disabled{opacity:.42;cursor:default}
+.hb-sdel{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:30px;padding:0 9px;border-radius:10px;border:1.4px solid #D9583D;background:linear-gradient(160deg,#EF8568,#D9583D);color:#fff;font-family:inherit;font-size:10.5px;font-weight:900;letter-spacing:-.03em;cursor:pointer;box-shadow:0 4px 10px rgba(217,88,61,.20);white-space:nowrap}
+.hb-sdel:hover:not(:disabled){filter:brightness(.98)}
+.hb-sdel .hb-sdel-ic{filter:brightness(0) invert(1);opacity:.95;font-size:11px;line-height:1}
+.hb-sdel:disabled{background:#F3E5DA;border-color:#EBD7C7;color:#B9A091;box-shadow:none;cursor:default}
+.hb-sdone{flex:0 0 auto;height:30px;padding:0 10px;border-radius:10px;border:1.4px solid var(--line);background:#FFFDF8;color:#7B634F;font-family:inherit;font-size:10.5px;font-weight:850;letter-spacing:-.03em;cursor:pointer}
+.hb-sdone:hover{background:#FFF6EA}
+.home-books.selecting .hb-row{grid-template-columns:21px 36px minmax(0,1fr) auto;gap:8px;padding:7px 6px}
+.hb-check{width:21px;height:21px;border-radius:999px;border:1.7px solid #DCC4AC;background:#FFFDF8;display:grid;place-items:center;font-size:11.5px;line-height:1;font-weight:900;color:transparent;transition:background .12s,border-color .12s,box-shadow .12s}
+.hb-row.sel{background:#FFF4E9;border-color:#F1D0B4;box-shadow:inset 0 0 0 1px rgba(241,208,180,.55)}
+.hb-row.sel .hb-check{background:linear-gradient(160deg,#F2906F,#D9583D);border-color:#D9583D;color:#fff;box-shadow:0 2px 6px rgba(217,88,61,.30)}
+/* 여러 권 삭제 안내는 두 줄로 나눠 읽기 쉽게 */
+#confirmOverlay .cf-note{white-space:pre-line}
 .hb-empty.q b{display:inline-block;font-size:12.5px;font-weight:850;color:var(--ink-2);margin-bottom:2px}
 .hb-empty{padding:14px 8px;text-align:center;font-size:11.5px;font-weight:700;color:#B29C8C;background:#FFFCF7;border:1px dashed #F0DFC9;border-radius:14px}
 .hb-foot{margin-top:8px;text-align:center;font-size:11px;font-weight:800;color:#8A6A52}
@@ -2298,6 +2322,7 @@ body{
             <div class="hb-right">
               <span class="hb-count" id="homeBookCount">0권</span>
               <button class="hb-refetch" id="btnBackfill" data-backfill type="button" title="표지나 쪽수가 빈 책을 다시 찾아 채워요" aria-label="표지·쪽수 다시 찾기">🔄 <span>표지·쪽수</span></button>
+              <button class="hb-selbtn" id="btnSelMode" type="button" aria-pressed="false" title="여러 권을 골라 한 번에 지우기">☑️ 선택</button>
             </div>
           </div>
           <div class="hb-search">
@@ -2309,7 +2334,16 @@ body{
             <button type="button" class="hb-chip" data-hbq="all" aria-pressed="true">전체 <b id="hbCountAll">0</b></button>
             <button type="button" class="hb-chip q" data-hbq="none" aria-pressed="false">🌱 언젠가 읽음 <b id="hbCountNone">0</b></button>
           </div>
-          <p class="hb-hint" id="hbHint" hidden><span aria-hidden="true">👆</span> 책을 누르면 날짜를 채울 수 있어요</p>
+          <div class="hb-selbar" id="hbSelBar" role="group" aria-label="선택한 책 지우기" hidden>
+            <div class="hb-sfill">
+              <button type="button" class="hb-schip" id="hbSelAll">전체 선택</button>
+              <button type="button" class="hb-schip" id="hbSelNone" disabled>선택 해제</button>
+            </div>
+            <div class="hb-sfill end">
+              <button type="button" class="hb-sdel" id="hbSelDel" disabled aria-label="지울 책을 먼저 골라 주세요"><span class="hb-sdel-ic" aria-hidden="true">🗑️</span> <span id="hbSelDelN">선택한 책</span> 삭제</button>
+              <button type="button" class="hb-sdone" id="hbSelDone">완료</button>
+            </div>
+          </div>
           <ul class="hb-list" id="homeBookList"></ul>
           <div class="hb-foot" id="homeBookFoot" hidden></div>
         </section>
@@ -4345,7 +4379,10 @@ function renderDueBanner() {
 const HOME_LIST_LIMIT = 6;
 function homeBookRowHtml(r) {
   const none = !r.date;
-  return '<li class="hb-row" data-hid="' + esc(r.id) + '" role="button" tabindex="0" aria-label="' + esc(r.title) + ' 고치기">' +
+  const sOn = hbSelOn();
+  const picked = sOn && hbSelHas(r.id);
+  return '<li class="hb-row' + (picked ? ' sel' : '') + '" data-hid="' + esc(r.id) + '" role="button" tabindex="0" aria-label="' + esc(r.title) + (sOn ? ' 선택' : ' 고치기') + '"' + (sOn ? ' aria-pressed="' + (picked ? 'true' : 'false') + '"' : '') + '>' +
+    (sOn ? '<span class="hb-check" aria-hidden="true">✓</span>' : '') +
     '<div class="cover">' + (r.cover ? '<img src="' + esc(r.cover) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
       '<span class="ph" aria-hidden="true">📖</span></div>' +
     '<div class="hb-main"><h4>' + esc(r.title) + '</h4><p class="by">' + esc(r.author || "지은이 미상") +
@@ -4376,8 +4413,6 @@ function renderHomeBooks() {
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
   });
-  const hint = $("hbHint");
-  if (hint) hint.hidden = !(fNone && unknown.length > 0);
   const base = fNone ? unknown : all;
   const rows = q ? base.filter(r => flatQ(r.title).indexOf(q) >= 0 || flatQ(r.author || "").indexOf(q) >= 0) : base;
   text("homeBookCount", q ? rows.length + "권 찾음" : fmt(rows.length) + "권");
@@ -4390,6 +4425,7 @@ function renderHomeBooks() {
         ? '<b>언젠가 읽음인 책이 없어요</b><br>모든 책에 날짜가 채워져 있어요 🌱'
         : '아직 담긴 책이 없어요 🌱<br>바코드를 찍으면 여기에 쌓여요') + '</li>';
     if (foot) foot.hidden = true;
+    hbSelSync();
     return;
   }
   const expanded = !!ui.homeAll;
@@ -4403,6 +4439,91 @@ function renderHomeBooks() {
       ? '<span class="hb-all">' + (q ? "검색 결과 " : "전체 ") + fmt(rows.length) + '권</span> <button type="button" data-hgo="less">접기 ↑</button>'
       : '외 ' + fmt(rows.length - limit) + '권 <button type="button" data-hgo="more">전체 보기 →</button>';
   }
+  hbSelSync();
+}
+
+/* ---------- 홈: 지난 책 서고 — 여러 권 골라 한 번에 지우기 ---------- */
+const hbSel = { on: false, ids: new Set() };
+function hbSelOn() { return hbSel.on; }
+function hbSelHas(id) { return hbSel.ids.has(id); }
+/* 지금 필터·검색에 걸리는 책 전부 (화면에 다 그려지지 않아도 전체 선택 대상) */
+function hbSelListIds() {
+  const all = sortedRecords();
+  const fNone = ui.homeDateFilter === "none";
+  const base = fNone ? all.filter(r => !r.date) : all;
+  const q = flatQ(ui.homeQ || "");
+  return base.filter(r => !q || flatQ(r.title).indexOf(q) >= 0 || flatQ(r.author || "").indexOf(q) >= 0).map(r => r.id);
+}
+function hbSelPaintRows() {
+  document.querySelectorAll("#homeBookList .hb-row").forEach(li => {
+    const on = hbSel.ids.has(li.dataset.hid);
+    li.classList.toggle("sel", on);
+    if (hbSel.on) li.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function hbSelSync() {
+  const card = $("homeBooksCard"), bar = $("hbSelBar"), btn = $("btnSelMode");
+  if (!card || !bar) return;
+  card.classList.toggle("selecting", hbSel.on);
+  bar.hidden = !hbSel.on;
+  if (btn) { btn.classList.toggle("on", hbSel.on); btn.setAttribute("aria-pressed", hbSel.on ? "true" : "false"); }
+  if (!hbSel.on) { hbSelPaintRows(); return; }
+  const listIds = hbSelListIds();
+  /* 필터·검색 밖으로 나간 책은 선택에서 뺀다 (숫자가 어긋나지 않게) */
+  const inList = new Set(listIds);
+  [...hbSel.ids].forEach(id => { if (!inList.has(id)) hbSel.ids.delete(id); });
+  hbSelPaintRows();
+  const n = hbSel.ids.size;
+  text("hbSelDelN", n ? n + "권" : "선택한 책");
+  const del = $("hbSelDel"), all = $("hbSelAll"), none = $("hbSelNone");
+  if (del) {
+    del.disabled = !n;
+    del.setAttribute("aria-label", n ? "선택한 " + n + "권 삭제" : "지울 책을 먼저 골라 주세요");
+  }
+  if (none) none.disabled = !n;
+  if (all) all.disabled = !listIds.length || n === listIds.length;
+}
+function hbSelEnter(on) {
+  hbSel.on = !!on;
+  if (!hbSel.on) hbSel.ids.clear();
+  renderHomeBooks();
+  hbSelSync();
+}
+function hbSelToggle(li) {
+  if (!li || !hbSel.on) return;
+  const id = li.dataset.hid;
+  if (!id) return;
+  if (hbSel.ids.has(id)) hbSel.ids.delete(id); else hbSel.ids.add(id);
+  hbSelSync();
+}
+async function hbSelDeleteNow() {
+  const ids = [...hbSel.ids];
+  const recs = store.records.filter(r => ids.indexOf(r.id) >= 0 && !r.deleted);
+  if (!recs.length) return;
+  const titles = recs.map(r => r.title);
+  const preview = titles.slice(0, 2).join(", ") + (titles.length > 2 ? " 외 " + (titles.length - 2) + "권" : "");
+  const authors = [...new Set(recs.map(r => r.author).filter(Boolean))].slice(0, 3).join(" · ");
+  const ok = await confirmDialog({
+    icon: "🗑️",
+    title: "선택한 " + recs.length + "권을 서고에서 지울까요?",
+    book: { title: preview, meta: authors },
+    note: "지운 기록은 되돌릴 수 없고 통계에서도 빠져요.\n다른 기기와 구글 시트에서도 함께 사라져요.",
+    okLabel: recs.length + "권 삭제"
+  });
+  if (!ok) return;
+  const now = Date.now();
+  recs.forEach(r => {
+    if (r.sample) store.records = store.records.filter(x => x.id !== r.id);
+    else { r.deleted = true; r.updatedAt = now; }
+    saveArFor(r.id, 0);
+  });
+  saveStore();
+  if (ui.editing && ids.indexOf(ui.editing) >= 0) { ui.editing = null; try { closeModal(); } catch (e) {} }
+  hbSel.ids.clear();
+  renderAll();
+  hbSelSync();
+  queueSync();
+  toast(recs.length + "권을 지웠어요");
 }
 
 /* ---------- 통계: 시리즈 묶어보기 ---------- */
@@ -9347,15 +9468,24 @@ function bindShelfEvents() {
   }
   if ($("homeBookList")) $("homeBookList").addEventListener("click", e => {
     const li = e.target.closest("[data-hid]");
-    if (li) openEdit(li.dataset.hid);
+    if (!li) return;
+    if (hbSel.on) { hbSelToggle(li); return; }
+    openEdit(li.dataset.hid);
   });
   if ($("homeBookList")) $("homeBookList").addEventListener("keydown", e => {
     if (e.key !== "Enter" && e.key !== " ") return;
     const li = e.target.closest("[data-hid]");
     if (!li) return;
     e.preventDefault();
+    if (hbSel.on) { hbSelToggle(li); return; }
     openEdit(li.dataset.hid);
   });
+  /* 홈: 지난 책 서고 여러 권 선택 · 전체 선택 · 선택 삭제 */
+  if ($("btnSelMode")) $("btnSelMode").addEventListener("click", () => hbSelEnter(!hbSel.on));
+  if ($("hbSelDone")) $("hbSelDone").addEventListener("click", () => hbSelEnter(false));
+  if ($("hbSelAll")) $("hbSelAll").addEventListener("click", () => { hbSelListIds().forEach(id => hbSel.ids.add(id)); hbSelSync(); });
+  if ($("hbSelNone")) $("hbSelNone").addEventListener("click", () => { hbSel.ids.clear(); hbSelSync(); });
+  if ($("hbSelDel")) $("hbSelDel").addEventListener("click", hbSelDeleteNow);
   if ($("homeBookFoot")) $("homeBookFoot").addEventListener("click", e => {
     const b = e.target.closest("[data-hgo]");
     if (!b) return;
