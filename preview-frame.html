@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>preview frame</title>
+<style>
+  html,body{margin:0;background:#20242b}
+  iframe{border:0;display:block;width:1368px;height:855px;background:#fff}
+</style>
+<iframe id="fr" src="index.html"></iframe>
+<script>
+  const q = new URLSearchParams(location.search);
+  const w = Number(q.get('w') || 1368), h = Number(q.get('h') || 855);
+  const fr = document.getElementById('fr');
+  fr.style.width = w + 'px';
+  fr.style.height = h + 'px';
+</script>
+</html>
