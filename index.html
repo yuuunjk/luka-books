@@ -1826,6 +1826,17 @@ body{
 .pb button{border:1px solid #EFDCC3;background:#FFFDF7;color:#8A6A4E;font-family:inherit;font-size:11px;font-weight:850;padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .pb button:hover{background:#FFF6E7}
 .pb .pb-now{font-size:11.5px;font-weight:850;color:#8A6A46;background:#FFF3DE;border:1px solid #EFD3AC;border-radius:999px;padding:5px 10px;white-space:nowrap}
+/* v3.2.0 r8: 월간 화면은 상단 경로 전환 바 — 「연간 › 12월」에서 연간 알약을 누르면 바로 올라간다 */
+.pb-path{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;min-width:0}
+.pb-year{display:inline-flex;align-items:center;gap:4px;border:1px solid #E2B887;background:linear-gradient(180deg,#FFF9EF,#FCEBD3);color:#8A5A30;font-family:inherit;font-size:11.5px;font-weight:850;letter-spacing:-.02em;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(160,110,60,.16),inset 0 1px 0 #fff;transition:background .12s,border-color .12s,transform .08s}
+.pb-year:hover{background:#FCE6C6;border-color:#D9A566;color:#77471F}
+.pb-year:active{transform:translateY(1px);box-shadow:0 1px 3px rgba(160,110,60,.18),inset 0 1px 0 #fff}
+.pb-year .pb-ico{font-size:11px;line-height:1}
+.pb-sep{color:#C9A87F;font-size:12.5px;font-weight:850;line-height:1;padding:0 1px}
+.pb-month{display:flex;align-items:center;gap:3px}
+.pb-month button[data-mv]{width:27px;height:27px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:14px;line-height:1;color:#94795C;background:#FFFDF8;border-color:#EBD8BD}
+.pb-month button[data-mv]:hover{background:#FFF6E7;color:#6E5338}
+.pb-month .pb-now{font-size:12px;padding:5px 12px;color:#5E4630;background:#FFF3DE;border-color:#E9CFA8}
 .repview{animation:fade .18s ease}
 .yc-badge{font-size:10px;font-weight:850;color:#7E6A54;background:#FBF1E4;border:1px solid #EFDFCA;padding:3px 8px;border-radius:999px}
 .yc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -4128,10 +4139,15 @@ function renderReportPb() {
   const pb = $("repPb");
   if (!pb) return;
   if (ui.sub === "period" && ui.period === "month") {
-    pb.innerHTML = '<button type="button" data-mv="prev" aria-label="이전 달">‹</button>' +
-      '<span class="pb-now">' + ui.pYear + "년 " + ui.pMonth + '월</span>' +
-      '<button type="button" data-mv="next" aria-label="다음 달">›</button>' +
-      '<button type="button" data-mv="back">← 연간 통계로</button>';
+    pb.innerHTML = '<div class="pb-path">' +
+      '<button type="button" class="pb-year" data-mv="back" title="연간 통계로 돌아가기" aria-label="' + ui.pYear + '년 연간 통계로 돌아가기"><span class="pb-ico" aria-hidden="true">📅</span>' + ui.pYear + '년 연간</button>' +
+      '<span class="pb-sep" aria-hidden="true">›</span>' +
+      '<span class="pb-month">' +
+        '<button type="button" data-mv="prev" aria-label="이전 달">‹</button>' +
+        '<span class="pb-now" aria-current="page">' + ui.pMonth + '월</span>' +
+        '<button type="button" data-mv="next" aria-label="다음 달">›</button>' +
+      '</span>' +
+    '</div>';
   } else if (ui.sub === "period") {
     pb.innerHTML = '<span class="pb-now">' + ui.pYear + '년 연간</span>';
   } else if (ui.sub === "ar") {
