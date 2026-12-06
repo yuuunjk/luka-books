@@ -5903,7 +5903,7 @@ async function xlReadFile(file) {
       return;
     }
     let cut = false;
-    if (rows.length > 200) { rows = rows.slice(0, 200); cut = true; }
+    if (rows.length > 1000) { rows = rows.slice(0, 1000); cut = true; }
     /* 이미 목록에 있는 책은 그대로 두고 새 책만 더한다 (두 번째 파일을 올려도 앞 목록이 날아가지 않게) */
     const seen2 = new Set(XL.items.map(x => flatQ(x.title) + "|" + x.date));
     const fresh = rows.map((r, i) => xlNewItem(r, i)).filter(it => {
@@ -5921,7 +5921,7 @@ async function xlReadFile(file) {
     const run = XL.run;
     XL.busy = false;
     renderExcel();
-    toast("📊 " + rows.length + "권을 읽었어요 · 표지와 쪽수를 찾아볼게요" + (cut ? " (200권까지)" : ""));
+    toast("📊 " + rows.length + "권을 읽었어요 · 표지와 쪽수를 찾아볼게요" + (cut ? " (1,000권까지)" : ""));
     await xlLookupAll(run);
   } catch (e) {
     XL.busy = false;
