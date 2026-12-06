@@ -5623,10 +5623,10 @@ async function xlLookupAll(run) {
 }
 /* ---------- 🔍 후보 고르기 — 제목으로 찾은 책들 중에서 골라 ISBN·표지·쪽수를 채운다 ---------- */
 function xlPickHtml() {
-  const head = '<p class="pk-h"><b>제목으로 찾은 책</b> — 맞는 책을 누르면 ISBN · 표지 · 쪽수가 채워져요</p>';
+  const head = '<p class="pk-h"><b>제목으로 찾은 책</b><br>맞는 책을 누르면 ISBN·표지·쪽수가 채워져요</p>';
   if (XL.pickBusy) return '<div class="xl-picks">' + head + '<p class="pk-msg">찾는 중이에요… 🫧</p></div>';
   if (XL.pickErr) return '<div class="xl-picks">' + head + '<p class="pk-msg">' + esc(XL.pickErr) + '</p></div>';
-  if (!XL.pickList.length) return '<div class="xl-picks">' + head + '<p class="pk-msg">맞는 책을 찾지 못했어요 · 제목을 조금 바꿔 다시 찾아보세요</p></div>';
+  if (!XL.pickList.length) return '<div class="xl-picks">' + head + '<p class="pk-msg">맞는 책을 찾지 못했어요<br>제목을 조금 바꿔 다시 찾아보세요</p></div>';
   const cards = XL.pickList.map((c, i) => {
     const meta = [c.publisher, c.isbn, c.total ? c.total + "쪽" : ""].filter(Boolean).join(" · ");
     return '<button type="button" class="xl-pcard" data-xcand="' + i + '" aria-label="' + esc(c.title) + ' 고르기">' +
