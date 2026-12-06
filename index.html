@@ -3423,6 +3423,42 @@ function saveStore() {
 }
 
 /* =========================================================
+   🏷️ 이미 담긴 책의 장르 다시 매기기 (v3.2.0 r14)
+   예전 규칙이 24~36쪽 한국 역사·인물·과학 책을 「그림책」·「동화」·「기타」로
+   넣어 둔 것을, 새 규칙으로 「역사/인물」·「과학/자연」이 나오면 바꿔 준다.
+   (좋은 장르를 낮추지 않는다 — picture/story/etc/빈 값만 다시 본다)
+   ========================================================= */
+const GENRE_FIX_KEY = "luka.bookshelf.genreFix.v1";
+function refitGenres() {
+  const now = Date.now();
+  let changed = 0;
+  store.records.forEach(r => {
+    if (!r || r.deleted) return;
+    const cur = String(r.genre || "");
+    if (cur !== "" && cur !== "picture" && cur !== "story" && cur !== "etc") return;
+    const g = guessGenre(null, r.title, Number(r.total) || Number(r.pages) || 0);
+    if (g !== "history" && g !== "science") return;
+    r.genre = g;
+    r.updatedAt = now;
+    changed++;
+  });
+  return changed;
+}
+/* 앱을 열 때 한 번만 (기기마다 한 번) — 바뀐 책은 saveStore가 시트에도 올린다 */
+function fixGenresOnce() {
+  let done = false;
+  try { done = localStorage.getItem(GENRE_FIX_KEY) === "1"; } catch (e) {}
+  if (done) return 0;
+  const n = refitGenres();
+  try { localStorage.setItem(GENRE_FIX_KEY, "1"); } catch (e) {}
+  if (n) {
+    saveStore();
+    try { toast("🏷️ 역사·과학 책 " + n + "권의 장르를 다시 맞췄어요"); } catch (e) {}
+  }
+  return n;
+}
+
+/* =========================================================
    집계
    ========================================================= */
 function todayISO() { return isoLocal(new Date()); }
@@ -4656,7 +4692,7 @@ function renderAll() {
 const GDATA = "https://books.google.com/books/feeds/volumes";
 const SEOCHO_BOOK_API = "https://www.seocholib.or.kr/api/search/seocho";
 const COVER_PLACEHOLDER = /no-image|no_image|noimg|no_img|blank\.gif|spacer|default_cover/i;
-const ISBN_CACHE_KEY = "luka.bookshelf.isbn.v2"; /* v2: 표지 없는 예전 캐시를 버리고 새로 찾는다 */
+const ISBN_CACHE_KEY = "luka.bookshelf.isbn.v3"; /* v3: 장르 규칙이 바뀌어(r14) 예전 장르가 담긴 캐시를 버리고 새로 찾는다 */
 const ISBN_TTL = 30 * 24 * 60 * 60 * 1000;
 
 async function fetchJSON(url, ms) {
@@ -4762,16 +4798,43 @@ function parsePagesText(v) {
   return n > 0 && n < 10000 ? n : 0;
 }
 
+/* ---------- 🏷️ 장르 규칙 (v3.2.0 r14) ----------
+   예전에는 24~36쪽 한국 책을 먼저 「그림책」으로 보내서 세종대왕·한국사 같은
+   역사·인물 책(24~36쪽이 흔하다)이 통째로 그림책으로 쌓였다.
+   이제는 제목 키워드를 먼저 보고, 그림책 판정은 역사·과학·만화 키워드에
+   걸리지 않을 때만 한다. 만화는 제목에 만화·학습만화·Why? 등이 있을 때만 comic. */
+const GENRE_T = {
+  /* 학습만화 — 제목에 분명히 적힌 것만 (한국사·위인만으로는 comic으로 보내지 않는다) */
+  comic: /(만화|학습만화|코믹|카툰|Why\?|Who\?|who\?|살아남기|보물찾기|흔한남매|쿠키런|신비아파트|마법천자문|내일은 실험왕|내일은 발명왕)/i,
+  /* 역사·인물 — 인물 이름과 시대, 문화유산·궁궐까지 */
+  history: /(역사|한국사|세계사|인물|위인|삼국|고구려|백제|신라|가야|고려|조선|대한제국|일제|독립|임진왜란|병자호란|전쟁|왕조|대왕|장군|선비|문화유산|유물|유적|박물관|문명|신화|전통|한옥|한복|세종|이순신|정약용|김구|유관순|안중근|단군|주몽|을지문덕|강감찬|장영실|방정환|헬렌 켈러|에디슨|아인슈타인|퀴리|나이팅게일|간디|링컨|슈바이처|노벨|구달|선사|구석기|신석기|청동기|지리|지도로 보는|지도책|지도 여행|세계 지도|우리나라 지도|대통령|헌법|독도|궁궐|경복궁|창덕궁|창경궁|덕수궁|종묘|훈민정음|한글날|거북선|첨성대|석굴암|불국사|왕릉|고분)/,
+  /* 문학(KDC 8)이라도 인물·시대를 다룬 전기 그림책은 역사로 — 넓은 낱말은 넣지 않는다 */
+  historyStrong: /(인물|위인|역사|한국사|세계사|대왕|세종|이순신|정약용|김구|유관순|안중근|단군|주몽|을지문덕|강감찬|삼국|고구려|백제|신라|가야|고려|조선|대한제국|문화유산|박물관|궁궐|경복궁|창덕궁|창경궁|덕수궁)/,
+  /* 과학·자연 */
+  science: /(과학|자연|동물|식물|우주|공룡|곤충|바다|지구|화산|날씨|로봇|컴퓨터|인공지능|수학|실험|발명|인체|우리 몸|몸속|몸의 비밀|심장|혈관|뼈와 근육|소화|면역|별자리|태양계|행성|생태|환경|기후|에너지|전기|자석|중력|미생물|원소|암석|광물|진화|공학)/
+};
+const GENRE_S = {
+  comic: /comic|graphic novel|만화|학습만화|카툰/,
+  history: /history|biography|역사|인물|위인|한국사|세계사/,
+  science: /science|nature|natural|과학|자연|동물|식물|우주|공룡|지구|수학|곤충|바다/,
+  picture: /picture book|그림책/,
+  story: /juvenile fiction|fiction|novel|동화|소설|동시|literary collections/
+};
+
 /* KDC(한국십진분류)로 장르를 고른다: 8 문학 · 9 역사 · 4/5 과학 · 3 사회 */
 function genreFromKdc(kdc, title, total) {
   const c = String(kdc || "").replace(/[^0-9.]/g, "").charAt(0);
   const t = String(title || "");
-  if (/학습만화|만화|Why|who\?/i.test(t)) return "comic";
-  if (c === "8") return (total > 0 && total <= 40) || /그림책/.test(t) ? "picture" : "story";
+  if (GENRE_T.comic.test(t)) return "comic";
+  /* 9(역사)·3(사회)은 쪽수가 적어도 역사 — 예전에는 그림책 규칙에 덮이던 자리 */
   if (c === "9" || c === "3") return "history";
   if (c === "4" || c === "5") return "science";
   if (c === "6") return "comic";
-  return guessGenre([], title, total);
+  if (c === "8") {
+    if (GENRE_T.historyStrong.test(t)) return "history";
+    return (total > 0 && total <= 40) || /그림책/.test(t) ? "picture" : "story";
+  }
+  return guessGenre([], t, total);
 }
 
 function cleanTitle(raw) {
@@ -4792,14 +4855,22 @@ function cleanTitle(raw) {
 
 function guessGenre(subjects, title, total) {
   const s = asArr(subjects).join(" ").toLowerCase();
-  const t = String(title || "").toLowerCase();
-  if (/comic|graphic novel|만화|학습만화/.test(s)) return "comic";
-  if (/picture book|그림책/.test(s)) return "picture";
-  if (/science|nature|natural|과학|자연|동물|식물|우주|공룡/.test(s)) return "science";
-  if (/history|biography|역사|인물|위인|한국사/.test(s)) return "history";
-  if (/juvenile fiction|fiction|novel|동화|소설|동시|literary collections/.test(s)) return "story";
-  if (/(^|\s)(why|who)\?/i.test(t) || /학습만화|한국사|위인/.test(t)) return "comic";
-  if (/그림책|동화/.test(t)) return "story";
+  const t = String(title || "");
+  /* 1) 학습만화는 제목·주제어 어느 쪽에 있어도 comic */
+  if (GENRE_T.comic.test(t)) return "comic";
+  if (GENRE_S.comic.test(s)) return "comic";
+  /* 2) 제목의 역사·과학 키워드 — 쪽수(그림책) 판정보다 먼저 */
+  if (GENRE_T.history.test(t)) return "history";
+  if (GENRE_T.science.test(t)) return "science";
+  /* 3) 주제어 */
+  if (GENRE_S.history.test(s)) return "history";
+  if (GENRE_S.science.test(s)) return "science";
+  if (GENRE_S.picture.test(s)) return "picture";
+  if (GENRE_S.story.test(s)) return "story";
+  /* 4) 제목에 그림책·동화라고 적힌 책 */
+  if (/그림책/.test(t)) return "picture";
+  if (/동화/.test(t)) return "story";
+  /* 5) 위 키워드에 걸리지 않은 짧은 한국 책만 그림책 */
   if (isKo(title) && total > 0 && total <= 36) return "picture";
   if (isKo(title)) return "story";
   return "etc";
@@ -6259,6 +6330,7 @@ async function restoreFromIdb() {
   if (snap.settings && typeof applyServerSettings === "function") {
     applyServerSettings(snap.settings);   /* 구버전 스냅샷({arMax, updatedAt})도 그대로 읽힌다 */
   }
+  refitGenres();   /* 예전 규칙으로 담긴 장르가 스냅샷에 있어도 다시 맞춘다 */
   try { localStorage.setItem(STORE_KEY, JSON.stringify({ v: 2, records: store.records, wish: store.wish, lent: store.lent })); } catch (e) {}
   renderAll();
   if (typeof renderInbox === "function") renderInbox();
@@ -7263,6 +7335,12 @@ async function backfillBooks(arg) {
           }
           if (!r.author && got.author) { r.author = got.author; mine = true; }
           if (!r.isbn && got.isbn) { r.isbn = normIsbn(got.isbn).slice(0, 13); mine = true; }
+          /* 도서관 KDC에서 역사·과학이 나오면 그림책·동화·기타로 잘못 들어간 장르를 바로잡는다 */
+          if ((got.genre === "history" || got.genre === "science") &&
+              (r.genre === "picture" || r.genre === "story" || r.genre === "etc" || !r.genre)) {
+            r.genre = got.genre;
+            mine = true;
+          }
         }
         const mark = readBf();
         if (mine) {
@@ -10062,6 +10140,8 @@ async function syncBooks(silent) {
     if (keepLocal.length) needsPush = true;
     store.records = fromServer.concat(keepLocal, brandNew.filter(b => !serverIds.has(b.id)), samples);
     applyArMap(); /* 시트에 ar 열이 없어도 기기에 적어 둔 AR은 유지 */
+    /* 다른 기기가 예전 규칙으로 넣어 둔 역사·과학 책도 이 기기에서 장르를 다시 맞춘다 */
+    if (refitGenres()) needsPush = true;
     /* 📚 찜한 책 · 빌린 책도 시트 응답으로 맞춘다 (구버전 스크립트면 건너뜀) */
     /* ⚙️ 설정 — 다른 기기에서 저장한 AR 최대 지수·키 유무도 받아 온다 */
     let setChanged = false;
@@ -10285,6 +10365,8 @@ function bindSyncUI() {
 }
 
 loadStore();
+/* 앱을 열 때 한 번: 예전에 그림책·동화로 잘못 들어간 역사·과학 책을 다시 매긴다 */
+fixGenresOnce();
 /* 앱을 열 때마다 지금 상태를 IndexedDB에도 한 번 더 보관해 둔다 (재설치 대비) */
 setTimeout(() => mirrorToIdb(), 800);
 ui.shelfMode = readShelfMode();
