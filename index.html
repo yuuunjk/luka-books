@@ -3092,7 +3092,7 @@ body{
     </section>
   </main>
 
-  <div class="footer"><span class="vn" id="appVer">루카의 서재 v3.4.0</span></div>
+  <div class="footer"><span class="vn" id="appVer">루카의 서재 v3.4.1</span></div>
 </div>
 
 <nav class="bottomnav" id="bottomnav" role="tablist" aria-label="메뉴">
@@ -3591,7 +3591,7 @@ const GENRE_MAP = Object.fromEntries(GENRES.map(g => [g.k, g]));
 const DAY_SHORT = ["일","월","화","수","목","금","토"];
 const DAY_LONG = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
 const STORE_KEY = "luka_bookshelf_v1";
-const VERSION = "3.4.0";   /* 화면·동기화 프로토콜 버전 (v3.4.0: 2단계 중학년 독서기록 · 0원 자동 태그) */
+const VERSION = "3.4.1";   /* 화면·동기화 프로토콜 버전 (v3.4.1: 카카오·구글북스 표지의 시리즈 오매칭 수정 · 구글북스 Books API 보조 연동) */
 
 const $ = id => document.getElementById(id);
 const pad2 = n => String(n).padStart(2, "0");
@@ -6177,6 +6177,109 @@ async function gdataByIsbn(isbn) {
   return null;
 }
 
+/* ---------- 2-1) Google Books API (volumes) — 키 없이 쓰는 보조 표지·서지 ----------
+   v3.4.1: Books API v1 공개 엔드포인트를 서초·정보나루·카카오가 못 채운 표지·쪽수의 마지막 보충으로 쓴다. */
+const GOOGLE_BOOKS = "https://www.googleapis.com/books/v1/volumes";
+let GBV1DownAt = 0;   /* v1 할당량이 비었던 시각 — 10분은 예전 피드로 바로 간다 */
+/* 썸네일: http→https · `&edge=curl`(페이지 넘김 자국)을 빼고 · 빈 표지 이미지는 버린다 */
+function googleCover(u) {
+  let s = httpsUrl(u || "");
+  s = s.replace(/[&?]edge=curl\b/g, "").replace(/\?&/, "?").replace(/\?$/, "").replace(/&$/, "");
+  return COVER_PLACEHOLDER.test(s) ? "" : s;
+}
+/* volumes item → 앱 책 모양 (ISBN_13 우선 · 쪽수 · 썸네일 · 언어) */
+function parseGoogleBooks(item) {
+  const v = item && item.volumeInfo;
+  if (!v || !v.title) return null;
+  const title = cleanTitle(v.title);
+  if (!title) return null;
+  const ids = asArr(v.industryIdentifiers);
+  const idOf = type => {
+    const x = ids.find(i => i && String(i.type || "").toUpperCase() === type);
+    return x && x.identifier ? String(x.identifier) : "";
+  };
+  const isbn = normIsbn(idOf("ISBN_13") || idOf("ISBN_10")).slice(0, 13);
+  const total = Number(v.pageCount) || 0;
+  const cover = googleCover((v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail)) || "");
+  const subjects = asArr(v.categories).map(s => String(s || "").trim()).filter(Boolean);
+  const langRaw = String(v.language || "").toLowerCase();
+  const author = asArr(v.authors).map(s => String(s || "").trim()).filter(Boolean).join(", ").slice(0, 70);
+  return {
+    title: title,
+    author: author,
+    isbn: isbn,
+    total: total,
+    cover: cover,
+    publisher: String(v.publisher || "").trim().slice(0, 40),
+    lang: langRaw.startsWith("ko") ? "ko" : (langRaw ? "en" : (isKo(title) ? "ko" : "en")),
+    subjects: subjects,
+    genre: guessGenre(subjects, title, total)
+  };
+}
+async function googleBooksSearch(query, max) {
+  const q = String(query || "").trim();
+  if (!q) return [];
+  /* v1(volumes)은 키 없이도 부탁할 수 있지만, 가끔 할당량(429)이 비어 버린다.
+     그때는 앱이 이미 쓰고 있는 예전 GData 피드로 찾는다(키 없이 늘 된다). */
+  const cool = GBV1DownAt && (Date.now() - GBV1DownAt) < 10 * 60 * 1000;
+  if (!cool) {
+    try {
+      const j = await fetchJSON(GOOGLE_BOOKS + "?q=" + encodeURIComponent(q) + "&maxResults=" + (max || 8), 8000);
+      const list = asArr(j && j.items).map(parseGoogleBooks).filter(Boolean);
+      if (list.length) return list;
+      /* 결과 0건이어도 v1은 살아 있으니 아래 피드까지 갈 필요 없다 */
+      if (j && Array.isArray(j.items)) return list;
+    } catch (e) {
+      GBV1DownAt = Date.now();
+      console.warn("Google Books API(v1)를 못 써서 예전 피드로 찾아요", (e && e.message) || e);
+    }
+  }
+  try {
+    const j = await fetchJSON(GDATA + "?q=" + encodeURIComponent(q) + "&alt=json&max-results=" + (max || 8), 8000);
+    return gEntries(j.feed).map(e => parseG(e, "")).filter(Boolean);
+  } catch (e) { console.warn("Google Books 피드 검색 실패", e); return []; }
+}
+async function googleBooksByIsbn(isbn) {
+  const code = normIsbn(isbn).slice(0, 13);
+  if (code.length !== 13 && code.length !== 10) return null;
+  const list = await googleBooksSearch("isbn:" + code, 5);
+  if (!list.length) return null;
+  const exact = list.find(b => normIsbn(b.isbn).slice(0, 13) === code);
+  return exact || list.find(b => b.cover) || list[0];
+}
+/* 제목(+지은이)으로 한 권 — 카카오와 같은 시리즈·판본 보호 규칙(pickEdition)을 쓴다 */
+async function googleBooksByTitle(title, author) {
+  const t = String(title || "").trim();
+  if (t.length < 2) return null;
+  const info = kakaoSeriesInfo(t);
+  const base = info.base || t;
+  const queries = [t];
+  const pushQ = q => {
+    const s = String(q || "").trim();
+    if (s.length >= 2 && !queries.some(x => flatQ(x) === flatQ(s))) queries.push(s);
+  };
+  pushQ(base);
+  if (info.hint) pushQ(info.hint + " " + base);
+  const list = [], seen = new Set();
+  const addAll = arr => asArr(arr).forEach(b => {
+    if (!b || !b.title) return;
+    const k = normIsbn(b.isbn || "") || (flatQ(b.title) + "|" + flatQ(b.publisher));
+    if (k) { if (seen.has(k)) return; seen.add(k); }
+    list.push(b);
+  });
+  let best = null;
+  for (const q of queries) {
+    addAll(await googleBooksSearch(q, 8));
+    best = pickEdition(list, t, author);
+    if (best && (!info.hint || flatQ(best.title + " " + (best.publisher || "")).indexOf(flatQ(info.hint)) >= 0)) break;
+  }
+  if (!best && author && !list.length) {
+    addAll(await googleBooksSearch(base + " " + author, 8));
+    best = pickEdition(list, t, author);
+  }
+  return best;
+}
+
 /* ---------- 3) Open Library (영어책 표지·쪽수·저자) ---------- */
 function parseOL(isbn, v) {
   const subjects = asArr(v.subjects).map(s => (s && s.name) ? s.name : s).filter(Boolean);
@@ -7679,27 +7782,115 @@ async function kakaoSearch(query, target) {
     return [];
   }
 }
+/* ---------- v3.4.1: 시리즈·판본이 다른 책의 표지가 붙지 않게 하는 공통 규칙 ----------
+   `장 앙리 파브르 (새싹 위인전 056)` · `장앙리파브르 새싹위인전`처럼 제목에 시리즈 이름이 붙어 있으면
+   같은 시리즈 판본만 고르고, 원 제목에 없는 `Who?`·`Why?`·만화 표식이 붙은 후보는 아예 쓰지 않는다. */
+const SERIES_TAIL_RE = /(?:^|[\s,·\/])((?:새싹\s*)?(?:위인|인물)(?:전|이야기)|그레이트\s*북스)$/i;
+const OTHER_SERIES_RE = /(who\s*\?|why\s*\?|학습만화|만화|코믹|카툰)/i;
+/* 제목 → { 괄호 밖·안의 시리즈 이름(hint), 시리즈 표기를 뗀 제목(base) } */
+function kakaoSeriesInfo(raw) {
+  const src = String(raw || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+  const paren = seriesHint(src);
+  if (paren) return { hint: paren, base: searchTitleBase(src) };
+  /* 제목 앞 `Who?`/`Why?` */
+  const lead = src.match(/^(who|why)\s*\?/i);
+  if (lead) {
+    const rest = src.slice(lead[0].length).trim();
+    if (rest.length >= 2) return { hint: lead[1] + "?", base: rest };
+  }
+  /* 괄호 없이 제목 끝에 붙은 `새싹위인전`·`새싹 인물전`·`그레이트북스` 같은 시리즈 낱말 */
+  const m = src.match(SERIES_TAIL_RE);
+  if (m) {
+    const base = src.slice(0, m.index).replace(/[\s,·\/]+$/, "").trim();
+    const hint = m[1].replace(/\s+/g, " ").trim();
+    if (base.length >= 2 && flatQ(hint).length >= 2) return { hint: hint, base: base };
+  }
+  return { hint: "", base: searchTitleBase(src) };
+}
+/* 두 시리즈 이름이 같은 계열인가 (`새싹 인물전` ↔ `새싹 위인전`은 같게, `교과서 위인전`은 다르게) */
+function sameSeriesHint(a, b) {
+  const A = flatQ(a), B = flatQ(b);
+  if (!A || !B) return false;
+  if (A.indexOf(B) >= 0 || B.indexOf(A) >= 0) return true;
+  const ac = flatQ(String(a).trim().split(/\s+/)[0]);
+  const bc = flatQ(String(b).trim().split(/\s+/)[0]);
+  return (ac.length >= 2 && B.indexOf(ac) >= 0) || (bc.length >= 2 && A.indexOf(bc) >= 0);
+}
+/* 후보 목록에서 제목·지은이·시리즈가 맞는 한 권 고르기 (카카오·구글북스 공통) */
+function pickEdition(list, title, author) {
+  const t = String(title || "").trim();
+  const info = kakaoSeriesInfo(t);
+  const hint = info.hint, base = info.base || t;
+  const want = titleKey(base) || flatQ(base);
+  const wantFull = titleKey(t) || flatQ(t);
+  const wantBase = flatQ(base);
+  const wantAuthor = flatQ(String(author || "").split(/[;,·\/]/)[0]).slice(0, 6);
+  const hintQ = flatQ(hint);
+  const hintCore = flatQ(String(hint).trim().split(/\s+/)[0]);
+  const tHasOther = OTHER_SERIES_RE.test(t);
+  let best = null, bestScore = -1;
+  for (const b of asArr(list)) {
+    if (!b || !b.title) continue;
+    const bk = titleKey(b.title);
+    if (!bk) continue;
+    /* 원 제목에 없는 다른 시리즈·만화 표식(`Who? 장 앙리 파브르`)은 쓰지 않는다 */
+    if (!tHasOther && OTHER_SERIES_RE.test(String(b.title || ""))) continue;
+    let score;
+    if (bk === want || bk === wantFull) score = 8;
+    else if (want.length >= 4 && bk.indexOf(want) === 0) score = 5;
+    else if (want.length >= 4 && want.indexOf(bk) === 0) score = 4;
+    else if (wantFull.length >= 4 && bk.indexOf(wantFull) === 0) score = 5;
+    else if (wantBase.length >= 3 && flatQ(b.title).indexOf(wantBase) === 0) score = 4;
+    else continue;
+    /* 같은 시리즈 판본에 점수를 크게 주고, 다른 시리즈 이름이 붙은 판본은 뺀다 */
+    if (hint) {
+      const pool = flatQ(String(b.title || "") + " " + String(b.publisher || ""));
+      const hit = (hintQ && pool.indexOf(hintQ) >= 0) || (hintCore.length >= 2 && pool.indexOf(hintCore) >= 0);
+      if (hit) score += 8;
+      else {
+        const ch = seriesHint(b.title);
+        if (ch && !sameSeriesHint(hint, ch)) continue;
+        score -= 2;
+      }
+    }
+    if (wantAuthor && flatQ(String(b.author || "")).indexOf(wantAuthor) >= 0) score += 3;
+    if (b.cover) score += 2;
+    if (isKoreanIsbn(b.isbn)) score += 1;
+    if (score > bestScore) { bestScore = score; best = b; }
+  }
+  /* 제목이 정확히 같은 책만 (느슨한 부분 일치로 다른 책 표지가 붙지 않게) */
+  return (best && bestScore >= 8) ? best : null;
+}
 /* 제목(+지은이)으로 한 권 고르기 — 제목이 같은 책만 쓴다 (다른 판본 표지가 붙지 않게) */
 async function kakaoByTitle(title, author) {
   const t = String(title || "").trim();
   if (t.length < 2 || !kakaoReady()) return null;
-  const want = titleKey(t) || flatQ(t);
-  const wantAuthor = flatQ(String(author || "").split(/[;,·/]/)[0]).slice(0, 6);
-  let list = await kakaoSearch(t);
-  if (!list.length && author) list = await kakaoSearch(t + " " + author);
-  let best = null, bestScore = -1;
-  for (const b of list) {
-    const bk = titleKey(b.title);
-    if (!bk) continue;
-    let score;
-    if (bk === want) score = 5;
-    else if (want.length >= 4 && (bk.indexOf(want) === 0 || want.indexOf(bk) === 0)) score = 3;
-    else if (flatQ(t).length >= 3 && flatQ(b.title).indexOf(flatQ(t)) >= 0) score = 2;
-    else continue;
-    if (wantAuthor && flatQ(b.author).indexOf(wantAuthor) >= 0) score += 3;
-    if (b.cover) score += 2;
-    if (isKoreanIsbn(b.isbn)) score += 1;
-    if (score > bestScore) { bestScore = score; best = b; }
+  const info = kakaoSeriesInfo(t);
+  const base = info.base || t;
+  const queries = [t];
+  const pushQ = q => {
+    const s = String(q || "").trim();
+    if (s.length >= 2 && !queries.some(x => flatQ(x) === flatQ(s))) queries.push(s);
+  };
+  pushQ(base);
+  if (info.hint) pushQ(info.hint + " " + base);
+  const list = [], seen = new Set();
+  const addAll = arr => asArr(arr).forEach(b => {
+    if (!b || !b.title) return;
+    const k = normIsbn(b.isbn || "") || (flatQ(b.title) + "|" + flatQ(b.publisher));
+    if (k) { if (seen.has(k)) return; seen.add(k); }
+    list.push(b);
+  });
+  let best = null;
+  for (const q of queries) {
+    addAll(await kakaoSearch(q));
+    best = pickEdition(list, t, author);
+    /* 같은 시리즈 판본까지 찾았으면 더 묻지 않는다 */
+    if (best && (!info.hint || flatQ(best.title + " " + (best.publisher || "")).indexOf(flatQ(info.hint)) >= 0)) break;
+  }
+  if (!best && author && !list.length) {
+    addAll(await kakaoSearch(base + " " + author));
+    best = pickEdition(list, t, author);
   }
   return best;
 }
@@ -7943,7 +8134,9 @@ async function seochoByTitle(title, author) {
 async function improveByTitle(book) {
   if (!book || !book.title) return book;
   if (book.cover && book.total > 0) return book;
+  let byTitleTried = false;
   try {
+    byTitleTried = true;
     const byTitle = await lookupByTitleInfo(book.title, book.author);
     if (byTitle) fillMissing(book, byTitle);
   } catch (e) { console.warn("제목으로 표지 찾기 실패", e); }
@@ -7953,6 +8146,14 @@ async function improveByTitle(book) {
       const kk = await kakaoByTitle(book.title, book.author);
       if (kk) fillMissing(book, kk);
     } catch (e) { console.warn("카카오 표지 찾기 실패", e); }
+  }
+  /* 🌐 v3.4.1 구글북스(volumes) — 표지나 쪽수가 아직 비었을 때 키 없이 한 번 더.
+     lookupByTitleInfo 안에서도 마지막에 시도하니, 그 조회가 통째로 실패했을 때만 여기서 부른다. */
+  if (!byTitleTried && (!book.cover || !(book.total > 0))) {
+    try {
+      const gb = await googleBooksByTitle(book.title, book.author);
+      if (gb) fillMissing(book, gb);
+    } catch (e) { console.warn("Google Books 제목 조회 실패", e); }
   }
   return book;
 }
@@ -7992,6 +8193,13 @@ async function lookupByIsbn(rawIsbn, opts) {
       const kk = await kakaoByIsbn(isbn);
       if (kk) fillMissing(merged, kk);
     } catch (e) { console.warn("카카오 ISBN 표지 실패", e); }
+  }
+  /* 🌐 v3.4.1 구글북스(volumes) — 위 소스가 다 비었을 때 표지·쪽수 마지막 보증 */
+  if (merged && (!merged.cover || !(merged.total > 0))) {
+    try {
+      const gb = await googleBooksByIsbn(isbn);
+      if (gb) fillMissing(merged, gb);
+    } catch (e) { console.warn("Google Books ISBN 표지 실패", e); }
   }
   /* 표지도 쪽수도 못 얻은 결과는 저장하지 않는다 — 다음에 다시 찾아볼 수 있게 */
   if (merged && (merged.cover || merged.total > 0)) putIsbnCache(isbn, merged);
@@ -8035,6 +8243,13 @@ async function lookupByTitleInfo(title, author) {
       if (kk) out = fillMissing(out || {}, kk);
     } catch (e) { console.warn("카카오 제목 조회 실패", e); }
   }
+  /* 🌐 v3.4.1 구글북스(volumes) — 마지막 보증 (원서·절판책 표지도 여기서 나오는 때가 있다) */
+  if (!out || !out.cover || !(out.total > 0)) {
+    try {
+      const gb = await googleBooksByTitle(t, author);
+      if (gb) out = fillMissing(out || {}, gb);
+    } catch (e) { console.warn("Google Books 제목 조회 실패", e); }
+  }
   return out;
 }
 
@@ -8076,6 +8291,11 @@ async function searchByTitle(q) {
   ];
   const results = await Promise.allSettled(tasks);
   results.forEach(r => { if (r.status === "fulfilled") asArr(r.value).forEach(add); });
+
+  /* 🌐 v3.4.1 구글북스(volumes) — 결과가 적을 때 보증 (원서·절판책·다른 판본) */
+  if (out.length < 4) {
+    (await googleBooksSearch(query, 8)).forEach(add);
+  }
 
   if (!out.length) {
     try {
