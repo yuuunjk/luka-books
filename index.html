@@ -6273,7 +6273,7 @@ async function googleBooksByTitle(title, author) {
     best = pickEdition(list, t, author);
     if (best && (!info.hint || flatQ(best.title + " " + (best.publisher || "")).indexOf(flatQ(info.hint)) >= 0)) break;
   }
-  if (!best && author && !list.length) {
+  if (!best && author) {
     addAll(await googleBooksSearch(base + " " + author, 8));
     best = pickEdition(list, t, author);
   }
@@ -7888,7 +7888,7 @@ async function kakaoByTitle(title, author) {
     /* 같은 시리즈 판본까지 찾았으면 더 묻지 않는다 */
     if (best && (!info.hint || flatQ(best.title + " " + (best.publisher || "")).indexOf(flatQ(info.hint)) >= 0)) break;
   }
-  if (!best && author && !list.length) {
+  if (!best && author) {
     addAll(await kakaoSearch(base + " " + author));
     best = pickEdition(list, t, author);
   }
