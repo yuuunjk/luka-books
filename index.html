@@ -1624,22 +1624,28 @@ body{
 .hm-book .ribbon{position:absolute;right:12px;top:-6px;width:7px;height:26px;border-radius:1px;z-index:4;background:linear-gradient(180deg,var(--coral),#C75F45);opacity:.92;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
 .hm-book:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
 
-/* 책등만 보이는 책 */
+/* 책등만 보이는 책 — v3.4.1 r23: 파스텔 둥근 책등 (부드러운 색 · 볼록한 입체감 · 위아래 라벨 선 · 진한 세로 제목) */
 .hm-sp{
   position:relative;flex:0 0 auto;width:calc(var(--w) * var(--s,1));height:calc(var(--h) * var(--s,1));padding:0;border:0;cursor:pointer;
-  border-radius:3px 3px 1px 1px;transform:rotate(var(--rot,0deg));transform-origin:50% 100%;
-  background:linear-gradient(90deg,var(--c1),var(--c2) 46%,var(--c1));
-  box-shadow:inset 0 0 0 1px rgba(70,50,30,.10),inset 2px 0 0 rgba(255,255,255,.22),0 5px 7px rgba(116,80,42,.16);
-  display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7px 0 6px;transition:transform .16s ease;
+  border-radius:6px 6px 4px 4px;transform:rotate(var(--rot,0deg));transform-origin:50% 100%;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 13%,rgba(120,84,44,.05) 100%),
+    linear-gradient(90deg,var(--c1),var(--c2) 47%,var(--c1));
+  box-shadow:
+    inset 0 0 0 1px rgba(90,60,30,.07),
+    inset 1.5px 0 0 rgba(255,255,255,.55),
+    inset -1.5px 0 0 rgba(120,84,44,.06),
+    0 5px 7px rgba(116,80,42,.17);
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:11px 0 10px;overflow:hidden;transition:transform .16s ease;
 }
 .hm-sp:hover{transform:rotate(var(--rot,0deg)) translateY(-3px)}
-.hm-sp .band{width:100%;height:2px;background:rgba(255,255,255,.34);box-shadow:0 5px 0 rgba(255,255,255,.16)}
-.hm-sp .band.b2{box-shadow:0 -5px 0 rgba(255,255,255,.16)}
-.hm-sp .t{writing-mode:vertical-rl;text-orientation:mixed;font-size:10px;font-weight:800;line-height:1;color:var(--tc,rgba(255,255,255,.94));letter-spacing:.02em;margin:4px 0;text-shadow:0 1px 0 rgba(0,0,0,.06);max-height:calc(var(--h) * var(--s,1) - 32px);word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hm-sp .au{writing-mode:vertical-rl;text-orientation:mixed;font-size:7px;font-weight:500;color:var(--tc,rgba(255,255,255,.7));opacity:.78;letter-spacing:0;max-height:calc(var(--h) * var(--s,1) - 56px);word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-sp .band{flex:0 0 auto;width:62%;height:2.5px;border-radius:2px;background:rgba(255,255,255,.66);box-shadow:0 1px 1px rgba(120,84,44,.05)}
+.hm-sp .band.b2{height:2px;width:56%;background:rgba(255,255,255,.5)}
+.hm-sp .t{writing-mode:vertical-rl;text-orientation:mixed;font-size:10.5px;font-weight:700;line-height:1.04;color:var(--tc,#6B5344);letter-spacing:.03em;margin:6px 0;max-height:calc(var(--h) * var(--s,1) - 38px);word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-sp .au{writing-mode:vertical-rl;text-orientation:mixed;font-size:7.5px;font-weight:500;color:var(--tc,#6B5344);opacity:.62;letter-spacing:0;max-height:calc(var(--h) * var(--s,1) - 62px);word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 제목이 길면 책등에는 제목만 — 한 줄에 보이는 글자를 더 많이 */
 .hm-sp.tight .au{display:none}
-.hm-sp.tight .t{max-height:calc(var(--h) * var(--s,1) - 22px)}
+.hm-sp.tight .t{font-size:9.5px;max-height:calc(var(--h) * var(--s,1) - 32px)}
 .hm-sp:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
 
 .hm-flat{position:relative;flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;margin-left:auto;margin-right:2px}
@@ -1921,7 +1927,7 @@ body{
   .hm-book .bd .ph b{font-size:8.5px;-webkit-line-clamp:3}
   .hm-book .bd .ph i{display:none}
   .hm-book .ribbon{right:8px;width:5px;height:18px}
-  .hm-sp .t{font-size:8px}
+  .hm-sp .t,.hm-sp.tight .t{font-size:8px}
   .hm-sp .au{display:none}
   .hm-empty{bottom:22px;padding:10px 12px;font-size:11px;gap:6px}
   .hm-empty b{font-size:12px}
@@ -4276,6 +4282,16 @@ const SPINE_TONE = {
   story: ["#D08D74", "#E0A48B"], picture: ["#D6B168", "#E7C785"], science: ["#7FA383", "#98BB9E"],
   history: ["#8E86AE", "#A69FC2"], comic: ["#C98F9C", "#DBA8B4"], etc: ["#A7988A", "#BFB2A2"]
 };
+/* v3.4.1 r23: 책등 전용 파스텔 톤 — [가장자리, 가운데(볼록), 글자] */
+const SPINE_PASTEL = {
+  story:   ["#F2B4BD", "#FBD8DD", "#7F4B57"],
+  picture: ["#F3D68F", "#FBEDBE", "#7A5D28"],
+  science: ["#A9D8C4", "#DCF0E6", "#3A6A58"],
+  history: ["#C6B7E2", "#E5DDF4", "#55456F"],
+  comic:   ["#F5C6A6", "#FCE3CF", "#7E573D"],
+  etc:     ["#B4D4EA", "#DBEBF7", "#40607A"]
+};
+function pastel(genre) { return SPINE_PASTEL[genre] || SPINE_PASTEL.etc; }
 const HM_CAL_ICON = '<svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><rect x="1.2" y="2.6" width="12.6" height="11" rx="2.4" fill="#FBEFD9" stroke="#CBA87A" stroke-width="1.1"/><path d="M1.6 6h11.8" stroke="#CBA87A" stroke-width="1.1"/><path d="M4.6 1.2v3M10.4 1.2v3" stroke="#B08A5C" stroke-width="1.4" stroke-linecap="round"/><circle cx="5" cy="8.7" r="1" fill="#D98A6E"/><circle cx="8" cy="8.7" r="1" fill="#D9BE94"/><circle cx="11" cy="8.7" r="1" fill="#D9BE94"/><circle cx="5" cy="11.3" r="1" fill="#D9BE94"/><circle cx="8" cy="11.3" r="1" fill="#D9BE94"/></svg>';
 
 /* 서재에 꽂을 기록 — 지운 책은 빼고 최신순 */
@@ -4318,12 +4334,13 @@ function coverBookHtml(r, i, lent, sizeSet) {
 function spineBookHtml(r, i, lent, sizeSet) {
   const set = sizeSet || HM_SPINE;
   const p = set[i % set.length];
-  const t = lent ? tone(LENT_TONES[i % LENT_TONES.length]) : tone(r.genre);
+  /* r23: 책등은 파스텔 톤(가장자리·가운데·글자색)으로 */
+  const t = lent ? pastel(LENT_TONES[i % LENT_TONES.length]) : pastel(r.genre);
   const link = lent ? ' data-lentbook="' + esc(r.id) + '"' : ' data-rec="' + esc(r.id) + '"';
   const tip = lent ? (dueInfo(r.due) ? dueText(r.due) + " 반납" : "반납일 미정") : (r.title || "");
   const label = spineTitle(r.title);
   const long = label.length > 7 || String(r.author || "").length > 6;
-  return '<button type="button" class="hm-sp' + (long ? " tight" : "") + '"' + link + ' style="--w:' + p.w + 'px;--h:' + p.h + 'px;--c1:' + t[0] + ';--c2:' + t[1] + '"' +
+  return '<button type="button" class="hm-sp' + (long ? " tight" : "") + '"' + link + ' style="--w:' + p.w + 'px;--h:' + p.h + 'px;--c1:' + t[0] + ';--c2:' + t[1] + ';--tc:' + t[2] + '"' +
     ' aria-label="' + esc(r.title) + '" title="' + esc(tip) + '">' +
     '<span class="band" aria-hidden="true"></span><span class="t">' + esc(label) + '</span>' +
     '<span class="au">' + esc(r.author || "") + '</span><span class="band b2" aria-hidden="true"></span></button>';
