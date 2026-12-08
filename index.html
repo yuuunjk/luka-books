@@ -4292,6 +4292,41 @@ const SPINE_PASTEL = {
   etc:     ["#B4D4EA", "#DBEBF7", "#40607A"]
 };
 function pastel(genre) { return SPINE_PASTEL[genre] || SPINE_PASTEL.etc; }
+/* v3.4.1 r24: 책등 색은 장르에 묶지 않는다 — 제목 해시 + 꽂힌 순서로 6색을 골고루,
+   한 선반에 나란히 꽂힌 책등끼리는 같은 색이 겹치지 않게 배정한다.
+   (전에는 이야기 책이 전부 연분홍으로 나란히 꽂혔다) */
+const SPINE_KEYS = ["story", "picture", "science", "history", "comic", "etc"];
+function spineHash(s) {
+  let h = 2166136261;
+  const str = String(s || "");
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+/* 한 줄(선반 한 칸)에 꽂힌 순서대로 색 키를 돌려준다 */
+function spineColorPlan(list) {
+  const N = SPINE_KEYS.length;
+  const used = new Set();
+  let prev = -1;
+  return list.map((r, i) => {
+    const base = (spineHash(String(r.title || "") + "|" + String(r.author || "")) + i * 5) % N;
+    let idx = base;
+    for (let k = 0; k < N; k++) {
+      const cand = (base + k) % N;
+      if (used.size >= N) { if (cand !== prev) { idx = cand; break; } }
+      else if (!used.has(cand)) { idx = cand; break; }
+    }
+    used.add(idx); prev = idx;
+    return SPINE_KEYS[idx];
+  });
+}
+/* 표지가 있어 책등으로 꽂히지 않는 책은 건너뛰고, 책등 책들만 색을 나눠 준다 */
+function spineColors(list, isCover) {
+  const out = new Array(list.length);
+  const spines = [], at = [];
+  list.forEach((it, i) => { if (!(isCover ? isCover(it, i) : false)) { spines.push(it); at.push(i); } });
+  spineColorPlan(spines).forEach((key, k) => { out[at[k]] = key; });
+  return out;
+}
 const HM_CAL_ICON = '<svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><rect x="1.2" y="2.6" width="12.6" height="11" rx="2.4" fill="#FBEFD9" stroke="#CBA87A" stroke-width="1.1"/><path d="M1.6 6h11.8" stroke="#CBA87A" stroke-width="1.1"/><path d="M4.6 1.2v3M10.4 1.2v3" stroke="#B08A5C" stroke-width="1.4" stroke-linecap="round"/><circle cx="5" cy="8.7" r="1" fill="#D98A6E"/><circle cx="8" cy="8.7" r="1" fill="#D9BE94"/><circle cx="11" cy="8.7" r="1" fill="#D9BE94"/><circle cx="5" cy="11.3" r="1" fill="#D9BE94"/><circle cx="8" cy="11.3" r="1" fill="#D9BE94"/></svg>';
 
 /* 서재에 꽂을 기록 — 지운 책은 빼고 최신순 */
@@ -4331,11 +4366,11 @@ function coverBookHtml(r, i, lent, sizeSet) {
     '</button>';
 }
 
-function spineBookHtml(r, i, lent, sizeSet) {
+function spineBookHtml(r, i, lent, sizeSet, colorKey) {
   const set = sizeSet || HM_SPINE;
   const p = set[i % set.length];
-  /* r23: 책등은 파스텔 톤(가장자리·가운데·글자색)으로 */
-  const t = lent ? pastel(LENT_TONES[i % LENT_TONES.length]) : pastel(r.genre);
+  /* r24: 책등은 파스텔 6색을 제목 해시 + 꽂힌 순서로 나눠 받는다 (colorKey 없을 때만 예전 규칙) */
+  const t = pastel(colorKey || (lent ? LENT_TONES[i % LENT_TONES.length] : r.genre));
   const link = lent ? ' data-lentbook="' + esc(r.id) + '"' : ' data-rec="' + esc(r.id) + '"';
   const tip = lent ? (dueInfo(r.due) ? dueText(r.due) + " 반납" : "반납일 미정") : (r.title || "");
   const label = spineTitle(r.title);
@@ -4418,9 +4453,12 @@ function renderRoom() {
       /* 빌린 책: 표지가 있으면 위·아래칸 모두 정면 표지로, 표지가 없을 때만 책등으로 꽂는다
          선반에 보이는 건 총 12권(윗칸 5 + 아래칸 7)까지 — 표지가 작아지지 않게 여기서 끊는다 */
       const lowList = list.slice(5, 12);
-      topHtml = list.slice(0, 5).map((it, i) => (it.cover ? coverBookHtml(it, i, true, HM_LENT_TOP) : spineBookHtml(it, i, true, HM_SPINE_TOP))).join("") + HM_BOOKEND + HM_PLANT;
+      const topList = list.slice(0, 5);
+      const topCt = spineColors(topList, it => !!it.cover);
+      const lowCt = spineColors(lowList, it => !!it.cover);
+      topHtml = topList.map((it, i) => (it.cover ? coverBookHtml(it, i, true, HM_LENT_TOP) : spineBookHtml(it, i, true, HM_SPINE_TOP, topCt[i]))).join("") + HM_BOOKEND + HM_PLANT;
       /* 아래칸이 다 차면 납작이(누운 책) 장식은 뺀다 — 자리가 모자라 잘려 보이지 않게 */
-      bottomHtml = lowList.map((it, i) => (it.cover ? coverBookHtml(it, i, true, HM_LENT_LOW) : spineBookHtml(it, i, true))).join("") + HM_BOOKEND + (lowList.length <= 5 ? HM_FLAT : "");
+      bottomHtml = lowList.map((it, i) => (it.cover ? coverBookHtml(it, i, true, HM_LENT_LOW) : spineBookHtml(it, i, true, undefined, lowCt[i]))).join("") + HM_BOOKEND + (lowList.length <= 5 ? HM_FLAT : "");
     }
   } else {
     /* 📚 최근 읽은 책 선반 — 최근 10권 순서 그대로 (1~5위 윗칸 · 6~10위 아래칸), 표지 없는 책은 책등으로 */
@@ -4433,10 +4471,12 @@ function renderRoom() {
       topHtml = HM_BOOKEND + HM_PLANT + emptyShelfHtml();
       bottomHtml = HM_BOOKEND + HM_FLAT;
     } else {
-      topHtml = topList.map((r, i) => (r.cover ? coverBookHtml(r, i, false) : spineBookHtml(r, i, false, HM_SPINE_TOP))).join("") + HM_BOOKEND + HM_PLANT;
+      const topCt = spineColors(topList, r => !!r.cover);
+      const botCt = spineColors(bottomList, (r, i) => i >= 3 && !!r.cover);
+      topHtml = topList.map((r, i) => (r.cover ? coverBookHtml(r, i, false) : spineBookHtml(r, i, false, HM_SPINE_TOP, topCt[i]))).join("") + HM_BOOKEND + HM_PLANT;
       /* 아래칸: 책등 3권 + 작은 정면 표지 2권(마지막은 살짝 기댐) — 표지 없는 책은 책등으로 */
       bottomHtml = bottomList.map((r, i) => (i < 3 || !r.cover
-        ? spineBookHtml(r, i, false)
+        ? spineBookHtml(r, i, false, undefined, botCt[i])
         : coverBookHtml(r, i - 3, false, HM_LOW))).join("") + HM_BOOKEND + HM_FLAT;
     }
   }
