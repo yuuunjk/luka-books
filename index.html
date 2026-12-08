@@ -6494,10 +6494,10 @@ async function openLibByIsbn(isbn) {
   return v ? parseOL(isbn, v) : null;
 }
 
-/* 네 곳 결과를 빈 칸만 채워 합친다 */
+/* 여러 곳 결과를 빈 칸만 채워 합친다 (v3.4.1 r29: 카카오도 한 곳으로 받는다) */
 function mergeBook(isbn, sources) {
-  const ko = isKoreanIsbn(isbn) || (sources.d4l && sources.d4l.lang === "ko");
-  const titleOrder = ko ? ["seocho", "d4l", "gdata", "openlib"] : ["gdata", "openlib", "seocho", "d4l"];
+  const ko = isKoreanIsbn(isbn) || (sources.d4l && sources.d4l.lang === "ko") || (sources.kakao && sources.kakao.lang === "ko");
+  const titleOrder = ko ? ["seocho", "d4l", "gdata", "openlib", "kakao"] : ["gdata", "openlib", "seocho", "d4l", "kakao"];
   const first = (keys, pick) => {
     for (const k of keys) {
       const src = sources[k];
@@ -6509,13 +6509,13 @@ function mergeBook(isbn, sources) {
   };
   const title = first(titleOrder, s => s.title);
   if (!title) return null;
-  const total = first(["seocho", "openlib", "gdata", "d4l"], s => (s.total > 0 ? s.total : 0)) || 0;
-  const cover = first(["seocho", "d4l", "openlib", "gdata"], s => (s.cover && !COVER_PLACEHOLDER.test(s.cover) ? s.cover : ""));
-  const author = first(["seocho", "d4l", "openlib", "gdata"], s => s.author);
-  const publisher = first(["seocho", "d4l", "gdata", "openlib"], s => s.publisher);
-  const langBook = sources.seocho || sources.d4l || sources.gdata || sources.openlib || {};
+  const total = first(["seocho", "openlib", "gdata", "d4l", "kakao"], s => (s.total > 0 ? s.total : 0)) || 0;
+  const cover = first(["seocho", "d4l", "openlib", "gdata", "kakao"], s => (s.cover && !COVER_PLACEHOLDER.test(s.cover) ? s.cover : ""));
+  const author = first(["seocho", "d4l", "openlib", "gdata", "kakao"], s => s.author);
+  const publisher = first(["seocho", "d4l", "gdata", "openlib", "kakao"], s => s.publisher);
+  const langBook = sources.seocho || sources.d4l || sources.gdata || sources.openlib || sources.kakao || {};
   const lang = ko ? "ko" : (langBook.lang === "ko" ? "ko" : "en");
-  const subjects = [].concat(...["seocho", "d4l", "gdata", "openlib"].map(k => (sources[k] && sources[k].subjects) || []));
+  const subjects = [].concat(...["seocho", "d4l", "gdata", "openlib", "kakao"].map(k => (sources[k] && sources[k].subjects) || []));
   const kdc = (sources.seocho && sources.seocho.classNo) || (sources.d4l && sources.d4l.classNo) || "";
   const g = kdc ? genreFromKdc(kdc, title, total) : guessGenre(subjects, title, total);
   const got = [];
@@ -6523,6 +6523,7 @@ function mergeBook(isbn, sources) {
   if (sources.d4l) got.push("정보나루");
   if (sources.gdata) got.push("Google");
   if (sources.openlib) got.push("OpenLibrary");
+  if (sources.kakao) got.push("카카오");
   return {
     title: title,
     author: author,
@@ -8096,7 +8097,14 @@ async function kakaoByIsbn(isbn) {
   const code = normIsbn(isbn).slice(0, 13);
   if (!(code.length === 13 || code.length === 10) || !kakaoReady()) return null;
   const list = await kakaoSearch(code, "isbn");
-  return list.find(b => normIsbn(b.isbn) === code) || list[0] || null;
+  const hit = list.find(b => normIsbn(b.isbn).slice(0, 13) === code) || list[0] || null;
+  if (!hit || !hit.title) return null;
+  /* v3.4.1 r29: 응답에 ISBN 칸이 비어 있는 책도 이 조회에 쓴 ISBN을 달아 둔다 —
+     제목·지은이·표지·ISBN을 온전히 돌려주어야 lookupByIsbn 이 이 책으로 결과를 세울 수 있다.
+     (카카오는 쪽수를 주지 않아 total 은 0 — 쪽수는 구글북스에서 채운다) */
+  if (!hit.isbn) hit.isbn = code;
+  if (!hit.author) hit.author = "";
+  return hit;
 }
 loadSettings();
 
@@ -8417,20 +8425,31 @@ async function lookupByIsbn(rawIsbn, opts) {
     gdataByIsbn(isbn).catch(e => { console.warn("Google Books 조회 실패", e); return null; }),
     openLibByIsbn(isbn).catch(e => { console.warn("Open Library 조회 실패", e); return null; })
   ]);
-  const merged = mergeBook(isbn, { seocho: seo, d4l: d4, gdata: gd, openlib: ol });
+  let merged = mergeBook(isbn, { seocho: seo, d4l: d4, gdata: gd, openlib: ol });
   if (merged) await improveByTitle(merged);
-  /* 표지가 그래도 비었으면 카카오에서 ISBN으로 한 번 더 (전집·시리즈 표지) */
-  if (merged && !merged.cover && kakaoReady()) {
+  /* 📕 v3.4.1 r29: 서초·정보나루·구글·OpenLibrary 어디에도 없는 신간은 merged 가 비어
+     카카오·구글북스까지 가지도 못하고 null 로 끝났다. 카카오가 준비돼 있으면 ISBN으로 먼저 찾아
+     책을 세우고(제목·지은이·표지), 그래도 표지·쪽수가 비면 구글북스로 마저 채운다. */
+  let kkTried = false;
+  if (!merged && kakaoReady()) {
+    kkTried = true;
     try {
       const kk = await kakaoByIsbn(isbn);
-      if (kk) fillMissing(merged, kk);
+      if (kk) merged = mergeBook(isbn, { kakao: kk });
+    } catch (e) { console.warn("카카오 ISBN 조회 실패", e); }
+  }
+  /* 표지가 그래도 비었으면 카카오에서 ISBN으로 한 번 더 (전집·시리즈 표지) */
+  if ((!merged || !merged.cover) && kakaoReady() && !kkTried) {
+    try {
+      const kk = await kakaoByIsbn(isbn);
+      if (kk) merged = merged ? fillMissing(merged, kk) : mergeBook(isbn, { kakao: kk });
     } catch (e) { console.warn("카카오 ISBN 표지 실패", e); }
   }
   /* 🌐 v3.4.1 구글북스(volumes) — 위 소스가 다 비었을 때 표지·쪽수 마지막 보증 */
-  if (merged && (!merged.cover || !(merged.total > 0))) {
+  if (!merged || !merged.cover || !(merged.total > 0)) {
     try {
       const gb = await googleBooksByIsbn(isbn);
-      if (gb) fillMissing(merged, gb);
+      if (gb) merged = merged ? fillMissing(merged, gb) : mergeBook(isbn, { gdata: gb });
     } catch (e) { console.warn("Google Books ISBN 표지 실패", e); }
   }
   /* 표지도 쪽수도 못 얻은 결과는 저장하지 않는다 — 다음에 다시 찾아볼 수 있게 */
