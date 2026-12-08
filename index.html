@@ -4143,6 +4143,49 @@ function streakDays() {
 /* ---------- 4탭: 홈 · 🧺 책바구니 · 추천도서 · 독서 통계 ---------- */
 const PANE_KEY = "luka.bookshelf.pane.v1";
 const PANES = ["home", "shelf", "rec", "stats"];
+/* =========================================================
+   🔄 새로고침해도 보던 화면 그대로 (2026-12-08)
+   폰에서 아래로 당겨 새로고침하면 페이지가 다시 열려 늘 책장으로 돌아간다.
+   보던 탭·서브탭·필터를 localStorage 'luka.bookshelf.page.v1'에 적어 두고 다시 열 때 그 자리로.
+   (탭만은 예전부터 'luka.bookshelf.pane.v1'에 남겨 두고 있었다 — 그 키는 그대로 둔다.)
+   ========================================================= */
+const PAGE_KEY = "luka.bookshelf.page.v1";
+const REC_VIEWS = ["ko", "en", "lib", "series"];
+function savePageState() {
+  try {
+    localStorage.setItem(PAGE_KEY, JSON.stringify({
+      pane: PANES.indexOf(ui.pane) >= 0 ? ui.pane : "home",
+      rec: REC_VIEWS.indexOf(recView) >= 0 ? recView : "ko",
+      wish: ui.wishLoan === "avail" ? "avail" : "all",
+      homeF: ["month", "none", "dup"].indexOf(ui.homeDateFilter) >= 0 ? ui.homeDateFilter : "all",
+      sub: ui.sub === "ar" ? "ar" : "period",
+      period: ui.period === "month" ? "month" : "year",
+      y: Number(ui.pYear) || 0,
+      m: Number(ui.pMonth) || 0,
+      at: Date.now()
+    }));
+  } catch (e) {}
+}
+function restorePageState() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(PAGE_KEY) || "null"); } catch (e) { s = null; }
+  if (!s || typeof s !== "object") return;
+  /* 추천도서 서브탭 — lib(도서관 검색)·series(시리즈)는 예전에 저장되지 않던 값이었다 */
+  if (REC_VIEWS.indexOf(s.rec) >= 0) recView = s.rec;
+  if (s.wish === "avail") ui.wishLoan = "avail";
+  if (["month", "none", "dup"].indexOf(s.homeF) >= 0) ui.homeDateFilter = s.homeF;
+  if (s.sub === "ar") ui.sub = "ar";
+  if (s.period === "month") ui.period = "month";
+  /* 연·월 — 해가 바뀌거나 달이 지나 앞선 달에 갇히지 않게 지금보다 뒤면 이번 달로 돌린다 */
+  const now = new Date();
+  let y = Number(s.y), m = Number(s.m);
+  if (y >= 2000 && y <= now.getFullYear() + 1 && m >= 1 && m <= 12) {
+    if (y > now.getFullYear() || (y === now.getFullYear() && m > now.getMonth() + 1)) {
+      y = now.getFullYear(); m = now.getMonth() + 1;
+    }
+    ui.pYear = y; ui.pMonth = m;
+  }
+}
 
 function switchPane(name, opts) {
   if (PANES.indexOf(name) < 0) name = "home";
@@ -4162,6 +4205,7 @@ function switchPane(name, opts) {
   if (name === "stats") { try { renderReport(); } catch (e) {} }
   if (!opts || opts.scroll !== false) window.scrollTo(0, 0);
   if (!opts || opts.hash !== false) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
+  savePageState();          /* 🔄 새로고침해도 이 탭 그대로 */
 }
 
 function renderHeader() {
@@ -5346,6 +5390,7 @@ function renderReport() {
     if (ui.period === "month") { renderMonthDetail(); renderGenre(); }
     else { renderYear(); renderWeek(); renderGenre(); }
   } else if (sub === "ar") { renderAr(); }
+  savePageState();          /* 🔄 새로고침해도 보던 보고서 세부탭·기간 그대로 */
 }
 
 function sortedRecords() {
@@ -10539,10 +10584,11 @@ function showRecView(view) {
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
   });
-  if (view === "lib") { renderLibSearch(); return; }
-  if (view === "series") { renderSeries(); return; }
+  if (view === "lib") { renderLibSearch(); savePageState(); return; }
+  if (view === "series") { renderSeries(); savePageState(); return; }
   loadRec(view);
   if (view === "ko") requestAnimationFrame(alignRecSub);
+  savePageState();          /* 🔄 새로고침해도 보던 추천도서 서브탭 그대로 */
 }
 
 async function loadRec(lang) {
@@ -11141,6 +11187,7 @@ function bindShelfEvents() {
     ui.wishLoan = b.dataset.wf === "avail" ? "avail" : "all";
     ui.wishPage = 1;
     renderWish();
+    savePageState();
   });
   /* 책바구니 10권 페이지 */
   ["lentPager", "wishPager"].forEach(id => {
@@ -11170,6 +11217,7 @@ function bindShelfEvents() {
     ui.homeDateFilter = k === "month" || k === "none" || k === "dup" ? k : "all";
     ui.homeAll = false;
     renderHomeBooks();
+    savePageState();
   });
   /* 홈: 읽은 책 빠른 검색 */
   if ($("homeSearch")) {
@@ -12029,6 +12077,7 @@ bindSyncUI();
 bindExcelEvents();
 bindConfirm();
 bindAutoSync();
+restorePageState();          /* 🔄 새로고침 전에 보던 탭·서브탭·기간을 먼저 되돌린다 */
 renderAll();
 renderReport();
 renderRec();
