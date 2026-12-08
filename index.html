@@ -3589,8 +3589,15 @@ body{
       </section>
 
       <section class="set-sec">
+        <div class="set-title"><span aria-hidden="true">📗</span> 국립중앙도서관 ISBN 서지정보 <em class="set-opt">선택</em></div>
+        <p class="sync-sub" id="nlDesc">국내에서 나온 책의 쪽수·표지·분류를 국립중앙도서관 서지정보에서 찾아요. 국립중앙도서관 Open API에서 발급받은 인증키를 넣으면, 다른 곳에 없는 국내 신간도 쪽수와 표지가 채워져요. 키는 서버에만 저장돼요.</p>
+        <input class="sync-in" id="nlKeyIn" type="text" autocomplete="off" spellcheck="false" placeholder="새 인증키를 넣을 때만 입력" aria-label="국립중앙도서관 ISBN 서지정보 인증키">
+        <p class="set-hint" id="nlKeyNote">키는 서버(Apps Script)에만 저장돼요 · 바꿀 때만 새 키를 넣어 주세요.</p>
+      </section>
+
+      <section class="set-sec">
         <div class="set-title"><span aria-hidden="true">📚</span> 표지·쪽수 보정</div>
-        <p class="sync-sub">표지나 쪽수가 비어 있는 책을 서초구립도서관 · Google Books · Open Library에서 다시 찾아 채워요. 카카오 키를 넣으면 전집·시리즈 표지도 카카오에서 한 번 더 찾아요. 찾은 값은 다른 기기와 구글 시트에도 함께 저장됩니다.</p>
+        <p class="sync-sub">표지나 쪽수가 비어 있는 책을 국립중앙도서관 · 서초구립도서관 · Google Books · Open Library에서 다시 찾아 채워요. 카카오 키를 넣으면 전집·시리즈 표지도 카카오에서 한 번 더 찾아요. 찾은 값은 다른 기기와 구글 시트에도 함께 저장됩니다.</p>
         <div class="sync-btns small"><button type="button" id="setBackfillBtn" data-backfill>🔄 빈 표지·쪽수 다시 찾기</button></div>
         <p class="set-hint" id="setBackfillNote">빈 책이 없으면 바로 끝나요.</p>
       </section>
@@ -3623,7 +3630,7 @@ const GENRE_MAP = Object.fromEntries(GENRES.map(g => [g.k, g]));
 const DAY_SHORT = ["일","월","화","수","목","금","토"];
 const DAY_LONG = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
 const STORE_KEY = "luka_bookshelf_v1";
-const VERSION = "3.4.1";   /* 화면·동기화 프로토콜 버전 (v3.4.1: 카카오·구글북스 표지의 시리즈 오매칭 수정 · 구글북스 Books API 보조 연동) */
+const VERSION = "3.4.1";   /* 화면·동기화 프로토콜 버전 (v3.4.1: 카카오·구글북스 표지의 시리즈 오매칭 수정 · 구글북스 Books API 보조 연동 · 국립중앙도서관 서지 보충) */
 
 const $ = id => document.getElementById(id);
 const pad2 = n => String(n).padStart(2, "0");
@@ -6494,10 +6501,97 @@ async function openLibByIsbn(isbn) {
   return v ? parseOL(isbn, v) : null;
 }
 
+/* ---------- 4) 국립중앙도서관 ISBN 서지정보 (선택) — v3.4.1 r30 ----------
+   국내 ISBN 서지라 쪽수(PAGE)·표지(TITLE_URL)·KDC 가 잘 나온다. 인증키는 서버(Apps Script)에만 있고,
+   앱은 op:"nl" 로 부탁한다. 응답 필드는 TITLE·VOL·AUTHOR·EA_ISBN·PAGE·PUBLISHER·KDC·TITLE_URL·PUBLISH_PREDATE. */
+const NL = { err: "" };
+function nlReady() { return SERVER_KEYS.nl !== false; }
+/* NL 은 쪽수를 `104 p.` · `181 p. ; 22 cm` 처럼 준다. `2책`(권수)은 쪽수로 쓰지 않는다. */
+function nlPages(v) {
+  const s = String(v == null ? "" : v).trim();
+  if (!s || /^\s*\d+\s*(책|권|vol\.?)/i.test(s)) return 0;
+  return parsePagesText(s);
+}
+function parseNl(d, isbn) {
+  if (!d) return null;
+  const title = cleanTitle(cleanSeochoTitle(String(d.TITLE || "")));
+  if (!title) return null;
+  const total = nlPages(d.PAGE);
+  const cover = httpsUrl(d.TITLE_URL || "");
+  const kdc = String(d.KDC || "").trim();
+  const code = normIsbn(d.EA_ISBN || isbn).slice(0, 13) || normIsbn(isbn);
+  return {
+    title: title,
+    author: cleanSeochoAuthor(String(d.AUTHOR || "")),
+    isbn: code,
+    total: total,
+    cover: COVER_PLACEHOLDER.test(cover) ? "" : cover,
+    publisher: cleanKakaoText(String(d.PUBLISHER || "")).slice(0, 40),
+    classNo: kdc,
+    lang: (kdc || isKo(title)) ? "ko" : "en",
+    subjects: [String(d.SUBJECT || "")].filter(Boolean),
+    published: String(d.PUBLISH_PREDATE || "").trim(),
+    genre: genreFromKdc(kdc, title, total)
+  };
+}
+async function nlSearch(params) {
+  if (!nlReady()) return [];
+  try {
+    const r = await serverApi_("nl", params || {});
+    return asArr(r && r.data && r.data.docs);
+  } catch (e) {
+    const code = (e && e.code) || "";
+    /* 서버에 키가 없거나, 아직 국립중앙도서관 연동이 없는 판이면 더 부르지 않는다 */
+    if (code === "no_key" || code === "unknown_action") { SERVER_KEYS.nl = false; updateKeyNote(); }
+    else if (code === "bad_key") { NL.err = "auth"; updateKeyNote(); }
+    console.warn("국립중앙도서관 서지 조회를 못 했어요", code || e);
+    return [];
+  }
+}
+async function nlByIsbn(isbn) {
+  const code = normIsbn(isbn).slice(0, 13);
+  if (!(code.length === 13 || code.length === 10) || !nlReady()) return null;
+  const docs = await nlSearch({ isbn: code, size: 10 });
+  const list = docs.map(d => parseNl(d, code)).filter(Boolean);
+  if (!list.length) return null;
+  /* ISBN 검색은 앞자리 일치(우절단)라, 요청한 ISBN과 꼭 맞는 책만 쓴다 */
+  const exact = list.filter(b => normIsbn(b.isbn).slice(0, 13) === code);
+  const pool = exact.length ? exact : list;
+  pool.sort((a, b) => (b.cover ? 2 : 0) + (b.total > 0 ? 1 : 0) - ((a.cover ? 2 : 0) + (a.total > 0 ? 1 : 0)));
+  return pool[0];
+}
+async function nlByTitle(title, author) {
+  const t = String(title || "").trim();
+  if (t.length < 2 || !nlReady()) return null;
+  const q = (searchTitleBase(t) || t).slice(0, 100);
+  const docs = await nlSearch({ title: q, size: 10 });
+  const list = docs.map(d => parseNl(d, "")).filter(Boolean);
+  if (!list.length) return null;
+  const want = titleKey(q), wantFull = titleKey(t);
+  const wantAuthor = flatQ(String(author || "").split(/[;,·/]/)[0]).slice(0, 6);
+  let best = null, bestScore = -1;
+  for (const b of list) {
+    const bk = flatQ(b.title);
+    let score;
+    if (bk && (bk === want || bk === wantFull)) score = 5;
+    else if (want.length >= 3 && bk && (bk.indexOf(want) === 0 || want.indexOf(bk) === 0)) score = 3;
+    else continue;
+    const authorHit = !!(wantAuthor && flatQ(b.author).indexOf(wantAuthor) >= 0);
+    if (authorHit) score += 3;
+    if (b.cover) score += 2;
+    if (b.total > 0) score += 1;
+    if (score > bestScore) { bestScore = score; best = b; }
+  }
+  if (!best || bestScore < 5) return null;
+  /* 지은이를 아는데 다른 책뿐이면 표지는 붙이지 않는다 (다른 책 표지 방지) */
+  if (wantAuthor && flatQ(best.author).indexOf(wantAuthor) < 0) best.cover = "";
+  return best;
+}
+
 /* 여러 곳 결과를 빈 칸만 채워 합친다 (v3.4.1 r29: 카카오도 한 곳으로 받는다) */
 function mergeBook(isbn, sources) {
-  const ko = isKoreanIsbn(isbn) || (sources.d4l && sources.d4l.lang === "ko") || (sources.kakao && sources.kakao.lang === "ko");
-  const titleOrder = ko ? ["seocho", "d4l", "gdata", "openlib", "kakao"] : ["gdata", "openlib", "seocho", "d4l", "kakao"];
+  const ko = isKoreanIsbn(isbn) || (sources.d4l && sources.d4l.lang === "ko") || (sources.nl && sources.nl.lang === "ko") || (sources.kakao && sources.kakao.lang === "ko");
+  const titleOrder = ko ? ["seocho", "d4l", "nl", "gdata", "openlib", "kakao"] : ["gdata", "openlib", "seocho", "d4l", "nl", "kakao"];
   const first = (keys, pick) => {
     for (const k of keys) {
       const src = sources[k];
@@ -6509,18 +6603,19 @@ function mergeBook(isbn, sources) {
   };
   const title = first(titleOrder, s => s.title);
   if (!title) return null;
-  const total = first(["seocho", "openlib", "gdata", "d4l", "kakao"], s => (s.total > 0 ? s.total : 0)) || 0;
-  const cover = first(["seocho", "d4l", "openlib", "gdata", "kakao"], s => (s.cover && !COVER_PLACEHOLDER.test(s.cover) ? s.cover : ""));
-  const author = first(["seocho", "d4l", "openlib", "gdata", "kakao"], s => s.author);
-  const publisher = first(["seocho", "d4l", "gdata", "openlib", "kakao"], s => s.publisher);
-  const langBook = sources.seocho || sources.d4l || sources.gdata || sources.openlib || sources.kakao || {};
+  const total = first(["seocho", "nl", "openlib", "gdata", "d4l", "kakao"], s => (s.total > 0 ? s.total : 0)) || 0;
+  const cover = first(["seocho", "d4l", "nl", "openlib", "gdata", "kakao"], s => (s.cover && !COVER_PLACEHOLDER.test(s.cover) ? s.cover : ""));
+  const author = first(["seocho", "d4l", "nl", "openlib", "gdata", "kakao"], s => s.author);
+  const publisher = first(["seocho", "d4l", "nl", "gdata", "openlib", "kakao"], s => s.publisher);
+  const langBook = sources.seocho || sources.d4l || sources.nl || sources.gdata || sources.openlib || sources.kakao || {};
   const lang = ko ? "ko" : (langBook.lang === "ko" ? "ko" : "en");
-  const subjects = [].concat(...["seocho", "d4l", "gdata", "openlib", "kakao"].map(k => (sources[k] && sources[k].subjects) || []));
-  const kdc = (sources.seocho && sources.seocho.classNo) || (sources.d4l && sources.d4l.classNo) || "";
+  const subjects = [].concat(...["seocho", "d4l", "nl", "gdata", "openlib", "kakao"].map(k => (sources[k] && sources[k].subjects) || []));
+  const kdc = (sources.seocho && sources.seocho.classNo) || (sources.d4l && sources.d4l.classNo) || (sources.nl && sources.nl.classNo) || "";
   const g = kdc ? genreFromKdc(kdc, title, total) : guessGenre(subjects, title, total);
   const got = [];
   if (sources.seocho) got.push("도서관");
   if (sources.d4l) got.push("정보나루");
+  if (sources.nl) got.push("국립도서관");
   if (sources.gdata) got.push("Google");
   if (sources.openlib) got.push("OpenLibrary");
   if (sources.kakao) got.push("카카오");
@@ -7902,24 +7997,26 @@ function applyServerSettings(remote) {
   if (typeof remote.hasKakao === "boolean") SERVER_KEYS.kakao = remote.hasKakao;
   if (typeof remote.hasD4L === "boolean") SERVER_KEYS.d4l = remote.hasD4L;
   if (typeof remote.hasGemini === "boolean") SERVER_KEYS.gemini = remote.hasGemini;
-  if (remote.hasD4L || remote.hasKakao) { KEY_UPLOAD.d4l = ""; KEY_UPLOAD.kakao = ""; }
+  if (typeof remote.hasNl === "boolean") SERVER_KEYS.nl = remote.hasNl;
+  if (remote.hasD4L || remote.hasKakao || remote.hasNl) { KEY_UPLOAD.d4l = ""; KEY_UPLOAD.kakao = ""; KEY_UPLOAD.nl = ""; }
   return changed;
 }
 function settingsPayload() {
   const s = { arMax: SETTINGS.arMax, meta: { arMax: SETTINGS.meta.arMax || 0 } };
   /* 이번에 새로 넣은 키만 서버로 보낸다 (저장되면 곧바로 지운다) */
-  if (KEY_UPLOAD.d4l || KEY_UPLOAD.kakao) {
+  if (KEY_UPLOAD.d4l || KEY_UPLOAD.kakao || KEY_UPLOAD.nl) {
     s.keys = {};
     if (KEY_UPLOAD.d4l) s.keys.d4l = KEY_UPLOAD.d4l;
     if (KEY_UPLOAD.kakao) s.keys.kakao = KEY_UPLOAD.kakao;
+    if (KEY_UPLOAD.nl) s.keys.nl = KEY_UPLOAD.nl;
   }
   return s;
 }
 loadSettings();
 
 /* v3.2.0: API 키는 브라우저에 저장하지 않는다. 서버(Apps Script)에 있는지만 기억한다. */
-const SERVER_KEYS = { d4l: null, kakao: null, gemini: null };   /* null=모름 · true/false=서버 응답 */
-const KEY_UPLOAD = { d4l: "", kakao: "" };                     /* 이번 설정 저장에서 새로 넣은 키 */
+const SERVER_KEYS = { d4l: null, kakao: null, gemini: null, nl: null };   /* null=모름 · true/false=서버 응답 */
+const KEY_UPLOAD = { d4l: "", kakao: "", nl: "" };                     /* 이번 설정 저장에서 새로 넣은 키 */
 const D4L = { err: "" }; /* 마지막 정보나루 오류 — 화면 안내에 쓴다 */
 function d4lNote(code) {
   const c = String(code || "");
@@ -8426,6 +8523,24 @@ async function lookupByIsbn(rawIsbn, opts) {
     openLibByIsbn(isbn).catch(e => { console.warn("Open Library 조회 실패", e); return null; })
   ]);
   let merged = mergeBook(isbn, { seocho: seo, d4l: d4, gdata: gd, openlib: ol });
+  /* 🏛 v3.4.1 r30: 앞 네 곳이 비었거나 표지·쪽수·지은이가 모자라면 국립중앙도서관 서지로 채운다 */
+  let nlTried = false, nlBook = null;
+  const tryNl = async () => {
+    if (nlTried) return nlBook;
+    nlTried = true;
+    try { nlBook = await nlByIsbn(isbn); } catch (e) { console.warn("국립중앙도서관 ISBN 조회 실패", e); }
+    return nlBook;
+  };
+  const applyNl = (target, nl) => {
+    fillMissing(target, nl);
+    /* KDC 는 국내 서지의 분류라 장르를 다시 매긴다 */
+    if (nl.classNo) { target.kdc = target.kdc || nl.classNo; target.genre = genreFromKdc(nl.classNo, target.title, target.total); }
+    return target;
+  };
+  if (!merged || !merged.cover || !(merged.total > 0) || !merged.author) {
+    const nl = await tryNl();
+    if (nl) merged = merged ? applyNl(merged, nl) : mergeBook(isbn, { nl: nl });
+  }
   if (merged) await improveByTitle(merged);
   /* 📕 v3.4.1 r29: 서초·정보나루·구글·OpenLibrary 어디에도 없는 신간은 merged 가 비어
      카카오·구글북스까지 가지도 못하고 null 로 끝났다. 카카오가 준비돼 있으면 ISBN으로 먼저 찾아
@@ -8444,6 +8559,14 @@ async function lookupByIsbn(rawIsbn, opts) {
       const kk = await kakaoByIsbn(isbn);
       if (kk) merged = merged ? fillMissing(merged, kk) : mergeBook(isbn, { kakao: kk });
     } catch (e) { console.warn("카카오 ISBN 표지 실패", e); }
+  }
+  /* 🇰🇷 카카오가 제목·표지만 찾았을 때도 쪽수는 국립중앙도서관 서지로 마저 채운다 (r30) */
+  if (merged && (!(merged.total > 0) || !merged.cover) && nlReady()) {
+    let nl = nlBook;
+    if (!nl) {
+      try { nl = await nlByIsbn(isbn); } catch (e) { console.warn("국립중앙도서관 쪽수 보충 실패", e); }
+    }
+    if (nl) merged = applyNl(merged, nl);
   }
   /* 🌐 v3.4.1 구글북스(volumes) — 위 소스가 다 비었을 때 표지·쪽수 마지막 보증 */
   if (!merged || !merged.cover || !(merged.total > 0)) {
@@ -8512,6 +8635,19 @@ async function lookupByTitleInfo(title, author) {
         if (kk) out = fillMissing(out || {}, kk);
       } catch (e) { console.warn("카카오 제목 조회 실패", e); }
       if (out && out.cover) break;
+    }
+  }
+  /* 🏛 v3.4.1 r30 국립중앙도서관 — 표지나 쪽수가 아직 비었을 때 국내 서지로 보충 */
+  if ((!out || !out.cover || !(out.total > 0)) && nlReady()) {
+    for (const q of ladder) {
+      try {
+        const nl = await nlByTitle(q, author);
+        if (nl) {
+          out = fillMissing(out || {}, nl);
+          if (nl.classNo) { out.kdc = out.kdc || nl.classNo; out.genre = genreFromKdc(nl.classNo, out.title, out.total); }
+        }
+      } catch (e) { console.warn("국립중앙도서관 제목 조회 실패", e); }
+      if (out && out.cover && out.total > 0) break;
     }
   }
   /* 🌐 v3.4.1 구글북스(volumes) — 마지막 보증 (원서·절판책 표지도 여기서 나오는 때가 있다) */
@@ -12323,7 +12459,7 @@ function updateKakaoNote() {
   else el.textContent = "키를 넣어 두면 표지가 빈 책을 카카오에서 다시 찾아요 · 키는 서버에만 저장돼요.";
 }
 function updateKeyNote() {
-  const d4 = $("d4lKeyNote"), kk = $("kakaoNote");
+  const d4 = $("d4lKeyNote"), kk = $("kakaoNote"), nl = $("nlKeyNote");
   if (d4) {
     if (SERVER_KEYS.d4l === false) d4.textContent = "서버에 정보나루 키가 없어요 · 넣으면 표지와 서초구 인기 도서를 더 받아와요.";
     else if (SERVER_KEYS.d4l === true) d4.textContent = "✅ 인증키가 서버에 저장돼 있어요 · 바꿀 때만 새 키를 넣어 주세요.";
@@ -12331,6 +12467,12 @@ function updateKeyNote() {
   }
   updateKakaoNote();
   if (kk && SERVER_KEYS.kakao === true) kk.textContent = "✅ 카카오 키가 서버에 저장돼 있어요 · 바꿀 때만 새 키를 넣어 주세요.";
+  if (nl) {
+    if (NL.err === "auth") nl.textContent = "⚠️ 인증키가 확인되지 않았어요 · 국립중앙도서관에서 받은 인증키를 다시 넣어 주세요.";
+    else if (SERVER_KEYS.nl === false) nl.textContent = "서버에 국립중앙도서관 키가 없어요 · 넣으면 국내 책의 쪽수·표지를 더 채워요.";
+    else if (SERVER_KEYS.nl === true) nl.textContent = "✅ 국립중앙도서관 키가 서버에 저장돼 있어요 · 바꿀 때만 새 키를 넣어 주세요.";
+    else nl.textContent = "키는 서버(Apps Script)에만 저장돼요 · 바꿀 때만 새 키를 넣어 주세요.";
+  }
 }
 function updatePassNote() {
   const el = $("passNote"), opt = $("passOpt");
@@ -12345,9 +12487,10 @@ function fillSettingsForm() {
   const inp = $("syncUrlIn"), aIn = $("arMaxIn");
   if (inp) inp.value = getSyncUrl();
   if (aIn) aIn.value = String(getArMax());
-  const keyIn = $("d4lKeyIn"), kkIn = $("kakaoKeyIn"), passIn = $("passIn");
+  const keyIn = $("d4lKeyIn"), kkIn = $("kakaoKeyIn"), nlIn = $("nlKeyIn"), passIn = $("passIn");
   if (keyIn) keyIn.value = "";      /* 키 원문은 화면에 다시 보여 주지 않는다 */
   if (kkIn) kkIn.value = "";
+  if (nlIn) nlIn.value = "";
   if (passIn) passIn.value = "";
   updateD4LDesc();
   updateKeyNote();
@@ -12380,15 +12523,18 @@ function bindSyncUI() {
     const nextPass = passIn ? passIn.value.trim() : "";
     const keyAfter = keyIn ? keyIn.value.trim() : "";
     const kkAfter = $("kakaoKeyIn") ? $("kakaoKeyIn").value.trim() : "";
+    const nlAfter = $("nlKeyIn") ? $("nlKeyIn").value.trim() : "";
     const aMax = $("arMaxIn") ? $("arMaxIn").value : getArMax();
-    const keyChanged = !!(keyAfter || kkAfter);
+    const keyChanged = !!(keyAfter || kkAfter || nlAfter);
     setSyncUrl(v);
     if (nextPass) setPasscode(nextPass);
     setArMax(aMax, true);              /* 실제로 바뀐 때만 수정 시각을 남긴다 */
     if (keyAfter) KEY_UPLOAD.d4l = keyAfter;
     if (kkAfter) KEY_UPLOAD.kakao = kkAfter;
+    if (nlAfter) KEY_UPLOAD.nl = nlAfter;
     if (keyIn) keyIn.value = "";
     if ($("kakaoKeyIn")) $("kakaoKeyIn").value = "";
+    if ($("nlKeyIn")) $("nlKeyIn").value = "";
     if (passIn) passIn.value = "";
     updateSyncBadge();
     updateKeyNote();
