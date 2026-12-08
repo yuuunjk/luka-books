@@ -8450,7 +8450,13 @@ async function lookupByTitleInfo(title, author) {
   for (const q of ladder) {
     try {
       const got = await seochoByTitle(q, author);
-      if (got) out = out ? fillMissing(out, got) : Object.assign({}, got);
+      /* 앞 검색어에서 표지·쪽수를 다 못 채웠는데 이번 것이 더 온전하면 이번 것을 통째로 쓴다
+         (권이 나뉜 판본의 표지와 한 권짜리 판본의 쪽수가 섞이지 않게) */
+      if (got) {
+        if (!out) out = Object.assign({}, got);
+        else if (got.cover && got.total > 0) out = Object.assign({}, got);
+        else out = fillMissing(out, got);
+      }
     } catch (e) { console.warn("서초 제목 조회 실패", e); }
     if (out && out.cover && out.total > 0) break;
   }
