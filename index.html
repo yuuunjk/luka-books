@@ -10246,7 +10246,7 @@ function renderLibBody() {
     } else if (libState.next) {
       const n = libState.next;
       html += '<b class="nxt">' + esc(n.title) + "</b><div class=\"nx\">" +
-        (n.wj ? '<span class="wc"><b>잠원</b>' + esc(n.wj.callNo) + "</span>" : '<span class="wc none">잠원 · 확인 필요</span>') +
+        (n.wj ? '<span class="wc"><b>잠원</b><u class="cn">' + esc(n.wj.callNo) + "</u></span>" : '<span class="wc none">잠원 · 확인 필요</span>') +
         (n.bp ? '<span class="wc"><b>반포</b>' + esc(n.bp.callNo) + "</span>" : '<span class="wc none">반포 · 확인 필요</span>') +
         '</div><div class="lib-btns"><button type="button" data-libact="nextWish">📖 다음 권 찜한 책에 담기</button>' +
         '<button type="button" data-libact="nextLib">🏛️ 다음 권 청구기호 열기</button></div>';
