@@ -1620,7 +1620,7 @@ body{
 .hm-book.plain .bd .ph b{color:#FFF9F1;text-shadow:0 1px 0 rgba(0,0,0,.08)}
 .hm-book.plain .bd .ph i{color:rgba(255,249,241,.78)}
 .hm-book .spine{position:absolute;z-index:3;left:0;top:1%;bottom:1%;width:6px;border-radius:3px 1px 1px 3px;background:linear-gradient(90deg,#9E7E56,#C8AA80 55%,#AE8E64);box-shadow:inset 1px 0 0 rgba(255,255,255,.28)}
-.hm-book .pg{position:absolute;z-index:3;right:0;top:1.5%;bottom:1.5%;width:5px;border-radius:0 2px 2px 0;background:repeating-linear-gradient(180deg,#FBF3E2 0 1.6px,#E5D5BA 1.6px 2.4px);box-shadow:inset -1px 0 0 rgba(120,84,44,.18)}
+/* v3.4.1 r27: 표지 책 오른쪽의 페이지(스프링처럼 보이던 줄무늬) 효과 제거 — 깔끔한 표지 */
 .hm-book .ribbon{position:absolute;right:12px;top:-6px;width:7px;height:26px;border-radius:1px;z-index:4;background:linear-gradient(180deg,var(--coral),#C75F45);opacity:.92;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
 .hm-book:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
 
@@ -1641,11 +1641,10 @@ body{
 .hm-sp:hover{transform:rotate(var(--rot,0deg)) translateY(-3px)}
 .hm-sp .band{flex:0 0 auto;width:62%;height:2.5px;border-radius:2px;background:rgba(255,255,255,.66);box-shadow:0 1px 1px rgba(120,84,44,.05)}
 .hm-sp .band.b2{height:2px;width:56%;background:rgba(255,255,255,.5)}
-.hm-sp .t{writing-mode:vertical-rl;text-orientation:mixed;font-size:10.5px;font-weight:700;line-height:1.04;color:var(--tc,#6B5344);letter-spacing:.03em;margin:6px 0;max-height:calc(var(--h) * var(--s,1) - 38px);word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hm-sp .au{writing-mode:vertical-rl;text-orientation:mixed;font-size:7.5px;font-weight:500;color:var(--tc,#6B5344);opacity:.62;letter-spacing:0;max-height:calc(var(--h) * var(--s,1) - 62px);word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* 제목이 길면 책등에는 제목만 — 한 줄에 보이는 글자를 더 많이 */
-.hm-sp.tight .au{display:none}
-.hm-sp.tight .t{font-size:9.5px;max-height:calc(var(--h) * var(--s,1) - 32px)}
+/* v3.4.1 r27: 숫자·영문도 눕지 않고 세로로 똑바로 (text-orientation:upright) — 지은이는 책등에서 뺌 */
+.hm-sp .t{writing-mode:vertical-rl;text-orientation:upright;font-size:10.5px;font-weight:700;line-height:1.04;color:var(--tc,#6B5344);letter-spacing:.03em;margin:4px 0;max-height:calc(var(--h) * var(--s,1) - 32px);word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 제목이 길면 책등 글자를 조금 줄여 한 줄에 더 보이게 */
+.hm-sp.tight .t{font-size:9.5px;max-height:calc(var(--h) * var(--s,1) - 28px)}
 .hm-sp:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
 
 .hm-flat{position:relative;flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;margin-left:auto;margin-right:2px}
@@ -1933,7 +1932,6 @@ body{
   .hm-book .bd .ph i{display:none}
   .hm-book .ribbon{right:8px;width:5px;height:18px}
   .hm-sp .t,.hm-sp.tight .t{font-size:8px}
-  .hm-sp .au{display:none}
   .hm-empty{bottom:22px;padding:10px 12px;font-size:11px;gap:6px}
   .hm-empty b{font-size:12px}
   .hm-desk{display:none}
@@ -4366,7 +4364,6 @@ function coverBookHtml(r, i, lent, sizeSet) {
     '<span class="spine" aria-hidden="true"></span>' +
     '<span class="bd"><span class="ph"><b>' + esc(r.title) + '</b><i>' + esc(sub) + '</i></span>' +
       (r.cover ? '<img src="' + esc(r.cover) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + '</span>' +
-    '<span class="pg" aria-hidden="true"></span>' +
     (!lent && r.status === "reading" ? '<span class="ribbon" aria-hidden="true"></span>' : "") +
     '</button>';
 }
@@ -4379,11 +4376,11 @@ function spineBookHtml(r, i, lent, sizeSet, colorKey) {
   const link = lent ? ' data-lentbook="' + esc(r.id) + '"' : ' data-rec="' + esc(r.id) + '"';
   const tip = lent ? (dueInfo(r.due) ? dueText(r.due) + " 반납" : "반납일 미정") : (r.title || "");
   const label = spineTitle(r.title);
-  const long = label.length > 7 || String(r.author || "").length > 6;
+  const long = label.length > 7;
   return '<button type="button" class="hm-sp' + (long ? " tight" : "") + '"' + link + ' style="--w:' + p.w + 'px;--h:' + p.h + 'px;--c1:' + t[0] + ';--c2:' + t[1] + ';--tc:' + t[2] + '"' +
     ' aria-label="' + esc(r.title) + '" title="' + esc(tip) + '">' +
     '<span class="band" aria-hidden="true"></span><span class="t">' + esc(label) + '</span>' +
-    '<span class="au">' + esc(r.author || "") + '</span><span class="band b2" aria-hidden="true"></span></button>';
+    '<span class="band b2" aria-hidden="true"></span></button>';
 }
 
 /* 책등에는 핵심 제목만 — `제인 구달(새싹 인물전 55)` → `제인 구달` (원래 제목·목록은 그대로) */
@@ -10387,10 +10384,9 @@ function renderLibBody() {
       "</div>"
     : '<div class="sheet-acts">' +
         '<button class="sheet-act primary" type="button" data-libact="openBp">🏛️ 서초구립반포도서관에서 보기</button>' +
-        '<button class="sheet-act" type="button" data-libact="openWj">🏛️ 잠원도서관 검색 열기</button>' +
         '<button class="sheet-act mini" type="button" data-libact="app">📱 서초라이브러리# 앱 열기</button>' +
-        '<button class="sheet-act done" type="button" data-libact="read">✅ 다 읽었어요 (책장에 등록)</button>' +
         '<button class="sheet-act" type="button" data-libact="lend">📚 빌린 책에 담기</button>' +
+        '<button class="sheet-act done" type="button" data-libact="read">✅ 다 읽었어요 (책장에 등록)</button>' +
         (inWish ? "" : '<button class="sheet-act mini" type="button" data-libact="wish">📖 찜한 책에 담기</button>') +
       "</div>";
   body.innerHTML = html;
