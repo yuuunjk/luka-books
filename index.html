@@ -6289,7 +6289,9 @@ function guessGenre(subjects, title, total) {
 function parseSeocho(b, isbn) {
   const title = cleanSeochoTitle(b.title);
   if (!title) return null;
-  const total = parsePagesText(b.page);
+  const pageTxt = String(b.page || "");
+  /* `2책`처럼 권수를 적은 칸은 쪽수로 쓰지 않는다 (2쪽짜리 책이 되지 않게) */
+  const total = /^\s*\d+\s*책/.test(pageTxt) ? 0 : parsePagesText(pageTxt);
   const langText = String(b.textLang || "");
   const cover = httpsUrl(b.coverUrl);
   return {
@@ -8011,6 +8013,9 @@ function pickEdition(list, title, author) {
   const want = titleKey(base) || flatQ(base);
   const wantFull = titleKey(t) || flatQ(t);
   const wantBase = flatQ(base);
+  /* v3.4.1 r28: 부제까지 살린 열쇠 — 같은 머리(`해리포터`)의 다른 권 표지가 붙지 않게 */
+  const wantSub = titleKeySub(t) || wantFull;
+  const hasSub = wantSub.length > wantFull.length;
   const wantAuthor = flatQ(String(author || "").split(/[;,·\/]/)[0]).slice(0, 6);
   const hintQ = flatQ(hint);
   const hintCore = flatQ(String(hint).trim().split(/\s+/)[0]);
@@ -8020,10 +8025,14 @@ function pickEdition(list, title, author) {
     if (!b || !b.title) continue;
     const bk = titleKey(b.title);
     if (!bk) continue;
+    const bkSub = titleKeySub(b.title);
     /* 원 제목에 없는 다른 시리즈·만화 표식(`Who? 장 앙리 파브르`)은 쓰지 않는다 */
     if (!tHasOther && OTHER_SERIES_RE.test(String(b.title || ""))) continue;
     let score;
-    if (bk === want || bk === wantFull) score = 8;
+    if (bkSub && bkSub === wantSub) score = 10;
+    else if (wantSub.length >= 4 && bkSub.indexOf(wantSub) === 0) score = 9;
+    else if (hasSub) continue; /* v3.4.1 r28: 부제가 있는 제목이면 머리만 같은 다른 권(`해리포터: 불의 잔`)은 쓰지 않는다 */
+    else if (bk === want || bk === wantFull) score = 8;
     else if (want.length >= 4 && bk.indexOf(want) === 0) score = 5;
     else if (want.length >= 4 && want.indexOf(bk) === 0) score = 4;
     else if (wantFull.length >= 4 && bk.indexOf(wantFull) === 0) score = 5;
@@ -8061,6 +8070,8 @@ async function kakaoByTitle(title, author) {
   };
   pushQ(base);
   if (info.hint) pushQ(info.hint + " " + base);
+  /* v3.4.1 r28: 괄호 원제·콜론 부제를 걷어 낸 검색어도 (`해리포터(Harry Potter): 마법사의 돌` → `해리포터 마법사의 돌`) */
+  titleQueryLadder(t).forEach(pushQ);
   const list = [], seen = new Set();
   const addAll = arr => asArr(arr).forEach(b => {
     if (!b || !b.title) return;
@@ -8252,6 +8263,29 @@ function titleKey(s) {
     .replace(/\[[^\]]*\]/g, " ")
     .replace(/[:：].*$/, ""));
 }
+/* v3.4.1 r28: 부제(《: 마법사의 돌》)까지 살린 열쇠 — 괄호 안 원제·판본 표기만 걷어낸다.
+   `해리포터(Harry Potter): 마법사의 돌`과 `해리포터: 불의 잔`을 같은 책으로 보지 않게. */
+function titleKeySub(s) {
+  return flatQ(String(s || "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\[[^\]]*\]/g, " "));
+}
+/* v3.4.1 r28: 제목 검색어 사다리 — 괄호(원제·시리즈)·콜론 부제를 단계적으로 걷어 낸다.
+   `해리포터(Harry Potter): 마법사의 돌` → [`해리포터(Harry Potter): 마법사의 돌`, `해리포터: 마법사의 돌`, `해리포터 마법사의 돌`]
+   부제를 뺀 시리즈 이름만(`해리포터`)은 쓰지 않는다 — 그 이름으로만 찾으면 다른 권 표지가 붙는다. */
+function titleQueryLadder(raw) {
+  const src = String(raw || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+  if (src.length < 2) return [];
+  const noParen = src.replace(/\s*[\(\[]([^\)\]]*)[\)\]]/g, " ").replace(/\s+/g, " ").trim();
+  const spaced = noParen.replace(/\s*[:：]\s*/g, " ").replace(/\s+/g, " ").trim();
+  const head = noParen.replace(/\s*[:：].*$/, "").replace(/\s+/g, " ").trim();
+  const out = [];
+  [src, spaced, noParen, head].forEach(q => {
+    if (q && q.length >= 2 && !out.some(x => flatQ(x) === flatQ(q))) out.push(q);
+  });
+  return out;
+}
 
 /* 제목 + 저자로 서초도서관 서지를 찾는다 — ISBN이 없거나, 그 판본이 서초에 없을 때 */
 async function seochoByTitle(title, author) {
@@ -8277,6 +8311,10 @@ async function seochoByTitle(title, author) {
   }
   if (!list.length) return null;
   const want = titleKey(base) || titleKey(title);
+  /* v3.4.1 r28: 부제까지 살린 열쇠로 먼저 맞춰 본다 — `해리포터`만 같은 다른 권이 붙지 않게.
+     부제가 있는 제목이면 제목 머리만 같은 책은 쓰지 않는다(권수 오매칭 방지 규칙 유지). */
+  const wantSub = titleKeySub(title) || want;
+  const hasSub = wantSub.length > want.length;
   const wantAuthor = flatQ(String(author || "").split(/[;,·/]/)[0]).slice(0, 6);
   const hintKey = flatQ(hint);
 
@@ -8285,9 +8323,16 @@ async function seochoByTitle(title, author) {
     for (const b of list) {
       const bk = titleKey(b.title);
       if (!bk) continue;
+      const bkSub = titleKeySub(b.title);
       let score;
-      if (bk === want) score = 5;
-      else if (want.length >= 4 && (bk.indexOf(want) === 0 || want.indexOf(bk) === 0)) score = 3;
+      if (bkSub && bkSub === wantSub) score = 6;
+      else if (wantSub.length >= 4 && bkSub.indexOf(wantSub) === 0) score = 5;
+      else if (wantSub.length >= 4 && bkSub.indexOf(wantSub) > 0) score = 4;
+      /* 부제가 있는 제목: 도서관 제목에 부제가 아예 없을 때만 이름표를 믿는다 */
+      else if (hasSub && bk === want && bkSub === bk) score = 3;
+      /* 부제 없는 제목: 괄호 밖 제목이 같아도 다른 권·다른 판(`해리포터: 불의 잔`)은 붙이지 않는다 */
+      else if (!hasSub && bk === want && bkSub === bk) score = 5;
+      else if (!hasSub && want.length >= 4 && bkSub === bk && (bk.indexOf(want) === 0 || want.indexOf(bk) === 0)) score = 3;
       else continue;
       /* 제목에 시리즈 표기가 있으면 같은 시리즈 판본만 쓴다 (다른 판본 표지가 붙지 않게) */
       if (hintKey) {
@@ -8393,31 +8438,42 @@ async function lookupByIsbn(rawIsbn, opts) {
   return merged;
 }
 
-/* ISBN 없이 제목(+저자)으로 표지·쪽수를 찾는다 — 서초도서관 → 정보나루 → Google */
+/* ISBN 없이 제목(+저자)으로 표지·쪽수를 찾는다 — 서초도서관 → 정보나루 → Google
+   v3.4.1 r28: `해리포터(Harry Potter): 마법사의 돌`처럼 괄호 원제·콜론 부제가 섞인 제목은
+   괄호·콜론을 걷어 낸 검색어(titleQueryLadder)를 차례로 써서 표지를 더 잘 집는다. */
 async function lookupByTitleInfo(title, author) {
   const t = String(title || "").trim();
   if (t.length < 2) return null;
-  const base = searchTitleBase(t);
+  const ladder = titleQueryLadder(t);
   let out = null;
-  try { out = await seochoByTitle(t, author); } catch (e) { console.warn("서초 제목 조회 실패", e); }
-  out = out ? Object.assign({}, out) : null;
+  /* ① 서초도서관 — 괄호·콜론을 걷어 낸 검색어부터 차례로 (표지·쪽수가 다 오면 거기서 끝) */
+  for (const q of ladder) {
+    try {
+      const got = await seochoByTitle(q, author);
+      if (got) out = out ? fillMissing(out, got) : Object.assign({}, got);
+    } catch (e) { console.warn("서초 제목 조회 실패", e); }
+    if (out && out.cover && out.total > 0) break;
+  }
   /* 정보나루 — 서초에 없는 판본(새싹 인물전 같은)도 표지가 나온다 */
   if (!out || !out.cover || !(out.total > 0)) {
-    try {
-      const d4 = await d4lByTitle(t, author);
-      if (d4) out = fillMissing(out || {}, d4);
-    } catch (e) { console.warn("정보나루 제목 조회 실패", e); }
+    for (const q of ladder) {
+      try {
+        const d4 = await d4lByTitle(q, author);
+        if (d4) out = fillMissing(out || {}, d4);
+      } catch (e) { console.warn("정보나루 제목 조회 실패", e); }
+      if (out && out.cover && out.total > 0) break;
+    }
   }
   if (!out || !out.cover || !(out.total > 0)) {
     /* 시리즈 표기가 붙은 책은 같은 판본인지 확인할 수 없으니 Google(다른 판본이 섞임)은 건너뛴다 */
-    const guesses = seriesHint(t) ? [] : (base !== t ? [base, t] : [t]);
+    const guesses = seriesHint(t) ? [] : ladder;
     for (const q of guesses) {
       try {
         const j = await fetchJSON(GDATA + "?q=" + encodeURIComponent(q + (author ? " " + author : "")) + "&alt=json&max-results=5", isKo(q) ? 5000 : 8000);
-        const want = titleKey(q);
+        const want = titleKeySub(q);
         const wantAuthor = flatQ(String(author || "").split(/[;,·/]/)[0]).slice(0, 6);
         const hit = gEntries(j.feed).map(e => parseG(e, "")).filter(Boolean)
-          .find(b => titleKey(b.title) === want && (b.cover || b.total > 0) &&
+          .find(b => titleKeySub(b.title) === want && (b.cover || b.total > 0) &&
             (!wantAuthor || flatQ(b.author || "").indexOf(wantAuthor) >= 0));
         if (hit) { out = fillMissing(out || {}, hit); break; }
       } catch (e) { console.warn("Google 제목 조회 실패", e); }
@@ -8425,17 +8481,23 @@ async function lookupByTitleInfo(title, author) {
   }
   /* 📕 카카오 책 검색 — 서초·정보나루·구글에 표지가 없을 때 (전집·시리즈도 건너뛰지 않는다) */
   if ((!out || !out.cover) && kakaoReady()) {
-    try {
-      const kk = await kakaoByTitle(t, author);
-      if (kk) out = fillMissing(out || {}, kk);
-    } catch (e) { console.warn("카카오 제목 조회 실패", e); }
+    for (const q of ladder) {
+      try {
+        const kk = await kakaoByTitle(q, author);
+        if (kk) out = fillMissing(out || {}, kk);
+      } catch (e) { console.warn("카카오 제목 조회 실패", e); }
+      if (out && out.cover) break;
+    }
   }
   /* 🌐 v3.4.1 구글북스(volumes) — 마지막 보증 (원서·절판책 표지도 여기서 나오는 때가 있다) */
   if (!out || !out.cover || !(out.total > 0)) {
-    try {
-      const gb = await googleBooksByTitle(t, author);
-      if (gb) out = fillMissing(out || {}, gb);
-    } catch (e) { console.warn("Google Books 제목 조회 실패", e); }
+    for (const q of ladder) {
+      try {
+        const gb = await googleBooksByTitle(q, author);
+        if (gb) out = fillMissing(out || {}, gb);
+      } catch (e) { console.warn("Google Books 제목 조회 실패", e); }
+      if (out && out.cover && out.total > 0) break;
+    }
   }
   return out;
 }
@@ -8902,9 +8964,10 @@ async function refetchBookInfo() {
 }
 
 /* 이미 담긴 책 중 표지·쪽수가 빈 책을 끝까지 채운다
-   v4: 한 번에 조금씩(4권) 돌되 남은 책이 없을 때까지 이어서,
+   v5: 지난 책 서고(records)뿐 아니라 찜한 책(wish)·빌린 책(lent)의 빈 표지도 함께 채운다.
+       한 번에 조금씩(4권) 돌되 남은 책이 없을 때까지 이어서,
        채운 즉시 화면에 반영하고 saveStore→queueSync로 시트에도 올린다. */
-const BF_KEY = "luka.bookshelf.bfill.v4";
+const BF_KEY = "luka.bookshelf.bfill.v5";
 const BF_RETRY = 24 * 60 * 60 * 1000;
 const BF_BATCH = 4;
 let bfRunning = false, bfAgain = false, bfSyncPending = false;
@@ -8915,23 +8978,114 @@ function readBf() {
 function writeBf(map) {
   try { localStorage.setItem(BF_KEY, JSON.stringify(map)); } catch (e) {}
 }
-function bfKeyOf(r) {
-  const isbn = normIsbn(r.isbn || "");
-  if (isbn.length === 13 || isbn.length === 10) return "i:" + isbn;
-  const t = flatQ(r.title || "");
-  return t ? "t:" + t.slice(0, 40) : "";
+/* 채울 목록 — 지난 책 서고 · 찜한 책 · 빌린 책 */
+function bfListOf(kind) { return kind === "wish" ? store.wish : kind === "lent" ? store.lent : store.records; }
+function bfQueue() {
+  const q = [];
+  ["rec", "wish", "lent"].forEach(kind => {
+    asArr(bfListOf(kind)).forEach(it => { if (it) q.push({ it: it, kind: kind }); });
+  });
+  return q;
 }
-function bfPending(r, tried, now) {
-  if (r.deleted || r.sample) return false;
-  if (r.cover && r.total > 0) return false;
-  const k = bfKeyOf(r);
+/* 찜한 책·빌린 책은 표지 하나만 본다 (쪽수 칸이 없다) */
+function bfBlank(r, kind) {
+  if (!r) return false;
+  if (kind !== "rec") return !r.cover;
+  return !r.cover || !(r.total > 0);
+}
+function bfKeyOf(r, kind) {
+  const tag = kind === "wish" ? "w:" : kind === "lent" ? "l:" : "r:";
+  const isbn = normIsbn(r && r.isbn || "");
+  if (isbn.length === 13 || isbn.length === 10) return tag + "i:" + isbn;
+  const t = flatQ(r && r.title || "");
+  return t ? tag + "t:" + t.slice(0, 40) : "";
+}
+function bfPending(r, tried, now, kind) {
+  if (!r || r.deleted || r.sample) return false;
+  if (!bfBlank(r, kind)) return false;
+  const k = bfKeyOf(r, kind);
   if (!k) return false;
   if (tried[k] && now - tried[k] < BF_RETRY) return false;
   return true;
 }
-/* 표지나 쪽수가 빈 책 수 — 정보나루 안내에 쓴다 */
+/* 표지나 쪽수가 빈 책 수 — 정보나루 안내에 쓴다 (찜한 책·빌린 책 포함) */
 function blankCoverCount() {
-  return store.records.filter(r => !r.deleted && !r.sample && (!r.cover || !(r.total > 0))).length;
+  const recs = store.records.filter(r => !r.deleted && !r.sample && bfBlank(r, "rec")).length;
+  const shelf = store.wish.filter(w => !w.deleted && bfBlank(w, "wish")).length +
+    store.lent.filter(b => !b.deleted && bfBlank(b, "lent")).length;
+  return recs + shelf;
+}
+/* 한 항목의 표지·쪽수·저자를 도서 API로 찾아 온다 — ISBN 먼저, 빈 칸이 남으면 제목으로 */
+async function bfLookup(item, kind) {
+  const need = g => !g || !g.cover || (kind === "rec" && !(g.total > 0));
+  const isbn = normIsbn(item && item.isbn || "");
+  let got = null;
+  try {
+    if (isbn.length === 13 || isbn.length === 10) got = await lookupByIsbn(isbn, { refresh: true });
+    if (need(got)) {
+      const byTitle = await lookupByTitleInfo(item.title, item.author);
+      got = fillMissing(got ? Object.assign({}, got) : null, byTitle);
+    }
+  } catch (e) { got = null; }
+  return got;
+}
+/* 찾은 값을 항목에 채운다 — 새로 채웠으면 true */
+function bfApply(r, kind, got) {
+  if (!r || !got) return false;
+  let mine = false;
+  if (!r.cover && got.cover) { r.cover = fixCover(got.cover); mine = true; }
+  if (kind === "rec" && !(r.total > 0) && got.total > 0) {
+    r.total = got.total;
+    if (r.status === "done" && !(r.pages > 0)) r.pages = got.total;
+    mine = true;
+  }
+  if (!r.author && got.author) { r.author = String(got.author).slice(0, 70); mine = true; }
+  if (!r.isbn && got.isbn) { r.isbn = normIsbn(got.isbn).slice(0, 13); mine = true; }
+  /* 도서관 KDC에서 역사·과학이 나오면 그림책·동화·기타로 잘못 들어간 장르를 바로잡는다 */
+  if (kind === "rec" && (got.genre === "history" || got.genre === "science") &&
+      (r.genre === "picture" || r.genre === "story" || r.genre === "etc" || !r.genre)) {
+    r.genre = got.genre;
+    mine = true;
+  }
+  return mine;
+}
+/* 찜한 책·빌린 책의 표지가 비었을 때 모달을 여는 김에 조용히 한 번 찾아 채운다.
+   한 번 시도한 책은 다시 묻지 않는다 (무한 루프·도서 서버 부담 방지). */
+const shelfCoverTried = new Set();
+/* 열려 있는 청구기호 모달이 이 책이면 다시 그린다 (표지가 채워진 즉시 보이게) */
+function refreshLibModalFor(item) {
+  try {
+    if (item && typeof libState !== "undefined" && libState.item && libState.item.id === item.id) {
+      libState.item = item;
+      renderLibBody();
+    }
+  } catch (e) {}
+}
+async function ensureShelfCover(it) {
+  if (!it || it.cover) return false;
+  const kind = store.wish.some(w => w.id === it.id) ? "wish"
+    : store.lent.some(b => b.id === it.id) ? "lent" : "";
+  if (!kind) return false;
+  const k = bfKeyOf(it, kind);
+  if (!k || shelfCoverTried.has(k)) return false;
+  shelfCoverTried.add(k);
+  const tgt = bfListOf(kind).find(x => x.id === it.id);
+  if (!tgt) return false;
+  if (!tgt.cover) {
+    const got = await bfLookup(tgt, kind);
+    if (bfApply(tgt, kind, got)) {
+      tgt.updatedAt = Date.now();
+      const mark = readBf();
+      delete mark[k];
+      writeBf(mark);
+      saveStore(); /* saveStore → queueSync (다른 기기·시트에도 올린다) */
+    }
+  }
+  /* 그 사이 다른 길(🔄 표지 찾기)로 채워졌어도 화면은 바로 맞춰 준다 */
+  if (!tgt.cover) return false;
+  renderShelf();
+  refreshLibModalFor(tgt);
+  return true;
 }
 function updateD4LDesc() {
   const el = $("d4lDesc");
@@ -8957,45 +9111,23 @@ async function backfillBooks(arg) {
     for (let round = 0; round < 200; round++) {
       const now = Date.now();
       const tried = readBf();
-      const todo = store.records.filter(r => bfPending(r, tried, now)).slice(0, BF_BATCH);
+      const todo = bfQueue().filter(job => bfPending(job.it, tried, now, job.kind)).slice(0, BF_BATCH);
       if (!todo.length) break;
-      for (const item of todo) {
+      for (const job of todo) {
         /* 동기화·다른 작업으로 배열이 바뀔 수 있으니 id로 다시 찾아 쓴다 */
-        const r = store.records.find(x => x.id === item.id) || item;
-        const k = bfKeyOf(r);
-        const isbn = normIsbn(r.isbn || "");
-        let got = null;
-        try {
-          if (isbn.length === 13 || isbn.length === 10) got = await lookupByIsbn(isbn, { refresh: true });
-          if (!got || !got.cover || !(got.total > 0)) {
-            const byTitle = await lookupByTitleInfo(r.title, r.author);
-            got = fillMissing(got ? Object.assign({}, got) : null, byTitle);
-          }
-        } catch (e) { got = null; }
-        let mine = false;
-        if (got) {
-          if (!r.cover && got.cover) { r.cover = fixCover(got.cover); mine = true; }
-          if (!(r.total > 0) && got.total > 0) {
-            r.total = got.total;
-            if (r.status === "done" && !(r.pages > 0)) r.pages = got.total;
-            mine = true;
-          }
-          if (!r.author && got.author) { r.author = got.author; mine = true; }
-          if (!r.isbn && got.isbn) { r.isbn = normIsbn(got.isbn).slice(0, 13); mine = true; }
-          /* 도서관 KDC에서 역사·과학이 나오면 그림책·동화·기타로 잘못 들어간 장르를 바로잡는다 */
-          if ((got.genre === "history" || got.genre === "science") &&
-              (r.genre === "picture" || r.genre === "story" || r.genre === "etc" || !r.genre)) {
-            r.genre = got.genre;
-            mine = true;
-          }
-        }
+        const kind = job.kind;
+        const r = bfListOf(kind).find(x => x.id === job.it.id) || job.it;
+        const k = bfKeyOf(r, kind);
+        const got = await bfLookup(r, kind);
+        const mine = bfApply(r, kind, got);
         const mark = readBf();
         if (mine) {
           r.updatedAt = Date.now();
           filled++;
-          if (r.cover && r.total > 0) delete mark[k]; else mark[k] = now;
+          if (!bfBlank(r, kind)) delete mark[k]; else mark[k] = now;
           writeBf(mark);
           if (saveStore()) renderAll(); /* 채운 즉시 화면에 반영 · queueSync가 시트에도 올린다 */
+          refreshLibModalFor(r); /* 청구기호 모달을 열어 둔 채 채워졌으면 그 자리에서 표지가 뜨게 */
         } else {
           mark[k] = now;
           writeBf(mark);
@@ -10136,6 +10268,8 @@ async function openLibModal(item) {
   libState.data = hit ? hit.data : null;
   renderLibBody();
   openSheet("libOverlay");
+  /* v3.4.1 r28: 찜한 책·빌린 책의 표지가 비었으면 이 김에 조용히 찾아 채운다 */
+  if (!item.cover) ensureShelfCover(item).catch(() => {});
   if (!hit || hit.stale) await refreshLib(false);
 }
 
