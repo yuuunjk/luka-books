@@ -715,10 +715,17 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .wl-auth{margin:2px 0 0;font-size:10.5px;color:var(--ink-3);font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wl-main .wc-chips .due{align-self:center}
 .wc-chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
-.wc{font-size:10px;font-weight:800;padding:3px 7px;border-radius:8px;background:#F7EEDF;color:#7B634F;border:1px solid #EFE0CB;letter-spacing:-.02em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.wc b{font-weight:850;color:#8A6A52;margin-right:3px}
+.wc{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;padding:3px 7px;border-radius:8px;background:#F7EEDF;color:#7B634F;border:1px solid #EFE0CB;letter-spacing:-.02em;white-space:nowrap;max-width:100%;overflow:hidden}
+.wc b{font-weight:850;color:#8A6A52;margin-right:0;flex:0 0 auto}
+.wc .cn{font-style:normal;text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wc.man{background:#FFF6E2;border-color:#F2DCA8;color:#9A7A33}
 .wc.none{background:#FFFDF9;color:#B7A390;border-style:dashed;border-color:#EEDFCC}
+/* 찜한 책에서 잠원·반포 대출 상태를 바로 보이게 */
+.wcst{display:inline-flex;align-items:center;gap:3px;font-style:normal;flex:0 0 auto;font-size:9px;font-weight:850;padding:1px 5px;border-radius:6px;line-height:1.55;letter-spacing:-.02em}
+.wcst span{display:block;flex:0 0 auto;width:5px;height:5px;border-radius:50%;background:currentColor}
+.wcst.ok{background:#E4F2EA;color:#43855F}
+.wcst.no{background:#FDECE6;color:#BE5C43}
+.wcst.wait{background:#F6EEDF;color:#96794F}
 .wl-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}
 .wl-btn{border:1px solid var(--line);background:#FFFDF9;color:#8A6A52;font-family:inherit;font-size:10px;font-weight:850;padding:5px 8px;border-radius:999px;cursor:pointer;white-space:nowrap;letter-spacing:-.02em}
 .wl-btn:hover{background:#FBF1E4;border-color:#EFD8C2}
@@ -805,6 +812,22 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .lib-call.empty{background:#FFFDF9;border-style:dashed;color:#B29C8C;font-size:11.5px;font-weight:700;justify-content:center}
 .lib-loc{font-size:10.5px;color:#8D7866;font-weight:700;margin-top:6px;display:flex;gap:4px;flex-wrap:wrap}
 .lib-loc i{font-style:normal;color:#B29C8C;font-weight:650}
+/* 🅰️ 영어책 청구기호 — 서가 A~Z 위치 눈금자 */
+.ca{position:relative;padding:16px 0 16px;margin:1px 0 0}
+.ca-cells{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));position:relative}
+.ca-cells::before{content:"";position:absolute;left:0;right:0;top:16px;height:1.5px;background:#EAD8C2;border-radius:2px}
+.ca-c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:33px;min-width:0}
+.ca-l{display:block;height:11px;font-size:9px;line-height:11px;font-weight:800;color:#B7A190;text-align:center;letter-spacing:0}
+.ca-t{display:block;width:1px;height:9px;background:#E4D2BC;border-radius:1px}
+.ca-c.on .ca-l{color:#D2613C}
+.ca-c.on .ca-t{width:2px;background:#D2613C}
+.ca-pin{position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;min-width:15px;height:15px;padding:0 3px;border-radius:4px;background:linear-gradient(160deg,#F2915F,#D2613C);color:#fff;font-size:9.5px;font-weight:900;line-height:1;letter-spacing:0;box-shadow:0 2px 4px rgba(190,90,55,.3);z-index:2}
+.ca-pin b{font-weight:900;color:#fff}
+.ca-pin::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:17px;transform:translateX(-50%);background:#E39A74}
+.ca-pin.dn{top:auto;bottom:0}
+.ca-pin.dn::after{top:auto;bottom:100%;height:18px}
+.ca-note{margin:0;font-size:10px;font-weight:750;color:#A08872;line-height:1.45;letter-spacing:-.02em}
+.ca-note b{color:#C25F45;font-weight:900}
 .lib-btns{display:flex;gap:6px;margin-top:8px}
 .lib-btns button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:8px 6px;font-family:inherit;font-size:11.5px;font-weight:800;color:#8A6A52;cursor:pointer}
 .lib-btns button:hover{background:#FFF9F0}
@@ -9642,16 +9665,28 @@ function coverBox(it) {
     (it.cover ? '<img src="' + esc(it.cover) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
     '<span class="ph">📖</span></div>';
 }
+function libLoanTag(d) {
+  if (!d) return ""; /* 직접 입력했거나 아직 도서관에 물어보지 않은 책 */
+  const loan = String(d.loan || "").trim();
+  if (!loan) return "";
+  if (/대출가능/.test(loan)) return '<i class="wcst ok"><span></span>대출가능</i>';
+  if (/대출중|대출불가/.test(loan)) return '<i class="wcst no"><span></span>대출중' + (d.due ? " " + esc(dueText(d.due)) : "") + '</i>';
+  return '<i class="wcst wait"><span></span>' + esc(loan.slice(0, 8)) + '</i>';
+}
 function libChipsHtml(it) {
   const key = libKey(it);
   const hit = getLibCached(key);
-  const data = hit ? hit.data : {};
+  const data = hit ? hit.data : null;
   const man = getManual(key);
   return ["wj", "bp"].map(k => {
     const manual = man[k] && man[k].callNo;
-    const callNo = manual || (data[k] && data[k].callNo) || "";
-    if (!callNo) return '<span class="wc none">' + LIB_INFO[k].short + ' · 청구기호 확인</span>';
-    return '<span class="wc' + (manual ? " man" : "") + '"><b>' + LIB_INFO[k].short + '</b> ' + esc(callNo) + "</span>";
+    const d = data && data[k];
+    const callNo = manual || (d && d.callNo) || "";
+    if (!callNo) {
+      return '<span class="wc none">' + LIB_INFO[k].short + (data ? " · 청구기호 없음" : " · 청구기호 확인") + '</span>';
+    }
+    return '<span class="wc' + (manual ? " man" : "") + '"><b>' + LIB_INFO[k].short + '</b>' +
+      '<u class="cn">' + esc(callNo) + '</u>' + libLoanTag(d) + '</span>';
   }).join("");
 }
 
@@ -9666,11 +9701,13 @@ function wishAvail(it) {
 }
 let wishJob = null;
 const wishTried = new Set();
-function ensureWishAvailability() {
-  if (wishJob) return;
-  const todo = store.wish.slice().sort((a, b) => b.createdAt - a.createdAt)
+let wishBudget = 10; /* 앱을 한 번 열 때 조용히 미리 확인해 볼 책 수 — 도서관 서버에 무리하지 않게 한 권씩 */
+function ensureWishAvailability(limit) {
+  if (wishJob) return false;
+  let todo = store.wish.slice().sort((a, b) => b.createdAt - a.createdAt)
     .filter(it => !wishTried.has(libKey(it)) && !getLibCached(libKey(it)));
-  if (!todo.length) return;
+  if (limit > 0) todo = todo.slice(0, limit);
+  if (!todo.length) return false;
   wishJob = { i: 0, n: todo.length };
   const step = () => {
     if (!wishJob) return;
@@ -9683,6 +9720,7 @@ function ensureWishAvailability() {
       .then(() => { renderWish(); setTimeout(step, 240); });
   };
   step();
+  return true;
 }
 
 function renderWish() {
@@ -9699,6 +9737,9 @@ function renderWish() {
     list = all.filter(it => wishAvail(it) === true);
     unknown = all.filter(it => wishAvail(it) === null).length;
     if (unknown) ensureWishAvailability();
+  } else if (wishBudget > 0 && ensureWishAvailability(1)) {
+    /* 목록만 봐도 청구기호·대출 상태가 보이게 — 최신 찜부터 한 권씩 천천히 채운다 */
+    wishBudget--;
   }
   text("wishCount", fav ? list.length + "/" + all.length + "권" : all.length + "권");
   if (note) {
@@ -10005,6 +10046,62 @@ function libStatusHtml(d) {
   return '<span class="stat wait">' + esc(d.loan) + "</span>";
 }
 
+/* ---------- 🅰️ 영어책 청구기호 — 서가 A~Z 위치 눈금자 ---------- */
+const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+/* 저자기호의 첫 영문자 — 별치기호(C·J·E·Y·영·아동 …)가 아니라
+   분류번호(843, 843.8) 뒤 `-` 다음 글자를 쓴다. `C 843-P538l` → P, `영 843.8-W699p` → W,
+   한글 저자기호(`833.8-히295ㅇ`)는 null → 한국어 책에는 눈금자를 띄우지 않는다 */
+function callNoAlpha(callNo) {
+  const s = String(callNo || "").trim();
+  if (!s) return null;
+  let m = s.match(/\d{3}(?:\.\d+)?\s*[-–~]\s*([A-Za-z])/);
+  if (!m) m = s.match(/\d{3}(?:\.\d+)?\s+([A-Za-z])/);
+  if (!m) return null;
+  const ch = m[1].toUpperCase();
+  return ALPHA.indexOf(ch) >= 0 ? ch : null;
+}
+function alphaSpot(i) {
+  if (i === 0) return "A(맨 앞) 자리";
+  if (i <= 3) return "A(맨 앞) 근처";
+  if (i <= 8) return "M(절반) 앞";
+  if (i <= 11) return "M(절반) 바로 앞";
+  if (i === 12) return "M(절반) 자리";
+  if (i <= 16) return "M(절반) 바로 뒤";
+  if (i <= 20) return "M(절반) 뒤";
+  if (i <= 24) return "Z(끝) 앞";
+  return "Z(끝) 자리";
+}
+function alphaBand(p) {
+  if (p <= 8) return "서가 맨 앞";
+  if (p < 35) return "서가 앞쪽";
+  if (p < 60) return "서가 중간";
+  if (p < 85) return "서가 뒤쪽";
+  return "서가 맨 끝";
+}
+function alphaRulerHtml(callNo) {
+  const ch = callNoAlpha(callNo);
+  if (!ch) return "";
+  const idx = ALPHA.indexOf(ch);
+  const pct = Math.round(idx / 25 * 100);
+  const spot = alphaSpot(idx), band = alphaBand(pct);
+  const pinBelow = idx % 2 === 0; /* 위 줄 글자(A·C·E…)면 핀은 아래에 꽂아 글자를 가리지 않게 */
+  let cells = "";
+  for (let i = 0; i < 26; i++) {
+    const top = i % 2 === 0;
+    cells += '<span class="ca-c' + (i === idx ? " on" : "") + '">' +
+      (top ? '<span class="ca-l">' + ALPHA[i] + "</span>" : '<span class="ca-l"></span>') +
+      '<i class="ca-t"></i>' +
+      (top ? '<span class="ca-l"></span>' : '<span class="ca-l">' + ALPHA[i] + "</span>") +
+      "</span>";
+  }
+  const left = ((idx + 0.5) / 26 * 100).toFixed(3);
+  return '<div class="ca" role="img" aria-label="영어책 서가 위치 · ' + esc(spot + ", " + band + " " + pct + "퍼센트") + '">' +
+    '<span class="ca-pin' + (pinBelow ? " dn" : "") + '" style="left:' + left + '%"><b>' + ch + '</b></span>' +
+    '<div class="ca-cells">' + cells + '</div>' +
+    '</div>' +
+    '<p class="ca-note">' + esc(spot) + ' · 찾는 책 <b>' + ch + "</b>는 " + esc(band) + " <b>" + pct + "%</b></p>";
+}
+
 function libCardHtml(k, simple) {
   const d = libState.data && libState.data[k];
   const man = getManual(libState.key);
@@ -10017,7 +10114,7 @@ function libCardHtml(k, simple) {
       '<button type="button" data-libact="save" data-lib="' + k + '">저장</button></div>';
   } else {
     callBlock = callNo
-      ? '<div class="lib-call"><span>청구기호</span><b>' + esc(callNo) + '</b></div>'
+      ? '<div class="lib-call"><span>청구기호</span><b>' + esc(callNo) + '</b></div>' + alphaRulerHtml(callNo)
       : '<div class="lib-call empty">' + (libState.loading ? "청구기호를 확인하는 중…" : "이 도서관엔 청구기호가 없어요") + '</div>';
   }
   const loc = d && (d.shelf || d.work)
@@ -11132,7 +11229,7 @@ function libDetailHtml(book) {
     const st = libStatusFor(book, code);
     return '<div class="lib-card"><div class="lib-card-head"><span class="lib-name">🏛️ ' + libCodeName(code) + '도서관</span>' +
       '<span class="stat ' + (st.kind === "ok" ? "ok" : st.kind === "no" ? "no" : "") + '">' + st.label + "</span></div>" +
-      (st.callNo ? '<div class="lib-call"><span>청구기호</span><b>' + esc(st.callNo) + "</b></div>"
+      (st.callNo ? '<div class="lib-call"><span>청구기호</span><b>' + esc(st.callNo) + "</b></div>" + alphaRulerHtml(st.callNo)
                  : '<div class="lib-call empty">이 도서관에는 없어요</div>') + "</div>";
   };
   const names = libOtherNames(book);
@@ -12095,10 +12192,8 @@ updateSyncBadge();
 setTimeout(() => { restoreFromIdb().then(restored => { if (!restored && getSyncUrl()) syncBooks(true); }); }, 250);
 /* 표지·쪽수가 빈 책은 앱을 열 때 조용히 채워 둔다 */
 setTimeout(() => { backfillBooks(8); }, 1500);
-/* 찜한 책의 청구기호를 미리 받아 두면 누를 때 바로 보여요 */
-setTimeout(() => {
-  store.wish.slice(0, 8).forEach(it => { lookupLibrary(it).then(() => renderShelf()).catch(() => {}); });
-}, 1200);
+/* 찜한 책의 청구기호·대출 상태를 미리 받아 두면 목록에서 바로 보여요 (한 권씩 순서대로) */
+setTimeout(() => { ensureWishAvailability(1); }, 1200);
 
 if (!storageOK) {
   setTimeout(() => toast("이 브라우저에서는 기록이 저장되지 않을 수 있어요"), 900);
