@@ -12531,7 +12531,7 @@ function bindSyncUI() {
     setArMax(aMax, true);              /* 실제로 바뀐 때만 수정 시각을 남긴다 */
     if (keyAfter) KEY_UPLOAD.d4l = keyAfter;
     if (kkAfter) KEY_UPLOAD.kakao = kkAfter;
-    if (nlAfter) KEY_UPLOAD.nl = nlAfter;
+    if (nlAfter) { KEY_UPLOAD.nl = nlAfter; NL.err = ""; }
     if (keyIn) keyIn.value = "";
     if ($("kakaoKeyIn")) $("kakaoKeyIn").value = "";
     if ($("nlKeyIn")) $("nlKeyIn").value = "";
