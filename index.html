@@ -1599,9 +1599,11 @@ body{
 .hm-board{position:absolute;left:0;right:0;bottom:0;height:14px;z-index:3;background:linear-gradient(180deg,#F7E7CA 0 18%,#EDD7B2 18% 55%,#E1C69D 55% 100%);box-shadow:0 -1px 0 rgba(255,255,255,.55) inset,0 7px 12px -4px rgba(120,84,44,.30)}
 .hm-board::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;background:linear-gradient(180deg,rgba(120,84,44,.20),rgba(120,84,44,0))}
 
-/* 표지가 보이는 책 */
+/* 표지가 보이는 책 — v3.3.0 r5: 기울인 책은 아래 꼭짓점이 (너비/2)·sin(기울기)만큼 처져 선반 판자(.hm-board)를 덮었다.
+   제자리에서 그 처짐만큼 위로 올려(레이아웃은 그대로) 바닥이 책등과 같은 선, 곧 선반 판자 윗면에 딱 얹히게 한다. */
 .hm-book{
   position:relative;flex:0 0 auto;width:calc(var(--w) * var(--s,1));height:calc(var(--h) * var(--s,1));
+  bottom:calc(var(--w) * var(--s,1) * var(--lift,0));
   transform:rotate(var(--rot,0deg));transform-origin:50% 100%;padding:0;border:0;background:none;cursor:pointer;
   filter:drop-shadow(0 5px 5px rgba(116,80,42,.22));transition:transform .16s ease;
 }
@@ -1627,6 +1629,7 @@ body{
 /* 책등만 보이는 책 — v3.4.1 r23: 파스텔 둥근 책등 (부드러운 색 · 볼록한 입체감 · 위아래 라벨 선 · 진한 세로 제목) */
 .hm-sp{
   position:relative;flex:0 0 auto;width:calc(var(--w) * var(--s,1));height:calc(var(--h) * var(--s,1));padding:0;border:0;cursor:pointer;
+  bottom:calc(var(--w) * var(--s,1) * var(--lift,0));
   border-radius:6px 6px 4px 4px;transform:rotate(var(--rot,0deg));transform-origin:50% 100%;
   background:
     linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 13%,rgba(120,84,44,.05) 100%),
@@ -3797,7 +3800,7 @@ const GENRE_MAP = Object.fromEntries(GENRES.map(g => [g.k, g]));
 const DAY_SHORT = ["일","월","화","수","목","금","토"];
 const DAY_LONG = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
 const STORE_KEY = "luka_bookshelf_v1";
-const VERSION = "3.3.0";   /* 화면·동기화 프로토콜 버전 (v3.3.0 r4: 5탭 — 책장·책바구니·추천도서·도서관 검색·보고서 · 홈 레일 = 이번 주·이번 달·📦 지난 책 서고 팝업·책 담기 · 시리즈 ✓ 이미 읽음 · 쪽수 구간별 목록) */
+const VERSION = "3.3.0";   /* 화면·동기화 프로토콜 버전 (v3.3.0 r5: 책장 앞표지 책 바닥선을 선반 판자 윗면에 딱 — 5탭 — 책장·책바구니·추천도서·도서관 검색·보고서 · 홈 레일 = 이번 주·이번 달·📦 지난 책 서고 팝업·책 담기 · 시리즈 ✓ 이미 읽음 · 쪽수 구간별 목록) */
 
 const $ = id => document.getElementById(id);
 const pad2 = n => String(n).padStart(2, "0");
@@ -4533,11 +4536,17 @@ function ddayBadge(due) {
   return '<span class="badge' + cls + '">' + info.label + '</span>';
 }
 
+/* v3.3.0 r5: 기울기만큼 처지는 아래 꼭짓점(선반 판자를 덮던 부분)을 되돌리는 값 — sin(기울기)/2 (단위 없음 · --w·--s를 곱해 px가 된다) */
+function bookLift(deg) {
+  const a = Math.abs(Number(deg) || 0);
+  if (!a) return 0;                       /* 기울지 않은 책은 그대로 (책등·표지 모두 바닥이 판자 윗면) */
+  return Math.sin(a * Math.PI / 180) / 2 + 0.001;   /* +0.001: 반올림 오차가 남아 0.01px도 파고들지 않게 */
+}
 function coverBookHtml(r, i, lent, sizeSet) {
   const set = sizeSet || HM_TOP;
   const p = set[i % set.length];
   const t = lent ? tone(LENT_TONES[i % LENT_TONES.length]) : tone(r.genre);
-  const style = "--w:" + p.w + "px;--h:" + p.h + "px;--rot:" + p.r + "deg;--c1:" + t[0] + ";--c2:" + t[1];
+  const style = "--w:" + p.w + "px;--h:" + p.h + "px;--rot:" + p.r + "deg;--lift:" + bookLift(p.r).toFixed(6) + ";--c1:" + t[0] + ";--c2:" + t[1];
   const link = lent ? ' data-lentbook="' + esc(r.id) + '"' : ' data-rec="' + esc(r.id) + '"';
   const sub = lent ? (dueInfo(r.due) ? dueText(r.due) + " 반납" : "") : (r.author || "");
   return '<button type="button" class="hm-book' + (r.cover ? "" : " plain") + '"' + link + ' style="' + style + '"' +
@@ -4559,7 +4568,7 @@ function spineBookHtml(r, i, lent, sizeSet, colorKey) {
   const tip = lent ? (dueInfo(r.due) ? dueText(r.due) + " 반납" : "반납일 미정") : (r.title || "");
   const label = spineTitle(r.title);
   const long = label.length > 7;
-  return '<button type="button" class="hm-sp' + (long ? " tight" : "") + '"' + link + ' style="--w:' + p.w + 'px;--h:' + p.h + 'px;--c1:' + t[0] + ';--c2:' + t[1] + ';--tc:' + t[2] + '"' +
+  return '<button type="button" class="hm-sp' + (long ? " tight" : "") + '"' + link + ' style="--w:' + p.w + 'px;--h:' + p.h + 'px;--lift:' + bookLift(p.r).toFixed(6) + ';--c1:' + t[0] + ';--c2:' + t[1] + ';--tc:' + t[2] + '"' +
     ' aria-label="' + esc(r.title) + '" title="' + esc(tip) + '">' +
     '<span class="band" aria-hidden="true"></span><span class="t">' + esc(label) + '</span>' +
     '<span class="band b2" aria-hidden="true"></span></button>';
