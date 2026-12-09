@@ -6330,7 +6330,10 @@ function seriesReadNext(gi) {
   const v = seriesNextOf(g) || g.next;
   if (!v) return;
   const info = seriesNextOf(g) ? seriesNextBook(g) : null;
-  const title = (info && info.title) ? info.title : (g.name + " " + v + "권");
+  /* 서지 제목이 시리즈·권수를 그대로 담고 있으면 그 제목을, 아니면(`아무거나 문방구 : 정은정 동화. 3, …`처럼
+     부제만 남는 경우) 시리즈명 + 권수로 — 어느 쪽이든 시리즈 묶임과 다음 권 계산이 이어지게 */
+  const bTitle = (info && info.title) ? info.title : "";
+  const title = (bTitle && seriesVolOf({ title: bTitle }, g.name) === v) ? bTitle : (g.name + " " + v);
   if (store.records.some(r => !r.deleted && flatQ(r.title) === flatQ(title))) {
     toast("📚 " + g.name + " " + v + "권은 이미 책장에 있어요 · 다음 권을 찾아볼게요");
     reloadSeriesNext(g);
