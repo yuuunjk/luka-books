@@ -1821,11 +1821,11 @@ body{
 .hb-selbtn:hover{background:#FFF6E7;color:#7A5A3E}
 .hb-selbtn.on{background:#FFEDE3;border-color:#EFB79E;color:#C0553A;box-shadow:0 2px 6px rgba(200,90,60,.10),inset 0 0 0 1px rgba(224,122,94,.10)}
 .home-books.selecting .hb-refetch{display:none}
-.hb-selbar{display:flex;align-items:center;gap:4px;margin:0 0 9px;padding:6px 7px;border-radius:14px;background:linear-gradient(180deg,#FFF8EE,#FFF3E4);border:1px solid #F2D9BE;box-shadow:inset 0 1px 0 #fff;animation:hbselin .14s ease}
+.hb-selbar{display:flex;align-items:center;flex-wrap:wrap;gap:4px;row-gap:5px;margin:0 0 9px;padding:6px 7px;border-radius:14px;background:linear-gradient(180deg,#FFF8EE,#FFF3E4);border:1px solid #F2D9BE;box-shadow:inset 0 1px 0 #fff;animation:hbselin .14s ease}
 @keyframes hbselin{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 .hb-selbar[hidden]{display:none!important}
 .hb-sfill{display:flex;align-items:center;gap:4px;flex:0 0 auto;min-width:0}
-.hb-sfill.end{flex:1 1 auto;justify-content:flex-end}
+.hb-sfill.end{flex:1 1 auto;justify-content:flex-end;flex-wrap:wrap;row-gap:5px}
 .hb-schip{display:inline-flex;align-items:center;justify-content:center;height:25px;padding:0 8px;border-radius:999px;border:1.2px solid #E7D2B9;background:#FFFDF8;color:#8A6A50;font-family:inherit;font-size:10px;font-weight:850;letter-spacing:-.03em;cursor:pointer;white-space:nowrap}
 .hb-schip:hover{background:#FFF6E7;border-color:#E0C4A4}
 .hb-schip:disabled{opacity:.42;cursor:default}
@@ -1833,6 +1833,11 @@ body{
 .hb-sdel:hover:not(:disabled){filter:brightness(.98)}
 .hb-sdel .hb-sdel-ic{filter:brightness(0) invert(1);opacity:.95;font-size:11px;line-height:1}
 .hb-sdel:disabled{background:#F3E5DA;border-color:#EBD7C7;color:#B9A091;box-shadow:none;cursor:default}
+.hb-smonth{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:30px;padding:0 9px;border-radius:10px;border:1.4px solid #E3C58F;background:linear-gradient(160deg,#FFF4D9,#FBE2AC);color:#8A6320;font-family:inherit;font-size:10.5px;font-weight:900;letter-spacing:-.03em;cursor:pointer;box-shadow:0 3px 9px rgba(196,148,60,.16);white-space:nowrap}
+.hb-smonth:hover:not(:disabled){filter:brightness(.985)}
+.hb-smonth .hb-smonth-ic{font-size:11px;line-height:1;opacity:.95}
+.hb-smonth:disabled{background:#F4EBDF;border-color:#EADCC9;color:#B4A08B;box-shadow:none;cursor:default}
+.hb-smonth:disabled .hb-smonth-ic{opacity:.5}
 .hb-sdone{flex:0 0 auto;height:30px;padding:0 10px;border-radius:10px;border:1.4px solid var(--line);background:#FFFDF8;color:#7B634F;font-family:inherit;font-size:10.5px;font-weight:850;letter-spacing:-.03em;cursor:pointer}
 .hb-sdone:hover{background:#FFF6EA}
 .home-books.selecting .hb-row{grid-template-columns:21px 36px minmax(0,1fr) auto;gap:8px;padding:7px 6px}
@@ -2632,12 +2637,13 @@ body{
             <button type="button" class="hb-chip q" data-hbq="none" aria-pressed="false">🌱 언젠가 읽음 <b id="hbCountNone">0</b></button>
             <button type="button" class="hb-chip d" data-hbq="dup" aria-pressed="false" title="제목과 읽은 날짜가 모두 같은 책만 모아 봐요">🔍 중복만 보기 <b id="hbCountDup">0</b></button>
           </div>
-          <div class="hb-selbar" id="hbSelBar" role="group" aria-label="선택한 책 지우기" hidden>
+          <div class="hb-selbar" id="hbSelBar" role="group" aria-label="선택한 책 한 번에 지우기·월만으로" hidden>
             <div class="hb-sfill">
               <button type="button" class="hb-schip" id="hbSelAll">전체 선택</button>
               <button type="button" class="hb-schip" id="hbSelNone" disabled>선택 해제</button>
             </div>
             <div class="hb-sfill end">
+              <button type="button" class="hb-smonth" id="hbSelMonth" disabled aria-label="월만으로 바꿀 책을 먼저 골라 주세요"><span class="hb-smonth-ic" aria-hidden="true">🗓️</span> <span id="hbSelMonthN">선택한 책</span> 월만으로</button>
               <button type="button" class="hb-sdel" id="hbSelDel" disabled aria-label="지울 책을 먼저 골라 주세요"><span class="hb-sdel-ic" aria-hidden="true">🗑️</span> <span id="hbSelDelN">선택한 책</span> 삭제</button>
               <button type="button" class="hb-sdone" id="hbSelDone">완료</button>
             </div>
@@ -5840,6 +5846,14 @@ function hbSelSync() {
     del.disabled = !n;
     del.setAttribute("aria-label", n ? "선택한 " + n + "권 삭제" : "지울 책을 먼저 골라 주세요");
   }
+  /* 🗓️ 월만으로: 고른 책 중 정밀한 날짜(YYYY-MM-DD)가 있는 책이 1권 이상일 때만 */
+  const mon = $("hbSelMonth");
+  if (mon) {
+    const mN = hbSelExactIds().length;
+    mon.disabled = mN < 1;
+    text("hbSelMonthN", mN ? mN + "권" : "선택한 책");
+    mon.setAttribute("aria-label", mN ? "선택한 " + mN + "권의 날짜를 월만으로" : "날짜가 있는 책을 먼저 골라 주세요");
+  }
   if (none) none.disabled = !n;
   if (all) all.disabled = !listIds.length || n === listIds.length;
 }
@@ -5855,6 +5869,41 @@ function hbSelToggle(li) {
   if (!id) return;
   if (hbSel.ids.has(id)) hbSel.ids.delete(id); else hbSel.ids.add(id);
   hbSelSync();
+}
+/* 고른 책 중 정밀한 날짜(YYYY-MM-DD)를 가진 책 — 「월만으로」가 바꿀 대상 */
+function hbSelExactIds() {
+  return store.records.filter(r => hbSel.ids.has(r.id) && !r.deleted && isExactDate(r.date)).map(r => r.id);
+}
+/* 🗓️ 월만으로 — 고른 책의 날짜를 YYYY-MM(월만 알아요)로 한 번에 바꾼다 (v3.4.1 r32) */
+async function hbSelMonthNow() {
+  const ids = hbSelExactIds();
+  const recs = store.records.filter(r => ids.indexOf(r.id) >= 0);
+  if (!recs.length) return;
+  const months = [...new Set(recs.map(r => r.date.slice(0, 7)))].sort();
+  const monLabel = m => Number(m.slice(0, 4)) + "년 " + Number(m.slice(5, 7)) + "월";
+  const what = months.length === 1 ? monLabel(months[0]) : months.map(monLabel).join(" · ");
+  const skipped = hbSel.ids.size - recs.length;
+  const titles = recs.map(r => r.title);
+  const preview = titles.slice(0, 2).join(", ") + (titles.length > 2 ? " 외 " + (titles.length - 2) + "권" : "");
+  const ok = await confirmDialog({
+    icon: "🗓️",
+    title: "고른 " + recs.length + "권의 날짜를 월만으로 바꿀까요?",
+    book: { title: preview, meta: what },
+    note: (months.length === 1 ? "‘" + what + "’만 남기고 ‘일’ 정보는 지워져요." : "달마다 ‘일’ 정보가 지워져요.") +
+      "\n책을 지우지는 않고 「🗓️ 월만 알아요」로 옮겨요." + (skipped ? "\n날짜가 없거나 이미 월만인 " + skipped + "권은 그대로 둬요." : ""),
+    okLabel: recs.length + "권 월만으로",
+    danger: false
+  });
+  if (!ok) return;
+  const now = Date.now();
+  recs.forEach(r => { r.date = r.date.slice(0, 7); r.updatedAt = now; });
+  saveStore();
+  hbSel.on = false;
+  hbSel.ids.clear();
+  renderAll();
+  hbSelSync();
+  queueSync();
+  toast("🗓️ " + recs.length + "권의 날짜를 월만 알아요로 바꿨어요");
 }
 async function hbSelDeleteNow() {
   const ids = [...hbSel.ids];
@@ -11774,6 +11823,7 @@ function bindShelfEvents() {
   if ($("hbSelAll")) $("hbSelAll").addEventListener("click", () => { hbSelListIds().forEach(id => hbSel.ids.add(id)); hbSelSync(); });
   if ($("hbSelNone")) $("hbSelNone").addEventListener("click", () => { hbSel.ids.clear(); hbSelSync(); });
   if ($("hbSelDel")) $("hbSelDel").addEventListener("click", hbSelDeleteNow);
+  if ($("hbSelMonth")) $("hbSelMonth").addEventListener("click", hbSelMonthNow);
   if ($("homeBookFoot")) $("homeBookFoot").addEventListener("click", e => {
     const b = e.target.closest("[data-hgo]");
     if (!b) return;
