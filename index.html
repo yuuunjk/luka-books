@@ -827,6 +827,14 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .set-tabs button.on{background:linear-gradient(180deg,#FFFDF6,#FFF3DE);color:#7A4E2C;border-color:#F0D9B8;
   box-shadow:0 3px 8px rgba(150,110,65,.12),inset 0 1px 0 #fff}
 .set-tabs button:focus-visible{outline:2px solid var(--coral);outline-offset:1px}
+@media(max-width:560px){
+  /* 폰에서는 네 탭이 한 줄에 다 보이게 (넘치면 그때만 옆으로 밀린다) */
+  .set-tabs{gap:3px;padding:7px 10px}
+  .set-tabs button{flex:1 1 auto;justify-content:center;gap:3px;font-size:11px;padding:7px 5px}
+}
+@media(max-width:404px){
+  .set-tabs button{font-size:10.5px;padding:7px 4px;gap:2px}
+}
 
 /* ---------- 도서관 청구기호 팝업 ---------- */
 .lib-sheet{width:min(470px,100%)}
@@ -1720,6 +1728,13 @@ body{
 @media(min-width:900px){
   #pane-home .hm-tier.tall{min-height:250px}
   #pane-home .hm-tier.short{min-height:248px}
+  /* 📖 「읽는 중인 책」 진행바가 책장 위에 한 줄 뜨면, 그만큼 선반을 되돌려
+     1368×855에서 요약 바·버전 줄까지 여전히 한 화면에 담는다 */
+  #pane-home:has(#shelfProgress:not([hidden])) .hm-tier.tall{min-height:208px}
+  #pane-home:has(#shelfProgress:not([hidden])) .hm-tier.short{min-height:207px}
+  /* 읽는 중인 책이 둘이라 진행바가 두 줄이면 그만큼 더 */
+  #pane-home:has(#shelfProgress > button:nth-of-type(2)) .hm-tier.tall{min-height:181px}
+  #pane-home:has(#shelfProgress > button:nth-of-type(2)) .hm-tier.short{min-height:180px}
   .wrap{padding-bottom:6px}
   .footer{margin-top:6px}
 }
@@ -1836,6 +1851,20 @@ body{
 .hm-pinboard .hm-note.month::before{background:linear-gradient(180deg,rgba(246,219,196,.96),rgba(233,201,172,.96))}
 .hm-pinboard .hm-bd-week{flex:0 0 auto}
 .hm-pinboard .hm-month{padding:0}
+/* 📖 읽는 중인 책 — 보드에 붙인 네 번째 메모 (있을 때만) */
+.hm-pinboard>#contSlot{border-radius:11px;padding:10px 11px;border:1px solid rgba(178,196,168,.55);
+  background:linear-gradient(180deg,#FCFEF7,#F0F6E8);
+  box-shadow:0 3px 7px rgba(110,78,40,.14),inset 0 1px 0 #fff}
+.hm-pinboard>#contSlot::before{content:"";position:absolute;top:-5px;left:50%;transform:translateX(-50%);
+  width:38px;height:11px;border-radius:2px;z-index:1;
+  background:linear-gradient(180deg,rgba(226,236,214,.98),rgba(203,220,190,.98));
+  box-shadow:0 1px 3px rgba(120,84,44,.20)}
+.hm-pinboard #contSlot .hm-cont{display:grid;grid-template-columns:50px minmax(0,1fr);gap:10px;align-items:center;
+  width:100%;padding:0;border:0;background:none;box-shadow:none;border-radius:0;text-align:left;font-family:inherit;color:inherit;cursor:pointer}
+.hm-pinboard #contSlot .hm-cont .cv{width:50px;height:74px;border-radius:3px 5px 5px 3px;box-shadow:0 4px 9px rgba(140,100,60,.22),inset 0 0 0 1px rgba(90,60,30,.10)}
+.hm-pinboard #contSlot .hm-cont .ttl{font-size:12.5px}
+.hm-pinboard #contSlot .hm-cont .by{margin-bottom:6px}
+.hm-pinboard #contSlot .hm-cont .pl{margin-top:4px}
 .hm-pinboard .hm-month .hm-ch{margin-bottom:8px}
 /* 보드 맨 아래 — 📦 지난 책 서고 (메모지 한 줄에 적어 둔 버튼) */
 .hm-pinboard .hm-shelfbtn{padding:8px 11px 8px 9px;border-radius:11px;
@@ -2891,6 +2920,8 @@ body.past-open{overflow:hidden}
             <span class="hm-pin" aria-hidden="true"></span>
             <div class="hm-note hm-bd-week" id="weekPaws"></div>
             <div class="hm-note month hm-month" id="monthSlot" aria-label="이번 달 책 넘김"></div>
+            <!-- 📖 읽는 중인 책 — 있을 때만 보드에 한 장 더 -->
+            <div id="contSlot"></div>
             <!-- 📦 지난 책 서고 — 보드 맨 아래 줄 (누르면 2열 팝업) -->
             <button type="button" class="hm-shelfbtn" id="btnPastStore">
               <span class="hsb-ico" aria-hidden="true">📦</span>
@@ -2899,7 +2930,6 @@ body.past-open{overflow:hidden}
               <span class="hsb-go" aria-hidden="true">→</span>
             </button>
           </section>
-          <div id="contSlot"></div>
           <section class="hm-card hm-add" aria-label="책 담기">
             <div class="hm-cta">
               <button type="button" class="hm-btn primary" id="btnScan"><span aria-hidden="true">📷</span> 바코드 찍기</button>
