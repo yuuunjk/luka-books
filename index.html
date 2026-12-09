@@ -1862,6 +1862,13 @@ body{
 .wish-filter{display:flex;gap:4px;flex:0 0 auto}
 .wish-filter .wf{border:1.5px solid #EBD9C2;background:#FFFDF9;color:#9B8474;font-family:inherit;font-size:10.5px;font-weight:850;padding:0 8px;height:20px;display:inline-flex;align-items:center;border-radius:999px;cursor:pointer;letter-spacing:-.02em;white-space:nowrap;line-height:1}
 .wish-filter .wf.on{border-color:#BFDCC8;background:#EFF7F1;color:#4F8A6D}
+/* v3.3.0 r1: 📖 찜한 책을 한글책·영어책으로 나눠 보기 (언어 칩은 한 줄 아래) */
+.wish-lang{display:flex;align-items:center;gap:4px;flex:1 1 100%;min-width:0;flex-wrap:wrap}
+.wish-lang .wl{border:1.5px solid #EBD9C2;background:#FFFDF9;color:#9B8474;font-family:inherit;font-size:10.5px;font-weight:850;padding:0 8px;height:20px;display:inline-flex;align-items:center;gap:3px;border-radius:999px;cursor:pointer;letter-spacing:-.02em;white-space:nowrap;line-height:1;transition:background .15s,border-color .15s,color .15s}
+.wish-lang .wl b{font-size:10px;font-weight:900;color:#B6A091}
+.wish-lang .wl:hover{background:#FFF6E9;border-color:#EAD2B2}
+.wish-lang .wl.on{border-color:#F0C0AC;background:#FFEFE6;color:#C0553A}
+.wish-lang .wl.on b{color:#C0553A}
 .wish-note{margin:7px 0 0;font-size:10.5px;font-weight:750;color:#A08872;line-height:1.5}
 .wish-note b{color:#4F8A6D;font-weight:850}
 
@@ -2723,6 +2730,11 @@ body{
             <div class="wish-filter" id="wishFilter" role="group" aria-label="찜한 책 보기">
               <button type="button" class="wf on" data-wf="all">전체</button>
               <button type="button" class="wf" data-wf="avail">🟢 대출가능만</button>
+            </div>
+            <div class="wish-lang" id="wishLang" role="group" aria-label="찜한 책 언어">
+              <button type="button" class="wl on" data-wl="all" aria-pressed="true">전체 <b id="wishLangAll">0</b></button>
+              <button type="button" class="wl" data-wl="ko" aria-pressed="false">한글책 <b id="wishLangKo">0</b></button>
+              <button type="button" class="wl" data-wl="en" aria-pressed="false">영어책 <b id="wishLangEn">0</b></button>
             </div>
           </div>
           <ul class="shelf-list" id="wishList"></ul>
@@ -3790,6 +3802,7 @@ function normWish(w) {
     title: String(w.title).slice(0, 90),
     author: String(w.author || "").slice(0, 70),
     isbn: normIsbn(w.isbn || "").slice(0, 13),
+    lang: w.lang === "en" ? "en" : (w.lang === "ko" ? "ko" : ""),   /* v3.3.0 r1: 한글책·영어책 나눠 보기 */
     cover: fixCover(w.cover),
     ar: normAr(w.ar),
     note: String(w.note || "").slice(0, 20),
@@ -4209,6 +4222,7 @@ function savePageState() {
       pane: PANES.indexOf(ui.pane) >= 0 ? ui.pane : "home",
       rec: REC_VIEWS.indexOf(recView) >= 0 ? recView : "ko",
       wish: ui.wishLoan === "avail" ? "avail" : "all",
+      wlang: ui.wishLang === "ko" || ui.wishLang === "en" ? ui.wishLang : "all",
       homeF: ["month", "none", "dup"].indexOf(ui.homeDateFilter) >= 0 ? ui.homeDateFilter : "all",
       homeM: /^\d{4}-\d{2}$/.test(ui.homeMonth || "") ? ui.homeMonth : "",
       sub: ui.sub === "ar" ? "ar" : "period",
@@ -4226,6 +4240,7 @@ function restorePageState() {
   /* 추천도서 서브탭 — lib(도서관 검색)·series(시리즈)는 예전에 저장되지 않던 값이었다 */
   if (REC_VIEWS.indexOf(s.rec) >= 0) recView = s.rec;
   if (s.wish === "avail") ui.wishLoan = "avail";
+  if (s.wlang === "ko" || s.wlang === "en") ui.wishLang = s.wlang;
   if (["month", "none", "dup"].indexOf(s.homeF) >= 0) ui.homeDateFilter = s.homeF;
   /* 📅 고른 달 — 「🌱 언젠가 읽음」은 날짜가 없어 달과 같이 볼 수 없다 */
   if (/^\d{4}-\d{2}$/.test(s.homeM || "") && ui.homeDateFilter !== "none") ui.homeMonth = s.homeM;
@@ -8866,7 +8881,7 @@ const ui = {
   genre: "all",
   st: { done: false, reading: false },
   q: "", date: "",
-  homeQ: "", homeAll: false, homeDateFilter: "all", homeMonth: "", wishLoan: "all", dateKind: "exact",
+  homeQ: "", homeAll: false, homeDateFilter: "all", homeMonth: "", wishLoan: "all", wishLang: "all", dateKind: "exact",
   hideComic: true,
   expanded: false,
   page: 1,
@@ -10259,6 +10274,12 @@ function ensureWishAvailability(limit) {
   return true;
 }
 
+/* v3.3.0 r1: 찜한 책이 한글책인지 영어책인지 — 저장된 lang이 우선, 없으면 ISBN·제목으로 본다 */
+function wishLangOf(w) {
+  if (!w) return "en";
+  if (w.lang === "en" || w.lang === "ko") return w.lang;
+  return (isKoreanIsbn(w.isbn) || isKo(w.title)) ? "ko" : "en";
+}
 function renderWish() {
   const el = $("wishList");
   if (!el) return;
@@ -10277,7 +10298,22 @@ function renderWish() {
     /* 목록만 봐도 청구기호·대출 상태가 보이게 — 최신 찜부터 한 권씩 천천히 채운다 */
     wishBudget--;
   }
-  text("wishCount", fav ? list.length + "/" + all.length + "권" : all.length + "권");
+  /* 📖 한글책 · 영어책 — 개수는 지금 「대출가능만」 범위 안에서 센다 */
+  const wl = ui.wishLang === "ko" || ui.wishLang === "en" ? ui.wishLang : "all";
+  const langScope = list;
+  const koN = langScope.filter(it => wishLangOf(it) === "ko").length;
+  text("wishLangAll", fmt(langScope.length));
+  text("wishLangKo", fmt(koN));
+  text("wishLangEn", fmt(langScope.length - koN));
+  document.querySelectorAll("#wishLang [data-wl]").forEach(b => {
+    const on = b.dataset.wl === wl;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  if (wl !== "all") list = list.filter(it => wishLangOf(it) === wl);
+  text("wishCount", wl === "all"
+    ? (fav ? list.length + "/" + all.length + "권" : all.length + "권")
+    : list.length + "/" + langScope.length + "권");
   if (note) {
     note.hidden = !fav;
     if (fav) {
@@ -10292,9 +10328,13 @@ function renderWish() {
     return;
   }
   if (!list.length) {
-    el.innerHTML = '<li class="shelf-empty">' + (fav
-      ? (unknown ? '도서관에 확인 중이에요…<br>잠시 뒤 결과가 나와요.' : '지금은 두 도서관 모두 대출 중이에요.<br>전체로 보면 찜한 책이 그대로 있어요.')
-      : '찜한 책이 없어요.') + '</li>';
+    const langName = wl === "ko" ? "한글책" : "영어책";
+    el.innerHTML = '<li class="shelf-empty">' + (wl !== "all"
+      ? (fav ? '대출 가능한 ' + langName + '은 없어요.<br>전체로 보면 찜한 ' + langName + '이 그대로 있어요.'
+             : '찜한 ' + langName + '이 없어요.<br>다른 쪽을 골라 보세요.')
+      : (fav
+        ? (unknown ? '도서관에 확인 중이에요…<br>잠시 뒤 결과가 나와요.' : '지금은 두 도서관 모두 대출 중이에요.<br>전체로 보면 찜한 책이 그대로 있어요.')
+        : '찜한 책이 없어요.')) + '</li>';
     if (pager) pager.innerHTML = "";
     return;
   }
@@ -10470,7 +10510,7 @@ function addWishItem(src, note) {
   if (dup) return dup;
   const it = normWish({
     id: "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-    title: title, author: src.author || "", isbn: isbn, cover: src.cover || "", ar: src.ar, note: note || "",
+    title: title, author: src.author || "", isbn: isbn, cover: src.cover || "", ar: src.ar, note: note || "", lang: src.lang || "",
     createdAt: Date.now(), updatedAt: Date.now()
   });
   store.wish.unshift(it);
@@ -11819,6 +11859,15 @@ function bindShelfEvents() {
     const b = e.target.closest(".wf");
     if (!b) return;
     ui.wishLoan = b.dataset.wf === "avail" ? "avail" : "all";
+    ui.wishPage = 1;
+    renderWish();
+    savePageState();
+  });
+  /* 찜한 책: 전체 / 한글책 / 영어책 */
+  if ($("wishLang")) $("wishLang").addEventListener("click", e => {
+    const b = e.target.closest("[data-wl]");
+    if (!b) return;
+    ui.wishLang = b.dataset.wl === "ko" || b.dataset.wl === "en" ? b.dataset.wl : "all";
     ui.wishPage = 1;
     renderWish();
     savePageState();
