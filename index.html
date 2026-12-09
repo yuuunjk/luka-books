@@ -793,6 +793,41 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .cf-btns .cf-ok{background:linear-gradient(160deg,#EF8568,#D9583D);border-color:#D9583D;color:#fff;box-shadow:0 8px 18px rgba(217,88,61,.24)}
 .cf-btns .cf-ok:hover{filter:brightness(.98)}
 
+/* v3.3.0 r6 — 🎯 올해 목표 팝업 (아이 눈높이: 큰 글씨 · 빠른 선택 칩) */
+.goal-card{position:relative;max-width:390px;padding:22px 20px 18px}
+.goal-x{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#FFFCF5;color:#8A6A4E;font-size:13px;cursor:pointer}
+.goal-ic{width:54px;height:54px;border-radius:17px;font-size:26px;background:#FFF3E3;border-color:#F6DCC2}
+.goal-card h3{font-size:19px}
+.goal-card .cf-msg{font-size:12.5px;line-height:1.6}
+.goal-card .cf-msg b{color:#C25F45;font-weight:850}
+.goal-chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px}
+.goal-chips button{height:46px;border-radius:13px;border:1.5px solid #EFDCC4;background:#FFFCF5;font-family:inherit;
+  font-size:14px;font-weight:850;color:#8A6A45;cursor:pointer;letter-spacing:-.03em;
+  transition:background .14s,border-color .14s,color .14s,box-shadow .14s}
+.goal-chips button:hover{background:#FFF8EA}
+.goal-chips button.on{background:linear-gradient(180deg,#FFE7D8,#FFD8C2);border-color:#F0B595;color:#B4482F;
+  box-shadow:0 5px 12px rgba(224,103,76,.18),inset 0 1px 0 #fff}
+.goal-row{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px}
+.goal-in{width:154px;height:54px;border-radius:15px;border:1.5px solid #EBD6BC;background:#FFFDF7;text-align:center;
+  font-family:inherit;font-size:24px;font-weight:900;color:#3B2E27;letter-spacing:-.02em}
+.goal-in:focus{outline:none;border-color:#F3B79F;box-shadow:0 0 0 4px #FFEDE3}
+.goal-unit{font-size:16px;font-weight:850;color:#8A6A45}
+.goal-now{margin:9px 0 0;font-size:11.5px;font-weight:750;color:#A28D7E;min-height:16px}
+.goal-now b{color:#C25F45;font-weight:850;font-size:12.5px}
+.goal-card .cf-btns{margin-top:14px}
+.goal-card .cf-btns button{height:46px;font-size:14px}
+
+/* v3.3.0 r6 — 설정 분류 탭 */
+.set-tabs{display:flex;gap:4px;padding:8px 14px;overflow-x:auto;border-bottom:1px solid #F6E9D7;background:#FFFCF6;scrollbar-width:none}
+.set-tabs::-webkit-scrollbar{display:none}
+.set-tabs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;background:none;
+  font-family:inherit;font-size:12px;font-weight:800;color:#9A8066;padding:8px 11px;border-radius:11px;cursor:pointer;
+  white-space:nowrap;letter-spacing:-.02em;transition:background .14s,color .14s,box-shadow .14s,border-color .14s}
+.set-tabs button:hover{background:#FBF1E2;color:#6E5338}
+.set-tabs button.on{background:linear-gradient(180deg,#FFFDF6,#FFF3DE);color:#7A4E2C;border-color:#F0D9B8;
+  box-shadow:0 3px 8px rgba(150,110,65,.12),inset 0 1px 0 #fff}
+.set-tabs button:focus-visible{outline:2px solid var(--coral);outline-offset:1px}
+
 /* ---------- 도서관 청구기호 팝업 ---------- */
 .lib-sheet{width:min(470px,100%)}
 .lib-book{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start;margin-bottom:13px}
@@ -1556,8 +1591,7 @@ body{
 .hm-rail{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;height:100%}
 .hm-rail>*{min-width:0}
 .hm-rail>.hm-card{flex:0 0 auto}
-.hm-rail>.hm-week{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
-.hm-rail>.hm-month{flex:0 0 auto}
+.hm-rail>.hm-pinboard{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;min-height:0}
 .hm-rail>.hm-inbox{flex:1 1 auto;display:flex;flex-direction:column}
 .hm-rail>.hm-inbox>*:last-child{margin-bottom:auto}
 .hm-rail>.hm-add{margin-top:0;flex:0 0 auto}
@@ -1688,9 +1722,6 @@ body{
   #pane-home .hm-tier.short{min-height:248px}
   .wrap{padding-bottom:6px}
   .footer{margin-top:6px}
-  /* 책장이 높아진 만큼 오른쪽 '이번 주' 카드도 속을 위·아래로 고르게 펼친다 */
-  .hm-rail>.hm-week{justify-content:flex-start}
-  .hm-rail>.hm-week>#weekPaws{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
 }
 
 .hm-cta{position:relative;z-index:2;display:flex;flex-direction:column;gap:8px;width:min(340px,100%);padding:11px;border-radius:18px;background:linear-gradient(180deg,rgba(255,252,245,.55),rgba(255,250,240,.38));border:1px solid rgba(255,255,255,.55);box-shadow:0 8px 18px rgba(120,84,44,.10),inset 0 1px 0 rgba(255,255,255,.6)}
@@ -1713,7 +1744,7 @@ body{
 .hm-empty b{font-size:13px;color:var(--ink);font-weight:800}
 .hm-empty button{border:1px solid #E7C9AC;background:#FFF6E8;color:#B4653F;font-family:inherit;font-size:11.5px;font-weight:800;padding:7px 12px;border-radius:999px;cursor:pointer}
 
-/* ===== v3.3.0 r6 — 책장 아래 한 줄 요약 바 (곧 반납할 빌린 책 · 올해 목표 · 오늘의 독서 한 줄) ===== */
+/* ===== v3.3.0 r6 — 책장 아래 한 줄 요약 바 (왼쪽 곧 반납할 빌린 책 · 오른쪽 올해 목표) ===== */
 .btm-sum{
   display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px;padding:8px 11px;
   border-radius:14px;background:linear-gradient(180deg,#FFFDF8,#FBF2E1);border:1px solid #EFDDC2;
@@ -1738,20 +1769,20 @@ body{
 .btm-sum .bs-track{position:relative;display:inline-block;width:58px;height:5px;border-radius:999px;background:#F1E3CB;overflow:hidden;margin-left:2px;flex:0 0 auto}
 .btm-sum .bs-track i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#E9A88F,#D9684C)}
 .btm-sum .bs-track.done i{background:linear-gradient(90deg,#A9CB9F,#6BA57A)}
-.btm-sum .bs-go{font-size:10.5px;font-weight:800;color:#B4653F;background:#FFF6E8;border:1px solid #E7C9AC;border-radius:999px;padding:2px 8px;margin-left:2px;white-space:nowrap}
 .btm-sum .bs-note{font-size:9.5px;font-weight:700;color:#A08573;letter-spacing:-.01em}
 .btm-sum .bs-short{display:none}
 .btm-sum .bs-sep{display:none}
 .btm-sum .bs-item-end{margin-left:auto}
+.btm-sum.bs-two{justify-content:space-between}
 @media(max-width:600px){
-  /* 폰 폭: 이름을 줄여 두 칩이 한 줄에 들어가게 (넘치지 않게) */
+  /* 폰 폭: 이름을 줄이고 여백을 줄여 두 칸이 한 줄에 들어가게 (넘치지 않게) */
+  .btm-sum{gap:6px;padding:8px 9px}
+  .btm-sum .bs-item{padding:4px 5px}
   .btm-sum .bs-long{display:none}
   .btm-sum .bs-short{display:inline}
-}
-@media(max-width:399px){
-  /* 아주 좁은 폰: 목표 칸의 「목표」 글자를 빼 두 줄에 담는다 (🎯 356 / 400권 으로도 읽힌다) */
+  /* 🎯 아이콘과 게이지만으로도 읽히니 「목표」 글자는 폰에서 뺀다 */
   .btm-sum .bs-goal .bs-short{display:none}
-  .btm-sum .bs-track{width:44px}
+  .btm-sum .bs-track{width:46px}
 }
 @media(min-width:761px){
   /* 태블릿 세로·가로 모두 한 줄 (761px 폭에도 세 칸이 다 들어간다) */
@@ -1775,8 +1806,44 @@ body{
 .hm-ch h3{display:flex;align-items:center;gap:7px;margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.035em}
 .hm-ch .sub{font-family:'Pretendard',sans-serif;font-size:10px;font-weight:600;color:var(--ink-3);letter-spacing:0;white-space:nowrap}
 
-/* 이번 주 책 넘김 — 나무 집게로 집어 둔 종이 캘린더 */
-.hm-week{background:linear-gradient(180deg,#FFFDF8,#FDF7EB);border-color:#EFDDC2}
+/* v3.3.0 r6 — 오른쪽 레일 게시판(메모 보드): 📅 이번 주 → 📊 이번 달 → 📦 지난 책 서고를
+   반듯하게 줄 맞춘 포스트잇 세 장으로 붙여 둔 한 판 (기울이지 않고 색·종이결·테이프로만 메모 느낌) */
+.hm-pinboard{
+  display:flex;flex-direction:column;gap:11px;padding:16px 14px 14px;border-color:#E5CEA8;
+  background:
+    radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.34),rgba(255,255,255,0) 62%),
+    linear-gradient(180deg,#F0DCB9,#E7CDA3 68%,#E1C596);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 3px rgba(255,255,255,.34);
+}
+.hm-pinboard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(150,110,65,.045) 0 1px,transparent 1px 19px)}
+.hm-pinboard>*{position:relative}
+/* 보드 위쪽 압정 — 왼쪽 마스킹테이프와 짝을 이룬다 */
+.hm-pinboard .hm-pin{position:absolute;top:-6px;right:26px;width:13px;height:13px;border-radius:50%;z-index:2;
+  background:radial-gradient(circle at 34% 28%,#F7DDAF,#CDA266 68%,#A8834A);
+  box-shadow:0 2px 4px rgba(120,84,44,.30),inset 0 1px 1px rgba(255,255,255,.55)}
+/* 포스트잇 한 장 — 반듯한 종이 (레몬 · 살구) */
+.hm-pinboard .hm-note{
+  position:relative;border-radius:11px;padding:11px 12px 12px;border:1px solid rgba(196,160,106,.34);
+  background:linear-gradient(180deg,#FFFEF5,#FFF6CE);
+  box-shadow:0 4px 10px rgba(110,78,40,.18),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(190,150,100,.10);
+}
+.hm-pinboard .hm-note::before{content:"";position:absolute;top:-5px;left:50%;transform:translateX(-50%);
+  width:38px;height:11px;border-radius:2px;z-index:1;
+  background:linear-gradient(180deg,rgba(247,232,201,.98),rgba(228,205,163,.98));
+  box-shadow:0 1px 3px rgba(120,84,44,.22)}
+.hm-pinboard .hm-note.month{background:linear-gradient(180deg,#FFF8F0,#FCE3CE);border-color:rgba(206,158,116,.34)}
+.hm-pinboard .hm-note.month::before{background:linear-gradient(180deg,rgba(246,219,196,.96),rgba(233,201,172,.96))}
+.hm-pinboard .hm-bd-week{flex:0 0 auto}
+.hm-pinboard .hm-month{padding:0}
+.hm-pinboard .hm-month .hm-ch{margin-bottom:8px}
+/* 보드 맨 아래 — 📦 지난 책 서고 (메모지 한 줄에 적어 둔 버튼) */
+.hm-pinboard .hm-shelfbtn{padding:8px 11px 8px 9px;border-radius:11px;
+  background:linear-gradient(180deg,#FFFCF4,#FAF0DA);border:1px solid #E9D6B5;
+  box-shadow:0 2px 5px rgba(120,84,44,.10),inset 0 1px 0 #fff}
+.hm-pinboard .hm-shelfbtn:hover{background:linear-gradient(180deg,#FFFEF9,#FCF3E1);box-shadow:0 5px 12px rgba(150,110,65,.14)}
+.hm-pinboard .hm-shelfbtn .hsb-ico{width:27px;height:27px;font-size:14px;border-radius:9px}
+.hm-pinboard .hm-shelfbtn .hsb-txt{font-size:13px}
 .hm-tape{position:absolute;top:-9px;left:22px;width:62px;height:18px;border-radius:2px;transform:rotate(-3.2deg);background:linear-gradient(180deg,rgba(226,206,168,.85),rgba(214,190,146,.8));box-shadow:0 2px 5px rgba(140,100,60,.14);opacity:.9}
 .hm-tape::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.25) 0 3px,transparent 3px 7px);opacity:.5}
 .hm-wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
@@ -1989,7 +2056,7 @@ body{
   .hm-top>.hm-case{order:1}
   .home-books.wide{order:2;margin-top:0}
   .hm-rail{order:3;height:auto;display:flex;flex-direction:column}
-  .hm-rail>.hm-week,.hm-rail>.hm-inbox{flex:0 0 auto}
+  .hm-rail>.hm-pinboard,.hm-rail>.hm-inbox{flex:0 0 auto}
   .hm-rail>.hm-add{order:4}
 }
 @media(max-width:760px){
@@ -2673,9 +2740,7 @@ body{
 /* 태블릿 세로(761~1080): 레일은 2칸 카드 격자로 — 카드가 화면 끝까지 늘어나지 않게 */
 @media(min-width:761px) and (max-width:1080px){
   .hm-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
-  .hm-rail>.hm-week,.hm-rail>.hm-add{grid-column:1 / -1}
-  .hm-rail>.hm-month{grid-column:1 / -1}
-  .hm-rail>.hm-shelfbtn{grid-column:1 / -1}
+  .hm-rail>.hm-pinboard,.hm-rail>.hm-add{grid-column:1 / -1}
   .hm-rail>.hm-add .hm-cta{flex-direction:row;gap:10px}
   .hm-rail>.hm-add .hm-cta>*{flex:1 1 0;min-width:0}
   .home-books.wide .hb-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
@@ -2819,19 +2884,21 @@ body.past-open{overflow:hidden}
           <div class="hm-desk" aria-hidden="true"></div>
         </section>
 
-        <aside class="hm-rail" aria-label="이번 주·이번 달·지난 책 서고·책 담기">
-          <section class="hm-card hm-week" aria-label="이번 주 책 넘김">
+        <aside class="hm-rail" aria-label="이번 주·이번 달 책 넘김·지난 책 서고·책 담기">
+          <!-- v3.3.0 r6 — 게시판(메모 보드) 한 판: 📅 이번 주 → 📊 이번 달 → 📦 지난 책 서고 -->
+          <section class="hm-card hm-pinboard" aria-label="이번 주·이번 달 책 넘김 · 지난 책 서고">
             <span class="hm-tape" aria-hidden="true"></span>
-            <div id="weekPaws"></div>
+            <span class="hm-pin" aria-hidden="true"></span>
+            <div class="hm-note hm-bd-week" id="weekPaws"></div>
+            <div class="hm-note month hm-month" id="monthSlot" aria-label="이번 달 책 넘김"></div>
+            <!-- 📦 지난 책 서고 — 보드 맨 아래 줄 (누르면 2열 팝업) -->
+            <button type="button" class="hm-shelfbtn" id="btnPastStore">
+              <span class="hsb-ico" aria-hidden="true">📦</span>
+              <span class="hsb-txt">지난 책 서고</span>
+              <span class="hsb-n num" id="pastStoreN">0권</span>
+              <span class="hsb-go" aria-hidden="true">→</span>
+            </button>
           </section>
-          <section class="hm-card hm-month" id="monthSlot" aria-label="이번 달 책 넘김"></section>
-          <!-- 📦 지난 책 서고 — 이번 달 카드 바로 아래 단독 버튼 카드 (누르면 2열 팝업) -->
-          <button type="button" class="hm-card hm-shelfbtn" id="btnPastStore">
-            <span class="hsb-ico" aria-hidden="true">📦</span>
-            <span class="hsb-txt">지난 책 서고</span>
-            <span class="hsb-n num" id="pastStoreN">0권</span>
-            <span class="hsb-go" aria-hidden="true">→</span>
-          </button>
           <div id="contSlot"></div>
           <section class="hm-card hm-add" aria-label="책 담기">
             <div class="hm-cta">
@@ -2849,8 +2916,8 @@ body.past-open{overflow:hidden}
 
         </div>
 
-      <!-- v3.3.0 r6 — 책장 아래 한 줄 요약: 곧 반납할 빌린 책 · 올해 목표 · 오늘의 독서 한 줄 -->
-      <div class="btm-sum" id="btmSum" aria-label="오늘의 서재 요약"></div>
+      <!-- v3.3.0 r6 — 책장 아래 한 줄 요약: 곧 반납할 빌린 책 · 올해 목표 -->
+      <div class="btm-sum bs-two" id="btmSum" aria-label="서재 요약 — 곧 반납할 빌린 책 · 올해 목표"></div>
 
       <div class="sample-bar" id="sampleBar" hidden>
         <span>🧪 샘플 데이터로 보는 중이에요 · 진짜 기록은 그대로 남아요</span>
@@ -3709,6 +3776,32 @@ body.past-open{overflow:hidden}
   </div>
 </div>
 
+<!-- v3.3.0 r6 — 🎯 올해 목표: 아이가 직접 고르는 팝업 (초2~3 눈높이 큰 글씨) -->
+<div class="confirm-bg" id="goalOverlay" hidden>
+  <div class="confirm-card goal-card" role="dialog" aria-modal="true" aria-labelledby="goalTitle">
+    <button type="button" class="goal-x" id="goalClose" aria-label="닫기">✕</button>
+    <div class="cf-ic goal-ic" aria-hidden="true">🎯</div>
+    <h3 id="goalTitle">올해 목표를 정해 볼까?</h3>
+    <p class="cf-msg">올해 몇 권 읽을지 루카가 골라 봐!<br>책장 아래에 <b>지금까지 읽은 권수</b>와 같이 보여 줄게.</p>
+    <div class="goal-chips" id="goalChips" role="group" aria-label="목표 권수 빠른 선택">
+      <button type="button" data-goal="100">100권</button>
+      <button type="button" data-goal="200">200권</button>
+      <button type="button" data-goal="300">300권</button>
+      <button type="button" data-goal="400">400권</button>
+      <button type="button" data-goal="500">500권</button>
+    </div>
+    <div class="goal-row">
+      <input class="goal-in" id="goalNumIn" type="number" min="1" max="3000" step="10" inputmode="numeric" aria-label="올해 목표 권수">
+      <span class="goal-unit">권</span>
+    </div>
+    <p class="goal-now" id="goalNow"></p>
+    <div class="cf-btns">
+      <button type="button" class="cf-cancel" id="goalCancel">그만두기</button>
+      <button type="button" class="cf-ok" id="goalSave">이걸로 할래!</button>
+    </div>
+  </div>
+</div>
+
 <div class="xl-bg" id="excelOverlay" hidden>
   <div class="xl-wrap" role="dialog" aria-modal="true" aria-labelledby="excelTitle">
     <header class="xl-top">
@@ -3780,8 +3873,15 @@ body.past-open{overflow:hidden}
       <h3 id="syncTitle">⚙️ 설정</h3>
       <button class="x set-x" id="syncCloseBtn" type="button" aria-label="닫기">✕</button>
     </div>
+    <!-- v3.3.0 r6 — 설정 분류 탭 -->
+    <div class="set-tabs" id="setTabs" role="tablist" aria-label="설정 분류">
+      <button type="button" role="tab" class="on" data-set="basic" aria-selected="true">🎯 기본 · 목표</button>
+      <button type="button" role="tab" data-set="sync" aria-selected="false">☁️ 시트 · 동기화</button>
+      <button type="button" role="tab" data-set="api" aria-selected="false">🔑 책 검색 · API</button>
+      <button type="button" role="tab" data-set="manage" aria-selected="false">💾 백업 · 관리</button>
+    </div>
     <div class="set-body">
-      <section class="set-sec">
+      <section class="set-sec" data-sec="sync">
         <div class="set-title"><span aria-hidden="true">☁️</span> 기기 연동 · 동기화</div>
         <p class="sync-sub" id="syncDesc">구글 시트 Apps Script 주소(.../exec)를 한 번만 넣으면 태블릿·엄마 폰·아빠 폰 책장이 실시간으로 같이 보여요.</p>
         <input class="sync-in" id="syncUrlIn" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="동기화 웹앱 주소">
@@ -3791,14 +3891,14 @@ body.past-open{overflow:hidden}
         </div>
       </section>
 
-      <section class="set-sec">
+      <section class="set-sec" data-sec="sync">
         <div class="set-title"><span aria-hidden="true">🔐</span> 가족 동기화 암호 <em class="set-opt" id="passOpt">처음 한 번만</em></div>
         <p class="sync-sub" id="passDesc">세 기기가 같은 암호를 써야 책장을 주고받을 수 있어요. 한 번 넣으면 이 기기에 저장돼서 다시 묻지 않아요.</p>
         <input class="sync-in" id="passIn" type="password" autocomplete="current-password" spellcheck="false" placeholder="가족 동기화 암호" aria-label="가족 동기화 암호">
         <p class="set-hint" id="passNote">Apps Script 편집기에서 setupSecurity('암호')를 한 번 실행한 뒤, 같은 암호를 여기에 넣어 주세요.</p>
       </section>
 
-      <section class="set-sec">
+      <section class="set-sec" data-sec="basic">
         <div class="set-title"><span aria-hidden="true">📈</span> AR 최대 지수</div>
         <p class="sync-sub">영어책 AR 구간 표에 표시할 가장 높은 지수예요. 기본 6 → 6.0~6.9까지 보여요.</p>
         <div class="set-row">
@@ -3807,7 +3907,7 @@ body.past-open{overflow:hidden}
         </div>
       </section>
 
-      <section class="set-sec">
+      <section class="set-sec" data-sec="basic">
         <div class="set-title"><span aria-hidden="true">🎯</span> 올해 목표 권수</div>
         <p class="sync-sub">책장 아래 요약 바에 보이는 올해 목표예요. 올해 읽은 권수와 견줘 게이지로 보여 줘요. 기본 400권.</p>
         <div class="set-row">
@@ -3817,7 +3917,7 @@ body.past-open{overflow:hidden}
         <p class="set-hint" id="yearGoalNote">목표는 이 기기에 저장돼요.</p>
       </section>
 
-      <section class="set-sec">
+      <section class="set-sec" data-sec="api">
         <div class="set-title"><span aria-hidden="true">🏛</span> 도서관 정보나루 키 <em class="set-opt">선택</em></div>
         <p class="sync-sub" id="d4lDesc">표지를 더 찾고 싶을 때만 — 넣으면 서초도서관에 없는 책도 표지가 뜨고, 추천도서의 「서초구 도서관 인기」도 새로 받아올 수 있어요.</p>
         <input class="sync-in" id="d4lKeyIn" type="text" autocomplete="off" placeholder="새 인증키를 넣을 때만 입력" aria-label="도서관 정보나루 인증키">
@@ -3825,28 +3925,28 @@ body.past-open{overflow:hidden}
         <p class="set-hint" id="d4lKeyNote">키는 서버(Apps Script)에만 저장돼요 · 바꿀 때만 새 키를 넣어 주세요.</p>
       </section>
 
-      <section class="set-sec">
+      <section class="set-sec" data-sec="api">
         <div class="set-title"><span aria-hidden="true">📕</span> 카카오 책 검색 API <em class="set-opt">선택</em></div>
         <p class="sync-sub" id="kakaoDesc">전집·단행본 표지를 카카오에서 더 찾아요. 카카오 디벨로퍼스에서 받은 <b>REST API 키</b>를 넣으면 표지·지은이·출판사가 더 잘 채워져요. 키는 서버에만 저장돼요.</p>
         <input class="sync-in" id="kakaoKeyIn" type="text" autocomplete="off" spellcheck="false" placeholder="새 REST API 키를 넣을 때만 입력" aria-label="카카오 책 검색 REST API 키">
         <p class="set-hint" id="kakaoNote">키를 넣어 두면 표지가 빈 책을 카카오에서 다시 찾아요.</p>
       </section>
 
-      <section class="set-sec">
+      <section class="set-sec" data-sec="api">
         <div class="set-title"><span aria-hidden="true">📗</span> 국립중앙도서관 ISBN 서지정보 <em class="set-opt">선택</em></div>
         <p class="sync-sub" id="nlDesc">국내에서 나온 책의 쪽수·표지·분류를 국립중앙도서관 서지정보에서 찾아요. 국립중앙도서관 Open API에서 발급받은 인증키를 넣으면, 다른 곳에 없는 국내 신간도 쪽수와 표지가 채워져요. 키는 서버에만 저장돼요.</p>
         <input class="sync-in" id="nlKeyIn" type="text" autocomplete="off" spellcheck="false" placeholder="새 인증키를 넣을 때만 입력" aria-label="국립중앙도서관 ISBN 서지정보 인증키">
         <p class="set-hint" id="nlKeyNote">키는 서버(Apps Script)에만 저장돼요 · 바꿀 때만 새 키를 넣어 주세요.</p>
       </section>
 
-      <section class="set-sec">
+      <section class="set-sec" data-sec="manage">
         <div class="set-title"><span aria-hidden="true">📚</span> 표지·쪽수 보정</div>
         <p class="sync-sub">표지나 쪽수가 비어 있는 책을 국립중앙도서관 · 서초구립도서관 · Google Books · Open Library에서 다시 찾아 채워요. 카카오 키를 넣으면 전집·시리즈 표지도 카카오에서 한 번 더 찾아요. 찾은 값은 다른 기기와 구글 시트에도 함께 저장됩니다.</p>
         <div class="sync-btns small"><button type="button" id="setBackfillBtn" data-backfill>🔄 빈 표지·쪽수 다시 찾기</button></div>
         <p class="set-hint" id="setBackfillNote">빈 책이 없으면 바로 끝나요.</p>
       </section>
 
-      <section class="set-sec">
+      <section class="set-sec" data-sec="manage">
         <div class="set-title"><span aria-hidden="true">📊</span> 엑셀로 책 등록</div>
         <p class="sync-sub">책장 화면의 <b>📊 엑셀로 등록</b> 버튼으로 열 수 있어요. 엑셀(.xlsx·.xls)이나 CSV에 제목·지은이·읽은 날짜·쪽수를 적어 올리면 표지와 쪽수를 찾아 채워요. 표지·쪽수를 못 찾은 책과 날짜가 없는 책은 📥 입력 대기함에 담아 두고, 제목을 고쳐 다시 찾을 수 있어요.</p>
       </section>
@@ -3874,7 +3974,7 @@ const GENRE_MAP = Object.fromEntries(GENRES.map(g => [g.k, g]));
 const DAY_SHORT = ["일","월","화","수","목","금","토"];
 const DAY_LONG = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
 const STORE_KEY = "luka_bookshelf_v1";
-const VERSION = "3.3.0";   /* 화면·동기화 프로토콜 버전 (v3.3.0 r6: 1안 — 태블릿 가로 책장 두 선반 확장 + 책장 아래 한 줄 요약 바(곧 반납할 빌린 책·올해 목표 게이지·오늘의 독서 한 줄) · 설정에 올해 목표 권수 — 5탭 — 책장·책바구니·추천도서·도서관 검색·보고서 · 홈 레일 = 이번 주·이번 달·📦 지난 책 서고 팝업·책 담기 · 시리즈 ✓ 이미 읽음 · 쪽수 구간별 목록) */
+const VERSION = "3.3.0";   /* 화면·동기화 프로토콜 버전 (v3.3.0 r6: 1안 — 태블릿 가로 책장 두 선반 확장 + 책장 아래 한 줄 요약 바(곧 반납할 빌린 책 · 올해 목표 게이지) · 오른쪽 레일 게시판(포스트잇) 카드 = 이번 주 · 이번 달 · 📦 지난 책 서고 · 🎯 올해 목표는 아이가 고르는 팝업 · ⚙️ 설정 4탭(기본·목표 / 시트·동기화 / 책 검색·API / 백업·관리) — 5탭 — 책장·책바구니·추천도서·도서관 검색·보고서 · 시리즈 ✓ 이미 읽음 · 쪽수 구간별 목록) */
 
 const $ = id => document.getElementById(id);
 const pad2 = n => String(n).padStart(2, "0");
@@ -4910,7 +5010,7 @@ function setShelfMode(mode) {
 /* =========================================================
    v3.3.0 r6 — 책장 아래 한 줄 요약 바
    ① 곧 반납할 빌린 책 (실제 빌린 책 중 7일 안 · 연체 포함) ② 올해 목표 권수 게이지
-   ③ 오늘의 독서 한 줄 — 누르면 오늘 기록을 고치거나 오늘 책을 담는다
+   ③ (뺌) 오늘의 독서 한 줄 — 두 칸만 남기고 걷어 냈다
    ========================================================= */
 const DUE_SOON_DAYS = 7;
 function renderBottomBar() {
@@ -4942,24 +5042,84 @@ function renderBottomBar() {
   const yearN = rangeRecords("year").length;
   const pct = goal > 0 ? Math.min(100, Math.round(yearN / goal * 100)) : 0;
   const done = yearN >= goal;
-  const goalHtml = '<button type="button" class="bs-item bs-goal" data-bs="goal" aria-label="올해 목표 ' + yearN + '권 / ' + goal + '권 · 목표 바꾸기">' +
+  const goalHtml = '<button type="button" class="bs-item bs-goal bs-item-end" data-bs="goal" aria-label="올해 목표 ' + yearN + '권 / ' + goal + '권 · 목표 정하기">' +
     '<span class="bs-ico" aria-hidden="true">🎯</span> <span class="bs-long">올해 목표</span><span class="bs-short">목표</span> <b class="num">' + fmt(yearN) + '</b>' +
     '<span class="bs-of">/ ' + fmt(goal) + '권</span>' +
     '<span class="bs-track' + (done ? " done" : "") + '" aria-hidden="true"><i style="width:' + pct + '%"></i></span>' +
     (done ? '<span class="bs-note">🎉</span>' : "") + '</button>';
 
-  /* ③ 오늘의 독서 한 줄 */
-  const todayList = rangeRecords("today");
-  const todayHtml = todayList.length
-    ? '<button type="button" class="bs-item bs-item-end" data-bs="today" aria-label="오늘 읽은 책 ' + todayList.length + '권 · 기록 보기">' +
-        '<span class="bs-ico" aria-hidden="true">✍️</span> 오늘 읽은 책 <b class="num">' + todayList.length + '권</b>' +
-        '<span class="bs-go">기록 보기 →</span></button>'
-    : '<button type="button" class="bs-item bs-item-end" data-bs="today" aria-label="오늘의 독서 한 줄 남기기">' +
-        '<span class="bs-ico" aria-hidden="true">✍️</span> <span class="bs-long">오늘의 독서 한 줄</span><span class="bs-short">오늘의 독서</span> <span class="bs-go">남기기 →</span></button>';
-
-  const html = lentHtml + '<span class="bs-sep" aria-hidden="true"></span>' + goalHtml +
-    '<span class="bs-sep" aria-hidden="true"></span>' + todayHtml;
+  /* 왼쪽 「곧 반납할 빌린 책」 · 오른쪽 「올해 목표」 — 두 가지만 좌우로 균형 있게 */
+  const html = lentHtml + goalHtml;
   if (bar.dataset.h !== html) { bar.innerHTML = html; bar.dataset.h = html; }
+}
+
+/* =========================================================
+   v3.3.0 r6 — 🎯 올해 목표: 아이가 직접 고르는 팝업 (초2~3 눈높이)
+   ========================================================= */
+function goalPickValue(v) {
+  const n = normYearGoal(v);
+  const inp = $("goalNumIn");
+  if (inp) inp.value = String(n);
+  document.querySelectorAll("#goalChips button").forEach(b => b.classList.toggle("on", Number(b.dataset.goal) === n));
+}
+function openGoalPop() {
+  const ov = $("goalOverlay");
+  if (!ov) return;
+  goalPickValue(getYearGoal());
+  const now = $("goalNow");
+  if (now) now.innerHTML = "지금까지 <b>" + fmt(rangeRecords("year").length) + "권</b> 읽었어요";
+  ov.hidden = false;
+  document.body.style.overflow = "hidden";
+  setTimeout(() => { const i = $("goalNumIn"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } }, 60);
+}
+function closeGoalPop() {
+  const ov = $("goalOverlay");
+  if (ov) ov.hidden = true;
+  document.body.style.overflow = "";
+}
+function saveGoalPop() {
+  const inp = $("goalNumIn");
+  const v = normYearGoal(inp ? inp.value : getYearGoal());
+  setYearGoal(v, true);
+  closeGoalPop();
+  toast("올해 목표 " + fmt(v) + "권으로 정했어요 🎯");
+}
+function bindGoalPop() {
+  const ov = $("goalOverlay");
+  if (!ov) return;
+  ov.addEventListener("click", e => { if (e.target === ov) closeGoalPop(); });
+  if ($("goalClose")) $("goalClose").addEventListener("click", closeGoalPop);
+  if ($("goalCancel")) $("goalCancel").addEventListener("click", closeGoalPop);
+  if ($("goalSave")) $("goalSave").addEventListener("click", saveGoalPop);
+  if ($("goalChips")) $("goalChips").addEventListener("click", e => {
+    const b = e.target.closest("[data-goal]");
+    if (b) goalPickValue(Number(b.dataset.goal));
+  });
+  const inp = $("goalNumIn");
+  if (inp) {
+    inp.addEventListener("input", () => {
+      const n = Number(inp.value);
+      document.querySelectorAll("#goalChips button").forEach(b => b.classList.toggle("on", Number(b.dataset.goal) === n));
+    });
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); saveGoalPop(); } });
+  }
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !ov.hidden) closeGoalPop(); });
+}
+
+/* v3.3.0 r6 — 설정 분류 탭 (기본·목표 / 시트·동기화 / 책 검색·API / 백업·관리) */
+let setTab = "basic";
+function showSetTab(name) {
+  const known = { basic: 1, sync: 1, api: 1, manage: 1 };
+  setTab = known[name] ? name : "basic";
+  document.querySelectorAll("#setTabs button").forEach(b => {
+    const on = b.dataset.set === setTab;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+    if (on) b.setAttribute("tabindex", "0"); else b.setAttribute("tabindex", "-1");
+  });
+  document.querySelectorAll("#syncModal .set-sec[data-sec]").forEach(sec => { sec.hidden = sec.dataset.sec !== setTab; });
+  const body = document.querySelector("#syncModal .set-body");
+  if (body) body.scrollTop = 0;
 }
 
 function renderTiles() {
@@ -12731,12 +12891,7 @@ function bindShelfEvents() {
         const tab = document.querySelector('#shelfTabs [data-sub="lent"]');
         if (tab) tab.click();
       } else if (kind === "goal") {
-        openSettings();
-        setTimeout(() => { const g = $("yearGoalIn"); if (g) { g.scrollIntoView({ block: "center" }); try { g.focus({ preventScroll: true }); } catch (err) {} } }, 120);
-      } else if (kind === "today") {
-        const t = rangeRecords("today");
-        if (t.length) openEdit(t[0].id);
-        else { openScan(false); const i = $("isbnInput"); if (i) i.focus(); }
+        openGoalPop();
       }
       return;
     }
@@ -13156,6 +13311,7 @@ function openSettings() {
   const m = $("syncModal");
   if (!m) return;
   fillSettingsForm();
+  showSetTab(setTab);
   m.hidden = false;
   document.body.style.overflow = "hidden";
 }
@@ -13167,6 +13323,15 @@ function closeSettings() {
 function bindSyncUI() {
   const m = $("syncModal"), inp = $("syncUrlIn"), keyIn = $("d4lKeyIn"), passIn = $("passIn");
   $("syncOpenBtn").addEventListener("click", openSettings);
+  if ($("setTabs")) $("setTabs").addEventListener("click", e => {
+    const b = e.target.closest("[data-set]");
+    if (!b) return;
+    showSetTab(b.dataset.set);
+    /* 탭 바가 가로로 넘칠 때 고른 탭이 보이게 */
+    try { b.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (err) {}
+    const first = document.querySelector('#syncModal .set-sec[data-sec="' + setTab + '"]');
+    if (first) { try { first.scrollIntoView({ block: "nearest" }); } catch (err) {} }
+  });
   const closeSet = closeSettings;
   $("syncCloseBtn").addEventListener("click", closeSet);
   m.addEventListener("click", e => { if (e.target === m) closeSet(); });
@@ -13252,6 +13417,7 @@ ui.shelfMode = readShelfMode();
 bindEvents();
 bindShelfEvents();
 bindSyncUI();
+bindGoalPop();
 bindExcelEvents();
 bindConfirm();
 bindAutoSync();
