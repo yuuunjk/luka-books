@@ -6293,12 +6293,20 @@ function guessGenre(subjects, title, total) {
 }
 
 /* ---------- 1) 서초구립도서관 (한국 도서 표지·쪽수·출판사·KDC) ---------- */
+/* v3.4.1 r31: 서초 응답 한 건의 쪽수 — `2책`처럼 권수를 적은 칸은 쪽수로 쓰지 않는다 */
+function seochoPageCount(b) {
+  const t = String((b && b.page) || "");
+  return /^\s*\d+\s*책/.test(t) ? 0 : parsePagesText(t);
+}
+/* v3.4.1 r31: 표지가 실제 이미지인지 (no-image 같은 빈 표지는 없는 것으로 본다) */
+function seochoHasCover(b) {
+  const c = String((b && b.coverUrl) || "");
+  return !!c && !COVER_PLACEHOLDER.test(c);
+}
 function parseSeocho(b, isbn) {
   const title = cleanSeochoTitle(b.title);
   if (!title) return null;
-  const pageTxt = String(b.page || "");
-  /* `2책`처럼 권수를 적은 칸은 쪽수로 쓰지 않는다 (2쪽짜리 책이 되지 않게) */
-  const total = /^\s*\d+\s*책/.test(pageTxt) ? 0 : parsePagesText(pageTxt);
+  const total = seochoPageCount(b);
   const langText = String(b.textLang || "");
   const cover = httpsUrl(b.coverUrl);
   return {
@@ -6315,14 +6323,23 @@ function parseSeocho(b, isbn) {
   };
 }
 
+/* v3.4.1 r31: 서초구립도서관 전체(10곳)에서 찾는다 — 반포(AA)·잠원(BE)만 보던 때는
+   다른 관에만 있는 책(예: 9791130656205 드래곤 마스터 20 = 내곡·청소년·방배숲 소장)의
+   표지·쪽수를 못 가져왔다. */
 async function seochoByIsbn(isbn) {
-  const j = await fetchPOSTJSON(SEOCHO_BOOK_API, { searchKeyword: isbn, manageCode: ["AA", "BE"] }, 9000);
+  const j = await fetchPOSTJSON(SEOCHO_BOOK_API, { searchKeyword: isbn }, 9000);
   const list = (j && j.contents && Array.isArray(j.contents.bookList)) ? j.contents.bookList : [];
   /* ISBN으로 찾았을 때 다른 책이 섞여 오면 쓰지 않는다 */
   const exact = list.filter(b => normIsbn(b.isbn || "") === isbn);
   if (!exact.length) return null;
-  /* 같은 책이 여러 권(관별 소장)이면 표지·쪽수가 있는 것을 먼저 */
-  exact.sort((a, b) => (b.coverUrl ? 1 : 0) - (a.coverUrl ? 1 : 0) || parsePagesText(b.page) - parsePagesText(a.page));
+  /* 같은 책이 여러 관에 있으면 표지·쪽수가 있는 소장본을 먼저 고르고,
+     그래도 같으면 반포(AA)·잠원(BE) 소장본을 쓴다 (아이와 가는 관의 청구기호·서가가 남게) */
+  const nearLib = b => (b && (b.manageCode === "AA" || b.manageCode === "BE")) ? 1 : 0;
+  exact.sort((a, b) =>
+    (seochoHasCover(b) ? 1 : 0) - (seochoHasCover(a) ? 1 : 0) ||
+    (seochoPageCount(b) > 0 ? 1 : 0) - (seochoPageCount(a) > 0 ? 1 : 0) ||
+    nearLib(b) - nearLib(a) ||
+    seochoPageCount(b) - seochoPageCount(a));
   return parseSeocho(exact[0], isbn);
 }
 
@@ -8404,7 +8421,8 @@ async function seochoByTitle(title, author) {
   const seen = new Set();
   for (const kw of kws) {
     try {
-      const j = await fetchPOSTJSON(SEOCHO_BOOK_API, { searchKeyword: kw.split(" ").slice(0, 5).join(" "), manageCode: ["AA", "BE"] }, 9000);
+      /* v3.4.1 r31: 반포·잠원만이 아니라 서초구립도서관 전체에서 제목 서지를 찾는다 */
+      const j = await fetchPOSTJSON(SEOCHO_BOOK_API, { searchKeyword: kw.split(" ").slice(0, 5).join(" ") }, 9000);
       const arr = (j && j.contents && Array.isArray(j.contents.bookList)) ? j.contents.bookList : [];
       arr.forEach(b => {
         const id = String(b.bookKey || b.speciesKey || b.isbn || (b.title || "") + (b.publisher || ""));
@@ -8680,7 +8698,8 @@ async function searchByTitle(q) {
 
   const tasks = [
     (async () => {
-      const j = await fetchPOSTJSON(SEOCHO_BOOK_API, { searchKeyword: query, manageCode: ["AA", "BE"] }, 9000);
+      /* v3.4.1 r31: 제목 검색도 서초구립도서관 전체 — 관별로만 있는 책도 표지·쪽수를 가져온다 */
+      const j = await fetchPOSTJSON(SEOCHO_BOOK_API, { searchKeyword: query }, 9000);
       const list = (j && j.contents && Array.isArray(j.contents.bookList)) ? j.contents.bookList : [];
       const books = [];
       list.forEach(b => {
