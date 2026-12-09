@@ -1548,20 +1548,20 @@ body{
 .tab.on .tbadge i.lent{background:#E7EEDF;color:#5D7B54}
 
 /* ---------- 홈: 방 + 책장 + 레일 ---------- */
-/* v3.1.0 r13: 위 줄 = 책장 + 지난 책 서고, 아래 줄 = 이번 주·이번 달·입력대기함·담기 */
+/* v3.5.0 시안: 위 줄 = 책장 2/3 + 오른쪽 1/3 레일(이번 주·이번 달·입력 대기함·담기), 아래 줄 = 지난 책 서고 전체 가로 2열 */
 .hm-room{display:flex;flex-direction:column;gap:16px;min-width:0}
-/* v3.1.0 r16: 위 줄은 책장 2/3 + 지난 책 서고 1/3 */
-.hm-top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:stretch;min-width:0}
+.hm-top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:stretch;min-width:0}
 .hm-top>.hm-case{min-width:0}
-.hm-top>.home-books{margin-top:0;display:flex;flex-direction:column;height:100%;min-height:0}
-.hm-top .hb-list{flex:1 1 auto;overflow:auto;min-height:0}
-.hm-bottom{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;min-width:0}
-.hm-bottom>*{min-width:0}
-.hm-bottom .hm-week{flex:1.3 1 300px}
-.hm-bottom .hm-month{flex:1 1 240px}
-.hm-bottom #contSlot{flex:1 1 250px}
-.hm-bottom .hm-inbox{flex:1 1 250px}
-.hm-bottom .hm-add{flex:1 1 230px;margin-top:0}
+/* 오른쪽 레일 — 카드 높이가 책장 높이에 딱 맞게 늘어나고 줄어든다 */
+.hm-rail{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;height:100%}
+.hm-rail>*{min-width:0}
+.hm-rail>.hm-card{flex:0 0 auto}
+.hm-rail>.hm-week{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+.hm-rail>.hm-month{flex:0 0 auto}
+.hm-rail>.hm-inbox{flex:1 1 auto;display:flex;flex-direction:column}
+.hm-rail>.hm-inbox>*:last-child{margin-bottom:auto}
+.hm-rail>.hm-add{margin-top:0;flex:0 0 auto}
+.hm-rail>#contSlot:empty{display:none}
 #contSlot:empty{display:none}
 .hm-case{
   position:relative;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:26px;
@@ -1912,9 +1912,14 @@ body{
 
 /* 홈 반응형 */
 @media(max-width:1080px){
-  .hm-top{grid-template-columns:minmax(0,1fr)}
-  .hm-top>.home-books{height:auto}
-  .hm-top .hb-list{overflow:visible;max-height:none}
+  /* 좁은 화면: 책장 → 지난 책 서고 → 이번 주·이번 달·입력 대기함·담기 순서로 1열 */
+  .hm-room{display:flex;flex-direction:column;gap:12px}
+  .hm-top{display:contents}
+  .hm-top>.hm-case{order:1}
+  .home-books.wide{order:2;margin-top:0}
+  .hm-rail{order:3;height:auto;display:flex;flex-direction:column}
+  .hm-rail>.hm-week,.hm-rail>.hm-inbox{flex:0 0 auto}
+  .hm-rail>.hm-add{order:4}
 }
 @media(max-width:760px){
   .hm-room{gap:12px}
@@ -2558,6 +2563,50 @@ body{
   .cb-kpi{padding:6px 8px 7px}
   .cb-kpi b{font-size:16px}
 }
+
+/* =========================================================
+   v3.5.0 시안 — 📦 지난 책 서고: 아래 줄 전체 가로 + 2열
+   ========================================================= */
+.home-books.wide{margin-top:0;padding:16px 18px 14px}
+.home-books.wide .hb-head{margin-bottom:12px;gap:14px;align-items:center}
+.home-books.wide .hb-head .s-title{font-size:16px;gap:8px;min-width:0;flex-wrap:wrap}
+.home-books.wide .hb-count{font-size:11px;padding:3.5px 10px}
+.home-books.wide .hb-right{gap:8px}
+.home-books.wide .hb-refetch,.home-books.wide .hb-selbtn{height:30px;font-size:11.5px;padding:0 12px}
+.home-books.wide .hb-tools{display:flex;align-items:center;gap:14px;margin-bottom:11px;min-width:0;flex-wrap:wrap}
+.home-books.wide .hb-tools .hb-search{flex:1 1 300px;margin-bottom:0;padding:8px 14px;border-radius:12px}
+.home-books.wide .hb-tools .hb-search input{font-size:13px}
+.home-books.wide .hb-filter{margin:0;flex:0 1 auto;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.home-books.wide .hb-chip{font-size:11.5px;padding:5px 12px}
+.home-books.wide .hb-chip b{font-size:11px}
+.home-books.wide .hb-month select{font-size:11.5px;padding:5px 26px 5px 12px}
+.home-books.wide .hb-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:26px;row-gap:1px;overflow:visible;max-height:none}
+.home-books.wide .hb-row{grid-template-columns:44px minmax(0,1fr) auto;gap:14px;padding:9px 10px;border-radius:13px}
+.home-books.wide .hb-row .cover{width:44px;height:60px;border-radius:9px}
+.home-books.wide .hb-row h4{font-size:13.5px;letter-spacing:-.035em}
+.home-books.wide .hb-row .by{font-size:11px;margin-top:3px}
+.home-books.wide .hb-row .dt{font-size:11px}
+.home-books.wide .hb-row .dt.none{font-size:10.5px}
+.home-books.wide .hb-empty{grid-column:1 / -1}
+.home-books.wide.selecting .hb-row{grid-template-columns:23px 44px minmax(0,1fr) auto;gap:12px}
+.home-books.wide .hb-foot{margin-top:10px}
+.home-books.wide .hb-selbar{margin-bottom:11px}
+/* 전체 보기: 넓은 서고에서는 높이를 잘라 스크롤시키지 않고 다 펼친다 */
+.home-books.wide.expanded .hb-list{max-height:none;overflow:visible}
+/* 좁은 화면에서는 2열을 풀고 1열로 — 넓은 화면 규칙보다 뒤에 둬야 이긴다 */
+@media(max-width:1080px){
+  .home-books.wide .hb-list{grid-template-columns:minmax(0,1fr);column-gap:0}
+  .home-books.wide .hb-tools .hb-filter{justify-content:flex-start}
+  .home-books.wide .hb-tools{gap:9px}
+}
+/* 태블릿 세로(761~1080): 레일은 2칸 카드 격자로 — 카드가 화면 끝까지 늘어나지 않게 */
+@media(min-width:761px) and (max-width:1080px){
+  .hm-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+  .hm-rail>.hm-week,.hm-rail>.hm-add{grid-column:1 / -1}
+  .hm-rail>.hm-add .hm-cta{flex-direction:row;gap:10px}
+  .hm-rail>.hm-add .hm-cta>*{flex:1 1 0;min-width:0}
+  .home-books.wide .hb-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+}
 </style>
 </head>
 <body>
@@ -2630,44 +2679,7 @@ body{
           <div class="hm-desk" aria-hidden="true"></div>
         </section>
 
-        <section class="card home-books" id="homeBooksCard" aria-label="읽은 책">
-          <div class="hb-head">
-            <div class="s-title"><span class="star" aria-hidden="true">📦</span> 지난 책 서고</div>
-            <div class="hb-right">
-              <span class="hb-count" id="homeBookCount">0권</span>
-              <button class="hb-refetch" id="btnBackfill" data-backfill type="button" title="표지나 쪽수가 빈 책을 다시 찾아 채워요" aria-label="표지·쪽수 다시 찾기">🔄 <span>표지·쪽수</span></button>
-              <button class="hb-selbtn" id="btnSelMode" type="button" aria-pressed="false" title="여러 권을 골라 한 번에 지우기">☑️ 선택</button>
-            </div>
-          </div>
-          <div class="hb-search">
-            <span class="rs-ico" aria-hidden="true">🔍</span>
-            <input id="homeSearch" type="search" autocomplete="off" placeholder="이 책 읽었나? 제목·지은이로 바로 찾기" aria-label="지난 책 서고 검색">
-            <button class="rsx" id="homeSearchClear" type="button" hidden aria-label="검색어 지우기">✕</button>
-          </div>
-          <div class="hb-filter" id="hbFilter" role="group" aria-label="지난 책 서고 보기 필터">
-            <button type="button" class="hb-chip" data-hbq="all" aria-pressed="true">전체 <b id="hbCountAll">0</b></button>
-            <button type="button" class="hb-chip m" data-hbq="month" aria-pressed="false">🗓️ 월만 알아요 <b id="hbCountMonth">0</b></button>
-            <button type="button" class="hb-chip q" data-hbq="none" aria-pressed="false">🌱 언젠가 읽음 <b id="hbCountNone">0</b></button>
-            <button type="button" class="hb-chip d" data-hbq="dup" aria-pressed="false" title="제목과 읽은 날짜가 모두 같은 책만 모아 봐요">🔍 중복 <b id="hbCountDup">0</b></button>
-            <span class="hb-month"><select id="hbMonthSel" aria-label="읽은 달로 보기"><option value="">📅 전체 월</option></select></span>
-          </div>
-          <div class="hb-selbar" id="hbSelBar" role="group" aria-label="선택한 책 한 번에 지우기·월만으로" hidden>
-            <div class="hb-sfill">
-              <button type="button" class="hb-schip" id="hbSelAll">전체 선택</button>
-              <button type="button" class="hb-schip" id="hbSelNone" disabled>선택 해제</button>
-            </div>
-            <div class="hb-sfill end">
-              <button type="button" class="hb-smonth" id="hbSelMonth" disabled aria-label="월만으로 바꿀 책을 먼저 골라 주세요"><span class="hb-smonth-ic" aria-hidden="true">🗓️</span> <span id="hbSelMonthN">선택한 책</span> 월만으로</button>
-              <button type="button" class="hb-sdel" id="hbSelDel" disabled aria-label="지울 책을 먼저 골라 주세요"><span class="hb-sdel-ic" aria-hidden="true">🗑️</span> <span id="hbSelDelN">선택한 책</span> 삭제</button>
-              <button type="button" class="hb-sdone" id="hbSelDone">완료</button>
-            </div>
-          </div>
-          <ul class="hb-list" id="homeBookList"></ul>
-          <div class="hb-foot" id="homeBookFoot" hidden></div>
-        </section>
-        </div>
-
-        <div class="hm-bottom">
+        <aside class="hm-rail" aria-label="이번 주·이번 달·입력 대기함·책 담기">
           <section class="hm-card hm-week" aria-label="이번 주 책 넘김">
             <span class="hm-tape" aria-hidden="true"></span>
             <div id="weekPaws"></div>
@@ -2686,7 +2698,47 @@ body{
               </div>
             </div>
           </section>
+        </aside>
         </div>
+
+        <section class="card home-books wide" id="homeBooksCard" aria-label="읽은 책">
+          <div class="hb-head">
+            <div class="s-title"><span class="star" aria-hidden="true">📦</span> 지난 책 서고 <span class="hb-count" id="homeBookCount">0권</span></div>
+            <div class="hb-right">
+              <button class="hb-refetch" id="btnBackfill" data-backfill type="button" title="표지나 쪽수가 빈 책을 다시 찾아 채워요" aria-label="표지·쪽수 다시 찾기">🔄 <span>표지·쪽수</span></button>
+              <button class="hb-selbtn" id="btnSelMode" type="button" aria-pressed="false" title="여러 권을 골라 한 번에 지우기">☑️ 선택</button>
+            </div>
+          </div>
+          <div class="hb-tools">
+          <div class="hb-search">
+            <span class="rs-ico" aria-hidden="true">🔍</span>
+            <input id="homeSearch" type="search" autocomplete="off" placeholder="이 책 읽었나? 제목·지은이로 바로 찾기" aria-label="지난 책 서고 검색">
+            <button class="rsx" id="homeSearchClear" type="button" hidden aria-label="검색어 지우기">✕</button>
+          </div>
+          <div class="hb-filter" id="hbFilter" role="group" aria-label="지난 책 서고 보기 필터">
+            <button type="button" class="hb-chip" data-hbq="all" aria-pressed="true">전체 <b id="hbCountAll">0</b></button>
+            <button type="button" class="hb-chip m" data-hbq="month" aria-pressed="false">🗓️ 월만 알아요 <b id="hbCountMonth">0</b></button>
+            <button type="button" class="hb-chip q" data-hbq="none" aria-pressed="false">🌱 언젠가 읽음 <b id="hbCountNone">0</b></button>
+            <button type="button" class="hb-chip d" data-hbq="dup" aria-pressed="false" title="제목과 읽은 날짜가 모두 같은 책만 모아 봐요">🔍 중복 <b id="hbCountDup">0</b></button>
+            <span class="hb-month"><select id="hbMonthSel" aria-label="읽은 달로 보기"><option value="">📅 전체 월</option></select></span>
+          </div>
+          </div>
+          <div class="hb-selbar" id="hbSelBar" role="group" aria-label="선택한 책 한 번에 지우기·월만으로" hidden>
+            <div class="hb-sfill">
+              <button type="button" class="hb-schip" id="hbSelAll">전체 선택</button>
+              <button type="button" class="hb-schip" id="hbSelNone" disabled>선택 해제</button>
+            </div>
+            <div class="hb-sfill end">
+              <button type="button" class="hb-smonth" id="hbSelMonth" disabled aria-label="월만으로 바꿀 책을 먼저 골라 주세요"><span class="hb-smonth-ic" aria-hidden="true">🗓️</span> <span id="hbSelMonthN">선택한 책</span> 월만으로</button>
+              <button type="button" class="hb-sdel" id="hbSelDel" disabled aria-label="지울 책을 먼저 골라 주세요"><span class="hb-sdel-ic" aria-hidden="true">🗑️</span> <span id="hbSelDelN">선택한 책</span> 삭제</button>
+              <button type="button" class="hb-sdone" id="hbSelDone">완료</button>
+            </div>
+          </div>
+          <ul class="hb-list" id="homeBookList"></ul>
+          <div class="hb-foot" id="homeBookFoot" hidden></div>
+        </section>
+        </div>
+
       </div>
 
       <div class="sample-bar" id="sampleBar" hidden>
@@ -3655,7 +3707,7 @@ const GENRE_MAP = Object.fromEntries(GENRES.map(g => [g.k, g]));
 const DAY_SHORT = ["일","월","화","수","목","금","토"];
 const DAY_LONG = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
 const STORE_KEY = "luka_bookshelf_v1";
-const VERSION = "3.3.0";   /* 화면·동기화 프로토콜 버전 (v3.3.0: 지난 책 서고 📅 읽은 달 고르기 · 🔍 중복 칩 짧게) */
+const VERSION = "3.3.0";   /* 화면·동기화 프로토콜 버전 (v3.3.0 r2: 홈 위 줄 = 책장 2/3 + 레일 1/3 · 아래 줄 = 지난 책 서고 전체 가로 2열) */
 
 const $ = id => document.getElementById(id);
 const pad2 = n => String(n).padStart(2, "0");
@@ -5861,7 +5913,9 @@ function renderHomeBooks() {
   }
   const expanded = !!ui.homeAll;
   if (card) card.classList.toggle("expanded", expanded);
-  const limit = expanded ? rows.length : ((q || fDup) ? 30 : HOME_LIST_LIMIT);
+  /* v3.5.0 시안: 2열 가로 서고에서는 한 번에 10권까지 (좁은 화면은 그대로 6권) */
+  const wideCard = !!(card && card.classList.contains("wide") && window.matchMedia("(min-width:1081px)").matches);
+  const limit = expanded ? rows.length : ((q || fDup) ? 30 : (wideCard ? 10 : HOME_LIST_LIMIT));
   el.innerHTML = rows.slice(0, limit).map(homeBookRowHtml).join("");
   if (foot) {
     const more = rows.length > limit;
