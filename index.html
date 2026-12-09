@@ -911,7 +911,7 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 /* v3.1.0 r13: 100vw 배경이 스크롤바 폭(6px)만큼 가로로 삐져나와 가로 스크롤이 생기던 것을 막는다 */
 html{overflow-x:hidden;overflow-x:clip}
 .topbar::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;max-width:100vw;transform:translateX(-50%);background:rgba(255,248,238,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(241,224,205,.7);z-index:-1}
-.tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px;box-shadow:var(--shadow-sm);margin:0 0 16px;position:sticky;top:76px;z-index:44}
+.tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px;box-shadow:var(--shadow-sm);margin:0 0 16px;position:sticky;top:76px;z-index:44}
 @media(max-width:1024px){.tabbar{top:72px}}
 .tabbar::after{content:"";position:absolute;left:12px;right:12px;bottom:-9px;height:8px;border-radius:0 0 14px 14px;background:linear-gradient(180deg,rgba(190,140,95,.10),rgba(190,140,95,0));pointer-events:none;opacity:0;transition:opacity .15s}
 .tab{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;font-family:inherit;font-size:14.5px;font-weight:850;color:#8A7462;padding:12px 8px;border-radius:15px;cursor:pointer;letter-spacing:-.02em;transition:.16s;white-space:nowrap}
@@ -1273,10 +1273,10 @@ button.rl-row:focus-visible{outline:2px solid #F3C3A8;outline-offset:1px}
 @media(max-width:760px){
   .wrap{padding-bottom:96px}
   .tabbar{display:none}
-  .bottomnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(255,253,250,.97);backdrop-filter:blur(12px);border-top:1px solid #F1E0CD;padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 20px rgba(180,130,90,.07)}
+  .bottomnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(255,253,250,.97);backdrop-filter:blur(12px);border-top:1px solid #F1E0CD;padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 20px rgba(180,130,90,.07)}
   .bn{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;color:#A28D7E;padding:4px 2px 3px;border-radius:14px;cursor:pointer;font-family:inherit}
-  .bn .bi{display:grid;place-items:center;width:46px;height:27px;border-radius:10px;font-size:19px;line-height:1}
-  .bn .bl{font-size:10px;font-weight:800;letter-spacing:-.02em}
+  .bn .bi{display:grid;place-items:center;width:44px;height:27px;border-radius:10px;font-size:18px;line-height:1}
+  .bn .bl{font-size:9.5px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
   .bn.on{color:var(--coral-deep)}
   .bn.on .bi{background:#FFF0E5}
   .bn .bb{position:absolute;top:0;right:calc(50% - 27px);font-size:8px;font-weight:850;line-height:1.5;padding:0 4px;border-radius:999px;background:#FFF0E5;color:#C25F45;border:1.5px solid #FFFDFA;box-shadow:0 0 0 1px #F8DCCB}
@@ -1909,6 +1909,13 @@ body{
 .six:hover{background:#FFF6E8}
 .six.on{background:#FFF0E5;border-color:#F6CBB4;color:#B4653F}
 .series-empty{font-size:11px;color:#B29C8C;font-weight:700;padding:6px 2px}
+/* v3.3.0 r4: 다음 권이 나온 시리즈 카드 — 「이미 읽었어요?」 ✓ N권 읽음 */
+.sr-readbar{display:flex;align-items:center;gap:8px;margin-top:7px;padding-top:7px;border-top:1px dashed #F5D8C8}
+.sr-readhint{font-size:10px;font-weight:800;color:#B0846F;letter-spacing:-.02em}
+.sread{margin-left:auto;border:1px solid #F2C7B4;background:#FFF3EC;color:#B4482F;font-family:inherit;font-size:10.5px;font-weight:850;letter-spacing:-.02em;padding:5px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.sread:hover{background:#FFE8DC}
+.sread:active{transform:translateY(1px)}
+.sread:focus-visible{outline:2px solid #E0674C;outline-offset:2px}
 
 /* 홈 반응형 */
 @media(max-width:1080px){
@@ -2603,9 +2610,77 @@ body{
 @media(min-width:761px) and (max-width:1080px){
   .hm-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
   .hm-rail>.hm-week,.hm-rail>.hm-add{grid-column:1 / -1}
+  .hm-rail>.hm-month{grid-column:1 / -1}
+  .hm-rail>.hm-shelfbtn{grid-column:1 / -1}
   .hm-rail>.hm-add .hm-cta{flex-direction:row;gap:10px}
   .hm-rail>.hm-add .hm-cta>*{flex:1 1 0;min-width:0}
   .home-books.wide .hb-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+}
+
+/* =========================================================
+   v3.3.0 r4 — 홈은 책장·이번 주·이번 달·지난 책 서고·책 담기
+   📦 지난 책 서고는 이번 달 카드 바로 아래 단독 버튼 카드 → 누르면 2열 팝업
+   ========================================================= */
+/* 레일 순서: ① 이번 주 → ② 이번 달 → ③ 📦 지난 책 서고 단독 버튼 → ④ 책 담기(버튼 3개) */
+.hm-shelfbtn{
+  display:flex;align-items:center;gap:10px;width:100%;
+  padding:11px 13px 11px 12px;font-family:inherit;text-align:left;color:#6F5236;
+  background:linear-gradient(180deg,#FFF8EC,#F6E7CE);border:1px solid #E9D3B3;border-radius:20px;
+  box-shadow:0 6px 14px rgba(150,110,65,.10),inset 0 1px 0 #fff;
+  cursor:pointer;transition:transform .14s,box-shadow .14s,background .14s;
+}
+.hm-shelfbtn:hover{background:linear-gradient(180deg,#FFFCF4,#FAEEDA);box-shadow:0 10px 20px rgba(150,110,65,.16),inset 0 1px 0 #fff}
+.hm-shelfbtn:active{transform:translateY(1px)}
+.hm-shelfbtn:focus-visible{outline:2px solid #D9986E;outline-offset:2px}
+.hm-shelfbtn .hsb-ico{
+  flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center;font-size:15px;line-height:1;
+  border-radius:10px;background:linear-gradient(180deg,#FFFDF6,#F3E2C6);
+  box-shadow:inset 0 0 0 1px rgba(198,160,110,.38),0 2px 5px rgba(150,110,65,.13);
+}
+.hm-shelfbtn .hsb-txt{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:800;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-shelfbtn .hsb-n{
+  flex:0 0 auto;font-family:'Pretendard',sans-serif;font-size:11.5px;font-weight:800;color:#A07C48;
+  background:#FBF0DA;border:1px solid #EBD4AE;border-radius:999px;padding:3px 8px;letter-spacing:0;font-variant-numeric:tabular-nums;
+}
+.hm-shelfbtn .hsb-go{
+  flex:0 0 auto;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;
+  font-size:12px;font-weight:800;line-height:1;color:#8A6544;background:#FFFDF7;box-shadow:inset 0 0 0 1px #E7D2B0;
+}
+/* 엑셀로 등록 — 입력 대기 중인 책이 있을 때만 작은 숫자 배지 */
+#btnExcelImport{position:relative;overflow:visible}
+.hm-badge{position:absolute;top:-6px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:linear-gradient(160deg,#EF8A6E,#D9583D);color:#fff;font-family:'Pretendard',sans-serif;font-size:10px;font-weight:800;line-height:18px;text-align:center;letter-spacing:0;box-shadow:0 3px 7px rgba(217,88,61,.32),inset 0 1px 0 rgba(255,255,255,.32)}
+.hm-badge[hidden]{display:none}
+
+/* 📦 지난 책 서고 팝업 */
+.past-bg{position:fixed;inset:0;z-index:66;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(60,42,32,.34);backdrop-filter:blur(4px);animation:fade .16s ease}
+.past-bg[hidden]{display:none}
+.past-bg #homeBooksCard{width:min(1020px,100%);max-height:86vh;display:flex;flex-direction:column;margin:0;padding:20px 24px 16px;border-radius:26px;background:var(--card);border:1px solid #F3E3CE;box-shadow:0 30px 70px rgba(80,50,30,.30);animation:pastin .18s ease;overflow:hidden}
+@keyframes pastin{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+.past-bg .hb-head{flex:0 0 auto;margin-bottom:14px;gap:14px;align-items:center;flex-wrap:nowrap}
+.past-bg .hb-head .s-title{font-size:17px;font-weight:850;display:flex;align-items:center;gap:8px;min-width:0}
+.past-bg .hb-head .s-title .star{font-size:17px}
+.past-bg .hb-count{font-size:11px;padding:3.5px 10px}
+.past-bg .hb-tools{flex:0 0 auto;margin-bottom:11px}
+.past-bg .hb-selbar{flex:0 0 auto}
+.past-x{width:34px;height:34px;flex:0 0 auto;border-radius:50%;border:0;background:#F7EBDD;color:#8E7360;font-size:14px;font-weight:800;cursor:pointer;margin-left:2px}
+.past-x:hover{background:#F1DFCD}
+.past-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 4px 2px;margin:0 -4px 0 0;scrollbar-width:thin;scrollbar-color:#E7D6BE transparent}
+.past-body::-webkit-scrollbar{width:8px}
+.past-body::-webkit-scrollbar-thumb{background:#E7D6BE;border-radius:8px}
+.past-body::-webkit-scrollbar-track{background:transparent}
+.past-bg .hb-foot{flex:0 0 auto;padding-top:9px;margin-top:0}
+/* 팝업이 열려 있는 동안 뒤 화면은 잠근다 */
+body.past-open{overflow:hidden}
+@media(max-width:760px){
+  .past-bg{padding:0;align-items:flex-end}
+  .past-bg #homeBooksCard{width:100%;max-height:92vh;border-radius:24px 24px 0 0;padding:16px 13px 10px;border-bottom:0}
+  .past-bg .hb-head{margin-bottom:11px;gap:6px}
+  .past-bg .hb-head .s-title{font-size:15px;gap:6px}
+  .past-bg .hb-head .hb-refetch span{display:none}
+  .past-bg .hb-head .hb-refetch{padding:0 10px}
+  .past-bg .hb-right{gap:5px}
+  .past-x{width:31px;height:31px;margin-left:0}
+  .past-body{margin-right:-2px;padding-right:2px}
 }
 </style>
 </head>
@@ -2636,6 +2711,7 @@ body{
     <button type="button" class="tab on" data-pane="home" role="tab" aria-selected="true"><span class="tbi" aria-hidden="true">📚</span> 책장</button>
     <button type="button" class="tab" data-pane="shelf" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">🧺</span> 책바구니 <span class="tbadge"><i class="tfull lent" id="badgeLent">빌린 0</i><i class="tfull" id="badgeWish">찜 0</i><i class="tmini" id="badgeMini">0·0</i></span></button>
     <button type="button" class="tab" data-pane="rec" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">✨</span> 추천도서</button>
+    <button type="button" class="tab" data-pane="lib" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">🔍</span> 도서관 검색</button>
     <button type="button" class="tab" data-pane="stats" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">📊</span> 보고서</button>
   </nav>
 
@@ -2679,19 +2755,25 @@ body{
           <div class="hm-desk" aria-hidden="true"></div>
         </section>
 
-        <aside class="hm-rail" aria-label="이번 주·이번 달·입력 대기함·책 담기">
+        <aside class="hm-rail" aria-label="이번 주·이번 달·지난 책 서고·책 담기">
           <section class="hm-card hm-week" aria-label="이번 주 책 넘김">
             <span class="hm-tape" aria-hidden="true"></span>
             <div id="weekPaws"></div>
           </section>
           <section class="hm-card hm-month" id="monthSlot" aria-label="이번 달 책 넘김"></section>
+          <!-- 📦 지난 책 서고 — 이번 달 카드 바로 아래 단독 버튼 카드 (누르면 2열 팝업) -->
+          <button type="button" class="hm-card hm-shelfbtn" id="btnPastStore">
+            <span class="hsb-ico" aria-hidden="true">📦</span>
+            <span class="hsb-txt">지난 책 서고</span>
+            <span class="hsb-n num" id="pastStoreN">0권</span>
+            <span class="hsb-go" aria-hidden="true">→</span>
+          </button>
           <div id="contSlot"></div>
-          <section class="hm-card hm-inbox" id="inboxSlot" aria-label="입력 대기함"></section>
           <section class="hm-card hm-add" aria-label="책 담기">
             <div class="hm-cta">
               <button type="button" class="hm-btn primary" id="btnScan"><span aria-hidden="true">📷</span> 바코드 찍기</button>
               <button type="button" class="hm-btn ghost" id="btnManual"><span aria-hidden="true">✏️</span> 직접 입력</button>
-              <button type="button" class="hm-btn xlsx" id="btnExcelImport"><span aria-hidden="true">📊</span> 엑셀로 등록</button>
+              <button type="button" class="hm-btn xlsx" id="btnExcelImport"><span aria-hidden="true">📊</span> 엑셀로 등록<span class="hm-badge" id="xlsxBadge" hidden>0</span></button>
               <div class="hm-lent2" id="hmLent2" role="group" aria-label="빌린 책 담기" hidden>
                 <button type="button" class="hm-btn primary" data-lentget="barcode" title="바코드를 찍어 빌린 책으로 담기"><span aria-hidden="true">📷</span> 바코드 찍기</button>
                 <button type="button" class="hm-btn ghost" data-lentget="direct" title="직접 적어 빌린 책 담기"><span aria-hidden="true">✏️</span> 직접 입력</button>
@@ -2701,42 +2783,6 @@ body{
         </aside>
         </div>
 
-        <section class="card home-books wide" id="homeBooksCard" aria-label="읽은 책">
-          <div class="hb-head">
-            <div class="s-title"><span class="star" aria-hidden="true">📦</span> 지난 책 서고 <span class="hb-count" id="homeBookCount">0권</span></div>
-            <div class="hb-right">
-              <button class="hb-refetch" id="btnBackfill" data-backfill type="button" title="표지나 쪽수가 빈 책을 다시 찾아 채워요" aria-label="표지·쪽수 다시 찾기">🔄 <span>표지·쪽수</span></button>
-              <button class="hb-selbtn" id="btnSelMode" type="button" aria-pressed="false" title="여러 권을 골라 한 번에 지우기">☑️ 선택</button>
-            </div>
-          </div>
-          <div class="hb-tools">
-          <div class="hb-search">
-            <span class="rs-ico" aria-hidden="true">🔍</span>
-            <input id="homeSearch" type="search" autocomplete="off" placeholder="이 책 읽었나? 제목·지은이로 바로 찾기" aria-label="지난 책 서고 검색">
-            <button class="rsx" id="homeSearchClear" type="button" hidden aria-label="검색어 지우기">✕</button>
-          </div>
-          <div class="hb-filter" id="hbFilter" role="group" aria-label="지난 책 서고 보기 필터">
-            <button type="button" class="hb-chip" data-hbq="all" aria-pressed="true">전체 <b id="hbCountAll">0</b></button>
-            <button type="button" class="hb-chip m" data-hbq="month" aria-pressed="false">🗓️ 월만 알아요 <b id="hbCountMonth">0</b></button>
-            <button type="button" class="hb-chip q" data-hbq="none" aria-pressed="false">🌱 언젠가 읽음 <b id="hbCountNone">0</b></button>
-            <button type="button" class="hb-chip d" data-hbq="dup" aria-pressed="false" title="제목과 읽은 날짜가 모두 같은 책만 모아 봐요">🔍 중복 <b id="hbCountDup">0</b></button>
-            <span class="hb-month"><select id="hbMonthSel" aria-label="읽은 달로 보기"><option value="">📅 전체 월</option></select></span>
-          </div>
-          </div>
-          <div class="hb-selbar" id="hbSelBar" role="group" aria-label="선택한 책 한 번에 지우기·월만으로" hidden>
-            <div class="hb-sfill">
-              <button type="button" class="hb-schip" id="hbSelAll">전체 선택</button>
-              <button type="button" class="hb-schip" id="hbSelNone" disabled>선택 해제</button>
-            </div>
-            <div class="hb-sfill end">
-              <button type="button" class="hb-smonth" id="hbSelMonth" disabled aria-label="월만으로 바꿀 책을 먼저 골라 주세요"><span class="hb-smonth-ic" aria-hidden="true">🗓️</span> <span id="hbSelMonthN">선택한 책</span> 월만으로</button>
-              <button type="button" class="hb-sdel" id="hbSelDel" disabled aria-label="지울 책을 먼저 골라 주세요"><span class="hb-sdel-ic" aria-hidden="true">🗑️</span> <span id="hbSelDelN">선택한 책</span> 삭제</button>
-              <button type="button" class="hb-sdone" id="hbSelDone">완료</button>
-            </div>
-          </div>
-          <ul class="hb-list" id="homeBookList"></ul>
-          <div class="hb-foot" id="homeBookFoot" hidden></div>
-        </section>
         </div>
 
       <div class="sample-bar" id="sampleBar" hidden>
@@ -2800,7 +2846,6 @@ body{
       <div class="recsubtabs" id="recSubtabs" role="group" aria-label="추천도서 메뉴">
         <button type="button" class="on" data-recview="ko" aria-pressed="true"><span class="rsb ko" aria-hidden="true">한</span> 한글책</button>
         <button type="button" data-recview="en" aria-pressed="false"><span class="rsb en" aria-hidden="true">AR</span> 영어책</button>
-        <button type="button" data-recview="lib" aria-pressed="false"><span class="rsb lib" aria-hidden="true">🔍</span> 도서관 검색</button>
         <button type="button" data-recview="series" aria-pressed="false"><span class="rsb ser" aria-hidden="true">📚</span> 시리즈</button>
       </div>
 
@@ -2855,7 +2900,25 @@ body{
         <p class="rec-note" id="recNoteEn">AR 지수는 참고용이에요 · 아이가 재미있게 읽는 책을 먼저 골라 주세요</p>
       </section>
 
-      <section class="card recblock" id="recBlockLib" hidden>
+      <section class="card recblock" id="recBlockSeries" hidden aria-labelledby="recSeriesTitle">
+        <div id="seriesCard" aria-label="읽던 시리즈 이어보기">
+          <div class="rec-h">
+            <div>
+              <div class="rec-title" id="recSeriesTitle"><span class="rbadge ser" aria-hidden="true">📚</span> 읽던 시리즈 이어보기</div>
+              <p class="rec-sub">2권 이상 읽은 시리즈 · 이름을 누르면 펼쳐져요</p>
+            </div>
+            <span class="rec-num" id="seriesCount">0개</span>
+          </div>
+          <div class="series-index" id="seriesIndex" role="group" aria-label="시리즈 이름 전체"></div>
+          <ul class="series-list" id="seriesList"></ul>
+          <div class="pager" id="seriesPager"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================= 🔍 도서관 검색 (독립 탭) ================= -->
+    <section class="pane" id="pane-lib" role="tabpanel" aria-label="도서관 검색" hidden>
+      <section class="card recblock" id="recBlockLib">
         <div class="rec-h">
           <div>
             <div class="rec-title"><span class="rbadge lib">🏛</span> 서초구립 도서관</div>
@@ -2876,21 +2939,6 @@ body{
         <ul class="libgrid" id="libGrid"></ul>
         <div class="rec-foot"><button class="more" id="libMore" type="button" hidden>20권 더 보기</button></div>
         <p class="rec-note" id="libNote">서초구립도서관 소장목록 기준 · 대출 상태는 조회한 시점 기준이라 달라질 수 있어요.</p>
-      </section>
-
-      <section class="card recblock" id="recBlockSeries" hidden aria-labelledby="recSeriesTitle">
-        <div id="seriesCard" aria-label="읽던 시리즈 이어보기">
-          <div class="rec-h">
-            <div>
-              <div class="rec-title" id="recSeriesTitle"><span class="rbadge ser" aria-hidden="true">📚</span> 읽던 시리즈 이어보기</div>
-              <p class="rec-sub">2권 이상 읽은 시리즈 · 이름을 누르면 펼쳐져요</p>
-            </div>
-            <span class="rec-num" id="seriesCount">0개</span>
-          </div>
-          <div class="series-index" id="seriesIndex" role="group" aria-label="시리즈 이름 전체"></div>
-          <ul class="series-list" id="seriesList"></ul>
-          <div class="pager" id="seriesPager"></div>
-        </div>
       </section>
     </section>
 
@@ -3206,6 +3254,7 @@ body{
   <button type="button" class="bn on" data-pane="home" role="tab" aria-selected="true"><span class="bi" aria-hidden="true">📚</span><span class="bl">책장</span></button>
   <button type="button" class="bn" data-pane="shelf" role="tab" aria-selected="false"><span class="bi" aria-hidden="true">🧺</span><span class="bl">책바구니</span><span class="bb" id="bnBadge">0·0</span></button>
   <button type="button" class="bn" data-pane="rec" role="tab" aria-selected="false"><span class="bi" aria-hidden="true">✨</span><span class="bl">추천도서</span></button>
+  <button type="button" class="bn" data-pane="lib" role="tab" aria-selected="false"><span class="bi" aria-hidden="true">🔍</span><span class="bl">도서관 검색</span></button>
   <button type="button" class="bn" data-pane="stats" role="tab" aria-selected="false"><span class="bi" aria-hidden="true">📊</span><span class="bl">보고서</span></button>
 </nav>
 
@@ -3536,6 +3585,49 @@ body{
   </div>
 </div>
 
+<!-- ============ 📦 지난 책 서고 팝업 ============ -->
+<div class="past-bg" id="pastOverlay" hidden>
+  <section class="card home-books wide past-sheet" id="homeBooksCard" role="dialog" aria-modal="true" aria-labelledby="pastTitle" aria-label="지난 책 서고">
+    <div class="hb-head">
+      <div class="s-title" id="pastTitle"><span class="star" aria-hidden="true">📦</span> 지난 책 서고 <span class="hb-count" id="homeBookCount">0권</span></div>
+      <div class="hb-right">
+        <button class="hb-refetch" id="btnBackfill" data-backfill type="button" title="표지나 쪽수가 빈 책을 다시 찾아 채워요" aria-label="표지·쪽수 다시 찾기">🔄 <span>표지·쪽수</span></button>
+        <button class="hb-selbtn" id="btnSelMode" type="button" aria-pressed="false" title="여러 권을 골라 한 번에 지우기">☑️ 선택</button>
+        <button type="button" class="past-x" id="pastClose" aria-label="닫기">✕</button>
+      </div>
+    </div>
+    <div class="hb-tools">
+      <div class="hb-search">
+        <span class="rs-ico" aria-hidden="true">🔍</span>
+        <input id="homeSearch" type="search" autocomplete="off" placeholder="이 책 읽었나? 제목·지은이로 바로 찾기" aria-label="지난 책 서고 검색">
+        <button class="rsx" id="homeSearchClear" type="button" hidden aria-label="검색어 지우기">✕</button>
+      </div>
+      <div class="hb-filter" id="hbFilter" role="group" aria-label="지난 책 서고 보기 필터">
+        <button type="button" class="hb-chip" data-hbq="all" aria-pressed="true">전체 <b id="hbCountAll">0</b></button>
+        <button type="button" class="hb-chip m" data-hbq="month" aria-pressed="false">🗓️ 월만 알아요 <b id="hbCountMonth">0</b></button>
+        <button type="button" class="hb-chip q" data-hbq="none" aria-pressed="false">🌱 언젠가 읽음 <b id="hbCountNone">0</b></button>
+        <button type="button" class="hb-chip d" data-hbq="dup" aria-pressed="false" title="제목과 읽은 날짜가 모두 같은 책만 모아 봐요">🔍 중복 <b id="hbCountDup">0</b></button>
+        <span class="hb-month"><select id="hbMonthSel" aria-label="읽은 달로 보기"><option value="">📅 전체 월</option></select></span>
+      </div>
+    </div>
+    <div class="hb-selbar" id="hbSelBar" role="group" aria-label="선택한 책 한 번에 지우기·월만으로" hidden>
+      <div class="hb-sfill">
+        <button type="button" class="hb-schip" id="hbSelAll">전체 선택</button>
+        <button type="button" class="hb-schip" id="hbSelNone" disabled>선택 해제</button>
+      </div>
+      <div class="hb-sfill end">
+        <button type="button" class="hb-smonth" id="hbSelMonth" disabled aria-label="월만으로 바꿀 책을 먼저 골라 주세요"><span class="hb-smonth-ic" aria-hidden="true">🗓️</span> <span id="hbSelMonthN">선택한 책</span> 월만으로</button>
+        <button type="button" class="hb-sdel" id="hbSelDel" disabled aria-label="지울 책을 먼저 골라 주세요"><span class="hb-sdel-ic" aria-hidden="true">🗑️</span> <span id="hbSelDelN">선택한 책</span> 삭제</button>
+        <button type="button" class="hb-sdone" id="hbSelDone">완료</button>
+      </div>
+    </div>
+    <div class="past-body">
+      <ul class="hb-list" id="homeBookList"></ul>
+    </div>
+    <div class="hb-foot" id="homeBookFoot" hidden></div>
+  </section>
+</div>
+
 <div class="confirm-bg" id="confirmOverlay" hidden>
   <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="cf-ic" id="confirmIcon" aria-hidden="true">🗑️</div>
@@ -3705,7 +3797,7 @@ const GENRE_MAP = Object.fromEntries(GENRES.map(g => [g.k, g]));
 const DAY_SHORT = ["일","월","화","수","목","금","토"];
 const DAY_LONG = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
 const STORE_KEY = "luka_bookshelf_v1";
-const VERSION = "3.3.0";   /* 화면·동기화 프로토콜 버전 (v3.3.0 r2: 홈 위 줄 = 책장 2/3 + 레일 1/3 · 아래 줄 = 지난 책 서고 전체 가로 2열) */
+const VERSION = "3.3.0";   /* 화면·동기화 프로토콜 버전 (v3.3.0 r4: 5탭 — 책장·책바구니·추천도서·도서관 검색·보고서 · 홈 레일 = 이번 주·이번 달·📦 지난 책 서고 팝업·책 담기 · 시리즈 ✓ 이미 읽음 · 쪽수 구간별 목록) */
 
 const $ = id => document.getElementById(id);
 const pad2 = n => String(n).padStart(2, "0");
@@ -4257,7 +4349,7 @@ function streakDays() {
    ========================================================= */
 /* ---------- 4탭: 홈 · 🧺 책바구니 · 추천도서 · 독서 통계 ---------- */
 const PANE_KEY = "luka.bookshelf.pane.v1";
-const PANES = ["home", "shelf", "rec", "stats"];
+const PANES = ["home", "shelf", "rec", "lib", "stats"];
 /* =========================================================
    🔄 새로고침해도 보던 화면 그대로 (2026-12-08)
    폰에서 아래로 당겨 새로고침하면 페이지가 다시 열려 늘 책장으로 돌아간다.
@@ -4309,6 +4401,7 @@ function restorePageState() {
 
 function switchPane(name, opts) {
   if (PANES.indexOf(name) < 0) name = "home";
+  closePastStore();
   ui.pane = name;
   PANES.forEach(k => { const p = $("pane-" + k); if (p) p.hidden = (k !== name); });
   document.querySelectorAll("[data-pane]").forEach(b => {
@@ -4317,7 +4410,8 @@ function switchPane(name, opts) {
     if (b.getAttribute("role") === "tab") b.setAttribute("aria-selected", on ? "true" : "false");
   });
   try { localStorage.setItem(PANE_KEY, name); } catch (e) {}
-  if (name === "rec") { showRecView(recView); }
+  if (name === "rec") { if (recView === "lib") recView = "ko"; showRecView(recView); }
+  if (name === "lib") { showLibPane(); }
   if (name === "stats") { try { renderReport(); } catch (e) { console.warn(e); } }
   if (name === "shelf") { try { renderWish(); } catch (e) {} }
   /* 다른 탭에서 돌려 둔 뒤 돌아오면 책장 책 크기·AR 표 폭을 다시 맞춘다 */
@@ -5294,18 +5388,32 @@ function openStatList(books, title, sub) {
   list.innerHTML = books.length ? books.map(statRowHtml).join("") : '<li class="shelf-empty">해당하는 책이 아직 없어요</li>';
   openSheet("statListOverlay");
 }
+/* v3.3.0 r4: 쪽수 단계를 누르면 그 구간 책만 — `100쪽`에 150·200·300쪽 책까지 섞이지 않게 나눈다 */
+const PG_RANGES = [
+  { lv: 50,  from: 50,  to: 100, label: "50~99쪽" },
+  { lv: 100, from: 100, to: 150, label: "100~149쪽" },
+  { lv: 150, from: 150, to: 200, label: "150~199쪽" },
+  { lv: 200, from: 200, to: 300, label: "200~299쪽" },
+  { lv: 300, from: 300, to: 0,   label: "300쪽 이상" }
+];
+function pgRangeOf(lv) {
+  const n = Number(lv) || 0;
+  return PG_RANGES.find(x => x.lv === n) || { lv: n, from: n, to: 0, label: n + "쪽 이상" };
+}
+function inPgRange(p, rg) { return p >= rg.from && (!rg.to || p < rg.to); }
 function openPgList(lv, allTime) {
+  const rg = pgRangeOf(lv);
   const sc = pgScope();
   let books;
   if (allTime) {
     const y = String(ui.pYear);
-    books = statRecords().filter(r => pagesOf(r) >= lv && r.status !== "reading" &&
+    books = statRecords().filter(r => inPgRange(pagesOf(r), rg) && r.status !== "reading" &&
       (isExactDate(r.date) || isMonthDate(r.date)) && dY(r.date) <= y);
   } else {
-    books = withPages(sc.rows).filter(r => pagesOf(r) >= lv);
+    books = withPages(sc.rows).filter(r => inPgRange(pagesOf(r), rg));
   }
   books.sort((a, b) => pagesOf(b) - pagesOf(a) || (String(a.date) < String(b.date) ? 1 : -1));
-  openStatList(books, lv + "쪽 이상 읽은 책", (allTime ? ("앱 기록 " + ui.pYear + "년까지 · ") : (sc.label + " · ")) + fmt(books.length) + "권 · 쪽수 많은 순");
+  openStatList(books, rg.label + " 책", (allTime ? ("앱 기록 " + ui.pYear + "년까지 · ") : (sc.label + " · ")) + fmt(books.length) + "권 · 쪽수 많은 순");
 }
 
 function renderTopAuthors() {
@@ -5889,6 +5997,8 @@ function renderHomeBooks() {
     return (b.createdAt || 0) - (a.createdAt || 0);
   });
   text("homeBookCount", q ? rows.length + "권 찾음" : fmt(rows.length) + "권");
+  /* 홈의 📦 지난 책 서고 버튼 — 서고에 담긴 책 전체 권수 */
+  text("pastStoreN", fmt(all.length) + "권");
   const clr = $("homeSearchClear");
   if (clr) clr.hidden = !ui.homeQ;
   if (!rows.length) {
@@ -6175,14 +6285,19 @@ async function seriesNextLookup(g) {
     const max = seriesMaxRead(g);
     /* 기록에 권수가 하나도 없으면 다음 권을 말할 수 없다 */
     if (!max) { seriesNextCache[key] = { v: 0, at: Date.now() }; seriesNextSave(); return; }
-    let found = 0;
+    let found = 0, foundBook = null;
     (list || []).forEach(b => {
       const t = stripTags(b.originalTitle || b.title);
       if (!t || flatQ(t).indexOf(key) < 0) return;
       const v = seriesVolOf({ title: t }, g.name);
-      if (v > max && (!found || v < found)) found = v;
+      if (v > max && (!found || v < found)) { found = v; foundBook = parseSeocho(b, "") || null; }
     });
     seriesNextCache[key] = { v: found, at: Date.now() };
+    /* ✓ 이미 읽음으로 담을 때 제목·지은이·표지·쪽수를 그대로 쓰도록 찾은 한 권을 함께 기억한다 */
+    if (foundBook) seriesNextCache[key].book = {
+      title: foundBook.title, author: foundBook.author, isbn: foundBook.isbn,
+      total: foundBook.total, cover: foundBook.cover, lang: foundBook.lang, genre: foundBook.genre
+    };
     seriesNextSave();
     renderSeries();
   } catch (e) {
@@ -6201,6 +6316,58 @@ function seriesNextKick(list) {
     setTimeout(() => seriesNextLookup(g), 350 + i * 260);
   });
 }
+/* 다음 권으로 찾아 둔 한 권 정보 (없으면 null) */
+function seriesNextBook(g) {
+  const c = seriesNextCache[flatQ(g.name)];
+  if (!c || !c.at || Date.now() - c.at > SERIES_NEXT_TTL) return null;
+  return c.book || null;
+}
+/* ✓ 이미 읽음 — 추천된 다음 권을 「언젠가 읽음」으로 책장에 담고, 다음 권을 다시 찾는다 */
+function seriesReadNext(gi) {
+  const groups = seriesGroups();
+  const g = groups[gi];
+  if (!g) return;
+  const v = seriesNextOf(g) || g.next;
+  if (!v) return;
+  const info = seriesNextOf(g) ? seriesNextBook(g) : null;
+  const title = (info && info.title) ? info.title : (g.name + " " + v + "권");
+  if (store.records.some(r => !r.deleted && flatQ(r.title) === flatQ(title))) {
+    toast("📚 " + g.name + " " + v + "권은 이미 책장에 있어요 · 다음 권을 찾아볼게요");
+    reloadSeriesNext(g);
+    return;
+  }
+  const now = Date.now();
+  const rec = normRecord({
+    id: "r" + now.toString(36) + Math.random().toString(36).slice(2, 6),
+    title: title,
+    author: (info && info.author) || "",
+    isbn: (info && info.isbn) || "",
+    total: (info && info.total) || 0,
+    pages: (info && info.total) || 0,
+    status: "done",
+    lang: (info && info.lang) || (isKo(title) ? "ko" : "en"),
+    genre: (info && GENRE_MAP[info.genre]) ? info.genre : guessGenre(null, title, 0),
+    date: "",
+    cover: (info && info.cover) || "",
+    createdAt: now,
+    updatedAt: now
+  });
+  if (!rec) return;
+  store.records.push(rec);
+  saveStore();
+  queueSync();
+  reloadSeriesNext(g);
+  toast("📖 " + g.name + " " + v + "권을 '언젠가 읽음'으로 담았어요");
+}
+/* 담은 뒤에는 그 시리즈의 다음 권을 서초구립 도서관에서 다시 찾는다 */
+function reloadSeriesNext(g) {
+  const key = flatQ(g.name);
+  delete seriesNextCache[key];
+  delete seriesNextTried[key];
+  seriesNextSave();
+  renderAll();
+}
+
 function renderSeries() {
   const el = $("seriesList");
   if (!el) return;
@@ -6246,6 +6413,8 @@ function renderSeries() {
         '</button>' +
         '<a class="sgo" href="' + SEOCHO_SEARCH + encodeURIComponent(g.name) + '" target="_blank" rel="noopener">도서관 확인 →</a>' +
       '</div>' +
+      (nx ? '<div class="sr-readbar"><span class="sr-readhint">이미 읽었어요?</span>' +
+        '<button type="button" class="sread" data-sread="' + gi + '" aria-label="' + esc(g.name) + ' ' + nx + '권을 언젠가 읽음으로 담고 다음 권 보기">✓ ' + nx + '권 읽음</button></div>' : '') +
       (open ? '<ul class="sr-books">' + rows + '</ul><p class="sr-note">' + g.count + '권 모두 펼쳐 봤어요 · 책을 누르면 기록을 고칠 수 있어요</p>' : '') +
       '</li>';
   }).join("");
@@ -6901,6 +7070,7 @@ function mergePendingFromServer(server) {
 
 /* ---------- 책장: 입력 대기함 카드 ---------- */
 function renderInbox() {
+  updateInboxBadges();
   const el = $("inboxSlot");
   if (!el) return;
   const live = pendingLive();
@@ -6931,6 +7101,34 @@ function renderInbox() {
   }
   const go = $("inboxGo");
   if (go) go.addEventListener("click", () => openExcelImport("inbox"));
+}
+
+/* ---------- 입력 대기 중 권수 — 엑셀로 등록 버튼의 작은 배지 ---------- */
+function updateInboxBadges() {
+  const n = pendingLive().length;
+  const b = $("xlsxBadge");
+  if (!b) return;
+  b.hidden = !n;
+  b.textContent = n > 99 ? "99+" : String(n);
+}
+
+/* ---------- 🏷️ v3.5.0 r2 — 📦 지난 책 서고 팝업 ---------- */
+function openPastStore() {
+  const ov = $("pastOverlay");
+  if (!ov) return;
+  ov.hidden = false;
+  document.body.classList.add("past-open");
+  renderHomeBooks();
+  const inp = $("homeSearch");
+  if (inp) setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 80);
+}
+function closePastStore() {
+  const ov = $("pastOverlay");
+  if (!ov || ov.hidden) return;
+  ov.hidden = true;
+  document.body.classList.remove("past-open");
+  const btn = $("btnPastStore");
+  if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) {} }
 }
 
 /* =========================================================
@@ -10071,6 +10269,8 @@ function bindEvents() {
 
   /* 📚 시리즈 — 이름 칩 · 접기/펼치기 · 페이지 */
   if ($("seriesCard")) $("seriesCard").addEventListener("click", e => {
+    const rd = e.target.closest("[data-sread]");
+    if (rd) { seriesReadNext(Number(rd.dataset.sread)); return; }
     const sx = e.target.closest("[data-sidx]");
     if (sx) {
       const i = Number(sx.dataset.sidx) || 0;
@@ -11315,6 +11515,14 @@ let recView = "ko";
 try { const v = localStorage.getItem(REC_LANG_KEY); if (v === "ko" || v === "en") { recLang = v; recView = v; } } catch (e) {}
 
 /* 한글책 / 영어책 / 🔍 도서관 검색 / 📚 시리즈 중 고른 쪽만 보여 주고, 그때 처음 불러온다 */
+/* ---------- 🔍 도서관 검색 — 추천도서에서 빠져 독립 탭으로 ---------- */
+function showLibPane() {
+  const lib = $("recBlockLib");
+  if (lib) lib.hidden = false;
+  renderLibSearch();
+  savePageState();
+}
+
 function showRecView(view) {
   if (view !== "ko" && view !== "en" && view !== "lib" && view !== "series") view = "ko";
   recView = view;
@@ -12008,6 +12216,21 @@ function bindShelfEvents() {
     if (hbSel.on) { hbSelToggle(li); return; }
     openEdit(li.dataset.hid);
   });
+  /* 📦 홈: 지난 책 서고 버튼 → 팝업 */
+  if ($("btnPastStore")) $("btnPastStore").addEventListener("click", openPastStore);
+  if ($("pastClose")) $("pastClose").addEventListener("click", closePastStore);
+  if ($("pastOverlay")) $("pastOverlay").addEventListener("click", e => { if (e.target === $("pastOverlay")) closePastStore(); });
+  /* 캡처 단계에서 먼저 보한다 — 더 위 팝업이 열린 순간의 Esc는 그 팝업 몫 */
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    const ov = $("pastOverlay");
+    if (!ov || ov.hidden) return;
+    const upper = ["overlay", "detailOverlay", "wishOverlay", "lendOverlay", "libOverlay", "recDetailOverlay", "weekOverlay", "statListOverlay", "lentDetailOverlay", "confirmOverlay", "excelOverlay"]
+      .some(id => { const el = $(id); return el && !el.hidden; });
+    if (upper) return;
+    e.preventDefault();
+    closePastStore();
+  }, true);
   /* 홈: 지난 책 서고 여러 권 선택 · 전체 선택 · 선택 삭제 */
   if ($("btnSelMode")) $("btnSelMode").addEventListener("click", () => hbSelEnter(!hbSel.on));
   if ($("hbSelDone")) $("hbSelDone").addEventListener("click", () => hbSelEnter(false));
