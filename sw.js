@@ -111,8 +111,15 @@
             · 이 글꼴이 실제로 그릴 수 있는 글자만 unicode-range로 잡아, 제목에 드문 한글이 와도
               빈칸이 아니라 부산단디고딕으로 넘어가게
             · 작은 글씨(요일·범례·날짜·지은이·쪽수)를 0.5~1px 키우고 잉크를 한 단계 진하게
+            (화면·동기화 버전은 v3.3.0 그대로)
+   r13 — 🔤 코르크 게시판 손글씨체를 강원교육모두체(GangwonEducationModuche, jsDelivr woff · Light 400 / Bold 700)로 —
+            카페24 고운밤체 @font-face · unicode-range 제거(잔존 0). 모두체는 한글 11,172자와 – — → × 를 그려
+            이제 가운뎃점(·)만 .cork-sym(부산단디고딕)이 맡는다
+            · 두 벌이라 정식 굵기 위계: 제목(h3·읽는 중 책 제목)과 숫자(요일 숫자·N권·N쪽·진행 %)는 Bold 700,
+              요일 라벨·지은이·날짜·보조 문구는 Light 400 (font-synthesis: none 유지)
+            · 코르크 밖 앱 UI는 BusanDandiGothic 그대로
             (화면·동기화 버전은 v3.3.0 그대로) */
-const VERSION = "books-v3.3.0-r12";
+const VERSION = "books-v3.3.0-r13";
 const CORE = [
   "./",
   "./index.html",
