@@ -12,6 +12,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=5" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
+<!-- v3.3.0 r8 — 코르크 게시판 손글씨체 (초등 아이도 읽기 쉬운 아기자기한 한국어 손글씨) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
 <style>
 @font-face {
     font-family: 'BusanDandiGothic';
@@ -2039,20 +2043,56 @@ body{
   box-shadow:0 2px 2px rgba(96,62,28,.14),0 10px 18px -7px rgba(96,62,28,.28),0 22px 28px -18px rgba(96,62,28,.44),inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.5)
 }
 .hm-card.hm-pinboard .hm-shelfbtn:active{transform:translateY(1px)}
-.hm-card.hm-pinboard .hm-shelfbtn .hsb-ico{display:flex;align-items:center;justify-content:center;
-  width:30px;height:30px;font-size:15px;border-radius:10px;
-  background:rgba(255,255,255,.80);box-shadow:inset 0 0 0 1px rgba(160,120,70,.18),0 1px 2px rgba(150,110,65,.10)}
-.hm-card.hm-pinboard .hm-shelfbtn .hsb-txt{display:block;font-size:12.5px;font-weight:800;line-height:1.25;
-  letter-spacing:-.035em;color:#4B392A;white-space:nowrap}
-.hm-card.hm-pinboard .hm-shelfbtn .hsb-foot{display:flex;align-items:baseline;gap:5px;margin-top:auto;
-  font-size:11.5px;letter-spacing:-.02em}
-.hm-card.hm-pinboard .hm-shelfbtn .hsb-n{background:none;border:0;padding:0;font-weight:800;color:#7A5936}
-.hm-card.hm-pinboard .hm-shelfbtn .hsb-go{color:#A5793F;font-weight:800;line-height:1}
+/* v3.3.0 r8 — 📦 지난 책 서고 메모지: 왼쪽에 글씨·권수, 오른쪽에 손그림 일러스트가 나란히 (겹침 없이) */
+.hm-card.hm-pinboard .hm-shelfbtn{
+  display:grid;grid-template-columns:minmax(0,1fr) 56px;grid-template-rows:auto minmax(0,1fr) auto;
+  align-items:center;justify-items:start;column-gap:7px;padding:12px 9px 11px 12px;
+}
+.hm-card.hm-pinboard .hm-shelfbtn .hsb-ill{
+  grid-area:1 / 2 / 4 / 3;align-self:center;justify-self:end;
+  width:56px;height:56px;object-fit:contain;pointer-events:none;user-select:none;
+  filter:drop-shadow(0 3px 5px rgba(120,84,44,.22));
+}
+.hm-card.hm-pinboard .hm-shelfbtn .hsb-txt{grid-area:1 / 1 / 2 / 2;align-self:start;white-space:normal;overflow:visible;
+  font-size:13px;line-height:1.15;letter-spacing:0;font-family:'Gaegu','BusanDandiGothic',sans-serif}
+.hm-card.hm-pinboard .hm-shelfbtn .hsb-foot{grid-area:3 / 1 / 4 / 2;align-self:end;display:flex;align-items:baseline;gap:4px;margin:0;
+  font-size:12px;letter-spacing:0;font-family:'Gaegu','BusanDandiGothic',sans-serif}
+.hm-card.hm-pinboard .hm-shelfbtn .hsb-n,.hm-card.hm-pinboard .hm-shelfbtn .hsb-go{font-weight:700}
+.hm-card.hm-pinboard .hm-shelfbtn .hsb-n{background:none;border:0;padding:0;font-size:13px;color:#7A5936}
+.hm-card.hm-pinboard .hm-shelfbtn .hsb-go{font-size:13px;color:#A5793F;line-height:1}
+@media (max-width:380px){
+  .hm-card.hm-pinboard .hm-shelfbtn{grid-template-columns:minmax(0,1fr) 48px}
+  .hm-card.hm-pinboard .hm-shelfbtn .hsb-ill{width:48px;height:48px}
+  .hm-card.hm-pinboard .hm-shelfbtn .hsb-txt{font-size:12.5px}
+}
 
 /* 메모지 위 글자·칸 — 파스텔 종이 위에서도 또렷하게 */
 .hm-card.hm-pinboard .hm-ch{margin-bottom:8px}
 .hm-card.hm-pinboard .hm-ch h3{color:#463429}
 .hm-card.hm-pinboard .hm-ch .sub{color:#8A6C4C}
+
+/* ===== v3.3.0 r8 — 코르크 게시판은 손글씨체(Gaegu)로: 초등 아이도 읽기 쉽고 종이 메모 느낌
+   손글씨체는 같은 px에서 글자가 작아 보여 한 단계씩 올리고, 줄 간격을 넉넉히 둔다 ===== */
+.hm-card.hm-pinboard .hm-cork,
+.hm-card.hm-pinboard .hm-cork .sub,
+.hm-card.hm-pinboard .hm-cork .num,
+.hm-card.hm-pinboard .hm-cork .hsb-n,
+.hm-card.hm-pinboard .hm-cork .hsb-go{font-family:'Gaegu','BusanDandiGothic',sans-serif}
+.hm-card.hm-pinboard .hm-cork .hm-ch h3{font-size:15px;line-height:1.2;letter-spacing:0}
+.hm-card.hm-pinboard .hm-cork .hm-ch .sub{font-size:11.5px;line-height:1.2;font-weight:700}
+.hm-card.hm-pinboard .hm-cork .hm-wd{padding:6px 0 5px;gap:1px}
+.hm-card.hm-pinboard .hm-cork .hm-wd .d{font-size:10.5px;line-height:1.1;font-weight:700}
+.hm-card.hm-pinboard .hm-cork .hm-wd .n{font-size:14px;line-height:1.1;font-weight:700}
+.hm-card.hm-pinboard .hm-cork .hm-wsum{margin-top:5px;padding-top:5px}
+.hm-card.hm-pinboard .hm-cork .hm-wsum .l{font-size:12px;gap:5px;font-weight:700;line-height:1.2}
+.hm-card.hm-pinboard .hm-cork .hm-wsum .l b{font-size:13px;font-weight:700}
+.hm-card.hm-pinboard .hm-cork .hm-wsum .r{font-size:12.5px;font-weight:700}
+.hm-card.hm-pinboard .hm-cork .hm-gleg{font-size:11.5px;gap:9px;font-weight:700;margin-top:5px}
+.hm-card.hm-pinboard .hm-cork .hm-mnone{font-size:12.5px;font-weight:700}
+.hm-card.hm-pinboard .hm-cork .hm-cont .ttl{font-size:13px;line-height:1.2;letter-spacing:0;font-weight:700;font-family:'Gaegu','BusanDandiGothic',sans-serif}
+.hm-card.hm-pinboard .hm-cork .hm-cont .by{font-size:11.5px;font-weight:700;letter-spacing:0;font-family:'Gaegu','BusanDandiGothic',sans-serif}
+.hm-card.hm-pinboard .hm-cork .hm-cont .pl{font-size:11.5px;font-weight:700;letter-spacing:0;font-family:'Gaegu','BusanDandiGothic',sans-serif}
+.hm-card.hm-pinboard .hm-cork .hm-cont .pl b{font-size:12px;font-weight:700}
 .hm-wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .hm-wd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0 4px;border-radius:9px;
   background:rgba(255,255,255,.66);border:1px solid rgba(158,116,68,.16);min-width:0}
@@ -2978,11 +3018,6 @@ body{
 .hm-shelfbtn:hover{background:linear-gradient(180deg,#FFFCF4,#FAEEDA);box-shadow:0 10px 20px rgba(150,110,65,.16),inset 0 1px 0 #fff}
 .hm-shelfbtn:active{transform:translateY(1px)}
 .hm-shelfbtn:focus-visible{outline:2px solid #D9986E;outline-offset:2px}
-.hm-shelfbtn .hsb-ico{
-  flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center;font-size:15px;line-height:1;
-  border-radius:10px;background:linear-gradient(180deg,#FFFDF6,#F3E2C6);
-  box-shadow:inset 0 0 0 1px rgba(198,160,110,.38),0 2px 5px rgba(150,110,65,.13);
-}
 .hm-shelfbtn .hsb-txt{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:800;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hm-shelfbtn .hsb-n{
   flex:0 0 auto;font-family:'Pretendard',sans-serif;font-size:11.5px;font-weight:800;color:#A07C48;
@@ -3113,11 +3148,11 @@ body.past-open{overflow:hidden}
               <div class="hm-note hm-bd-week" id="weekPaws"></div>
               <!-- ② 이번 달 — 가로 전체 -->
               <div class="hm-note month hm-month" id="monthSlot" aria-label="이번 달 책 넘김"></div>
-              <!-- ③ 왼쪽 칸: 📦 지난 책 서고 (크림 메모지 · 누르면 2열 팝업) -->
+              <!-- ③ 왼쪽 칸: 📦 지난 책 서고 (크림 메모지 · 누르면 2열 팝업 · v3.3.0 r8 손그림 일러스트) -->
               <button type="button" class="hm-shelfbtn" id="btnPastStore">
-                <span class="hsb-ico" aria-hidden="true">📦</span>
                 <span class="hsb-txt">지난 책 서고</span>
                 <span class="hsb-foot"><span class="hsb-n num" id="pastStoreN">0권</span><span class="hsb-go" aria-hidden="true">→</span></span>
+                <img class="hsb-ill" src="archive-box.png?v=1" alt="" width="192" height="192" decoding="async">
               </button>
               <!-- ③ 오른쪽 칸: 📖 읽는 중인 책 (민트 메모지 · 책이 없으면 빈 메모지) -->
               <div id="contSlot"></div>
