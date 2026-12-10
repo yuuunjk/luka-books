@@ -102,8 +102,17 @@
             (화면·동기화 버전은 v3.3.0 그대로)
    r11 — 🔤 코르크 게시판 손글씨체를 이서윤체(LeeSeoyun, jsDelivr woff)로 — 코르크 안 글씨 종류·크기·색 위계는
             r10 그대로(font-synthesis: none · 모든 글씨 font-weight 400), 코르크 밖 앱 UI는 BusanDandiGothic 그대로
+            (화면·동기화 버전은 v3.3.0 그대로)
+   r12 — 🔤 코르크 게시판 손글씨체를 카페24 고운밤체(Cafe24Oneprettynight, jsDelivr woff)로 —
+            코르크 안 글씨 종류·색 위계는 r11 그대로(한 벌짜리라 font-synthesis: none · 모든 글씨 400,
+            코르크 밖 앱 UI는 BusanDandiGothic 그대로)
+            · 이 글꼴에서 빈 글리프인 가운뎃점(·) · 줄표(–) · 화살표(→)는 .cork-sym으로 부산단디고딕을 써서
+              「4권 · 3일」·「12.7 – 12.13」·「51% · 82쪽 남음」·지난 책 서고 「N권 →」가 사라지지 않게
+            · 이 글꼴이 실제로 그릴 수 있는 글자만 unicode-range로 잡아, 제목에 드문 한글이 와도
+              빈칸이 아니라 부산단디고딕으로 넘어가게
+            · 작은 글씨(요일·범례·날짜·지은이·쪽수)를 0.5~1px 키우고 잉크를 한 단계 진하게
             (화면·동기화 버전은 v3.3.0 그대로) */
-const VERSION = "books-v3.3.0-r11";
+const VERSION = "books-v3.3.0-r12";
 const CORE = [
   "./",
   "./index.html",
