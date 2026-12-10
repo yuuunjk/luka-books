@@ -1743,15 +1743,8 @@ body{
 /* v3.3.0 r6 1안: 태블릿 가로에서 두 선반을 시원하게 키우고, 오른쪽 레일이 책장 높이에 딱 맞게 늘어난다.
    늘어난 높이만큼 아래 여백을 걷어 1368×855에서 스크롤 없이 요약 바·버전 줄까지 한 화면에 담는다. */
 @media(min-width:900px){
-  #pane-home .hm-tier.tall{min-height:250px}
-  #pane-home .hm-tier.short{min-height:248px}
-  /* 📖 「읽는 중인 책」 진행바가 책장 위에 한 줄 뜨면, 그만큼 선반을 되돌려
-     1368×855에서 요약 바·버전 줄까지 여전히 한 화면에 담는다 */
-  #pane-home:has(#shelfProgress:not([hidden])) .hm-tier.tall{min-height:208px}
-  #pane-home:has(#shelfProgress:not([hidden])) .hm-tier.short{min-height:207px}
-  /* 읽는 중인 책이 둘이라 진행바가 두 줄이면 그만큼 더 */
-  #pane-home:has(#shelfProgress > button:nth-of-type(2)) .hm-tier.tall{min-height:181px}
-  #pane-home:has(#shelfProgress > button:nth-of-type(2)) .hm-tier.short{min-height:180px}
+  /* v3.3.0 r15: 선반 높이는 화면 높이가 정한다 (아래 r15 블록의 flex 사슬) */
+  #pane-home .hm-tier.tall,#pane-home .hm-tier.short{min-height:0}
   .wrap{padding-bottom:6px}
   .footer{margin-top:6px}
 }
@@ -3085,6 +3078,83 @@ body{
 .past-bg .hb-foot{flex:0 0 auto;padding-top:9px;margin-top:0}
 /* 팝업이 열려 있는 동안 뒤 화면은 잠근다 */
 body.past-open{overflow:hidden}
+
+/* ── 🗓️ 1일로 저장된 책 정리 팝업 (v3.3.0 r15) ── */
+#monthFixOverlay{z-index:1300}
+.mf-card{
+  width:min(560px,100%);max-height:86vh;display:flex;flex-direction:column;padding:20px 22px 16px;
+  border-radius:26px;background:var(--card);border:1px solid #F3E3CE;box-shadow:0 30px 70px rgba(80,50,30,.30);
+  animation:pastin .18s ease;overflow:hidden
+}
+.mf-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.mf-head h3{margin:0;font-size:17px;font-weight:850;letter-spacing:-.03em;display:flex;align-items:center;gap:7px}
+.mf-sub{flex:0 0 auto;margin:0 0 12px;font-size:12px;font-weight:600;color:#8A7361;line-height:1.55;letter-spacing:-.01em}
+.mf-sub b{color:#5F4835;font-weight:800}
+.mf-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;list-style:none;margin:0 -4px 0 0;padding:0 4px 0 0;display:flex;flex-direction:column;gap:7px;scrollbar-width:thin}
+.mf-list::-webkit-scrollbar{width:8px}
+.mf-list::-webkit-scrollbar-thumb{background:#E7D6BE;border-radius:8px}
+.mf-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;background:#FFFCF6;border:1px solid #F1E1CB;cursor:pointer}
+.mf-row.on{background:#FFF6E6;border-color:#EBCFA8}
+.mf-row input{width:17px;height:17px;accent-color:#D9684C;margin:0;cursor:pointer}
+.mf-row .t{min-width:0;font-size:13px;font-weight:800;color:#3F3025;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mf-row .a{display:block;font-size:10.5px;font-weight:600;color:#9A8066;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.mf-row .d{font-family:'Pretendard',sans-serif;font-size:11px;font-weight:700;color:#B4653F;background:#FBEDDA;border:1px solid #F0DDC0;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.mf-foot{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding-top:12px;margin-top:10px;border-top:1px dashed #F1E0CD}
+.mf-all{border:1px solid #EFDDC2;background:#FFFDF7;color:#7B6450;font-family:inherit;font-size:11.5px;font-weight:800;padding:8px 12px;border-radius:999px;cursor:pointer}
+.mf-all:hover{background:#FFF6E6}
+.mf-count{margin-left:auto;font-size:11.5px;font-weight:700;color:#8A7361;letter-spacing:-.01em}
+.mf-go{border:0;background:linear-gradient(180deg,#F0906F,#E0674C);color:#fff;font-family:inherit;font-size:12.5px;font-weight:850;letter-spacing:-.02em;padding:10px 15px;border-radius:999px;cursor:pointer;box-shadow:0 6px 14px rgba(217,88,61,.26),inset 0 1px 0 rgba(255,255,255,.35);white-space:nowrap}
+.mf-go:disabled{background:#E9DCCC;color:#A18D7A;box-shadow:none;cursor:default}
+.mf-empty{padding:26px 10px;text-align:center;font-size:12.5px;font-weight:700;color:#8A7361;line-height:1.6}
+@media(max-width:560px){
+  .mf-card{padding:16px 14px 12px;border-radius:22px}
+  .mf-head h3{font-size:15px}
+  .mf-row{grid-template-columns:20px minmax(0,1fr) auto;padding:8px 9px;gap:8px}
+  .mf-foot{flex-wrap:wrap}
+  .mf-go{flex:1 1 100%;order:3}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   v3.3.0 r15 — 갤럭시탭 S10+ (12.4", 16:10 · 2800×1752) 비율 맞춤
+   가로 1400×876 · 1368×855 · 1280×800 / 세로 876×1400 · 855×1368 · 800×1280
+   · 폭: 1180 고정 → 화면 폭에 맞춰 늘어나되 1460에서 멈춘다 (좌우 빈 여백 최소화)
+   · 높이: 책장 탭일 때 앱 껍데기가 화면 높이에 딱 맞고, 남는 높이는
+           책장 선반이 받아 늘어난다 (세로 스크롤 0).
+   · 폰(<761px)은 지금 그대로 — 세로로 길게 스크롤하는 화면을 유지한다. */
+@media(min-width:761px){
+  /* 앱 껍데기를 화면 높이에 맞춘다 (책장 탭일 때만 — 다른 탭은 지금처럼 스크롤) */
+  body:has(#pane-home:not([hidden])) .wrap{
+    height:100vh;height:100dvh;min-height:0;
+    display:flex;flex-direction:column
+  }
+  body:has(#pane-home:not([hidden])) main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  body:has(#pane-home:not([hidden])) .pane:not(#pane-home){flex:0 0 auto}
+  body:has(#pane-home:not([hidden])) #pane-home{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  #pane-home>.hm-room{flex:1 1 auto;min-height:0}
+  #pane-home>.btm-sum,#pane-home>.due-banner,#pane-home>.sample-bar{flex:0 0 auto}
+  .hm-case{min-height:0}
+  .hm-head{flex:0 0 auto}
+  #shelfProgress{flex:0 0 auto}
+  .hm-frame{min-height:0}
+  #pane-home .hm-tier.tall,#pane-home .hm-tier.short{min-height:0}
+  .hm-desk{flex:0 0 auto}
+}
+/* ── 가로 (S10+ 1400×876 · 1368×855 · 1280×800): 책장 2/3 + 코르크판 1/3 ── */
+@media(min-width:1081px){
+  .wrap{padding:18px clamp(24px,3.1vw,46px) 22px;max-width:1460px}
+  .hm-top{flex:1 1 auto;min-height:0}
+  .hm-rail{min-height:0}
+  .hm-rail>.hm-add{flex:0 0 auto}
+  .hm-room{gap:14px}
+  .btm-sum{margin-top:12px}
+}
+/* ── 태블릿 세로 (876×1400 · 855×1368 · 800×1280): 한 줄로 쌓되 책장이 남는 높이를 받는다 ── */
+@media(min-width:761px) and (max-width:1080px){
+  #pane-home .hm-room{gap:11px}
+  #pane-home .hm-case{flex:1 1 auto;min-height:0}
+  #pane-home .hm-rail{flex:0 0 auto}
+  #pane-home>.btm-sum{margin-top:9px}
+}
 @media(max-width:760px){
   .past-bg{padding:0;align-items:flex-end}
   .past-bg #homeBooksCard{width:100%;max-height:92vh;border-radius:24px 24px 0 0;padding:16px 13px 10px;border-bottom:0}
@@ -3185,7 +3255,7 @@ body.past-open{overflow:hidden}
               <button type="button" class="hm-shelfbtn" id="btnPastStore">
                 <span class="hsb-txt">지난 책 서고</span>
                 <span class="hsb-foot"><span class="hsb-n num" id="pastStoreN">0권</span><span class="hsb-go cork-sym" aria-hidden="true">→</span></span>
-                <img class="hsb-ill" src="archive-box.png?v=1" alt="" width="192" height="192" decoding="async">
+                <img class="hsb-ill" src="archive-box.png?v=2" alt="" width="192" height="192" decoding="async">
               </button>
               <!-- ③ 오른쪽 칸: 📖 읽는 중인 책 (민트 메모지 · 책이 없으면 빈 메모지) -->
               <div id="contSlot"></div>
@@ -4053,6 +4123,23 @@ body.past-open{overflow:hidden}
   </section>
 </div>
 
+<!-- v3.3.0 r15 — 🗓️ 1일로 저장된 책 정리 (월만 알아요로 바꾸기) -->
+<div class="past-bg" id="monthFixOverlay" hidden>
+  <div class="mf-card" role="dialog" aria-modal="true" aria-labelledby="mfTitle">
+    <div class="mf-head">
+      <h3 id="mfTitle"><span aria-hidden="true">🗓️</span> 1일로 저장된 책</h3>
+      <button class="past-x" id="mfClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="mf-sub" id="mfSub"></p>
+    <ul class="mf-list" id="mfList"></ul>
+    <div class="mf-foot">
+      <button type="button" class="mf-all" id="mfAll">전체 선택</button>
+      <span class="mf-count" id="mfCount">0권 고름</span>
+      <button type="button" class="mf-go" id="mfGo">선택한 0권 월만으로</button>
+    </div>
+  </div>
+</div>
+
 <div class="confirm-bg" id="confirmOverlay" hidden>
   <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="cf-ic" id="confirmIcon" aria-hidden="true">🗑️</div>
@@ -4238,6 +4325,13 @@ body.past-open{overflow:hidden}
       </section>
 
       <section class="set-sec" data-sec="manage">
+        <div class="set-title"><span aria-hidden="true">🗓️</span> 1일로 저장된 책 정리 <em class="set-opt" id="mfOpt">월만 알아요로</em></div>
+        <p class="sync-sub">「2026-11」처럼 월만 적었는데 <b>11월 1일</b>로 저장된 책을 한 번에 <b>🗓️ 월만 알아요</b>로 바꿔요. 월별 표·이번 주 달력에 1일 책으로 잡히지 않게 해요.</p>
+        <div class="sync-btns small"><button type="button" id="setMonthFixBtn">🗓️ 1일로 저장된 책 골라 보기</button></div>
+        <p class="set-hint" id="setMonthFixNote">정말 1일에 읽은 책이 있을 수 있으니, 목록에서 확인하고 고를 수 있어요.</p>
+      </section>
+
+      <section class="set-sec" data-sec="manage">
         <div class="set-title"><span aria-hidden="true">📊</span> 엑셀로 책 등록</div>
         <p class="sync-sub">책장 화면의 <b>📊 엑셀로 등록</b> 버튼으로 열 수 있어요. 엑셀(.xlsx·.xls)이나 CSV에 제목·지은이·읽은 날짜·쪽수를 적어 올리면 표지와 쪽수를 찾아 채워요. 표지·쪽수를 못 찾은 책과 날짜가 없는 책은 📥 입력 대기함에 담아 두고, 제목을 고쳐 다시 찾을 수 있어요.</p>
       </section>
@@ -4366,6 +4460,9 @@ function parseSyncDate(v) {
     }
   }
   // 3) `Thu Nov 26 2026 …` 같은 JS Date 문자열 등 그 밖의 형식
+  /* v3.3.0 r15: `2026-11` 처럼 연·월만 있는 값은 날짜로 만들지 않는다
+     (new Date('2026-11') 는 11월 1일이 되어 버린다 — 부르는 쪽이 normDateKind로 연·월을 살린다) */
+  if (/^\d{4}\s*[-./년]\s*\d{1,2}\s*월?\s*[.\-/]?$/.test(s)) return "";
   const d2 = new Date(s);
   if (!isNaN(d2.getTime())) return isoLocal(d2);
   return "";
@@ -5196,7 +5293,22 @@ function fitBookShelf() {
     if (sum + gapT + fixedT <= availT) return 1;
     return Math.max(0.34, (availT - gapT - fixedT) / sum);
   };
-  const s = Math.min(needScale(top, books), needScale(bottom, booksLow));
+  /* v3.3.0 r15: 선반 높이가 낮아지면(짧은 가로 화면·세로 화면) 책이 위에서 잘리지 않게
+     높이에 맞춰 함께 줄인다 — .hm-books 안쪽 여백(위 10 · 아래 14)을 뺀 높이가 기준 */
+  const needHeightScale = (tier, list) => {
+    if (!tier || !list.length) return 1;
+    const availH = (tier.clientHeight || 0) - 24;
+    if (!(availH > 0)) return 1;
+    let maxH = 0;
+    list.forEach(b => { const h = parseFloat(b.style.getPropertyValue("--h")) || 0; if (h > maxH) maxH = h; });
+    if (!(maxH > 0)) return 1;
+    const need = availH / (maxH + 2); /* 2px: 기울기·그림자 여유 */
+    return need < 1 ? Math.max(0.5, need) : 1;
+  };
+  const allTop = Array.from(top.querySelectorAll(".hm-book, .hm-sp"));
+  const allLow = bottom ? Array.from(bottom.querySelectorAll(".hm-book, .hm-sp")) : [];
+  const s = Math.min(needScale(top, books), needScale(bottom, booksLow),
+                     needHeightScale(top, allTop), needHeightScale(bottom, allLow));
   if (s >= 1) {
     setRoomy();
     /* 기본 크기로 충분 */
@@ -7795,6 +7907,34 @@ function xlParseCsv(src) {
   if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
   return [{ name: "CSV", aoa: rows }];
 }
+/* v3.3.0 r15: 엑셀·구글 시트의 날짜 셀이 「연·월」만 보이는 서식(yyyy-mm)이면 그 셀은
+   `2026-11-01`이 아니라 「월만 알아요(2026-11)」로 읽는다.
+   (1일에 읽은 책과 구분하지 못해 생기던 오분류를 없앤다) */
+function xlMonthOnlyFormat(z) {
+  if (!z) return false;
+  let f = String(z).replace(/"[^"]*"/g, "").replace(/\[[^\]]*\]/g, "").replace(/\\./g, "");
+  if (!/[ym]/i.test(f)) return false;   /* 날짜 서식이 아니면 그냥 둔다 */
+  return !/d/i.test(f);                 /* 일(d) 표시가 없으면 연·월만 보이는 셀 */
+}
+/* 워크시트 안에서 「연·월 서식」인 날짜 셀을 `2026-11` 문자열로 바꿔 둔다 (X.read 뒤·sheet_to_json 앞) */
+function xlFoldMonthCells(X, ws) {
+  const ref = ws && ws["!ref"];
+  if (!X || !ref) return;
+  let r;
+  try { r = X.utils.decode_range(ref); } catch (e) { return; }
+  for (let R = r.s.r; R <= r.e.r; R++) {
+    for (let C = r.s.c; C <= r.e.c; C++) {
+      const addr = X.utils.encode_cell({ r: R, c: C });
+      const cell = ws[addr];
+      if (!cell) continue;
+      const isDate = cell.t === "d" || cell.v instanceof Date;
+      if (!isDate || !xlMonthOnlyFormat(cell.z)) continue;
+      const d = cell.v instanceof Date ? cell.v : new Date(cell.v);
+      if (isNaN(d.getTime())) continue;
+      ws[addr] = { t: "s", v: d.getFullYear() + "-" + pad2(d.getMonth() + 1) };
+    }
+  }
+}
 function xlFileRows(file) {
   const name = String(file.name || "").toLowerCase();
   const isCsv = /\.csv$/.test(name) || /csv/.test(String(file.type || ""));
@@ -7811,11 +7951,12 @@ function xlFileRows(file) {
     fr.onload = () => {
       xlLoadLib().then(X => {
         try {
-          const wb = X.read(new Uint8Array(fr.result), { type: "array" });
+          const wb = X.read(new Uint8Array(fr.result), { type: "array", cellDates: true, cellNF: true });
           const sheets = [];
           (wb.SheetNames || []).forEach(nm => {
             const ws = wb.Sheets[nm];
             if (!ws) return;
+            xlFoldMonthCells(X, ws);   /* yyyy-mm 서식 셀 → `2026-11` */
             const aoa = X.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "", blankrows: false });
             if (aoa && aoa.length) sheets.push({ name: nm, aoa: aoa });
           });
@@ -13597,7 +13738,78 @@ function fillSettingsForm() {
   updateD4LDesc();
   updateKeyNote();
   updatePassNote();
+  mfSyncCount();
 }
+/* =========================================================
+   🗓️ v3.3.0 r15 — 1일로 저장된 책 정리
+   「2026-11」처럼 월만 적었는데 「2026-11-01」로 저장된 책을 한눈에 보고
+   고른 것만 「🗓️ 월만 알아요(YYYY-MM)」로 바꿔 준다.
+   (진짜 1일에 읽은 책은 목록에서 빼고 바꿀 수 있다)
+   ========================================================= */
+const mfState = { ids: new Set() };
+function monthFirstCandidates() {
+  return store.records
+    .filter(r => !r.deleted && isExactDate(r.date) && r.date.slice(8, 10) === "01")
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+function mfSyncCount() {
+  const n = monthFirstCandidates().length;
+  const btn = $("setMonthFixBtn"), note = $("setMonthFixNote");
+  if (btn) btn.textContent = n ? "🗓️ 1일로 저장된 책 " + n + "권 골라 보기" : "🗓️ 1일로 저장된 책 골라 보기";
+  if (note) note.textContent = n
+    ? "1일로 저장된 책이 " + n + "권 있어요 · 목록에서 확인하고 고를 수 있어요."
+    : "1일로 저장된 책은 없어요.";
+}
+function mfRender() {
+  const list = $("mfList"), sub = $("mfSub"), count = $("mfCount"), go = $("mfGo"), all = $("mfAll");
+  if (!list) return;
+  const rows = monthFirstCandidates();
+  if (sub) sub.innerHTML = "「2026-11」처럼 <b>월만 적은 책</b>이 <b>11월 1일</b>로 저장되어 있으면, 고른 책만 <b>🗓️ 월만 알아요</b>로 바꿔요. " +
+    "정말 1일에 읽은 책은 체크를 풀어 두세요. 바꾸면 그 책의 ‘일’ 정보는 사라져요.";
+  if (!rows.length) {
+    list.innerHTML = '<li class="mf-empty">1일로 저장된 책이 없어요 🌱</li>';
+  } else {
+    list.innerHTML = rows.map(r => {
+      const on = mfState.ids.has(r.id);
+      return '<li class="mf-row' + (on ? " on" : "") + '" data-mfid="' + esc(r.id) + '">' +
+        '<input type="checkbox"' + (on ? " checked" : "") + ' aria-label="' + esc(r.title) + ' 고르기">' +
+        '<span class="t">' + esc(r.title) + '<span class="a">' + esc(r.author || "지은이 미상") + '</span></span>' +
+        '<span class="d">' + esc(dateLongLabel(r.date)) + '</span></li>';
+    }).join("");
+  }
+  const n = mfState.ids.size, total = rows.length;
+  if (count) count.textContent = total ? n + "권 고름 / " + total + "권" : "";
+  if (go) { go.textContent = "선택한 " + n + "권 월만으로"; go.disabled = !n; }
+  if (all) all.textContent = (total && n === total) ? "전체 해제" : "전체 선택";
+}
+function openMonthFix() {
+  const rows = monthFirstCandidates();
+  mfState.ids = new Set(rows.map(r => r.id));   /* 기본: 전부 고름 — 진짜 1일 책만 풀면 된다 */
+  mfRender();
+  const o = $("monthFixOverlay");
+  if (o) { o.hidden = false; document.body.style.overflow = "hidden"; }
+}
+function closeMonthFix() {
+  const o = $("monthFixOverlay");
+  if (o) o.hidden = true;
+  if ($("syncModal") && !$("syncModal").hidden) document.body.style.overflow = "hidden";
+  else document.body.style.overflow = "";
+}
+function applyMonthFix() {
+  const ids = [...mfState.ids];
+  const recs = store.records.filter(r => ids.indexOf(r.id) >= 0 && isExactDate(r.date));
+  if (!recs.length) return;
+  const now = Date.now();
+  recs.forEach(r => { r.date = r.date.slice(0, 7); r.updatedAt = now; });
+  saveStore();
+  renderAll();
+  queueSync();
+  mfState.ids.clear();
+  mfSyncCount();
+  closeMonthFix();
+  toast("🗓️ " + recs.length + "권을 월만 알아요로 바꿨어요");
+}
+
 function openSettings() {
   const m = $("syncModal");
   if (!m) return;
@@ -13614,6 +13826,26 @@ function closeSettings() {
 function bindSyncUI() {
   const m = $("syncModal"), inp = $("syncUrlIn"), keyIn = $("d4lKeyIn"), passIn = $("passIn");
   $("syncOpenBtn").addEventListener("click", openSettings);
+  /* 🗓️ 1일로 저장된 책 정리 (v3.3.0 r15) */
+  if ($("setMonthFixBtn")) $("setMonthFixBtn").addEventListener("click", openMonthFix);
+  if ($("mfClose")) $("mfClose").addEventListener("click", closeMonthFix);
+  if ($("mfGo")) $("mfGo").addEventListener("click", applyMonthFix);
+  if ($("mfAll")) $("mfAll").addEventListener("click", () => {
+    const rows = monthFirstCandidates();
+    if (rows.length && mfState.ids.size === rows.length) mfState.ids.clear();
+    else mfState.ids = new Set(rows.map(r => r.id));
+    mfRender();
+  });
+  if ($("mfList")) $("mfList").addEventListener("click", e => {
+    const row = e.target.closest("[data-mfid]");
+    if (!row) return;
+    const id = row.dataset.mfid;
+    if (mfState.ids.has(id)) mfState.ids.delete(id); else mfState.ids.add(id);
+    mfRender();
+  });
+  if ($("monthFixOverlay")) $("monthFixOverlay").addEventListener("click", e => {
+    if (e.target === $("monthFixOverlay")) closeMonthFix();
+  });
   if ($("setTabs")) $("setTabs").addEventListener("click", e => {
     const b = e.target.closest("[data-set]");
     if (!b) return;
