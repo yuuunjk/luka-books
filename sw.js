@@ -94,8 +94,13 @@
             이번 주·이번 달·지난 책 서고·읽는 중 메모의 제목·요일·숫자·진행률 모두 손글씨 (Gaegu Google Fonts 링크·프리커넥트 제거)
             · 요일 라벨·이번 달 범례·「12.7 – 12.13」·「N쪽 남음」 등 10~11px 작은 글씨를 11~11.5px에 진한 잉크색으로
             · 읽는 중 메모가 #contSlot ID 규칙에 눌려 손글씨 보정이 먹지 않던 것을 같은 ID 규칙으로 고침
+            (화면·동기화 버전은 v3.3.0 그대로)
+   r10 — 🔤 코르크 게시판 손글씨체를 김작가체(NostalgicGukhanbakOchungiWriterKim, jsDelivr woff2)로,
+            그리고 "조금만 가늘게": 김작가체는 Regular(400) 한 벌뿐이라 브라우저 합성 볼드가 걸려 두껍게 보이던 것을
+            코르크 안 font-synthesis: none · 모든 글씨 font-weight 400으로 끄고 원래의 가늘고 자연스러운 획으로
+            · 위계는 굵기 대신 색 대비로 (제목 #35271C · 숫자 #3B2B1E · 날짜·권수 #5C4430 · 요일 #6B5240)
             (화면·동기화 버전은 v3.3.0 그대로) */
-const VERSION = "books-v3.3.0-r9";
+const VERSION = "books-v3.3.0-r10";
 const CORE = [
   "./",
   "./index.html",
