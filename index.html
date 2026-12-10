@@ -3155,6 +3155,11 @@ body.past-open{overflow:hidden}
   #pane-home .hm-rail{flex:0 0 auto}
   #pane-home>.btm-sum{margin-top:9px}
 }
+/* 읽는 중인 책이 둘이라 진행 줄이 두 줄이면 나란히 놀어 선반 높이를 덜 먹게 한다 */
+@media(min-width:761px){
+  #pane-home .hm-progress:has(.hp-row:nth-of-type(2)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}
+  #pane-home .hm-progress:has(.hp-row:nth-of-type(2)) .hp-head{grid-column:1 / -1;margin-bottom:-1px}
+}
 @media(max-width:760px){
   .past-bg{padding:0;align-items:flex-end}
   .past-bg #homeBooksCard{width:100%;max-height:92vh;border-radius:24px 24px 0 0;padding:16px 13px 10px;border-bottom:0}
