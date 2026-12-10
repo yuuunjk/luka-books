@@ -3187,6 +3187,89 @@ body.past-open{overflow:hidden}
   .hm-card.hm-pinboard .hm-shelfbtn{grid-template-columns:48px minmax(0,1fr);column-gap:6px;padding:11px 9px}
   .hm-card.hm-pinboard .hm-shelfbtn .hsb-ill{width:48px;height:48px}
 }
+/* 갤럭시탭 S9 처럼 높이가 낮은 가로(1280×740·1280×720·1138×712 …) —
+   글씨는 r16보다 반걸음씩 큰 선에서 한 단계만 뀨고, 메모지 안쪽 여백·줄간을 조여
+   📅 이번 주 · 📊 이번 달 · (📦 서고 | 📖 읽는 중) 세 줄이 코르크판 안에 넘김 없이 들어가게 한다.
+   그래도 자리가 모자라면 코르크판 안에서만 조용히 스크롤된다(바깥 책장 높이는 그대로). */
+@media (min-width:761px) and (max-height:770px){
+  .hm-cork{gap:7px 9px;padding:6px 10px 5px;overflow-y:auto;overflow-x:hidden;align-content:start;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#C7A87F transparent}
+  .hm-card.hm-pinboard .hm-note{padding:10px 10px 9px}
+  .hm-card.hm-pinboard .hm-month{padding:8px 10px 7px}
+  .hm-card.hm-pinboard .hm-ch{margin-bottom:3px}
+  .hm-card.hm-pinboard .hm-month .hm-ch{margin-bottom:3px}
+  .hm-card.hm-pinboard .hm-cork .hm-ch h3{font-size:16px}
+  .hm-card.hm-pinboard .hm-cork .hm-ch h3 svg{width:16px;height:16px}
+  .hm-card.hm-pinboard .hm-cork .hm-ch .sub{font-size:12.5px}
+  .hm-card.hm-pinboard .hm-cork .hm-wd{padding:1px 0;gap:1px}
+  .hm-card.hm-pinboard .hm-cork .hm-wd .d{font-size:12px}
+  .hm-card.hm-pinboard .hm-cork .hm-wd .n{font-size:15px}
+  .hm-card.hm-pinboard .hm-cork .hm-wd .dots{height:5px}
+  .hm-card.hm-pinboard .hm-cork .hm-wsum{margin-top:2px;padding-top:2px}
+  .hm-card.hm-pinboard .hm-cork .hm-wsum .l{font-size:12.5px}
+  .hm-card.hm-pinboard .hm-cork .hm-wsum .l b{font-size:13.5px}
+  .hm-card.hm-pinboard .hm-cork .hm-wsum .r{font-size:13px}
+  .hm-card.hm-pinboard .hm-cork .hm-gleg{font-size:12px;margin-top:3px}
+  .hm-card.hm-pinboard .hm-cork .hm-mnone{font-size:13px}
+  .hm-card.hm-pinboard #contSlot{height:auto;min-height:84px;padding:8px 9px 7px}
+  .hm-card.hm-pinboard #contSlot .ttl{font-size:12.5px;line-height:1.25}
+  .hm-card.hm-pinboard #contSlot .by{font-size:11.5px}
+  .hm-card.hm-pinboard #contSlot .pl{font-size:12px}
+  .hm-card.hm-pinboard #contSlot .pl b{font-size:12.5px}
+  .hm-card.hm-pinboard #contSlot .hm-prog{height:4px;margin-top:0}
+  .hm-card.hm-pinboard .hm-shelfbtn{height:auto;min-height:84px;padding:8px 10px;grid-template-columns:44px minmax(0,1fr);column-gap:7px}
+  .hm-card.hm-pinboard .hm-shelfbtn .hsb-ill{width:44px;height:44px}
+  .hm-card.hm-pinboard .hm-shelfbtn .hsb-txt{font-size:17px}
+  .hm-card.hm-pinboard .hm-shelfbtn .hsb-n{font-size:14px}
+}
+/* 더 짧은 가로(≤735 — 1280×720·1138×712 등) — 한 단계 더 조이고 이번 주 칸의 점을 숨겨
+   세 줄이 그래도 코르크판 안에 들어오게 한다(그래도 모자라면 판 안에서만 조용히 스크롤). */
+@media (min-width:761px) and (min-height:706px) and (max-height:735px){
+  .hm-cork{gap:6px 9px;padding:7px 9px 5px}
+  .hm-card.hm-pinboard .hm-cork .hm-ch h3{font-size:15px}
+  .hm-card.hm-pinboard .hm-cork .hm-ch h3 svg{width:15px;height:15px}
+  .hm-card.hm-pinboard .hm-cork .hm-ch .sub{font-size:12px}
+  .hm-card.hm-pinboard .hm-cork .hm-wd .d{font-size:11.5px}
+  .hm-card.hm-pinboard .hm-cork .hm-wd .n{font-size:14px}
+  .hm-card.hm-pinboard .hm-cork .hm-wd .dots{display:none}
+  .hm-card.hm-pinboard .hm-cork .hm-wsum .l{font-size:12px}
+  .hm-card.hm-pinboard .hm-cork .hm-wsum .l b{font-size:13px}
+  .hm-card.hm-pinboard .hm-cork .hm-wsum .r{font-size:12.5px}
+  .hm-card.hm-pinboard .hm-cork .hm-gbar{height:7px}
+  .hm-card.hm-pinboard .hm-cork .hm-gleg{font-size:11.5px;margin-top:2px}
+  .hm-card.hm-pinboard #contSlot{height:auto;min-height:82px;padding:7px 8px 6px}
+  .hm-card.hm-pinboard #contSlot .ttl{font-size:12px}
+  .hm-card.hm-pinboard #contSlot .by{font-size:11px}
+  .hm-card.hm-pinboard #contSlot .pl{font-size:11.5px}
+  .hm-card.hm-pinboard #contSlot .pl b{font-size:12px}
+  .hm-card.hm-pinboard .hm-shelfbtn{height:auto;min-height:82px;padding:7px 9px}
+  .hm-card.hm-pinboard .hm-shelfbtn .hsb-txt{font-size:16px}
+  .hm-card.hm-pinboard .hm-shelfbtn .hsb-n{font-size:13px}
+}
+/* 아주 짧은 가로(≤705 — 1280×700·1280×680 처럼 브라우저 주소창이 큰 경우) —
+   오른쪽 「책 담기」 카드를 두 줄로 접어 버튼은 그대로 두고 코르크판이 숨 쉴 높이(≈45px)를 벌어 준다. */
+@media (min-width:1081px) and (max-height:705px){
+  .hm-rail>.hm-add{padding:9px 10px}
+  .hm-rail>.hm-add .hm-cta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  .hm-rail>.hm-add .hm-cta>*{min-width:0}
+  .hm-rail>.hm-add #btnScan,.hm-rail>.hm-add #hmLent2{grid-column:1 / -1}
+  .hm-rail>.hm-add .hm-btn{height:38px;font-size:12.5px;gap:5px;padding:0 8px}
+  .hm-rail>.hm-add .hm-lent2 .hm-btn{height:34px;font-size:12px}
+  .hm-rail>.hm-add .hm-lent2{flex-direction:row;gap:6px}
+  .hm-rail>.hm-add .hm-lent2 .hm-btn{flex:1 1 0;min-width:0}
+  .hm-rail>.hm-add .hm-cta:has(#hmLent2:not([hidden])) #btnExcelImport{grid-column:1 / -1}
+}
+/* 폭이 좁은 태블릿 가로(1081~1200, 예: 1138×712) — 서고 메모지가 한 칸반도 안 되어
+   바구니 그림을 40px로 줄이고 글씨를 반걸음 줄여 「1,234권 보유 중」이 한 줄에 들어가게 */
+@media (min-width:1081px) and (max-width:1200px){
+  .hm-card.hm-pinboard .hm-shelfbtn{grid-template-columns:40px minmax(0,1fr);column-gap:5px;padding:9px 8px}
+  .hm-card.hm-pinboard .hm-shelfbtn .hsb-ill{width:40px;height:40px}
+  .hm-card.hm-pinboard .hm-shelfbtn .hsb-txt{font-size:17px}
+  .hm-card.hm-pinboard .hm-shelfbtn .hsb-n{font-size:13.5px}
+  .hm-card.hm-pinboard #contSlot .ttl{font-size:13px}
+  .hm-card.hm-pinboard #contSlot .by{font-size:12px}
+  .hm-card.hm-pinboard #contSlot .pl{font-size:12.5px}
+  .hm-card.hm-pinboard #contSlot .pl b{font-size:13px}
+}
 @media(max-width:760px){
   .hm-cork{gap:13px 9px}
   .hm-card.hm-pinboard .hm-cork .hm-wd{padding:4px 0 3px}
