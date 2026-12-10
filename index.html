@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=5" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
-<!-- v3.3.0 r10 — 코르크 게시판 손글씨체: 김작가체 (NostalgicGukhanbakOchungiWriterKim, jsDelivr · 한 벌 400 · 코르크 밖 UI는 앱 글꼴 그대로) -->
+<!-- v3.3.0 r11 — 코르크 게시판 손글씨체: 이서윤체 (LeeSeoyun, jsDelivr · 한 벌 400 · 코르크 밖 UI는 앱 글꼴 그대로) -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
 @font-face {
@@ -33,11 +33,11 @@
     font-weight: 700;
     font-display: swap;
 }
-/* v3.3.0 r10 — 코르크 게시판 손글씨체 (김작가체 · Regular 400 한 벌) */
+/* v3.3.0 r11 — 코르크 게시판 손글씨체 (이서윤체 · 한 벌) */
 @font-face {
-    font-family: 'NostalgicGukhanbakOchungiWriterKim';
-    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2607161334@griunxhangeulochungikim-regular/griunxhangeulochungikim-regular/GriunXHangeulOCHUNGIKIM-Regular.woff2') format('woff2');
-    font-weight: 400;
+    font-family: 'LeeSeoyun';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2202-2@1.0/LeeSeoyun.woff') format('woff');
+    font-weight: normal;
     font-display: swap;
 }
 @font-face{
@@ -2059,9 +2059,9 @@ body{
   filter:drop-shadow(0 3px 5px rgba(120,84,44,.22));
 }
 .hm-card.hm-pinboard .hm-shelfbtn .hsb-txt{grid-area:1 / 1 / 2 / 2;align-self:start;white-space:normal;overflow:visible;
-  font-size:13px;line-height:1.15;letter-spacing:0;font-weight:400;font-family:'NostalgicGukhanbakOchungiWriterKim', 'BusanDandiGothic', sans-serif}
+  font-size:13px;line-height:1.15;letter-spacing:0;font-weight:400;font-family:'LeeSeoyun', 'BusanDandiGothic', sans-serif}
 .hm-card.hm-pinboard .hm-shelfbtn .hsb-foot{grid-area:3 / 1 / 4 / 2;align-self:end;display:flex;align-items:baseline;gap:4px;margin:0;
-  font-size:12px;letter-spacing:0;font-family:'NostalgicGukhanbakOchungiWriterKim', 'BusanDandiGothic', sans-serif}
+  font-size:12px;letter-spacing:0;font-family:'LeeSeoyun', 'BusanDandiGothic', sans-serif}
 .hm-card.hm-pinboard .hm-shelfbtn .hsb-n,.hm-card.hm-pinboard .hm-shelfbtn .hsb-go{font-weight:700}
 .hm-card.hm-pinboard .hm-shelfbtn .hsb-n{background:none;border:0;padding:0;font-size:13px;color:#7A5936}
 .hm-card.hm-pinboard .hm-shelfbtn .hsb-go{font-size:13px;color:#A5793F;line-height:1}
@@ -2076,8 +2076,8 @@ body{
 .hm-card.hm-pinboard .hm-ch h3{color:#463429}
 .hm-card.hm-pinboard .hm-ch .sub{color:#8A6C4C}
 
-/* ===== v3.3.0 r10 — 코르크 게시판은 김작가체(NostalgicGukhanbakOchungiWriterKim)로
-   김작가체는 Regular(400) 한 벌뿐이라, 걸려 있던 700·800 굵기로 브라우저가 합성 볼드를 만들던 것을
+/* ===== v3.3.0 r11 — 코르크 게시판은 이서윤체(LeeSeoyun)로
+   이서윤체는 한 벌뿐이라, 걸려 있던 700·800 굵기로 브라우저가 합성 볼드를 만들던 것을
    끄고(font-synthesis: none · 코르크 안 모든 글씨 400) 원래의 가늘고 자연스러운 획 그대로.
    굵기 대신 색 대비로 위계를 준다 — 제목·숫자는 진한 잉크(#35271C·#3B2B1E), 보조·날짜·권수는 #5C4430,
    요일 라벨은 #6B5240, 진행 쪽수는 초록(#4F7348) ===== */
@@ -2088,7 +2088,7 @@ body{
 .hm-card.hm-pinboard .hm-cork .sub,
 .hm-card.hm-pinboard .hm-cork .num,
 .hm-card.hm-pinboard .hm-cork .hsb-n,
-.hm-card.hm-pinboard .hm-cork .hsb-go{font-family:'NostalgicGukhanbakOchungiWriterKim', 'BusanDandiGothic', sans-serif}
+.hm-card.hm-pinboard .hm-cork .hsb-go{font-family:'LeeSeoyun', 'BusanDandiGothic', sans-serif}
 .hm-card.hm-pinboard .hm-cork .hm-ch h3{font-size:15.5px;line-height:1.2;letter-spacing:0;font-weight:400;color:#35271C}
 .hm-card.hm-pinboard .hm-cork .hm-ch .sub{font-size:11.5px;line-height:1.2;font-weight:400;color:#5C4430}
 .hm-card.hm-pinboard .hm-cork .hm-wd{padding:6px 0 5px;gap:1px}
@@ -2104,9 +2104,9 @@ body{
 .hm-card.hm-pinboard .hm-cork .hm-gleg{font-size:11.5px;gap:9px;font-weight:400;margin-top:5px;color:#5C4430}
 .hm-card.hm-pinboard .hm-cork .hm-mnone{font-size:12.5px;font-weight:400;color:#7B6046}
 /* 읽는 중 메모 — 위 규칙보다 먼저 오는 #contSlot ID 규칙을 이기도록 같은 ID로 잡는다 */
-.hm-card.hm-pinboard #contSlot .ttl{font-size:12px;line-height:1.3;letter-spacing:0;font-weight:400;color:#3A2A1E;font-family:'NostalgicGukhanbakOchungiWriterKim', 'BusanDandiGothic', sans-serif}
-.hm-card.hm-pinboard #contSlot .by{font-size:11px;font-weight:400;letter-spacing:0;color:#6B543C;font-family:'NostalgicGukhanbakOchungiWriterKim', 'BusanDandiGothic', sans-serif}
-.hm-card.hm-pinboard #contSlot .pl{font-size:11.5px;line-height:1.2;font-weight:400;letter-spacing:0;color:#6B4F32;font-family:'NostalgicGukhanbakOchungiWriterKim', 'BusanDandiGothic', sans-serif}
+.hm-card.hm-pinboard #contSlot .ttl{font-size:12px;line-height:1.3;letter-spacing:0;font-weight:400;color:#3A2A1E;font-family:'LeeSeoyun', 'BusanDandiGothic', sans-serif}
+.hm-card.hm-pinboard #contSlot .by{font-size:11px;font-weight:400;letter-spacing:0;color:#6B543C;font-family:'LeeSeoyun', 'BusanDandiGothic', sans-serif}
+.hm-card.hm-pinboard #contSlot .pl{font-size:11.5px;line-height:1.2;font-weight:400;letter-spacing:-.02em;color:#6B4F32;font-family:'LeeSeoyun', 'BusanDandiGothic', sans-serif}
 .hm-card.hm-pinboard #contSlot .pl b{font-size:12px;font-weight:400;color:#4F7348}
 .hm-wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .hm-wd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0 4px;border-radius:9px;
