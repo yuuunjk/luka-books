@@ -901,6 +901,27 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .lib-next .nx{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
 .lib-next b.nxt{font-size:12.5px;font-weight:850;color:#6E4B2E;display:block;margin-bottom:3px}
 .lib-loading{padding:12px;text-align:center;font-size:11.5px;font-weight:750;color:#A88F79}
+/* ---------- v3.3.0 r19 — 다른 서초 도서관 접기/펼치기 ---------- */
+.wc.ot{background:#EAF4EC;border-color:#D3E7D8;color:#4F8A6D}
+.lo{margin:0 0 10px}
+.lo-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:1.5px dashed #E2CDB4;background:#FFFDF9;border-radius:14px;padding:10px 12px;font-family:inherit;cursor:pointer;text-align:left}
+.lo-toggle:hover{background:#FFF6EA}
+.lo.open .lo-toggle{border-style:solid;border-color:#EFE0CB;background:#FFFCF6;border-radius:14px 14px 0 0}
+.lo-t{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;font-weight:850;color:#8A6A52;letter-spacing:-.02em;line-height:1.4}
+.lo-t em{font-style:normal;font-size:10.5px;font-weight:850;color:#4F8A6D;background:#E7F3EA;border-radius:999px;padding:2px 7px;letter-spacing:-.02em}
+.lo-t em.no{color:#B45F45;background:#FFF1EC}
+.lo-ar{font-style:normal;flex:0 0 auto;font-size:11px;font-weight:900;color:#B29C8C;line-height:1;transition:transform .16s ease}
+.lo.open .lo-ar{transform:rotate(180deg)}
+.lo-list{border:1.5px solid #EFE0CB;border-top:0;border-radius:0 0 14px 14px;background:#FFFCF6;padding:1px 12px 5px}
+.lo-row{padding:9px 0;border-top:1px dashed #F1E3D1}
+.lo-row:first-child{border-top:0;padding-top:8px}
+.lo-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.lo-head b{font-size:12px;font-weight:850;color:var(--ink);letter-spacing:-.02em;line-height:1.4}
+.lo-call{display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.35}
+.lo-call .cn{font-size:12.5px;font-weight:850;color:#6E4B2E;letter-spacing:.01em;word-break:break-all}
+.lo-sh{font-style:normal;font-size:10px;font-weight:700;color:#8D7866;letter-spacing:-.02em}
+.lo-ab{font-style:normal;font-size:9.5px;font-weight:850;color:#A87A34;background:#FFF6E4;border:1px solid #F4E3BE;border-radius:6px;padding:1px 5px;letter-spacing:-.02em;white-space:nowrap}
+.lo-ab b{color:#8A5E1F;font-weight:900}
 
 /* ---------- 추천도서 ---------- */
 .rec{padding:16px;margin-top:16px}
@@ -11236,6 +11257,8 @@ const LIB_CACHE_KEY = "luka.bookshelf.libcache.v2";
 const LIB_MAN_KEY = "luka.bookshelf.libmanual.v1";
 const LIB_TTL = 24 * 60 * 60 * 1000;
 
+const SEOCHO_OTHER = ["AC", "AE", "AF", "AH", "AI", "AD", "BB", "BN"]; /* 반포(AA)·잠원(BE) 밖 서초구립 8곳 */
+
 function libKey(it) {
   const isbn = normIsbn(it && it.isbn || "");
   return isbn ? "i:" + isbn : "t:" + flatQ(it && it.title || "");
@@ -11247,7 +11270,9 @@ function readLibCacheAll() {
 function getLibCached(key) {
   const e = readLibCacheAll()[key];
   if (!e || !e.d) return null;
-  return { data: e.d, at: e.t, stale: (Date.now() - (e.t || 0)) > LIB_TTL };
+  /* r19: 다른 서초 도서관 목록(others)이 없는 예전 캐시는 다시 조회해 채운다 */
+  const old = !Array.isArray(e.d.others);
+  return { data: e.d, at: e.t, stale: old || (Date.now() - (e.t || 0)) > LIB_TTL };
 }
 function putLibCache(key, data) {
   try {
@@ -11276,15 +11301,25 @@ function setManual(key, lib, callNo) {
 
 function stripTags(s) { return String(s || "").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').trim(); }
 
+/* v3.3.0 r19: 반포·잠원만 받던 소장 조회를 서초구립 10곳으로 — 🔍 도서관 검색 탭과 같은 목록
+   (작은도서관은 빼고, LIB_ALL에 있는 구립도서관만). 한 번에 display 100씩, 필요하면 다음 장까지 받는다. */
 async function seochoSearch(keyword) {
-  const res = await fetch(SEOCHO_API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ searchKeyword: keyword, manageCode: ["AA", "BE"] })
-  });
-  if (!res.ok) throw new Error("HTTP " + res.status);
-  const j = await res.json();
-  return (j && j.contents && Array.isArray(j.contents.bookList)) ? j.contents.bookList : [];
+  const codes = LIB_ALL.map(L => L.code);
+  const all = [];
+  for (let page = 1; page <= 3; page++) {
+    const res = await fetch(SEOCHO_API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ searchKeyword: keyword, pubFormCode: "ALL", page: page, display: 100, manageCode: codes })
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const j = await res.json();
+    const list = (j && j.contents && Array.isArray(j.contents.bookList)) ? j.contents.bookList : [];
+    all.push.apply(all, list);
+    const total = Number(j && j.contents && j.contents.totalCount) || 0;
+    if (!list.length || all.length >= total) break;
+  }
+  return all;
 }
 
 function libScore(c, item) {
@@ -11319,10 +11354,11 @@ async function lookupLibrary(item, force) {
       } catch (e) { /* 한쪽만 있어도 보여 준다 */ }
     }
   }
-  const out = { at: Date.now(), wj: null, bp: null, count: list.length };
+  const out = { at: Date.now(), wj: null, bp: null, count: list.length, others: [] };
+  const others = {};
   list.forEach(b => {
-    const k = b.manageCode === "AA" ? "bp" : (b.manageCode === "BE" ? "wj" : null);
-    if (!k) return;
+    const code = String(b.manageCode || "");
+    const k = code === "AA" ? "bp" : (code === "BE" ? "wj" : null);
     const cand = {
       callNo: String(b.callNo || "").trim(),
       shelf: String(b.shelfLocName || "").trim(),
@@ -11335,7 +11371,28 @@ async function lookupLibrary(item, force) {
       isbn: String(b.isbn || "").trim()
     };
     if (!cand.callNo) return;
-    if (!out[k] || libScore(cand, item) > libScore(out[k], item)) out[k] = cand;
+    if (k) {
+      if (!out[k] || libScore(cand, item) > libScore(out[k], item)) out[k] = cand;
+      return;
+    }
+    /* 반포·잠원 밖의 서초구립 도서관 — 작은도서관은 🔍 도서관 검색 탭처럼 뺀다 */
+    if (SEOCHO_OTHER.indexOf(code) < 0) return;
+    if (!others[code] || libScore(cand, item) > libScore(others[code], item)) others[code] = cand;
+  });
+  /* 한 관에 여러 권이면 libScore가 높은 1건만 — 대출가능한 관이 위로, 같으면 🔍 도서관 검색 탭과 같은 순서 */
+  out.others = Object.keys(others).map(code => ({
+    code: code,
+    name: libCodeName(code),
+    callNo: others[code].callNo,
+    shelf: others[code].shelf,
+    loan: others[code].loan,
+    due: others[code].due,
+    key: others[code].key
+  })).sort((a, b) => {
+    const ao = /대출가능/.test(a.loan) ? 0 : 1;
+    const bo = /대출가능/.test(b.loan) ? 0 : 1;
+    if (ao !== bo) return ao - bo;
+    return SEOCHO_OTHER.indexOf(a.code) - SEOCHO_OTHER.indexOf(b.code);
   });
   putLibCache(key, out);
   return out;
@@ -11378,7 +11435,8 @@ function libChipsHtml(it) {
   const hit = getLibCached(key);
   const data = hit ? hit.data : null;
   const man = getManual(key);
-  return ["wj", "bp"].map(k => {
+  const callOf = k => (man[k] && man[k].callNo) || (data && data[k] && data[k].callNo) || "";
+  const chips = ["wj", "bp"].map(k => {
     const manual = man[k] && man[k].callNo;
     const d = data && data[k];
     const callNo = manual || (d && d.callNo) || "";
@@ -11388,6 +11446,12 @@ function libChipsHtml(it) {
     return '<span class="wc' + (manual ? " man" : "") + '"><b>' + LIB_INFO[k].short + '</b>' +
       '<u class="cn">' + esc(callNo) + '</u>' + libLoanTag(d) + '</span>';
   }).join("");
+  /* 반포·잠원 모두 없고 다른 서초 도서관에만 대출가능이 있을 때만 조그맣게 알려 준다 */
+  const otherOk = data && Array.isArray(data.others) ? data.others.filter(o => /대출가능/.test(o.loan)).length : 0;
+  const hint = (!callOf("wj") && !callOf("bp") && otherOk)
+    ? '<span class="wc ot" title="반포·잠원에는 없고 다른 서초 도서관에서 빌릴 수 있어요">타관 대출가능 ' + otherOk + "</span>"
+    : "";
+  return chips + hint;
 }
 
 /* ---------- 찜한 책 대출가능 여부 ---------- */
@@ -11405,7 +11469,7 @@ let wishBudget = 10; /* 앱을 한 번 열 때 조용히 미리 확인해 볼 �
 function ensureWishAvailability(limit) {
   if (wishJob) return false;
   let todo = store.wish.slice().sort((a, b) => b.createdAt - a.createdAt)
-    .filter(it => !wishTried.has(libKey(it)) && !getLibCached(libKey(it)));
+    .filter(it => { const h = getLibCached(libKey(it)); return !wishTried.has(libKey(it)) && !(h && !h.stale); });
   if (limit > 0) todo = todo.slice(0, limit);
   if (!todo.length) return false;
   wishJob = { i: 0, n: todo.length };
@@ -11750,7 +11814,7 @@ function cleanupShelves(rec) {
 }
 
 /* ---------- 도서관 청구기호 팝업 ---------- */
-const libState = { item: null, key: "", data: null, loading: false, err: "", editing: null, editValue: "", next: null, nextLoading: false, nextErr: false };
+const libState = { item: null, key: "", data: null, loading: false, err: "", editing: null, editValue: "", next: null, nextLoading: false, nextErr: false, others: null };
 
 /** 더블클릭/누르기로 열 때 저장된 값이 있으면 바로 그린다 */
 async function openLibModal(item) {
@@ -11759,6 +11823,7 @@ async function openLibModal(item) {
   libState.editing = null;
   libState.next = null;
   libState.nextErr = false;
+  libState.others = null; /* 접힘/펼침은 책마다 처음 상태로 — 둘 다 없으면 자동으로 펼침 */
   libState.err = "";
   const hit = getLibCached(libState.key);
   libState.data = hit ? hit.data : null;
@@ -11851,11 +11916,48 @@ function alphaRulerHtml(callNo) {
     '<p class="ca-note">' + esc(spot) + ' · 찾는 책 <b>' + ch + "</b>는 " + esc(band) + " <b>" + pct + "%</b></p>";
 }
 
+/* ---------- v3.3.0 r19 — 다른 서초 도서관 접기/펼치기 ---------- */
+/* 반포·잠원 카드에 지금 적혀 있는 청구기호(직접 입력 포함) */
+function libCallOf(k) {
+  const d = libState.data && libState.data[k];
+  const man = getManual(libState.key);
+  return (man[k] && man[k].callNo) || (d && d.callNo) || "";
+}
+/* 기본은 접힘 — 다만 반포·잠원 두 곳 모두 소장이 없는 책은 처음부터 펼쳐 둔다 */
+function libOthersOpen() {
+  if (libState.others !== null) return !!libState.others;
+  return !libCallOf("wj") && !libCallOf("bp");
+}
+function libOtherRowHtml(o) {
+  const alpha = callNoAlpha(o.callNo);
+  return '<div class="lo-row">' +
+    '<div class="lo-head"><b>' + esc(o.name || "도서관") + '도서관</b>' + libStatusHtml(o) + '</div>' +
+    '<div class="lo-call"><span class="cn">' + esc(o.callNo) + '</span>' +
+      /* 영어책이면 잠원·반포 카드와 같은 규칙의 A~Z 서가 글자를 함께 — 눈금자를 그리지 않고 자리만 */
+      (alpha ? '<i class="lo-ab" title="영어책 A~Z 서가 눈금자에서 ' + alpha + ' 자리">영어서가 <b>' + alpha + '</b></i>' : "") +
+      (o.shelf ? '<i class="lo-sh">📍 ' + esc(o.shelf) + '</i>' : '') +
+    '</div></div>';
+}
+function libOthersHtml() {
+  const list = libState.data && Array.isArray(libState.data.others) ? libState.data.others : [];
+  if (!list.length) return "";
+  const open = libOthersOpen();
+  const okN = list.filter(o => /대출가능/.test(o.loan)).length;
+  return '<div class="lo' + (open ? " open" : "") + '">' +
+    '<button class="lo-toggle" type="button" data-libact="others" aria-expanded="' + (open ? "true" : "false") + '">' +
+      '<span class="lo-t">🏛️ 다른 서초 도서관 ' + list.length + '곳 ' + (open ? "접기" : "보기") +
+        ' <em' + (okN ? "" : ' class="no"') + ">" + (okN ? "(대출가능 " + okN + "곳)" : "(대출가능 없음)") + "</em></span>" +
+      '<i class="lo-ar" aria-hidden="true">▾</i>' +
+    "</button>" +
+    (open ? '<div class="lo-list">' + list.map(libOtherRowHtml).join("") + "</div>" : "") +
+  "</div>";
+}
+
 function libCardHtml(k, simple) {
   const d = libState.data && libState.data[k];
   const man = getManual(libState.key);
   const manual = man[k] && man[k].callNo;
-  const callNo = manual || (d && d.callNo) || "";
+  const callNo = libCallOf(k);
   const editing = libState.editing === k;
   let callBlock;
   if (editing) {
@@ -11980,6 +12082,7 @@ function renderLibBody() {
     "</div></div></div>";
   if (libState.err) html += '<div class="lookup-status warn">' + esc(lentItem ? "도서관 홈페이지에서 청구기호를 가져오지 못했어요." : libState.err) + "</div>";
   html += libCardHtml("wj", !!lentItem) + libCardHtml("bp", !!lentItem);
+  html += libOthersHtml();
   html += lentItem
     ? '<p class="lib-note">청구기호는 도서관 홈페이지에서 자동으로 확인해요. 대출 상태는 조회한 시점 기준이에요.</p>'
     : '<p class="lib-note">청구기호는 도서관 홈페이지에서 자동으로 확인해요. 다르게 나오면 직접 고쳐 저장할 수 있고, 대출 상태는 조회한 시점 기준이에요.</p>';
@@ -12057,6 +12160,7 @@ function handleLibAct(act, el) {
     return;
   }
   if (act === "reload") { refreshLib(true); return; }
+  if (act === "others") { libState.others = !libOthersOpen(); renderLibBody(); return; }
   if (act === "openBp") { seochoOpen("bp"); return; }
   if (act === "openWj") { seochoOpen("wj"); return; }
   if (act === "app") { openSeochoApp(); return; }
