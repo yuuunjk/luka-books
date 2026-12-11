@@ -11302,11 +11302,14 @@ function setManual(key, lib, callNo) {
 function stripTags(s) { return String(s || "").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').trim(); }
 
 /* v3.3.0 r19: 반포·잠원만 받던 소장 조회를 서초구립 10곳으로 — 🔍 도서관 검색 탭과 같은 목록
-   (작은도서관은 빼고, LIB_ALL에 있는 구립도서관만). 한 번에 display 100씩, 필요하면 다음 장까지 받는다. */
+   (작은도서관은 빼고, LIB_ALL에 있는 구립도서관만). display 100으로 한 번에 받고,
+   「마법의 시간여행」처럼 사본이 수백 권인 큰 제목에서 내려받는 양을 줄이려고
+   두 번째 장은 반포(AA)·잠원(BE) 청구기호가 아직 없을 때만 받는다 (최대 2장). */
 async function seochoSearch(keyword) {
   const codes = LIB_ALL.map(L => L.code);
   const all = [];
-  for (let page = 1; page <= 3; page++) {
+  const hasLib = code => all.some(b => b.manageCode === code && String(b.callNo || "").trim());
+  for (let page = 1; page <= 2; page++) {
     const res = await fetch(SEOCHO_API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -11318,6 +11321,7 @@ async function seochoSearch(keyword) {
     all.push.apply(all, list);
     const total = Number(j && j.contents && j.contents.totalCount) || 0;
     if (!list.length || all.length >= total) break;
+    if (hasLib("AA") && hasLib("BE")) break;
   }
   return all;
 }
