@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=5" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
+<!-- v3.3.0 r20 — ✨ 추천도서를 지식·교양 6분야로: 이야기책·판타지·만화를 빼고 경제·정치사회·역사·과학·문화·윤리철학 책만 (한글 사서추천 1,976권 + 서초구 인기 65권을 제목·줄거리 낱말로 분류해 약 480권) · 분야 칩바 · 카드마다 분야 배지 · 연령대·검색은 그 분야 안에서 -->
 <!-- v3.3.0 r14 — 코르크 게시판 틈 마무리: 코르크 모서리를 네모로(10px → 0) 액자 안쪽 홈에 딱 맞추고, 밝은 이음새(1px·2px 크림 선)를 걷어내 나무 액자와 코르크 사이에 흰 틈이 보이지 않게 -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
@@ -1111,6 +1112,32 @@ html{overflow-x:hidden;overflow-x:clip}
 .rec-nav .rn-k{flex:0 0 auto;font-size:9.5px;font-weight:850;color:#B29C8C;letter-spacing:-.01em}
 .rec-nav .srcchips{margin:0;gap:5px}
 .rec-nav .srcchip{border-radius:10px}
+
+/* ---------- v3.3.0 r20 — ✨ 추천도서 지식·교양 분야 칩 ---------- */
+.reccats{margin:11px 0 0;padding:9px 11px 8px;border-radius:16px;background:linear-gradient(180deg,#FDF7EE,#FBF2E5);border:1px solid #F0E0CA}
+.reccats[hidden]{display:none}
+.reccats .rc-row{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.reccats .rc-k{flex:0 0 auto;font-size:9.5px;font-weight:850;color:#B29C8C;letter-spacing:-.01em;line-height:1.9}
+.reccats .chips{margin:0;flex:1 1 auto;min-width:0;gap:5px}
+.reccats .chip{border-radius:10px;font-size:11px;padding:5px 9px;background:#fff}
+.reccats .chip .e{margin-right:4px;font-size:11px}
+.reccats .chip .n{font-size:9px;opacity:.72;margin-left:4px}
+.reccats .rc-note{margin:7px 0 0 1px;font-size:10px;font-weight:700;color:#B29C8C;line-height:1.45;letter-spacing:-.02em}
+/* 분야 배지 — 카드·상세 팝업 */
+.lv.rc{background:#FFF3E4;color:#B4713C}
+.lv.rc.eco{background:#FDF0D8;color:#9C6A12}
+.lv.rc.soc{background:#E9EFFB;color:#47679F}
+.lv.rc.his{background:#F6EADC;color:#875A2C}
+.lv.rc.sci{background:#E5F2EF;color:#387765}
+.lv.rc.cul{background:#FBE9F2;color:#A0507A}
+.lv.rc.phi{background:#EEEAFA;color:#6455A2}
+@media(max-width:760px){
+  .reccats{padding:8px 9px 7px;border-radius:14px}
+  .reccats .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:1px}
+  .reccats .chips::-webkit-scrollbar{display:none}
+  .reccats .chip{flex:0 0 auto;font-size:10.5px;padding:5px 8px}
+  .reccats .rc-note{font-size:9.5px}
+}
 .rec-sub{position:relative;display:flex;align-items:flex-start;flex-wrap:wrap;column-gap:11px;row-gap:6px;margin:1px 0 0 9px;padding:6px 10px 6px 11px;border-radius:0 12px 12px 0;background:#FFF8EC;border:1px solid #F0DFC7;border-left:3px solid #E7BE99}
 .rec-sub .rs-head{display:flex;align-items:center;gap:5px;margin:7.5px 0 0;flex:0 0 auto;white-space:nowrap;font-size:10.5px;font-weight:850;color:#A28D7E;letter-spacing:-.01em;line-height:1.2}
 .rec-sub .rs-arrow{font-size:10px;color:#D8BFA5;font-weight:700;margin-right:0}
@@ -3522,6 +3549,13 @@ body.past-open{overflow:hidden}
           </div>
           <span class="rec-num" id="recNumKo">사서추천도서</span>
         </div>
+        <nav class="reccats" id="koCats" aria-label="지식·교양 분야" hidden>
+          <div class="rc-row">
+            <span class="rc-k">분야</span>
+            <div class="chips" id="koCatChips" role="group" aria-label="지식·교양 분야"></div>
+          </div>
+          <p class="rc-note">이야기책·만화는 빼고, 아이가 약한 분야의 지식·교양 책만 모았어요</p>
+        </nav>
         <div class="recsearch">
           <div class="r-search">
             <span class="rs-ico" aria-hidden="true">🔍</span>
@@ -5098,6 +5132,7 @@ function savePageState() {
     localStorage.setItem(PAGE_KEY, JSON.stringify({
       pane: PANES.indexOf(ui.pane) >= 0 ? ui.pane : "home",
       rec: REC_VIEWS.indexOf(recView) >= 0 ? recView : "ko",
+      cat: REC_CATS.some(c => c.k === REC.cat) ? REC.cat : "all",
       wish: ui.wishLoan === "avail" ? "avail" : "all",
       wlang: ui.wishLang === "ko" || ui.wishLang === "en" ? ui.wishLang : "all",
       homeF: ["month", "none", "dup"].indexOf(ui.homeDateFilter) >= 0 ? ui.homeDateFilter : "all",
@@ -5116,6 +5151,7 @@ function restorePageState() {
   if (!s || typeof s !== "object") return;
   /* 추천도서 서브탭 — lib(도서관 검색)·series(시리즈)는 예전에 저장되지 않던 값이었다 */
   if (REC_VIEWS.indexOf(s.rec) >= 0) recView = s.rec;
+  if (REC_CATS.some(c => c.k === s.cat)) REC.cat = s.cat;   /* ✨ 추천도서에서 보던 분야 */
   if (s.wish === "avail") ui.wishLoan = "avail";
   if (s.wlang === "ko" || s.wlang === "en") ui.wishLang = s.wlang;
   if (["month", "none", "dup"].indexOf(s.homeF) >= 0) ui.homeDateFilter = s.homeF;
@@ -12497,6 +12533,7 @@ const REC = {
   err: { ko: "", en: "" },
   views: { ko: [], en: [] },
   src: "all",   /* ko 출처 칩: all | lib | pop */
+  cat: "all",   /* ko 분야 칩: all | eco | soc | his | sci | cul | phi */
   pop: [],      /* 🏛 서초구 도서관 인기도서 */
   popMeta: null,
   popLoading: false,
@@ -12655,7 +12692,8 @@ function recLevelsFor(src) {
 }
 
 function recSearchRows(lang) {
-  const all = lang === "ko" ? recSourceRows(REC.src) : (REC.data[lang] || []);
+  /* 한글책은 지식·교양 분야만 — 고른 분야(전체면 6분야 모두) 안에서 검색한다 */
+  const all = lang === "ko" ? recCatRows(recSourceRows(REC.src)).filter(recInCat) : (REC.data[lang] || []);
   const q = flatQ(REC.q[lang] || "");
   if (!q) return all;
   return all.filter(it => flatQ(it.t).indexOf(q) >= 0 || flatQ(it.a).indexOf(q) >= 0);
@@ -12712,6 +12750,160 @@ window.addEventListener("resize", () => requestAnimationFrame(alignRecSub));
 window.addEventListener("orientationchange", () => setTimeout(alignRecSub, 200));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(alignRecSub));
 
+/* =========================================================
+   v3.3.0 r20 — ✨ 추천도서를 지식·교양 6분야로
+   아이가 약한 분야(경제·정치사회·역사·과학·문화·윤리철학)만 보여 준다.
+   이야기책·판타지·만화는 목록에서 뺀다. 분류는 제목(t)과 줄거리(d)의 낱말로 한다 —
+   제목에 그 분야 낱말이 있으면 세게, 줄거리에만 있으면 약하게 센다.
+   ========================================================= */
+const REC_CATS = [
+  { k: "all", n: "전체", e: "📚" },
+  { k: "eco", n: "경제", e: "💰" },
+  { k: "soc", n: "정치·사회", e: "⚖️" },
+  { k: "his", n: "역사", e: "📜" },
+  { k: "sci", n: "과학", e: "🔬" },
+  { k: "cul", n: "문화", e: "🌍" },
+  { k: "phi", n: "윤리·철학", e: "💡" }
+];
+const REC_CAT_N = {}, REC_CAT_E = {};
+REC_CATS.forEach(c => { REC_CAT_N[c.k] = c.n; REC_CAT_E[c.k] = c.e; });
+/* 제목에 이 말이 있으면 이야기책으로 본다 (지식 낱말이 제목에 함께 있으면 살린다) */
+const REC_CAT_HARD = [
+    "소설", "장편", "판타지", "만화", "코믹", "카툰", "시집", "동시집", "우화", "전래", "명작", "옛이야기", "동화집"
+];
+const REC_CAT_SOFT = [
+    "그림책", "동화", "이야기", "모험", "마법", "요정", "마녀", "공주", "왕자", "도깨비", "괴물", "추리"
+];
+const REC_CAT_WORDS = {
+  eco: {
+    s: [
+      "경제", "용돈", "화폐", "저축", "소비", "무역", "세금", "부자", "가난", "직업", "금융", "물물교환", "소비자", "노동",
+      "일자리", "수출", "수입", "은행", "지폐", "동전", "부동산", "주식", "창업", "기업", "광고", "월급", "절약", "경매",
+      "경제관념", "빈부", "시장경제", "노동자", "구매", "생산", "재테크", "돈"
+    ],
+    w: [
+      "회사", "가격", "장보기", "재산", "산업", "시장", "부의", "생활비"
+    ]
+  },
+  soc: {
+    s: [
+      "민주", "선거", "투표", "인권", "헌법", "재판", "법", "권리", "시민", "정치", "사회", "평화", "전쟁", "난민", "다문화",
+      "차별", "평등", "장애", "환경", "기후", "언론", "뉴스", "기자", "복지", "빈곤", "불평등", "국제", "유엔", "규칙",
+      "공동체", "정의", "쓰레기", "양극화", "여성", "소수자", "자원봉사", "사회문제", "미디어", "가짜 뉴스", "탄소", "자치",
+      "참정권"
+    ],
+    w: [
+      "세계", "나라", "국가", "정부", "국회", "대통령", "노인", "어른", "이웃", "지구"
+    ]
+  },
+  his: {
+    s: [
+      "역사", "한국사", "세계사", "조선", "고려", "삼국", "신라", "백제", "고구려", "발해", "일제", "독립운동", "광복", "왕조",
+      "세종", "이순신", "정약용", "장영실", "유관순", "안중근", "김구", "위인", "문명", "유물", "유적", "문화재", "고고학",
+      "선사", "실학", "조상", "옛날", "옛사람", "한양", "경복궁", "로마", "이집트", "그리스", "마야", "제국", "대한민국 임시정부",
+      "고분", "궁궐", "개화", "식민", "해방", "고대사", "중세사", "근대사", "역사책", "옛 그림"
+    ],
+    w: [
+      "인물", "고대", "중세", "근대", "임금", "태조", "정조", "중국", "일본"
+    ]
+  },
+  sci: {
+    s: [
+      "과학", "우주", "행성", "태양", "인체", "뇌", "세포", "유전", "공룡", "화석", "곤충", "물리", "화학", "수학", "원리",
+      "로봇", "인공지능", "코딩", "컴퓨터", "에너지", "전기", "중력", "기상", "날씨", "진화", "생태", "천문", "의학", "질병",
+      "백신", "면역", "영양", "호르몬", "미생물", "박테리아", "바이러스", "원자", "분자", "로켓", "천체", "별자리", "생명",
+      "과학자", "실험", "발명품", "신소재", "DNA", "기후변화", "지구 온난화", "자연사", "동물원", "식물원", "천문학", "생물",
+      "뇌과학", "항생제", "우주선", "탐사선", "발명"
+    ],
+    w: [
+      "지구", "동물", "식물", "바다", "소리", "자연", "몸", "뼈", "심장", "혈액", "숲", "물고기", "기계", "기술", "현미경",
+      "관찰"
+    ]
+  },
+  cul: {
+    s: [
+      "문화", "전통", "명절", "세시", "풍습", "한복", "한글", "음식", "요리", "예술", "미술", "음악", "악기", "건축", "축제",
+      "민속", "탈춤", "판소리", "서예", "공예", "도자기", "문화유산", "생활사", "의식주", "세계문화", "스포츠", "올림픽", "연극",
+      "춤", "화가", "우리문화", "명화", "세계 여러 나라", "여행기", "지도", "떡", "김치", "한식", "옛 그림", "민화", "사찰",
+      "탑", "지리", "신화", "전설", "우리 신화", "세계 지리"
+    ],
+    w: [
+      "옷", "그림", "나라", "세계", "여행", "놀이", "노래", "사진", "디자인", "영화", "건물", "다리", "조각", "무용", "가면"
+    ]
+  },
+  phi: {
+    s: [
+      "철학", "도덕", "윤리", "양심", "인성", "존중", "배려", "공감", "행복", "자존감", "자신감", "용기", "감정", "다름",
+      "선택", "책임", "정직", "거짓말", "진로", "논리", "토론", "비판", "편견", "다양성", "우정", "고민", "스트레스", "우울",
+      "불안", "인생", "삶", "죽음", "철학자", "마음가짐", "질문", "가치관", "도덕성", "관점", "감정조절", "분노", "화해", "위로",
+      "장자", "공자", "노자", "니체", "플라톤", "아리스토텔레스", "칸트", "사르트르", "데카르트", "한비자", "맹자", "순자"
+    ],
+    w: [
+      "생각", "마음", "꿈", "실수", "약속", "관계", "감사", "습관", "성장", "어른", "사과", "가치", "친구"
+    ]
+  }
+};
+/* 짧아서 엉뚱한 데 걸리는 낱말 — 글자 앞뒤를 본다 (마법·요리법·올지도·어떡하지 …) */
+const REC_CAT_GUARD = {
+  "법": /(?:^|[^가-힣])법(?![사화])|헌법|법률|법정|법원|법조|법규|법전|법학|법관|법치|법질서|법과|법을|법이|법은|법의|법으로|법이다|법대로|옛법|국법|민법|형법|법조문/,
+  "돈": /(?:^|[^가-힣])돈(?![가스])|돈[을이은과의으로]|용돈|돈벌이/,
+  "별": /별(?![명로랑빛])/,
+  "달": /달(?![걀콤려리빛])/,
+  "궁": /궁궐|궁전|경복궁|창덕궁/,
+  "절": /사찰/,
+  "옷": /옷(?![장])|옷장|한복|의복/,
+  "탑": /탑(?![재승])/,
+  "물리": /물리(?!친)|물리학/,
+  "떡": /떡(?!하)/,
+  "지도": /(?:^|[^가-힣])지도|지도책|지도자(?![가-힣])/,
+  "요리": /요리(?!점)/,
+  "장애": /장애(?!물)/
+};
+function recCatNorm(v) {
+  return String(v || "").toLowerCase().replace(/\s+/g, " ")
+    /* "사는 법·여행하는 법" 같은 방법(how-to)의 법은 법률이 아니다 */
+    .replace(/\s법(?![사화])/g, " ");
+}
+function recCatHit(w, text) {
+  const g = REC_CAT_GUARD[w];
+  return g ? g.test(text) : text.indexOf(w) >= 0;
+}
+function recClassify(it) {
+  if (!it) return "";
+  const t = recCatNorm(it.t), d = recCatNorm(it.d);
+  if (REC_CAT_HARD.some(w => t.indexOf(w) >= 0)) return "";
+  const soft = REC_CAT_SOFT.some(w => t.indexOf(w) >= 0);
+  let best = "", bestScore = 0, bestStrong = 0, bestNSD = 0;
+  for (let i = 0; i < REC_CATS.length; i++) {
+    const k = REC_CATS[i].k;
+    if (k === "all") continue;
+    const R = REC_CAT_WORDS[k];
+    let st = 0, wt = 0, sd = 0, wd = 0;
+    for (let j = 0; j < R.s.length; j++) { if (recCatHit(R.s[j], t)) st++; if (recCatHit(R.s[j], d)) sd++; }
+    for (let j = 0; j < R.w.length; j++) { if (recCatHit(R.w[j], t)) wt++; if (recCatHit(R.w[j], d)) wd++; }
+    const score = Math.min(st, 2) * 6 + Math.min(wt, 3) * 1 + Math.min(sd, 3) * 1.5 + Math.min(wd, 3) * 0.4 - (soft ? 2 : 0);
+    if (score > bestScore) { bestScore = score; best = k; bestStrong = st; bestNSD = sd; }
+  }
+  if (!best) return "";
+  /* 제목에 그 분야 낱말이 없으면 줄거리에 셋 이상 있을 때만 (이야기책 오분류 방지) */
+  if (bestStrong < 1 && (soft || bestNSD < 3)) return "";
+  if (bestScore < 4) return "";
+  return best;
+}
+/* ISBN(없으면 제목)으로 한 번만 분류하고 기억한다 — 팝업·정렬로 다시 그려도 빠르게 */
+const REC_CAT_CACHE = new Map();
+function recCatOf(it) {
+  if (!it) return "";
+  const k = recKeyOf(it);
+  if (REC_CAT_CACHE.has(k)) return REC_CAT_CACHE.get(k);
+  const c = recClassify(it);
+  if (c || it.d) REC_CAT_CACHE.set(k, c);   /* 줄거리 없이 판단한 "모름"은 나중에 줄거리가 오면 다시 본다 */
+  return c;
+}
+function recCatRows(list) { return (list || []).filter(x => recCatOf(x)); }
+/* 지금 고른 분야의 책인가 */
+function recInCat(it) { return REC.cat === "all" || recCatOf(it) === REC.cat; }
+
 function renderRec() {
   ["ko", "en"].forEach(lang => {
     const isKo = lang === "ko";
@@ -12719,12 +12911,13 @@ function renderRec() {
     const base = recSearchRows(lang);
     const hasData = !!(REC.data[lang] && REC.data[lang].length);
     /* 한글책 — 출처 칩 (전체 / 사서추천 / 서초구 도서관 인기) */
-    const poolKo = isKo ? recSourceRows(REC.src) : [];
+    const koAll = isKo ? recCatRows(recSourceRows("all")) : [];
+    const poolKo = isKo ? recCatRows(recSourceRows(REC.src)).filter(recInCat) : [];
     if (isKo && $("koSrcChips")) {
       const srcBox = $("koSrcChips");
-      const allKo = recSourceRows("all");
+      const allKo = koAll;
       const nLib = allKo.filter(x => x.sources && x.sources.indexOf("lib") >= 0).length;
-      const nPop = recSourceRows("pop").length;
+      const nPop = recCatRows(recSourceRows("pop")).length;
       const hasPop = (REC.pop || []).length > 0;
       srcBox.innerHTML = !hasData ? "" : [
         ["all", "전체", allKo.length],
@@ -12735,6 +12928,22 @@ function renderRec() {
       /* 사서추천 · 서초구 도서관 인기 아래에 딸린 하위 메뉴(연령대) */
       const nav = $("koNav");
       if (nav) nav.hidden = !hasData;
+      /* 분야 칩 — 지식·교양 6분야 (전체 + 경제 · 정치·사회 · 역사 · 과학 · 문화 · 윤리·철학) */
+      const catBox = $("koCatChips");
+      if (catBox) {
+        const counts = {};
+        const srcRows = recCatRows(recSourceRows(REC.src));
+        srcRows.forEach(x => { const c = recCatOf(x); if (c) counts[c] = (counts[c] || 0) + 1; });
+        catBox.innerHTML = !hasData ? "" : REC_CATS.map(c => {
+          const cnt = c.k === "all" ? srcRows.length : (counts[c.k] || 0);
+          const on = REC.cat === c.k;
+          return '<button type="button" class="chip' + (on ? " on" : "") + '" data-rcat="' + c.k + '" aria-pressed="' + on + '"' +
+            ((c.k !== "all" && !cnt) ? " disabled" : "") + '><span class="e" aria-hidden="true">' + c.e + "</span>" + esc(c.n) +
+            '<span class="n">' + cnt + "</span></button>";
+        }).join("");
+      }
+      const catsBox = $("koCats");
+      if (catsBox) catsBox.hidden = !hasData;
       requestAnimationFrame(alignRecSub);
     }
     if (chips) {
@@ -12763,7 +12972,9 @@ function renderRec() {
     const more = $(isKo ? "recMoreKo" : "recMoreEn");
     const note = isKo ? null : $("recNoteEn");
     const num = $(isKo ? "recNumKo" : "recNumEn");
-    if (num) num.textContent = REC.total[lang] ? fmt(REC.total[lang]) + "권 중" : (isKo ? "사서추천도서" : "영어책");
+    if (num) num.textContent = isKo
+      ? (hasData ? "지식·교양 " + fmt(koAll.length) + "권" : "사서추천도서")
+      : (REC.total[lang] ? fmt(REC.total[lang]) + "권 중" : "영어책");
     if (REC.loading[lang]) {
       grid.innerHTML = '<li class="rec-msg">추천도서를 불러오는 중이에요…</li>';
       if (more) more.hidden = true;
@@ -12790,7 +13001,9 @@ function renderRec() {
       ? "‘" + esc(q) + "’ 검색 " + (REC.lv[lang] === "all" ? "" : lvName + " ") + fmt(rows.length) + "권 · 카드를 누르면 쪽수까지 볼 수 있어요"
       : (REC_NOTE[lang] || "");
     if (!rows.length) {
-      grid.innerHTML = '<li class="rec-msg">' + (q ? "‘" + esc(q) + "’에 맞는 책을 찾지 못했어요. 다른 낱말로 찾아 보세요." : "이 수준의 책이 아직 없어요. 다른 수준을 골라 보세요.") + "</li>";
+      grid.innerHTML = '<li class="rec-msg">' + (q
+        ? "‘" + esc(q) + "’에 맞는 " + (isKo ? "지식·교양 " : "") + "책을 찾지 못했어요. 다른 낱말로 찾아 보세요."
+        : (isKo ? "이 분야·수준의 책이 아직 없어요. 다른 분야나 수준을 골라 보세요." : "이 수준의 책이 아직 없어요. 다른 수준을 골라 보세요.")) + "</li>";
       if (more) more.hidden = true;
       return;
     }
@@ -12804,6 +13017,8 @@ function renderRec() {
       const lvTxt = lang === "en" ? (it.ar ? "AR " + Number(it.ar).toFixed(1) : (REC_LV.en.find(o => o.k === it.lv) || {}).n || "")
         : (REC_TAG[it.lv] || "");
       const srcs = it.sources || [it.src];
+      const catK = isKo ? recCatOf(it) : "";
+      const catBadge = catK ? '<span class="lv rc ' + catK + '">' + REC_CAT_E[catK] + " " + esc(REC_CAT_N[catK]) + "</span>" : "";
       const popBadge = srcs.indexOf("pop") >= 0 && popRank(it)
         ? '<span class="lv pop">🏛 인기 ' + popRank(it) + "위</span>"
         : "";
@@ -12811,6 +13026,7 @@ function renderRec() {
         '<div class="rcd-top">' + cover +
           '<div class="rcd-tt"><b>' + esc(it.t) + "</b>" +
             "<small>" + esc(it.a || "") + (pageTxt ? (it.a ? " · " : "") + esc(pageTxt) : (lang === "ko" && it.p ? (it.a ? " · " : "") + esc(it.p) : "")) + "</small>" +
+            catBadge +
             '<span class="lv' + (lang === "en" ? " ar" : "") + '">' + esc(lvTxt) + "</span>" +
             popBadge +
             (it.cur ? ' <span class="lv">✨ 루카</span>' : "") +
@@ -12833,6 +13049,8 @@ function renderRec() {
 const RD = { it: null, lang: "ko", seq: 0 };
 function recDetailTags(it) {
   const t = [];
+  const catK = recCatOf(it);
+  if (catK) t.push('<span class="lv rc ' + catK + '">' + REC_CAT_E[catK] + " " + esc(REC_CAT_N[catK]) + "</span>");
   const srcs = it.sources || [it.src];
   if (srcs.indexOf("lib") >= 0) t.push('<span class="lv">📚 사서추천</span>');
   if (srcs.indexOf("pop") >= 0) t.push('<span class="lv pop">🏛 서초구 도서관 인기</span>');
@@ -13432,12 +13650,23 @@ function bindShelfEvents() {
   $("pane-rec").addEventListener("click", e => {
     const viewBtn = e.target.closest("[data-recview]");
     if (viewBtn) { showRecView(viewBtn.dataset.recview); return; }
+    const catChip = e.target.closest("[data-rcat]");
+    if (catChip) {
+      if (catChip.disabled) return;
+      REC.cat = catChip.dataset.rcat || "all";
+      REC.shown.ko = 8;
+      renderRec();
+      savePageState();
+      return;
+    }
     const srcChip = e.target.closest("[data-rsrc]");
     if (srcChip) {
       if (srcChip.disabled) return;
       REC.src = srcChip.dataset.rsrc || "all";
       REC.lv.ko = "all";
       REC.shown.ko = 8;
+      /* 고른 분야에 이 출처 책이 없으면 분야를 「전체」로 돌린다 */
+      if (REC.cat !== "all" && !recCatRows(recSourceRows(REC.src)).some(x => recCatOf(x) === REC.cat)) REC.cat = "all";
       renderRec();
       return;
     }
