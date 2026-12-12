@@ -4375,6 +4375,7 @@ const GENRES = [
   {k:"picture", n:"그림책",    c:"#F8CB88"},
   {k:"science", n:"과학/자연", c:"#8CC3A5"},
   {k:"history", n:"역사/인물", c:"#B3A2DC"},
+  {k:"social",  n:"사회",      c:"#7FAED8"},
   {k:"comic",   n:"학습만화",  c:"#F3A9B8"},
   {k:"etc",     n:"기타",      c:"#D8C8B7"}
 ];
@@ -4702,7 +4703,7 @@ function saveStore() {
 /* =========================================================
    🏷️ 이미 담긴 책의 장르 다시 매기기 (v3.2.0 r14)
    예전 규칙이 24~36쪽 한국 역사·인물·과학 책을 「그림책」·「동화」·「기타」로
-   넣어 둔 것을, 새 규칙으로 「역사/인물」·「과학/자연」이 나오면 바꿔 준다.
+   넣어 둔 것을, 새 규칙으로 「역사/인물」·「사회」·「과학/자연」이 나오면 바꿔 준다.
    (좋은 장르를 낮추지 않는다 — picture/story/etc/빈 값만 다시 본다)
    ========================================================= */
 const GENRE_FIX_KEY = "luka.bookshelf.genreFix.v1";
@@ -4713,8 +4714,9 @@ function refitGenres() {
     if (!r || r.deleted) return;
     const cur = String(r.genre || "");
     if (cur !== "" && cur !== "picture" && cur !== "story" && cur !== "etc") return;
-    const g = guessGenre(null, r.title, Number(r.total) || Number(r.pages) || 0);
-    if (g !== "history" && g !== "science") return;
+    const tot = Number(r.total) || Number(r.pages) || 0;
+    const g = r.kdc ? genreFromKdc(r.kdc, r.title, tot) : guessGenre(null, r.title, tot);
+    if (g !== "history" && g !== "science" && g !== "social") return;
     r.genre = g;
     r.updatedAt = now;
     changed++;
@@ -4730,7 +4732,7 @@ function fixGenresOnce() {
   try { localStorage.setItem(GENRE_FIX_KEY, "1"); } catch (e) {}
   if (n) {
     saveStore();
-    try { toast("🏷️ 역사·과학 책 " + n + "권의 장르를 다시 맞췄어요"); } catch (e) {}
+    try { toast("🏷️ 역사·사회·과학 책 " + n + "권의 장르를 다시 맞췄어요"); } catch (e) {}
   }
   return n;
 }
@@ -4880,7 +4882,7 @@ const HM_GEOM = { top: null, bottom: null };  /* 마지막으로 잰 선반 안�
 let hmRerender = false;
 const SPINE_TONE = {
   story: ["#D08D74", "#E0A48B"], picture: ["#D6B168", "#E7C785"], science: ["#7FA383", "#98BB9E"],
-  history: ["#8E86AE", "#A69FC2"], comic: ["#C98F9C", "#DBA8B4"], etc: ["#A7988A", "#BFB2A2"]
+  history: ["#8E86AE", "#A69FC2"], social: ["#6E96BE", "#8DB4D6"], comic: ["#C98F9C", "#DBA8B4"], etc: ["#A7988A", "#BFB2A2"]
 };
 /* v3.4.1 r23: 책등 전용 파스텔 톤 — [가장자리, 가운데(볼록), 글자] */
 const SPINE_PASTEL = {
@@ -4888,6 +4890,7 @@ const SPINE_PASTEL = {
   picture: ["#F3D68F", "#FBEDBE", "#7A5D28"],
   science: ["#A9D8C4", "#DCF0E6", "#3A6A58"],
   history: ["#C6B7E2", "#E5DDF4", "#55456F"],
+  social:  ["#A9C8E6", "#D6E7F7", "#35516E"],
   comic:   ["#F5C6A6", "#FCE3CF", "#7E573D"],
   etc:     ["#B4D4EA", "#DBEBF7", "#40607A"]
 };
@@ -6138,7 +6141,7 @@ function dupInfo(all) {
   return { ids: ids, groups: groups, count: ids.size };
 }
 
-const GENRE_SHORT = { story: "동화", picture: "그림책", science: "과학", history: "역사", comic: "만화", etc: "기타" };
+const GENRE_SHORT = { story: "동화", picture: "그림책", science: "과학", history: "역사", social: "사회", comic: "만화", etc: "기타" };
 
 /* ---------- 📊 영어책 AR 구간 통계 ---------- */
 /* ⚙️ 설정의 `AR 최대 지수`만큼만 표시한다 (기본 6 → 6.0~6.9까지).
@@ -6951,28 +6954,39 @@ function parsePagesText(v) {
 const GENRE_T = {
   /* 학습만화 — 제목에 분명히 적힌 것만 (한국사·위인만으로는 comic으로 보내지 않는다) */
   comic: /(만화|학습만화|코믹|카툰|Why\?|Who\?|who\?|살아남기|보물찾기|흔한남매|쿠키런|신비아파트|마법천자문|내일은 실험왕|내일은 발명왕)/i,
-  /* 역사·인물 — 인물 이름과 시대, 문화유산·궁궐까지 */
-  history: /(역사|한국사|세계사|인물|위인|삼국|고구려|백제|신라|가야|고려|조선|대한제국|일제|독립|임진왜란|병자호란|전쟁|왕조|대왕|장군|선비|문화유산|유물|유적|박물관|문명|신화|전통|한옥|한복|세종|이순신|정약용|김구|유관순|안중근|단군|주몽|을지문덕|강감찬|장영실|방정환|헬렌 켈러|에디슨|아인슈타인|퀴리|나이팅게일|간디|링컨|슈바이처|노벨|구달|파브르|다윈|뉴턴|갈릴레이|코페르니쿠스|파스퇴르|플레밍|허준|신사임당|율곡|퇴계|김정호|라이트 형제|미켈란젤로|레오나르도|모차르트|베토벤|선사|구석기|신석기|청동기|지리|지도로 보는|지도책|지도 여행|세계 지도|우리나라 지도|대통령|헌법|독도|궁궐|경복궁|창덕궁|창경궁|덕수궁|종묘|훈민정음|한글날|거북선|첨성대|석굴암|불국사|왕릉|고분)/,
+  /* 역사·인물 — 인물 이름과 시대, 문화유산·궁궐까지 (지리·지도·정치·법 낱말은 v3.3.0 r24에 사회로 옮겼다) */
+  history: /(역사|한국사|세계사|인물|위인|삼국|고구려|백제|신라|가야|고려|조선|대한제국|일제|독립|임진왜란|병자호란|전쟁|왕조|대왕|장군|선비|문화유산|유물|유적|박물관|문명|신화|전통|한옥|한복|세종|이순신|정약용|김구|유관순|안중근|단군|주몽|을지문덕|강감찬|장영실|방정환|헬렌 켈러|에디슨|아인슈타인|퀴리|나이팅게일|간디|링컨|슈바이처|노벨|구달|파브르|다윈|뉴턴|갈릴레이|코페르니쿠스|파스퇴르|플레밍|허준|신사임당|율곡|퇴계|김정호|라이트 형제|미켈란젤로|레오나르도|모차르트|베토벤|선사|구석기|신석기|청동기|문화재|독도|궁궐|경복궁|창덕궁|창경궁|덕수궁|종묘|훈민정음|한글날|거북선|첨성대|석굴암|불국사|왕릉|고분)/,
   /* 문학(KDC 8)이라도 인물·시대를 다룬 전기 그림책은 역사로 — 넓은 낱말은 넣지 않는다 */
   historyStrong: /(인물|위인|역사|한국사|세계사|대왕|세종|이순신|정약용|김구|유관순|안중근|단군|주몽|을지문덕|강감찬|삼국|고구려|백제|신라|가야|고려|조선|대한제국|문화유산|박물관|궁궐|경복궁|창덕궁|창경궁|덕수궁)/,
   /* 과학·자연 */
-  science: /(과학|자연|동물|식물|우주|공룡|곤충|바다|지구|화산|날씨|로봇|컴퓨터|인공지능|수학|실험|발명|인체|우리 몸|몸속|몸의 비밀|심장|혈관|뼈와 근육|소화|면역|별자리|태양계|행성|생태|환경|기후|에너지|전기|자석|중력|미생물|원소|암석|광물|진화|공학)/
+  science: /(과학|자연|동물|식물|우주|공룡|곤충|바다|지구|화산|날씨|로봇|컴퓨터|인공지능|수학|실험|발명|인체|우리 몸|몸속|몸의 비밀|심장|혈관|뼈와 근육|소화|면역|별자리|태양계|행성|생태|환경|기후|에너지|전기|자석|중력|미생물|원소|암석|광물|진화|공학)/,
+  /* 사회 — 정치·경제·사회문화·지리·법 (v3.3.0 r24).
+     `돈`·`법`·`지도`처럼 다른 낱말 속에 흔히 박히는 글자는 통째로 쓰지 않고
+     `돈이·돈을·돈의` / `헌법·법률·법원` / `지도(?!자|법|안|력)`처럼 앞뒤를 묶어 잡는다. */
+  social: /(정치|경제|민주주의|민주 시민|민주시민|헌법|법률|법학|법원|법정|법조|법치|법전|(?:^|[^가-힣])법(?:$|[^가-힣])|인권|화폐|금융|은행(?!나무)|무역|수출|수입|세금|예산|시장(?!님)|직업|지리(?!산)|지도책|지도 여행|지도로 보는|세계 지도|세계지도|우리나라 지도|한국 지도|지도(?!자|법|안|력)|세계 여러 나라|여러 나라|세계 나라|나라들|나라별|국기|국토|사회과|사회 문제|사회문제|풍속|민속|도시(?!락)|시골|시민|국회|선거|투표|대통령|정부|통일|국제|세계화|다문화|돈이|돈을|돈의|돈으로|돈이란|돈 벌|돈 모으|용돈|부자|가난|빈곤|실업|노동|인구|교통|통계)/
 };
 const GENRE_S = {
   comic: /comic|graphic novel|만화|학습만화|카툰/,
   history: /history|biography|역사|인물|위인|한국사|세계사/,
   science: /science|nature|natural|과학|자연|동물|식물|우주|공룡|지구|수학|곤충|바다/,
+  social: /social|sociology|politic|econom|geograph|civic|society|culture|custom|law|정치|경제|사회|지리|법률|법학|헌법|풍속|민속|문화|인권|노동|무역|화폐/,
   picture: /picture book|그림책/,
   story: /juvenile fiction|fiction|novel|동화|소설|동시|literary collections/
 };
 
-/* KDC(한국십진분류)로 장르를 고른다: 8 문학 · 9 역사 · 4/5 과학 · 3 사회 */
+/* KDC(한국십진분류)로 장르를 고른다: 8 문학 · 9 역사 · 98 지리 · 4/5 과학 · 3 사회 */
 function genreFromKdc(kdc, title, total) {
-  const c = String(kdc || "").replace(/[^0-9.]/g, "").charAt(0);
+  const digits = String(kdc || "").replace(/[^0-9.]/g, "");
+  const c = digits.charAt(0);
+  const c2 = digits.replace(/[^0-9]/g, "").slice(0, 2);
   const t = String(title || "");
   if (GENRE_T.comic.test(t)) return "comic";
-  /* 9(역사)·3(사회)은 쪽수가 적어도 역사 — 예전에는 그림책 규칙에 덮이던 자리 */
-  if (c === "9" || c === "3") return "history";
+  /* 980 지리(981~988 지역지리 · 989 지도 및 지도책)는 사회 — 9 역사보다 먼저 본다 (v3.3.0 r24) */
+  if (c2 === "98") return "social";
+  /* 3 사회과학(320 경제 · 340 정치 · 360 법학 · 370 교육 · 380 풍속)은 사회 —
+     예전에는 3을 9와 함께 역사로 보내 헌법·경제 책이 역사로 쌓였다 */
+  if (c === "3") return "social";
+  if (c === "9") return "history";
   if (c === "4" || c === "5") return "science";
   if (c === "6") return "comic";
   if (c === "8") {
@@ -7004,11 +7018,14 @@ function guessGenre(subjects, title, total) {
   /* 1) 학습만화는 제목·주제어 어느 쪽에 있어도 comic */
   if (GENRE_T.comic.test(t)) return "comic";
   if (GENRE_S.comic.test(s)) return "comic";
-  /* 2) 제목의 역사·과학 키워드 — 쪽수(그림책) 판정보다 먼저 */
+  /* 2) 제목의 역사·사회·과학 키워드 — 쪽수(그림책) 판정보다 먼저.
+        인물·시대를 다룬 책은 역사, 정치·경제·지리·법은 사회가 먼저 걸린다 */
   if (GENRE_T.history.test(t)) return "history";
+  if (GENRE_T.social.test(t)) return "social";
   if (GENRE_T.science.test(t)) return "science";
   /* 3) 주제어 */
   if (GENRE_S.history.test(s)) return "history";
+  if (GENRE_S.social.test(s)) return "social";
   if (GENRE_S.science.test(s)) return "science";
   if (GENRE_S.picture.test(s)) return "picture";
   if (GENRE_S.story.test(s)) return "story";
@@ -10041,8 +10058,8 @@ function bfApply(r, kind, got) {
   }
   if (!r.author && got.author) { r.author = String(got.author).slice(0, 70); mine = true; }
   if (!r.isbn && got.isbn) { r.isbn = normIsbn(got.isbn).slice(0, 13); mine = true; }
-  /* 도서관 KDC에서 역사·과학이 나오면 그림책·동화·기타로 잘못 들어간 장르를 바로잡는다 */
-  if (kind === "rec" && (got.genre === "history" || got.genre === "science") &&
+  /* 도서관 KDC에서 역사·사회·과학이 나오면 그림책·동화·기타로 잘못 들어간 장르를 바로잡는다 */
+  if (kind === "rec" && (got.genre === "history" || got.genre === "science" || got.genre === "social") &&
       (r.genre === "picture" || r.genre === "story" || r.genre === "etc" || !r.genre)) {
     r.genre = got.genre;
     mine = true;
