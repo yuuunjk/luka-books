@@ -3079,12 +3079,62 @@ body.past-open{overflow:hidden}
   .hm-room{gap:14px}
   .btm-sum{margin-top:12px}
 }
+/* ═══════════════════════════════════════════════════════════════
+   v3.3.0 r22 — 갤럭시탭 S9 가로(1280×740 · 1280×700 · 1138×712)처럼 화면 높이가 짧은 곳에서
+   책장 두 선반이 설 자리를 벌어 준다. 오른쪽 코르크판·1화면(스크롤 0)은 그대로 두고,
+   책장 카드 안쪽 기둥 — 머리글(r16) · 읽는 중 진행 줄 · 책상 상판 — 의 여백을 조여
+   선반 높이를 S10+에 가깝게 올린다. 책 크기는 fitBookShelf()가 선반 높이에 맞춰 다시 맞춘다.
+   (높이 830px 이하: 반걸음 · 770px 이하: 책상 상판을 걷고 진행 줄을 한 줄로) */
+@media (min-width:761px) and (max-height:830px){
+  .hm-head{min-height:34px;padding:0 2px 6px;gap:10px}
+  .hm-head h2{font-size:14.5px;gap:6px}
+  .hm-case{padding:10px 14px 0}
+  .hm-frame{padding:7px}
+  .hm-progress{margin:-1px 2px 6px;gap:5px}
+  .hm-case .hm-progress .hp-row{padding:4px 8px;grid-template-columns:minmax(0,1fr) auto;gap:7px;border-radius:11px}
+  .hm-case .hm-progress .hp-row .hp-cv{display:none}
+  .hm-case .hm-progress .hp-track{height:4px;margin-top:3px}
+  .hm-case .hm-progress .hp-pct{min-width:33px;font-size:10.5px;padding:2px 5px}
+  .hm-books{left:15px;right:13px;bottom:12px;top:8px}
+  .hm-desk{height:28px}
+}
+@media (min-width:761px) and (max-height:770px){
+  .hm-progress .hp-head{display:none}
+  .hm-progress{margin:-2px 2px 5px}
+  .hm-desk{display:none}
+  .hm-case{border-radius:22px 22px 20px 20px;padding:9px 13px 0}
+  .hm-frame{border-radius:16px;padding:6px}
+  .hm-frame::after{border-radius:16px}
+  .hm-head{min-height:32px;padding:0 1px 5px}
+  .hm-books{left:14px;right:12px;bottom:11px;top:7px;gap:7px}
+  .hm-board{height:12px}
+}
 /* ── 태블릿 세로 (876×1400 · 855×1368 · 800×1280): 한 줄로 쌓되 책장이 남는 높이를 받는다 ── */
 @media(min-width:761px) and (max-width:1080px){
   #pane-home .hm-room{gap:11px}
   #pane-home .hm-case{flex:1 1 auto;min-height:0}
   #pane-home .hm-rail{flex:0 0 auto}
   #pane-home>.btm-sum{margin-top:9px}
+  /* v3.3.0 r22 — 세로에서도 책상 상판·진행 줄 머리글을 접어 두 선반에 높이를 준다 */
+  #pane-home .hm-desk{display:none}
+  #pane-home .hm-progress .hp-head{display:none}
+  #pane-home .hm-progress{margin:-2px 2px 6px}
+  #pane-home .hm-case .hm-progress .hp-row{padding:4px 8px}
+  #pane-home .hm-case .hm-progress .hp-row .hp-cv{display:none}
+}
+/* v3.3.0 r22 — 태블릿 폭(761~1080)인데 화면 높이가 짧은 경우(1024×768 · 1080×800 · 1000×700 등):
+   한 칸으로 쌓으면 1화면에 다 담기지 않아 책장 선반 높이가 0으로 찌그러졌다(선반이 사라져 보임).
+   이 구간에서는 앱 껍데기의 높이 고정을 풀고 보통 화면처럼 위에서 아래로 스크롤하며,
+   선반은 폰과 같은 식으로 높이를 정해 준다. */
+@media (min-width:761px) and (max-width:1080px) and (max-height:860px){
+  body:has(#pane-home:not([hidden])) .wrap{height:auto;min-height:0;display:block}
+  body:has(#pane-home:not([hidden])) main{display:block;flex:0 0 auto;min-height:0}
+  body:has(#pane-home:not([hidden])) #pane-home{display:block;flex:0 0 auto;min-height:0}
+  #pane-home>.hm-room{display:flex;flex:0 0 auto;min-height:0}
+  #pane-home>.btm-sum{margin-top:10px}
+  #pane-home .hm-case{flex:0 0 auto;min-height:0}
+  #pane-home .hm-tier.tall{flex:0 0 auto;height:200px;min-height:0}
+  #pane-home .hm-tier.short{flex:0 0 auto;height:196px;min-height:0}
 }
 /* 읽는 중인 책이 둘이라 진행 줄이 두 줄이면 나란히 놀어 선반 높이를 덜 먹게 한다 */
 @media(min-width:761px){
@@ -3163,9 +3213,19 @@ body.past-open{overflow:hidden}
   .hm-card.hm-pinboard .hm-shelfbtn .hsb-txt{font-size:16px}
   .hm-card.hm-pinboard .hm-shelfbtn .hsb-n{font-size:13px}
 }
-/* 아주 짧은 가로(≤705 — 1280×700·1280×680 처럼 브라우저 주소창이 큰 경우) —
-   오른쪽 「책 담기」 카드를 두 줄로 접어 버튼은 그대로 두고 코르크판이 숨 쉴 높이(≈45px)를 벌어 준다. */
-@media (min-width:1081px) and (max-height:705px){
+/* 한 단계 더 짧은 가로(≤705 — 1280×700·1280×680) — 게시판 카드 안쪽 여백과 아래 한 줄(서고·읽는 중)의
+   최소 높이를 조금 더 줄여 마지막 줄이 코르크판 아래로 잘리지 않게 한다(1화면·선반 높이는 그대로). */
+@media (min-width:761px) and (max-height:705px){
+  .hm-card.hm-pinboard{padding:9px}
+  .hm-card.hm-pinboard .hm-cork{padding:5px 9px 4px}
+  .hm-card.hm-pinboard #contSlot{min-height:76px;padding:6px 8px 5px}
+  .hm-card.hm-pinboard .hm-shelfbtn{min-height:76px;padding:6px 9px}
+  .hm-card.hm-pinboard .hm-shelfbtn .hsb-ill{width:40px;height:40px}
+}
+/* 짧은 가로(≤772 — 1280×740·1280×700·1138×712) — 오른쪽 「책 담기」 카드를 두 줄로 접어
+   버튼은 그대로 두고 코르크판이 숨 쉴 높이(≈70px)를 벌어 준다. 이 높이 구간에서 게시판이
+   자기 내용(이번 주·이번 달·서고·읽는 중)보다 작아져 아래 한 줄이 잘리던 것도 함께 풀린다. */
+@media (min-width:1081px) and (max-height:772px){
   .hm-rail>.hm-add{padding:9px 10px}
   .hm-rail>.hm-add .hm-cta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
   .hm-rail>.hm-add .hm-cta>*{min-width:0}
@@ -5045,7 +5105,9 @@ function renderRoom() {
   fitBookShelf();
 }
 
-/* 좁은 화면(폰)에서도 윗칸 5권이 잘리지 않게 책 크기를 줄여 맞춘다 — 아래칸도 같은 비율 */
+/* 좁은 화면(폰)에서도 윗칸 5권이 잘리지 않게 책 크기를 줄여 맞춘다
+   v3.3.0 r22 — 위칸·아래칸 배율을 따로 계산한다(두 칸의 책 높이가 달라서 한 배율로 묶으면
+   낮은 화면에서 아래칸만 휑해진다). */
 let fitTimer = null;
 function fitBookShelf() {
   const top = $("shelfTop"), bottom = $("shelfBottom");
@@ -5056,7 +5118,9 @@ function fitBookShelf() {
   if (bottom) bottom.classList.remove("roomy");
   const books = top.querySelectorAll(".hm-book");
   const booksLow = bottom ? bottom.querySelectorAll(".hm-book") : [];
-  if (!books.length && !booksLow.length && !top.querySelectorAll(".hm-sp").length) return fitShelfDecor(); /* 빈 선반은 그대로 */
+  const allTop = Array.from(top.querySelectorAll(".hm-book, .hm-sp"));
+  const allLow = bottom ? Array.from(bottom.querySelectorAll(".hm-book, .hm-sp")) : [];
+  if (!allTop.length && !allLow.length) return fitShelfDecor(); /* 빈 선반은 그대로 */
   const cs = getComputedStyle(top);
   const gap = parseFloat(cs.gap) || 8;
   const avail = top.clientWidth - 6; /* 반올림 여유 */
@@ -5080,7 +5144,6 @@ function fitBookShelf() {
     top.classList.add("roomy");
     if (bottom) bottom.classList.add("roomy");
   };
-  if (!books.length && !booksLow.length) { setRoomy(); return fitShelfDecor(); } /* 표지 없이 책등만 꽂힌 선반 */
   /* 한 칸(위·아래)이 넘칠 때 필요한 배율 — 두 칸 중 더 많이 줄여야 하는 쪽에 맞춘다 */
   const needScale = (tier, list) => {
     if (!tier || !list.length) return 1;
@@ -5097,39 +5160,58 @@ function fitBookShelf() {
     return Math.max(0.34, (availT - gapT - fixedT) / sum);
   };
   /* v3.3.0 r15: 선반 높이가 낮아지면(짧은 가로 화면·세로 화면) 책이 위에서 잘리지 않게
-     높이에 맞춰 함께 줄인다 — .hm-books 안쪽 여백(위 10 · 아래 14)을 뺀 높이가 기준 */
+     높이에 맞춰 함께 줄인다.
+     v3.3.0 r22 — 기준을 .hm-books의 실제 높이로 바로잡았다. 예전에는 이 상자 높이에서
+     안쪽 여백 24px를 또 빼서(이미 빠진 값이다) S9 가로(1280×740·700)에서 책이 15~30% 작아지고
+     D-day 배지·책 윗부분이 선반 위로 잘렸다. 이제 위아래 숨통 10px만 남기고 꽉 채우며,
+     기울인 책이 실제로 차지하는 세로 길이(h·cos + w·sin)까지 따져 한 권도 잘리지 않는다. */
   const needHeightScale = (tier, list) => {
     if (!tier || !list.length) return 1;
-    const availH = (tier.clientHeight || 0) - 24;
+    const availH = (tier.clientHeight || 0) - 10;
     if (!(availH > 0)) return 1;
     let maxH = 0;
-    list.forEach(b => { const h = parseFloat(b.style.getPropertyValue("--h")) || 0; if (h > maxH) maxH = h; });
+    list.forEach(b => {
+      const h = parseFloat(b.style.getPropertyValue("--h")) || 0;
+      const w = parseFloat(b.style.getPropertyValue("--w")) || 0;
+      const rot = Math.abs(parseFloat(b.style.getPropertyValue("--rot")) || 0) * Math.PI / 180;
+      const vis = h * Math.cos(rot) + w * Math.sin(rot); /* 기울인 표지 책이 차지하는 세로 길이 */
+      if (vis > maxH) maxH = vis;
+    });
     if (!(maxH > 0)) return 1;
-    const need = availH / (maxH + 2); /* 2px: 기울기·그림자 여유 */
-    return need < 1 ? Math.max(0.5, need) : 1;
+    const need = availH / maxH;
+    return need < 1 ? Math.max(0.38, need) : 1;
   };
-  const allTop = Array.from(top.querySelectorAll(".hm-book, .hm-sp"));
-  const allLow = bottom ? Array.from(bottom.querySelectorAll(".hm-book, .hm-sp")) : [];
-  const s = Math.min(needScale(top, books), needScale(bottom, booksLow),
-                     needHeightScale(top, allTop), needHeightScale(bottom, allLow));
-  if (s >= 1) {
+  if (!books.length && !booksLow.length) {
+    /* v3.3.0 r22: 표지 없이 책등만 꽂힌 선반도 선반 높이에 맞춰 줄인다(전에는 이 경우 배율을 건너뛰어
+       책등 위가 선반 밖으로 20~50px 돌출됐다). 받침(bookend)을 걷을지는 그대로 따진다. */
+    const sT = needHeightScale(top, allTop), sL = needHeightScale(bottom, allLow);
+    if (sT < 1) top.style.setProperty("--s", sT.toFixed(3));
+    if (bottom && sL < 1) bottom.style.setProperty("--s", sL.toFixed(3));
+    setRoomy(); return fitShelfDecor();
+  }
+  const sTop = Math.min(needScale(top, books), needHeightScale(top, allTop));
+  const sLow = Math.min(needScale(bottom, booksLow), needHeightScale(bottom, allLow));
+  if (sTop >= 1 && sLow >= 1) {
     setRoomy();
     /* 기본 크기로 충분 */
   } else {
-    top.style.setProperty("--s", s.toFixed(3));
-    if (bottom) bottom.style.setProperty("--s", s.toFixed(3));
+    if (!(sTop >= 1)) top.style.setProperty("--s", sTop.toFixed(3));
+    if (bottom && !(sLow >= 1)) bottom.style.setProperty("--s", sLow.toFixed(3));
   }
   fitShelfDecor(); /* 장식이 벽에 걸치면 먼저 숨긴다 — 넘침 계산에서도 빠진다 */
   if (ui.shelfMode !== "lent") return;
-  /* 빌려온 책 선반: 책 기울기·화분·북엔드까지 실제 폭에 넣고 한 권도 잘리지 않게 한 번 더 줄인다 */
-  let cur = s;
-  for (let i = 0; i < 3; i++) {
-    const over = Math.max(top.scrollWidth - top.clientWidth, bottom ? bottom.scrollWidth - bottom.clientWidth : 0, 0);
-    if (over <= 1) break;
-    cur = Math.max(0.3, cur * Math.max(0.6, 1 - over / Math.max(top.clientWidth, 1) - 0.01));
-    top.style.setProperty("--s", cur.toFixed(3));
-    if (bottom) bottom.style.setProperty("--s", cur.toFixed(3));
-  }
+  /* 빌려온 책 선반: 책 기울기·화분·북엔드까지 실제 폭에 넣고 한 권도 잘리지 않게 한 번 더 줄인다
+     (r22 — 위칸·아래칸을 따로 줄인다) */
+  [[top, sTop], [bottom, sLow]].forEach(([tier, base]) => {
+    if (!tier) return;
+    let cur = base;
+    for (let i = 0; i < 3; i++) {
+      const over = tier.scrollWidth - tier.clientWidth;
+      if (over <= 1) break;
+      cur = Math.max(0.3, cur * Math.max(0.6, 1 - over / Math.max(tier.clientWidth, 1) - 0.01));
+      tier.style.setProperty("--s", cur.toFixed(3));
+    }
+  });
   fitShelfDecor(); /* 책을 줄여 자리가 생겼으면 장식을 다시 보여 준다 */
 }
 
