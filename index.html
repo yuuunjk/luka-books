@@ -3222,10 +3222,14 @@ body.past-open{overflow:hidden}
   .hm-card.hm-pinboard .hm-shelfbtn{min-height:76px;padding:6px 9px}
   .hm-card.hm-pinboard .hm-shelfbtn .hsb-ill{width:40px;height:40px}
 }
-/* 짧은 가로(≤772 — 1280×740·1280×700·1138×712) — 오른쪽 「책 담기」 카드를 두 줄로 접어
+/* S10+ 1368×855처럼 4px 모자라 게시판 마지막 줄 테두리가 걸치는 경우 — 메모지 사이 숨통만 2px 줄인다 */
+@media (min-width:1081px) and (max-height:870px){
+  .hm-cork{gap:9px 10px}
+}
+/* 짧은 가로(≤830 — 1280×740·1280×700·1138×712·1280×800) — 오른쪽 「책 담기」 카드를 두 줄로 접어
    버튼은 그대로 두고 코르크판이 숨 쉴 높이(≈70px)를 벌어 준다. 이 높이 구간에서 게시판이
    자기 내용(이번 주·이번 달·서고·읽는 중)보다 작아져 아래 한 줄이 잘리던 것도 함께 풀린다. */
-@media (min-width:1081px) and (max-height:772px){
+@media (min-width:1081px) and (max-height:830px){
   .hm-rail>.hm-add{padding:9px 10px}
   .hm-rail>.hm-add .hm-cta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
   .hm-rail>.hm-add .hm-cta>*{min-width:0}
