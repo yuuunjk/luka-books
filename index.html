@@ -1645,8 +1645,7 @@ body{
 .hm-flat i::after{content:"";display:block;height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,transparent 0 88%,#F9F1E0 88% 100%)}
 .hm-bookend{position:relative;flex:0 0 auto;width:14px;height:84px;align-self:flex-end;border-radius:3px 3px 2px 2px;background:linear-gradient(180deg,#E9D3AE,#D9BC91);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),2px 0 4px rgba(116,80,42,.16)}
 .hm-bookend::after{content:"";position:absolute;right:-20px;bottom:0;width:34px;height:11px;border-radius:2px;background:linear-gradient(180deg,#EBD7B4,#D5B88C);box-shadow:0 3px 5px rgba(116,80,42,.18)}
-/* v3.1.0 r16: 선반이 넓어 여유가 클 때(roomy)는 북엔드를 간다 — 넓은 선반에 하나만 떠 보이지 않게 */
-.hm-books.roomy .hm-bookend{display:none}
+/* v3.3.0 r23: 권수는 선반 폭에 맞춰 정해지고, 북엔드는 책이 적을 때만 세운다 */
 .hm-plant{position:relative;flex:0 0 auto;width:56px;height:104px;margin-left:auto;margin-right:4px;align-self:flex-end}
 /* v3.4.1 r26: 위 선반이 꽉 차면 화분이 아래 선반 납작이 책더미 바로 옆(오른쪽 끝)으로 내려간다 */
 .hm-books>.hm-plant.down{margin-left:auto;margin-right:0}
@@ -2326,8 +2325,8 @@ body{
   .hm-frame::after{border-radius:16px}
   .hm-tier.tall{flex:0 0 auto;height:152px;min-height:0}
   .hm-tier.short{flex:0 0 auto;height:150px;min-height:0}
-  .hm-books{left:11px;right:9px;bottom:11px;top:8px;gap:6px;--s:.62}
-  /* 윗칸 5권을 모두 보여 준다 — 자리가 모자라면 fitBookShelf()가 책 크기를 줄인다 */
+  .hm-books{left:11px;right:9px;bottom:11px;top:8px;gap:6px}
+  /* v3.3.0 r23 — 권수는 renderRoom()이 선반 폭을 재서 정한다 (예전 5권 고정이 아니다) */
   .hm-tier.tall .hm-books>.hm-plant{display:none}
   .hm-board{height:11px}
   .hm-plant{width:38px;height:74px;margin-right:0}
@@ -2363,7 +2362,6 @@ body{
 }
 
 @media(max-width:380px){
-  .hm-books{--s:.54}
   .hm-tier.tall{flex:0 0 auto;height:140px;min-height:0}
   .hm-tier.short{flex:0 0 auto;height:138px;min-height:0}
 }
@@ -2374,7 +2372,7 @@ body{
 .hm-sw{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;font-family:inherit;font-size:12.5px;font-weight:700;color:#9A7C5D;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;letter-spacing:-.02em;transition:background .15s,color .15s,box-shadow .15s}
 .hm-sw:hover{color:#6E5338}
 .hm-sw.on{background:linear-gradient(180deg,#FFFDF8,#FFF6E7);color:var(--ink);font-weight:800;box-shadow:0 3px 8px rgba(150,110,65,.16),inset 0 1px 0 #fff}
-.hm-book .badge{position:absolute;z-index:6;left:-7px;top:-9px;font-family:'Pretendard',sans-serif;font-size:9.5px;font-weight:800;letter-spacing:0;padding:3px 7px;border-radius:8px;background:var(--butter-soft);color:#8A6A2E;border:1px solid #EFDDAE;box-shadow:0 3px 6px rgba(120,84,44,.18);white-space:nowrap}
+.hm-book .badge{position:absolute;z-index:6;left:-7px;top:-7px;font-family:'Pretendard',sans-serif;font-size:9.5px;font-weight:800;letter-spacing:0;padding:3px 7px;border-radius:8px;background:var(--butter-soft);color:#8A6A2E;border:1px solid #EFDDAE;box-shadow:0 3px 6px rgba(120,84,44,.18);white-space:nowrap}
 .hm-book .badge.hot{background:var(--coral-soft);color:var(--coral-deep);border-color:#F1CFC1}
 .hm-book .badge.over{background:#FBE0DC;color:#B4402C;border-color:#F2C3BB}
 .ld-main{min-width:0}
@@ -4869,32 +4867,17 @@ function renderHeader() {
 }
 
 /* ---------- 🪴 루카의 서재: 원목 책장 ---------- */
-const HM_TOP = [
-  { w: 128, h: 190, r: -1.1 }, { w: 124, h: 186, r: 0.3 }, { w: 118, h: 180, r: 1.2 },
-  { w: 114, h: 174, r: -0.7 }, { w: 106, h: 164, r: 1.0 }
-];
-const HM_SPINE = [
-  { w: 34, h: 184, r: 0 }, { w: 32, h: 180, r: 0 }, { w: 30, h: 174, r: 0 },
-  { w: 29, h: 166, r: 0 }, { w: 33, h: 178, r: 0 }, { w: 31, h: 170, r: 0 }
-];
-/* 아래칸에 섞어 꽂는 작은 정면 표지 — 마지막 한 권은 살짝 기대 세운다 */
-const HM_LOW = [
-  { w: 96, h: 150, r: 1.2 }, { w: 92, h: 144, r: -8 }
-];
-/* 빌린 책 윗칸의 정면 표지 — 아래칸보다 조금 큰 책 (화분·북엔드까지 한 줄에 들어가는 크기) */
-const HM_LENT_TOP = [
-  { w: 116, h: 176, r: 1.1 }, { w: 112, h: 171, r: -0.7 }, { w: 108, h: 165, r: 0.9 },
-  { w: 104, h: 159, r: -1.3 }, { w: 100, h: 153, r: 0.4 }
-];
-/* 빌린 책 아래칸의 정면 표지 — 7권까지 한 줄에 꽂히는 크기, 책등 사이에 섞여도 어색하지 않게 살짝만 기울인다 */
-const HM_LENT_LOW = [
-  { w: 83, h: 129, r: 1.2 }, { w: 79, h: 123, r: -1.6 }, { w: 81, h: 126, r: 0.6 }, { w: 77, h: 120, r: -2.2 }
-];
-/* 윗칸에 꽂는 책등 — 윗칸 높이에 맞춰 조금 큰 편 */
-const HM_SPINE_TOP = [
-  { w: 38, h: 188, r: 0 }, { w: 34, h: 184, r: 0 }, { w: 31, h: 178, r: 0 },
-  { w: 36, h: 182, r: 0 }, { w: 33, h: 176, r: 0 }
-];
+/* ---------- v3.3.0 r23: 선반 폭에 맞춰 꽉 차게 ----------
+   예전에는 윗칸 5권·아래칸 7권으로 권수가 고정돼 S10+·S9의 넓은 선반 오른쪽이 텅 비어 보였다.
+   이제 칸마다 실제 폭·높이를 재서 들어가는 만큼 책을 꽂고, 책 크기도 선반에 맞춰 잡는다.
+   - 높이: 선반 높이에서 판자(.hm-board)와 위 숨통 10px(D-day 배지 자리)를 뺀 만큼 = 선반의 약 88~92% */
+const HM_COVER_R_MIN = 0.55;   /* 표지 책 너비/높이 — 가장 좁을 때 */
+const HM_COVER_R_MAX = 0.72;   /* 가장 넓을 때 */
+const HM_COVER_R_NAT = 0.63;   /* 책이 적어 꽉 채우지 않을 때의 자연스러운 비율 */
+const HM_SPINE_W = [35, 31, 29, 36, 33, 30];  /* 책등 두께 28~36px — 도톰하게 */
+const HM_SPINE_MIN = 28, HM_SPINE_MAX = 38, HM_SPINE_PACK = 31;  /* 꽂을 때는 31px 이상으로 잡아 도톰하게 */
+const HM_GEOM = { top: null, bottom: null };  /* 마지막으로 잰 선반 안쪽 폭·높이 (숨은 탭에서 그릴 때 쓴다) */
+let hmRerender = false;
 const SPINE_TONE = {
   story: ["#D08D74", "#E0A48B"], picture: ["#D6B168", "#E7C785"], science: ["#7FA383", "#98BB9E"],
   history: ["#8E86AE", "#A69FC2"], comic: ["#C98F9C", "#DBA8B4"], etc: ["#A7988A", "#BFB2A2"]
@@ -4971,11 +4954,11 @@ function bookLift(deg) {
   if (!a) return 0;                       /* 기울지 않은 책은 그대로 (책등·표지 모두 바닥이 판자 윗면) */
   return Math.sin(a * Math.PI / 180) / 2 + 0.001;   /* +0.001: 반올림 오차가 남아 0.01px도 파고들지 않게 */
 }
-function coverBookHtml(r, i, lent, sizeSet) {
-  const set = sizeSet || HM_TOP;
-  const p = set[i % set.length];
+function coverBookHtml(r, i, lent, size) {
+  const p = size;
   const t = lent ? tone(LENT_TONES[i % LENT_TONES.length]) : tone(r.genre);
-  const style = "--w:" + p.w + "px;--h:" + p.h + "px;--rot:" + p.r + "deg;--lift:" + bookLift(p.r).toFixed(6) + ";--c1:" + t[0] + ";--c2:" + t[1];
+  const rot = p.rot || 0;
+  const style = "--w:" + p.w + "px;--h:" + p.h + "px;--rot:" + rot + "deg;--lift:" + bookLift(rot).toFixed(6) + ";--c1:" + t[0] + ";--c2:" + t[1];
   const link = lent ? ' data-lentbook="' + esc(r.id) + '"' : ' data-rec="' + esc(r.id) + '"';
   const sub = lent ? (dueInfo(r.due) ? dueText(r.due) + " 반납" : "") : (r.author || "");
   return '<button type="button" class="hm-book' + (r.cover ? "" : " plain") + '"' + link + ' style="' + style + '"' +
@@ -4988,16 +4971,15 @@ function coverBookHtml(r, i, lent, sizeSet) {
     '</button>';
 }
 
-function spineBookHtml(r, i, lent, sizeSet, colorKey) {
-  const set = sizeSet || HM_SPINE;
-  const p = set[i % set.length];
+function spineBookHtml(r, i, lent, size, colorKey) {
+  const p = size;
   /* r24: 책등은 파스텔 6색을 제목 해시 + 꽂힌 순서로 나눠 받는다 (colorKey 없을 때만 예전 규칙) */
   const t = pastel(colorKey || (lent ? LENT_TONES[i % LENT_TONES.length] : r.genre));
   const link = lent ? ' data-lentbook="' + esc(r.id) + '"' : ' data-rec="' + esc(r.id) + '"';
   const tip = lent ? (dueInfo(r.due) ? dueText(r.due) + " 반납" : "반납일 미정") : (r.title || "");
   const label = spineTitle(r.title);
   const long = label.length > 7;
-  return '<button type="button" class="hm-sp' + (long ? " tight" : "") + '"' + link + ' style="--w:' + p.w + 'px;--h:' + p.h + 'px;--lift:' + bookLift(p.r).toFixed(6) + ';--c1:' + t[0] + ';--c2:' + t[1] + ';--tc:' + t[2] + '"' +
+  return '<button type="button" class="hm-sp' + (long ? " tight" : "") + '"' + link + ' style="--w:' + p.w + 'px;--h:' + p.h + 'px;--lift:' + bookLift(p.rot || 0).toFixed(6) + ';--c1:' + t[0] + ';--c2:' + t[1] + ';--tc:' + t[2] + '"' +
     ' aria-label="' + esc(r.title) + '" title="' + esc(tip) + '">' +
     '<span class="band" aria-hidden="true"></span><span class="t">' + esc(label) + '</span>' +
     '<span class="band b2" aria-hidden="true"></span></button>';
@@ -5009,6 +4991,113 @@ function spineTitle(t) {
   const cut = raw.replace(/\([^()]*\)/g, " ").replace(/（[^（）]*）/g, " ").replace(/\s+/g, " ").trim();
   return cut || raw;
 }
+
+/* ---------- v3.3.0 r23: 선반 실측 → 꽂을 권수·크기 계산 ---------- */
+function hmBoardH(tier) {
+  const b = tier ? tier.querySelector(".hm-board") : null;
+  const h = b ? parseFloat(getComputedStyle(b).height) : 0;
+  return h > 0 ? h : 14;
+}
+/* 선반 안쪽에서 책이 쓸 수 있는 폭·높이. 화면에 없으면(숨은 탭) 마지막으로 잰 값을 쓴다.
+   pad — 책 위에 남길 숨통(읽은 책 6px, D-day 배지가 붙는 빌린 책 10px) */
+function hmGeom(row, key, pad) {
+  const tier = row ? row.parentElement : null;
+  if (row && tier) {
+    const w = row.clientWidth, h = tier.clientHeight;
+    if (w > 0 && h > 0) {
+      HM_GEOM[key] = { w: w, h: h, board: hmBoardH(tier), gap: w < 430 ? 4 : 6 };
+      row.dataset.planw = String(w);
+    }
+  }
+  const g = HM_GEOM[key];
+  if (g) {
+    if (row && !row.dataset.planw) row.dataset.planw = String(g.w);
+    return { w: g.w, gap: g.gap, H: Math.max(96, g.h - g.board - pad) };
+  }
+  /* 잰 적도 없이 화면에 없을 때 — 화면 크기로 어림잡고(planw=0) 보이는 순간 다시 잡는다 */
+  const vw = window.innerWidth || 1200, vh = window.innerHeight || 800;
+  const w = vw >= 1080 ? Math.max(420, Math.min(860, vw * 0.56)) : Math.max(250, vw - 56);
+  const h = vw >= 1080 ? Math.max(170, Math.min(230, vh * 0.25)) : 150;
+  if (row) row.dataset.planw = "0";
+  return { w: w, gap: w < 430 ? 4 : 6, H: Math.max(96, h - 14 - pad) };
+}
+
+/* 한 칸에 꽂을 책을 고른다 — 선반 폭에 들어가는 만큼, 높이는 선반 높이에 맞춰.
+   opt.kindOf(i) → 'cover'(정면 표지) | 'spine'(책등)
+   opt.reserve — 화분처럼 이 칸에 남겨 둘 폭, opt.bookendW — 책이 적을 때 받칠 북엔드 폭
+   opt.sparse — 책이 몇 권 없어 북엔드로 받치는 편이 나은지 */
+const HM_COVER_ROT = [-1.0, 0.35, 1.1, -0.55, 0.8];
+function hmPlanRow(items, geom, opt) {
+  const w = geom.w, gap = geom.gap, H = geom.H;
+  const kindOf = opt.kindOf;
+  const covW = r => Math.max(56, Math.round(H * r));
+  const minOf = i => kindOf(items[i]) === "cover" ? covW(HM_COVER_R_MIN) : HM_SPINE_PACK;
+  let reserve = opt.reserve || 0;
+  let n = 0, used = 0;
+  for (let i = 0; i < items.length; i++) {
+    const gw = n ? gap : 0;
+    if (used + minOf(i) + gw + reserve > w) break;
+    used += minOf(i) + gw; n++;
+  }
+  if (!n) return { n: 0, books: [], bookend: false, gap: gap, used: 0 };
+  const all = n >= items.length;
+  const tight = !all || !opt.sparse;   /* 남는 책이 없어도, 책이 여러 권이면 선반 폭을 꽉 채운다 */
+  /* 책이 몇 권뿐이면 북엔드로 받친다 */
+  let bookend = false;
+  if (all && opt.bookendW && opt.sparse) {
+    bookend = true; reserve += opt.bookendW + gap;
+    while (n > 1 && used > w - reserve) {
+      n--; used = 0;
+      for (let i = 0; i < n; i++) used += minOf(i) + (i ? gap : 0);
+    }
+  }
+  /* 폭 배분 — 표지 책은 두께를 선반 폭에 맞춰 잡고, 책등은 도톰하게 늘린다 */
+  let widths = [];
+  let nCov = 0, spineSum = 0;
+  for (let i = 0; i < n; i++) {
+    if (kindOf(items[i]) === "cover") { nCov++; widths.push(0); }
+    else { const sw = HM_SPINE_W[i % HM_SPINE_W.length]; spineSum += sw; widths.push(sw); }
+  }
+  const avail = w - reserve - gap * (n - 1);
+  if (nCov) {
+    let cw = (avail - spineSum) / nCov;
+    if (!tight) cw = Math.min(covW(HM_COVER_R_NAT), cw);
+    cw = Math.max(covW(HM_COVER_R_MIN), Math.min(covW(HM_COVER_R_MAX), cw));
+    for (let i = 0; i < n; i++) if (kindOf(items[i]) === "cover") widths[i] = Math.round(cw);
+  } else if (spineSum > 0) {
+    const f = Math.max(0.85, Math.min(1.3, avail / spineSum));
+    widths = widths.map(x => Math.round(Math.max(HM_SPINE_MIN, Math.min(HM_SPINE_MAX, x * f))));
+  }
+  /* 반올림 오차만큼 폭을 1px씩 고르게 맞춘다 — 책이 다 들어가지 않는 칸은 끝까지 꽉 채운다 */
+  if (tight) {
+    const target = Math.round(w - reserve);
+    let sum = widths.reduce((a, x) => a + x, 0) + gap * (n - 1);
+    let d = target - sum;
+    for (let k = 0; d !== 0 && k < n * 6; k++) {
+      const idx = k % n, step = d > 0 ? 1 : -1;
+      const isCov = kindOf(items[idx]) === "cover";
+      const lo = isCov ? 40 : HM_SPINE_MIN, hi = isCov ? 400 : HM_SPINE_MAX;
+      if (widths[idx] + step >= lo && widths[idx] + step <= hi) { widths[idx] += step; d -= step; }
+    }
+  }
+  const books = [];
+  let fill = 0;
+  for (let i = 0; i < n; i++) {
+    const kind = kindOf(items[i]);
+    let h, rot = 0;
+    if (kind === "cover") {
+      h = Math.round(H) - (i % 3) * 3;
+      rot = HM_COVER_ROT[i % HM_COVER_ROT.length];
+    } else {
+      h = H - (i % 4) * 2;
+    }
+    books.push({ i: i, kind: kind, w: widths[i], h: h, rot: rot });
+    fill += widths[i] + (i ? gap : 0);
+  }
+  if (bookend) fill += opt.bookendW + gap;
+  return { n: n, books: books, bookend: bookend, gap: gap, used: fill };
+}
+
 
 const HM_PLANT = '<div class="hm-plant" aria-hidden="true"><span class="stem"></span><span class="leaf l1"></span><span class="leaf l2"></span><span class="leaf l3"></span><span class="leaf l4"></span><span class="pot"></span><span class="rim"></span></div>';
 const HM_BOOKEND = '<div class="hm-bookend" aria-hidden="true"></div>';
@@ -5061,6 +5150,11 @@ function renderRoom() {
   if ($("btnScan")) $("btnScan").hidden = isLent;
   if ($("btnManual")) $("btnManual").hidden = isLent;
   let topHtml = "", bottomHtml = "";
+  renderShelfProgress(); /* 진행 줄이 먼저 자리를 잡아야 선반 높이를 정확히 잰다 */
+
+  const kindOf = (it) => (it && it.cover ? "cover" : "spine");
+  const narrow = window.matchMedia && window.matchMedia("(max-width:760px)").matches;
+  const bookendW = narrow ? 11 : 14;
 
   if (mode === "lent") {
     /* 📖 빌려온 책 선반 — 반납일이 가까운 순서 (미입력은 맨 뒤) */
@@ -5072,40 +5166,57 @@ function renderRoom() {
         '<button type="button" data-go="shelf">🧺 책바구니 열기</button></div>';
       bottomHtml = HM_BOOKEND + HM_FLAT;
     } else {
-      /* 빌린 책: 표지가 있으면 위·아래칸 모두 정면 표지로, 표지가 없을 때만 책등으로 꽂는다
-         선반에 보이는 건 총 12권(윗칸 5 + 아래칸 7)까지 — 표지가 작아지지 않게 여기서 끊는다 */
-      const lowList = list.slice(5, 12);
-      const topList = list.slice(0, 5);
-      const topCt = spineColors(topList, it => !!it.cover);
-      const lowCt = spineColors(lowList, it => !!it.cover);
-      topHtml = topList.map((it, i) => (it.cover ? coverBookHtml(it, i, true, HM_LENT_TOP) : spineBookHtml(it, i, true, HM_SPINE_TOP, topCt[i]))).join("") + HM_BOOKEND + HM_PLANT;
-      /* 아래칸이 다 차면 납작이(누운 책) 장식은 뺀다 — 자리가 모자라 잘려 보이지 않게 */
-      bottomHtml = lowList.map((it, i) => (it.cover ? coverBookHtml(it, i, true, HM_LENT_LOW) : spineBookHtml(it, i, true, undefined, lowCt[i]))).join("") + HM_BOOKEND + (lowList.length <= 5 ? HM_FLAT : "");
+      /* 빌린 책: 표지가 있으면 위·아래칸 모두 정면 표지로, 표지가 없을 때만 책등으로 꽂는다.
+         윗칸 맨 오른쪽은 화분 자리로 남겨 두고, 두 칸 모두 선반 폭이 허락하는 만큼 꽂는다 */
+      const gT = hmGeom(top, "top", 10), gB = hmGeom(bottom, "bottom", 10);
+      top.style.gap = gT.gap + "px"; bottom.style.gap = gB.gap + "px";
+      const plantW = narrow ? 0 : 60;
+      const pT = hmPlanRow(list, gT, { kindOf: kindOf, reserve: plantW ? plantW + gT.gap : 0, bookendW: bookendW, sparse: list.length < 6 });
+      const rest = list.slice(pT.n);
+      const pB = hmPlanRow(rest, gB, { kindOf: kindOf, reserve: 0, bookendW: bookendW, sparse: list.length < 6 });
+      const topList = list.slice(0, pT.n);
+      const lowList = rest.slice(0, pB.n);
+      const topCt = spineColors(topList, it => kindOf(it) === "cover");
+      const lowCt = spineColors(lowList, it => kindOf(it) === "cover");
+      topHtml = pT.books.map(b => (b.kind === "cover"
+        ? coverBookHtml(topList[b.i], b.i, true, b)
+        : spineBookHtml(topList[b.i], b.i, true, b, topCt[b.i]))).join("") + (pT.bookend ? HM_BOOKEND : "") + HM_PLANT;
+      /* 아래칸에 자리가 넉넉히 남을 때만 납작이(누운 책) 장식을 더한다 */
+      const lowSlack = gB.w - pB.used;
+      bottomHtml = pB.books.map(b => (b.kind === "cover"
+        ? coverBookHtml(lowList[b.i], b.i, true, b)
+        : spineBookHtml(lowList[b.i], b.i, true, b, lowCt[b.i]))).join("") +
+        (pB.bookend ? HM_BOOKEND : "") + (lowSlack >= 132 ? HM_FLAT : "");
     }
   } else {
-    /* 📚 최근 읽은 책 선반 — 최근 10권 순서 그대로 (1~5위 윗칸 · 6~10위 아래칸), 표지 없는 책은 책등으로 */
+    /* 📚 최근 읽은 책 선반 — 최근 순서 그대로, 윗칸은 표지 책으로, 아래칸은 책등으로 빽빽하게 */
     const all = roomRecords();
-    const recent = all.slice(0, 10);
-    const topList = recent.slice(0, 5);
-    const bottomList = recent.slice(5, 10);
     if (cnt) cnt.textContent = all.length + "권";
     if (!all.length) {
       topHtml = HM_BOOKEND + HM_PLANT + emptyShelfHtml();
       bottomHtml = HM_BOOKEND + HM_FLAT;
     } else {
-      const topCt = spineColors(topList, r => !!r.cover);
-      const botCt = spineColors(bottomList, (r, i) => i >= 3 && !!r.cover);
-      topHtml = topList.map((r, i) => (r.cover ? coverBookHtml(r, i, false) : spineBookHtml(r, i, false, HM_SPINE_TOP, topCt[i]))).join("") + HM_BOOKEND + HM_PLANT;
-      /* 아래칸: 책등 3권 + 작은 정면 표지 2권(마지막은 살짝 기댐) — 표지 없는 책은 책등으로 */
-      bottomHtml = bottomList.map((r, i) => (i < 3 || !r.cover
-        ? spineBookHtml(r, i, false, undefined, botCt[i])
-        : coverBookHtml(r, i - 3, false, HM_LOW))).join("") + HM_BOOKEND + HM_FLAT;
+      const gT = hmGeom(top, "top", 6), gB = hmGeom(bottom, "bottom", 6);
+      top.style.gap = gT.gap + "px"; bottom.style.gap = gB.gap + "px";
+      const plantW = narrow ? 0 : 60;
+      const pT = hmPlanRow(all, gT, { kindOf: kindOf, reserve: plantW ? plantW + gT.gap : 0, bookendW: bookendW, sparse: all.length < 6 });
+      const rest = all.slice(pT.n);
+      const pB = hmPlanRow(rest, gB, { kindOf: () => "spine", reserve: 0, bookendW: bookendW, sparse: all.length < 6 });
+      const topList = all.slice(0, pT.n);
+      const lowList = rest.slice(0, pB.n);
+      const topCt = spineColors(topList, it => kindOf(it) === "cover");
+      const lowCt = spineColors(lowList, () => false);
+      topHtml = pT.books.map(b => (b.kind === "cover"
+        ? coverBookHtml(topList[b.i], b.i, false, b)
+        : spineBookHtml(topList[b.i], b.i, false, b, topCt[b.i]))).join("") + (pT.bookend ? HM_BOOKEND : "") + HM_PLANT;
+      const lowSlack = gB.w - pB.used;
+      bottomHtml = pB.books.map(b => spineBookHtml(lowList[b.i], b.i, false, b, lowCt[b.i])).join("") +
+        (pB.bookend ? HM_BOOKEND : "") + (lowSlack >= 132 ? HM_FLAT : "");
     }
   }
   /* 같은 내용이면 다시 그리지 않는다 (표지 깜빡임 방지) */
   if (top.dataset.h !== topHtml) { top.innerHTML = topHtml; top.dataset.h = topHtml; }
   if (bottom.dataset.h !== bottomHtml) { bottom.innerHTML = bottomHtml; bottom.dataset.h = bottomHtml; }
-  renderShelfProgress();
   fitBookShelf();
 }
 
@@ -5116,10 +5227,14 @@ let fitTimer = null;
 function fitBookShelf() {
   const top = $("shelfTop"), bottom = $("shelfBottom");
   if (!top) return;
+  /* v3.3.0 r23 — 숨은 탭에서 그렸거나 창 폭이 바뀌어 실제 선반 폭이 달라졌으면 배치를 한 번 다시 잡는다 */
+  if (!hmRerender && top.clientWidth > 0 && Math.abs(top.clientWidth - Number(top.dataset.planw || -1)) > 2) {
+    hmRerender = true;
+    try { renderRoom(); } finally { hmRerender = false; }
+    return;
+  }
   top.style.removeProperty("--s");
   if (bottom) bottom.style.removeProperty("--s");
-  top.classList.remove("roomy");
-  if (bottom) bottom.classList.remove("roomy");
   const books = top.querySelectorAll(".hm-book");
   const booksLow = bottom ? bottom.querySelectorAll(".hm-book") : [];
   const allTop = Array.from(top.querySelectorAll(".hm-book, .hm-sp"));
@@ -5129,39 +5244,23 @@ function fitBookShelf() {
   const gap = parseFloat(cs.gap) || 8;
   const avail = top.clientWidth - 6; /* 반올림 여유 */
   if (!(avail > 0)) return fitShelfDecor(); /* 화면에 없는 탭일 때는 건드리지 않는다(0px 폭에 배율을 줄이지 않게) */
-  /* v3.1.0 r16: 선반이 넓어(2/3 폭) 여유가 크면 책이 왼쪽에만 몰리고 받침만 떠 보이지 않도록 받침을 걷는다 */
-  const roomyCheck = () => {
-    const kids = Array.from(top.children).filter(k => !k.classList.contains("hm-empty"));
-    if (!kids.length) return false;
-    let used = kids.reduce((a, k) => a + (k.getBoundingClientRect().width || 0), 0) + gap * (kids.length - 1);
-    /* v3.4.1 r26: 화분이 아래 선반에 내려가 있으면 위 선반 폭에서 빠지므로, 제자리에 있을 때처럼 폭을 더해 본다
-       (안 그러면 받침(roomy)이 잘못 걷혀 화분이 위·아래를 오가는 판단이 흔들린다) */
-    const plantEl = document.querySelector(".hm-plant");
-    if (plantEl && plantEl.parentElement && plantEl.parentElement !== top) {
-      const pw = plantEl.getBoundingClientRect().width || 0;
-      if (pw > 0) used += pw + gap;
-    }
-    return avail - used > avail * 0.12;
-  };
-  const setRoomy = () => {
-    if (!roomyCheck()) return;
-    top.classList.add("roomy");
-    if (bottom) bottom.classList.add("roomy");
-  };
-  /* 한 칸(위·아래)이 넘칠 때 필요한 배율 — 두 칸 중 더 많이 줄여야 하는 쪽에 맞춘다 */
-  const needScale = (tier, list) => {
-    if (!tier || !list.length) return 1;
-    const availT = (tier.clientWidth || 0) - 6;
+  /* 한 칸(위·아래)이 넘칠 때 필요한 배율 — 실제로 그려진 폭을 재서, 책만 줄인다 */
+  const needScale = (row) => {
+    if (!row) return 1;
+    const availT = (row.clientWidth || 0) + 1;
     if (!(availT > 0)) return 1;
-    let sum = 0;
-    list.forEach(b => { sum += parseFloat(b.style.getPropertyValue("--w")) || 120; });
-    const fixedT = Array.from(tier.children)
-      .filter(k => !k.classList.contains("hm-book") && !k.classList.contains("hm-plant") && !k.classList.contains("hm-flat"))
-      .reduce((a, k) => a + (k.getBoundingClientRect().width || 0), 0);
-    /* 책등(bookend)만 자리를 차지한다고 보고, 화분·납작이는 자리가 없으면 fitShelfDecor()가 숨긴다 */
-    const gapT = gap * Math.max(0, tier.children.length - 1);
-    if (sum + gapT + fixedT <= availT) return 1;
-    return Math.max(0.34, (availT - gapT - fixedT) / sum);
+    const kids = Array.from(row.children).filter(k => k.getBoundingClientRect().width > 0.5);
+    const bookEls = kids.filter(k => k.classList.contains("hm-book") || k.classList.contains("hm-sp"));
+    if (!bookEls.length) return 1;
+    let bookSum = 0, fixed = 0;
+    kids.forEach(k => {
+      const bw = bookEls.indexOf(k) >= 0;
+      const wEl = bw ? (parseFloat(k.style.getPropertyValue("--w")) || k.getBoundingClientRect().width) : k.getBoundingClientRect().width;
+      if (bw) bookSum += wEl; else fixed += wEl;
+    });
+    const gapT = gap * Math.max(0, kids.length - 1);
+    if (bookSum + fixed + gapT <= availT) return 1;
+    return Math.max(0.34, (availT - gapT - fixed) / Math.max(1, bookSum));
   };
   /* v3.3.0 r15: 선반 높이가 낮아지면(짧은 가로 화면·세로 화면) 책이 위에서 잘리지 않게
      높이에 맞춰 함께 줄인다.
@@ -5169,9 +5268,13 @@ function fitBookShelf() {
      안쪽 여백 24px를 또 빼서(이미 빠진 값이다) S9 가로(1280×740·700)에서 책이 15~30% 작아지고
      D-day 배지·책 윗부분이 선반 위로 잘렸다. 이제 위아래 숨통 10px만 남기고 꽉 채우며,
      기울인 책이 실제로 차지하는 세로 길이(h·cos + w·sin)까지 따져 한 권도 잘리지 않는다. */
-  const needHeightScale = (tier, list) => {
-    if (!tier || !list.length) return 1;
-    const availH = (tier.clientHeight || 0) - 10;
+  const needHeightScale = (row, list) => {
+    if (!row || !list.length) return 1;
+    /* 책이 실제로 쓸 수 있는 세로는 선반(부모) 높이에서 판자·숨통을 뺀 값이다
+       — .hm-books 상자 높이는 이미 위아래 여백이 빠진 값이라, 그것으로 재면 숨통만큼 더 깎인다 */
+    const tier = row.parentElement;
+    const tierH = tier ? tier.clientHeight : 0;
+    const availH = tierH > 0 ? tierH - hmBoardH(tier) - 2 : (row.clientHeight || 0);
     if (!(availH > 0)) return 1;
     let maxH = 0;
     list.forEach(b => {
@@ -5191,17 +5294,12 @@ function fitBookShelf() {
     const sT = needHeightScale(top, allTop), sL = needHeightScale(bottom, allLow);
     if (sT < 1) top.style.setProperty("--s", sT.toFixed(3));
     if (bottom && sL < 1) bottom.style.setProperty("--s", sL.toFixed(3));
-    setRoomy(); return fitShelfDecor();
+    return fitShelfDecor();
   }
-  const sTop = Math.min(needScale(top, books), needHeightScale(top, allTop));
-  const sLow = Math.min(needScale(bottom, booksLow), needHeightScale(bottom, allLow));
-  if (sTop >= 1 && sLow >= 1) {
-    setRoomy();
-    /* 기본 크기로 충분 */
-  } else {
-    if (!(sTop >= 1)) top.style.setProperty("--s", sTop.toFixed(3));
-    if (bottom && !(sLow >= 1)) bottom.style.setProperty("--s", sLow.toFixed(3));
-  }
+  const sTop = Math.min(needScale(top), needHeightScale(top, allTop));
+  const sLow = Math.min(needScale(bottom), needHeightScale(bottom, allLow));
+  if (!(sTop >= 1)) top.style.setProperty("--s", sTop.toFixed(3));
+  if (bottom && !(sLow >= 1)) bottom.style.setProperty("--s", sLow.toFixed(3));
   fitShelfDecor(); /* 장식이 벽에 걸치면 먼저 숨긴다 — 넘침 계산에서도 빠진다 */
   if (ui.shelfMode !== "lent") return;
   /* 빌려온 책 선반: 책 기울기·화분·북엔드까지 실제 폭에 넣고 한 권도 잘리지 않게 한 번 더 줄인다
