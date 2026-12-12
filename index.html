@@ -5007,6 +5007,7 @@ function hmGeom(row, key, pad) {
     if (w > 0 && h > 0) {
       HM_GEOM[key] = { w: w, h: h, board: hmBoardH(tier), gap: w < 430 ? 4 : 6 };
       row.dataset.planw = String(w);
+      row.dataset.planh = String(h);
     }
   }
   const g = HM_GEOM[key];
@@ -5227,8 +5228,10 @@ let fitTimer = null;
 function fitBookShelf() {
   const top = $("shelfTop"), bottom = $("shelfBottom");
   if (!top) return;
-  /* v3.3.0 r23 — 숨은 탭에서 그렸거나 창 폭이 바뀌어 실제 선반 폭이 달라졌으면 배치를 한 번 다시 잡는다 */
-  if (!hmRerender && top.clientWidth > 0 && Math.abs(top.clientWidth - Number(top.dataset.planw || -1)) > 2) {
+  /* v3.3.0 r23 — 숨은 탭에서 그렸거나 창 폭·선반 높이가 바뀌었으면(글꼴·진행 줄이 늦게 자리 잡을 때 포함)
+     실제 선반 크기로 배치를 한 번 다시 잡는다 */
+  if (!hmRerender && top.clientWidth > 0 && (Math.abs(top.clientWidth - Number(top.dataset.planw || -1)) > 2 ||
+      Math.abs((top.parentElement ? top.parentElement.clientHeight : 0) - Number(top.dataset.planh || -1)) > 1)) {
     hmRerender = true;
     try { renderRoom(); } finally { hmRerender = false; }
     return;
@@ -13871,6 +13874,13 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     navigator.serviceWorker.register("sw.js").catch(() => {});
   });
 }
+/* 글꼴이 늦게 앉아 선반 높이가 바뀌면 책 크기도 한 번 더 맞춘다 */
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => { try { fitBookShelf(); } catch (e) {} });
+}
+window.addEventListener("load", () => { try { fitBookShelf(); } catch (e) {} });
+setTimeout(() => { try { fitBookShelf(); } catch (e) {} }, 900);
+setTimeout(() => { try { fitBookShelf(); } catch (e) {} }, 1800);
 
 
   // v3.1.0: 연간 이동 — 보고서 세부 탭 안에서 해를 바꾼다
