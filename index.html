@@ -1124,13 +1124,13 @@ html{overflow-x:hidden;overflow-x:clip}
 .reccats .chip .n{font-size:9px;opacity:.72;margin-left:4px}
 .reccats .rc-note{margin:7px 0 0 1px;font-size:10px;font-weight:700;color:#B29C8C;line-height:1.45;letter-spacing:-.02em}
 /* 분야 배지 — 카드·상세 팝업 */
-.lv.rc{background:#FFF3E4;color:#B4713C}
-.lv.rc.eco{background:#FDF0D8;color:#9C6A12}
-.lv.rc.soc{background:#E9EFFB;color:#47679F}
-.lv.rc.his{background:#F6EADC;color:#875A2C}
-.lv.rc.sci{background:#E5F2EF;color:#387765}
-.lv.rc.cul{background:#FBE9F2;color:#A0507A}
-.lv.rc.phi{background:#EEEAFA;color:#6455A2}
+.lv.catb{background:#FFF3E4;color:#B4713C}
+.lv.catb.eco{background:#FDF0D8;color:#9C6A12}
+.lv.catb.soc{background:#E9EFFB;color:#47679F}
+.lv.catb.his{background:#F6EADC;color:#875A2C}
+.lv.catb.sci{background:#E5F2EF;color:#387765}
+.lv.catb.cul{background:#FBE9F2;color:#A0507A}
+.lv.catb.phi{background:#EEEAFA;color:#6455A2}
 @media(max-width:760px){
   .reccats{padding:8px 9px 7px;border-radius:14px}
   .reccats .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:1px}
@@ -13018,7 +13018,7 @@ function renderRec() {
         : (REC_TAG[it.lv] || "");
       const srcs = it.sources || [it.src];
       const catK = isKo ? recCatOf(it) : "";
-      const catBadge = catK ? '<span class="lv rc ' + catK + '">' + REC_CAT_E[catK] + " " + esc(REC_CAT_N[catK]) + "</span>" : "";
+      const catBadge = catK ? '<span class="lv catb ' + catK + '">' + REC_CAT_E[catK] + " " + esc(REC_CAT_N[catK]) + "</span>" : "";
       const popBadge = srcs.indexOf("pop") >= 0 && popRank(it)
         ? '<span class="lv pop">🏛 인기 ' + popRank(it) + "위</span>"
         : "";
@@ -13050,7 +13050,7 @@ const RD = { it: null, lang: "ko", seq: 0 };
 function recDetailTags(it) {
   const t = [];
   const catK = recCatOf(it);
-  if (catK) t.push('<span class="lv rc ' + catK + '">' + REC_CAT_E[catK] + " " + esc(REC_CAT_N[catK]) + "</span>");
+  if (catK) t.push('<span class="lv catb ' + catK + '">' + REC_CAT_E[catK] + " " + esc(REC_CAT_N[catK]) + "</span>");
   const srcs = it.sources || [it.src];
   if (srcs.indexOf("lib") >= 0) t.push('<span class="lv">📚 사서추천</span>');
   if (srcs.indexOf("pop") >= 0) t.push('<span class="lv pop">🏛 서초구 도서관 인기</span>');
