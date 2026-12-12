@@ -12915,9 +12915,9 @@ function renderRec() {
     const poolKo = isKo ? recCatRows(recSourceRows(REC.src)).filter(recInCat) : [];
     if (isKo && $("koSrcChips")) {
       const srcBox = $("koSrcChips");
-      const allKo = koAll;
+      const allKo = koAll.filter(recInCat);   /* 출처 칩 숫자도 지금 고른 분야 안에서 센다 */
       const nLib = allKo.filter(x => x.sources && x.sources.indexOf("lib") >= 0).length;
-      const nPop = recCatRows(recSourceRows("pop")).length;
+      const nPop = recCatRows(recSourceRows("pop")).filter(recInCat).length;
       const hasPop = (REC.pop || []).length > 0;
       srcBox.innerHTML = !hasData ? "" : [
         ["all", "전체", allKo.length],
