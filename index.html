@@ -466,6 +466,14 @@ button{font-family:inherit}
 .lp:hover{border-color:#F2D8C5}
 .lp.on[data-lang=ko]{border-color:#A9D4BC;background:#EFF7F1;color:#4F8A6D}
 .lp.on[data-lang=en]{border-color:#F0C98D;background:#FFF8EA;color:#A87A34}
+/* v3.3.0 r26 — 영어책 AR 내장 표 자동 채움 · AR BookFind 바로 검색 */
+.ar-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ar-row #arInput{flex:0 0 96px}
+.ar-find{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:11px;font-weight:850;color:#A87A34;background:#FFF8EA;border:1.5px solid #F4DCA8;border-radius:999px;padding:6px 11px;text-decoration:none;letter-spacing:-.02em;cursor:pointer}
+.ar-find:hover{background:#FFF3D6;border-color:#EFCB88}
+.ar-match{display:block;margin-top:7px;font-size:10.5px;font-weight:800;color:#4F8A6D;background:#EFF7F1;border:1px solid #D9EBDF;border-radius:10px;padding:6px 9px;line-height:1.45;letter-spacing:-.01em}
+.ar-match.miss{color:#A87A34;background:#FFF8EA;border-color:#F4DCA8}
+.ar-match b{font-weight:850}
 .gchips{display:flex;flex-wrap:wrap;gap:6px}
 .gchip{border:1.5px solid var(--line);background:#FFFDF9;color:#9B8474;font-family:inherit;font-size:11.5px;font-weight:800;padding:7px 11px;border-radius:999px;cursor:pointer;transition:.14s;letter-spacing:-.02em;display:inline-flex;align-items:center;gap:5px}
 .gchip:hover{border-color:#F2D8C5}
@@ -1057,7 +1065,7 @@ html{overflow-x:hidden;overflow-x:clip}
 .shelf-count.sage{background:#EFF7F1;color:#4F8A6D}
 .shelf .shelf-sub{font-size:11px}
 .shelf .shelf-list{gap:2px}
-.shelf .wl{padding:9px 6px;border:1px solid transparent}
+.shelf .wl{padding:9px 6px 9px 11px;border:1px solid transparent}  /* r26: 다 읽음 카드의 4px 초록 띠만큼 왼쪽을 비워 표지 x를 모든 카드에서 같게 */
 .shelf .wl:hover{background:#FFF9F0;border-color:#F6E7D5}
 .shelf .wl .cover{width:42px;height:57px;border-radius:9px}
 .shelf .wl-title h4{font-size:13px}
@@ -1071,7 +1079,7 @@ html{overflow-x:hidden;overflow-x:clip}
    정렬은 건드리지 않는다 — 반납 임박순(D-day 오름차순) 그대로, 다 읽은 책도 제자리에 */
 .wl-tags{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
 .rdlbl{display:inline-flex;align-items:center;font-size:10px;font-weight:850;letter-spacing:-.02em;line-height:1;padding:4px 8px;border-radius:999px;background:#FFFDF9;border:1px solid #6FA78A;color:#4E8266;white-space:nowrap}
-.shelf .wl.done-read{background:#F2F7ED;border-color:#DCEBDE;box-shadow:inset 4px 0 0 #8FB396;padding-left:11px}
+.shelf .wl.done-read{background:#F2F7ED;border-color:#DCEBDE;box-shadow:inset 4px 0 0 #8FB396;padding-left:11px}  /* r26: padding-left는 기본값(11px)과 같다 — 표지가 0px 어긋나지 않게 */
 .shelf .wl.done-read:hover{background:#EBF3E8;border-color:#CDE3D2}
 .wl-btn.pri.solid{background:#6FA78A;border-color:#6FA78A;color:#fff;box-shadow:0 5px 12px rgba(79,138,109,.24)}
 .wl-btn.pri.solid:hover{background:#5F9C80;border-color:#5F9C80}
@@ -3870,6 +3878,8 @@ body.past-open{overflow:hidden}
           <input id="arInput" type="number" step="0.1" min="0.1" max="15" inputmode="decimal" placeholder="예: 2.7" aria-label="AR 지수">
           <span class="ar-hint">책 뒤 AR BookFinder 표기 그대로</span>
         </div>
+        <span class="ar-match" id="arMatch" hidden></span>
+        <a class="ar-find" id="arFind" href="https://www.arbookfind.com/Search" target="_blank" rel="noopener">🔍 AR BookFind에서 찾기</a>
       </div>
 
       <div class="field">
@@ -3884,7 +3894,7 @@ body.past-open{overflow:hidden}
           <button class="choice-btn" id="chReading" type="button"><span class="t">📖 읽는 중이에요</span><span class="d">읽은 쪽수 입력</span></button>
         </div>
         <div class="pages-field" id="pagesField" hidden>
-          <input type="number" id="readPages" value="1" min="1" max="9999" inputmode="numeric" aria-label="읽은 쪽수"> 쪽까지 읽었어요 <span style="color:#B29C8C;font-weight:650">/ <span id="maxPages">?</span>쪽</span>
+          <input type="number" id="readPages" value="" min="0" max="9999" inputmode="numeric" placeholder="?" aria-label="읽은 쪽수"> 쪽까지 읽었어요 <span style="color:#B29C8C;font-weight:650">/ <span id="maxPages">?</span>쪽</span>
         </div>
       </div>
 
@@ -4679,6 +4689,194 @@ function applyArMap() {
   let changed = false;
   store.records.forEach(r => { if (!(r.ar > 0) && m[r.id]) { r.ar = normAr(m[r.id]); changed = true; } });
   return changed;
+}
+
+/* =========================================================
+   📗 영어책 AR 내장 표 (v3.3.0 r26)
+   data/ar-db.json — 어린이 영어책 7,700여 권의 제목·지은이별 AR 지수와
+   주요 시리즈 48가지의 권별 AR 표를 한 번만 받아 두고 쓴다.
+   lookupAR({isbn,title,author}) ① ISBN ② 제목(+지은이) ③ 시리즈·권차 순으로 찾는다.
+   ========================================================= */
+const ARDB_URL = "data/ar-db.json";
+const ARDB = { ready: false, map: null, titleMap: null, series: null, byIsbn: null, p: null };
+function arDeaccent(s) {
+  const v = String(s == null ? "" : s);
+  return v.normalize ? v.normalize("NFKD").replace(/[\u0300-\u036f]/g, "") : v;
+}
+function arNorm(s) {
+  return arDeaccent(s).toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ").trim().replace(/^the /, "");
+}
+/* 지은이는 성만 비교한다 — `Pilkey, Dav` · `Dav Pilkey` 둘 다 `pilkey` */
+function arAuthorKey(s) {
+  const v = String(s == null ? "" : s).trim();
+  if (!v) return "";
+  const head = v.indexOf(",") >= 0 ? v.split(",")[0] : v.split(/\s+/).slice(-1)[0];
+  return arNorm(head);
+}
+/* 제목 열쇠 — 콜론 뒤 부제·`#12` 권차를 걷어 낸 이름도 함께 본다
+   (`Fly Guy #1: Hi! Fly Guy` ↔ `Hi! Fly Guy`, `Magic Tree House #12: Polar Bears…` ↔ `Polar Bears…`) */
+function arTitleKeys(s) {
+  const raw = String(s == null ? "" : s);
+  const out = [];
+  const push = v => { if (v && v.length >= 3 && out.indexOf(v) < 0) out.push(v); };
+  push(arNorm(raw));
+  push(arNorm(raw.replace(/#\s*\d+/g, " ")));
+  /* `Paper Bag Princess, The` · `Magic Finger, The` 처럼 관사가 뒤로 간 제목도 같은 책으로 본다 */
+  const mThe = raw.match(/^(.*),\s*(the|a|an)\s*$/i);
+  if (mThe) push(arNorm(mThe[2] + " " + mThe[1]));
+  const parts = raw.split(/[:：]/);
+  for (let i = 1; i < parts.length; i++) {
+    push(arNorm(parts[i].replace(/^\s*(?:book|vol\.?|volume)\s*\d+\s*[-–]?\s*/i, "")));
+  }
+  return out;
+}
+function arLoad() {
+  if (ARDB.p) return ARDB.p;
+  ARDB.p = fetch(ARDB_URL, { cache: "force-cache" })
+    .then(res => res.json())
+    .then(db => {
+      ARDB.map = new Map();       /* `제목|성` → 책 */
+      ARDB.titleMap = new Map();  /* 제목만 → 책 (같은 제목이 여럿이면 첫 책) */
+      ARDB.byIsbn = Object.create(null);
+      (db.books || []).forEach(b => {
+        const lv = Number(b[2]) || 0;
+        if (!(lv > 0)) return;
+        const ent = { t: String(b[0] || ""), a: arAuthorKey(b[1]), lv: normAr(lv), p: Math.max(0, Math.round(Number(b[3]) || 0)) };
+        arTitleKeys(ent.t).forEach(k => {
+          const key = k + "|" + ent.a;
+          if (!ARDB.map.has(key)) ARDB.map.set(key, ent);
+          if (!ARDB.titleMap.has(k)) ARDB.titleMap.set(k, ent);
+        });
+      });
+      ARDB.series = (db.series || []).map(s => ({
+        k: (s.k || []).map(arNorm).filter(Boolean),
+        d: normAr(s.d),
+        v: s.v || {}
+      }));
+      ARDB.ready = true;
+      return ARDB;
+    })
+    .catch(() => { ARDB.p = null; ARDB.failed = Date.now(); return ARDB; });
+  return ARDB.p;
+}
+/* 시리즈 이름 뒤 숫자 — `#12` · `Book 12` · `매직트리하우스 12권` */
+function arSeriesVol(raw, kw) {
+  const esc = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(esc.replace(/ /g, "\\s+") + "\\s*(?:#\\s*|book\\s*|vol\\.?\\s*|volume\\s*)?(\\d{1,2})\\b", "i");
+  let m = raw.match(re);
+  if (!m) m = raw.match(/#\s*(\d{1,2})/);
+  if (!m) m = raw.match(/(\d{1,2})\s*(?:권|번째)/);
+  if (!m) m = raw.match(/\b(?:book|vol\.?|volume|no\.?)\s*(\d{1,2})\b/i);
+  return m ? String(Number(m[1])) : "";
+}
+function arSeriesMatch(title) {
+  if (!ARDB.series) return null;
+  const raw = String(title || "");
+  const k = arNorm(raw);
+  if (!k) return null;
+  for (const s of ARDB.series) {
+    for (const kw of s.k) {
+      if (k.indexOf(kw) < 0) continue;
+      const vol = arSeriesVol(raw, kw);
+      const lv = vol && s.v[vol] ? normAr(s.v[vol]) : s.d;
+      if (lv > 0) return { ar: lv, pages: 0, how: "series", from: kw };
+    }
+  }
+  return null;
+}
+function lookupAR(o) {
+  o = o || {};
+  if (!ARDB.map) return null;
+  const isbn = normIsbn(o.isbn || "");
+  if (isbn && ARDB.byIsbn[isbn]) {
+    const e = ARDB.byIsbn[isbn];
+    return { ar: e.lv, pages: e.p, how: "isbn", from: e.t };
+  }
+  const keys = arTitleKeys(o.title || "");
+  const au = arAuthorKey(o.author || "");
+  if (au) {
+    for (const k of keys) {
+      const e = ARDB.map.get(k + "|" + au);
+      if (e) return { ar: e.lv, pages: e.p, how: "title", from: e.t };
+    }
+  }
+  for (const k of keys) {
+    const e = ARDB.titleMap.get(k);
+    if (e) return { ar: e.lv, pages: e.p, how: "title", from: e.t };
+  }
+  return arSeriesMatch(o.title);
+}
+/* AR 넣을 자리(모달)에 자동으로 채우고, 못 찾으면 BookFind 안내를 보여 준다 */
+function arAutoFillDraft() {
+  const d = ui.draft;
+  const box = $("arMatch"), link = $("arFind");
+  if (link) link.href = "https://www.arbookfind.com/Search";
+  if (!d || d.lang !== "en") { if (box) box.hidden = true; return; }
+  const show = (msg, miss) => {
+    if (!box) return;
+    box.hidden = false;
+    box.classList.toggle("miss", !!miss);
+    box.innerHTML = msg;
+  };
+  if (!ARDB.map) {
+    if (ARDB.failed && Date.now() - ARDB.failed < 300000) { show("AR 내장 표를 불러오지 못했어요 · 아래 <b>AR BookFind에서 찾기</b>로 확인해 주세요", true); return; }
+    show("AR 내장 표를 불러오는 중이에요…", false);
+    arLoad().then(() => { if (ui.draft) arAutoFillDraft(); });
+    return;
+  }
+  const got = lookupAR({ isbn: d.isbn, title: d.title, author: d.author });
+  if (got && got.ar > 0) {
+    if (!(d.ar > 0)) {
+      d.ar = normAr(got.ar);
+      if ($("arInput")) $("arInput").value = Number(d.ar).toFixed(1);
+    }
+    show("📗 내장 표에서 찾았어요 · <b>AR " + Number(got.ar).toFixed(1) + "</b>" + (got.how === "series" ? " (시리즈 기본값)" : "") + " · 다르면 직접 고쳐 주세요", false);
+    return;
+  }
+  show("내장 표에 없는 책이에요 · 아래 <b>AR BookFind에서 찾기</b>로 확인해 주세요", true);
+}
+/* 이미 담긴 영어책의 빈 AR(과 `1쪽`으로 잘못 들어간 쪽수)을 내장 표로 채운다 */
+const ARFILL_KEY = "luka.bookshelf.arfill.v1";
+function readArFill() {
+  try { const v = JSON.parse(localStorage.getItem(ARFILL_KEY) || "{}"); return v && typeof v === "object" ? v : {}; }
+  catch (e) { return {}; }
+}
+function arPagesBroken(r) { return !!r && (Number(r.total) || 0) <= 1 && (Number(r.pages) || 0) <= 1; }
+function arFillOne(r, now, noLangOK) {
+  /* 빌린 책은 lang 칸이 없다 — 영어 제목하고만 맞으면 채운다 */
+  if (!r || r.deleted || r.sample) return false;
+  if (r.lang !== "en" && !(noLangOK && !r.lang)) return false;
+  const needAr = !(r.ar > 0), needPg = arPagesBroken(r);
+  if (!needAr && !needPg) return false;
+  const got = lookupAR({ isbn: r.isbn, title: r.title, author: r.author });
+  if (!got) return false;
+  let mine = false;
+  if (needAr && got.ar > 0) { r.ar = normAr(got.ar); saveArFor(r.id, r.ar); mine = true; }
+  if (needPg && got.pages > 0) {
+    r.total = got.pages;
+    if (r.status !== "reading") r.pages = got.pages;
+    mine = true;
+  }
+  if (mine) r.updatedAt = now;
+  return mine;
+}
+async function arBackfill(opts) {
+  opts = opts || {};
+  await arLoad();
+  if (!ARDB.map) return { filled: 0 };
+  const now = Date.now();
+  let filled = 0;
+  store.records.forEach(r => { if (arFillOne(r, now)) filled++; });
+  store.wish.forEach(w => { if (arFillOne(w, now)) filled++; });
+  store.lent.forEach(b => { if (arFillOne(b, now, true)) filled++; });
+  if (filled) {
+    saveStore();
+    try { renderAll(); } catch (e) {}
+    queueSync();   /* 다른 기기·시트에도 올린다 */
+    if (!opts.quiet) toast(filled + "권의 영어책 AR을 채웠어요 📗");
+  }
+  return { filled: filled };
 }
 
 function loadStore() {
@@ -9937,9 +10135,10 @@ function fillForm() {
   setGenre(d.genre);
   setStatus(d.status);
   syncTotal();
-  $("readPages").value = d.status === "reading" ? (d.pages || 1) : (d.total > 0 ? d.total : (d.pages || 1));
+  $("readPages").value = d.status === "reading" ? (d.pages > 0 ? d.pages : "") : (d.total > 0 ? d.total : (d.pages > 0 ? d.pages : ""));
   const arIn = $("arInput");
   if (arIn) arIn.value = d.ar > 0 ? Number(d.ar).toFixed(1) : "";
+  arAutoFillDraft();   /* r26: 영어책이면 내장 표에서 AR을 찾아 넣는다 */
   paintS2();
   updateFillTools();
 }
@@ -10264,6 +10463,7 @@ function setLang(lang, fromUser) {
   document.querySelectorAll(".lp").forEach(b => b.classList.toggle("on", b.dataset.lang === l));
   const arF = $("arField");
   if (arF) arF.hidden = l !== "en";
+  if (l === "en") arAutoFillDraft();   /* r26: 영어책으로 바꾸면 내장 표에서 AR을 찾아 넣는다 */
 }
 
 function setGenre(g) {
@@ -10340,8 +10540,9 @@ function onSave() {
 
   let pages;
   if (reading) {
-    pages = Math.max(1, Math.round(Number($("readPages").value) || 0));
-    if (total > 0) pages = Math.min(pages, total);
+    /* r26: 쪽수를 비우면 0으로 둔다 (예전에는 무조건 1쪽으로 저장됐다) */
+    const pv = Math.round(Number($("readPages").value) || 0);
+    pages = pv > 0 ? (total > 0 ? Math.min(pv, total) : pv) : 0;
   } else {
     pages = total;
   }
@@ -10403,7 +10604,7 @@ function openEdit(id) {
   applyDateValue(r.date);
   updateDateLabel();
   setStatus(r.status);
-  $("readPages").value = r.pages || 1;
+  $("readPages").value = r.pages > 0 ? r.pages : "";
   $("foundBadge").textContent = "✏️ 기록을 고치는 중이에요";
   syncTotal();
   $("sheet").scrollTop = 0;
@@ -10615,6 +10816,16 @@ function bindEvents() {
     if (note) note.textContent = r ? (r.left ? r.left + "권은 아직 찾지 못했어요." : "빈 표지·쪽수가 없어요 ✅") : "다시 찾지 못했어요.";
   }));
   if ($("arInput")) $("arInput").addEventListener("input", () => { if (ui.draft) ui.draft.ar = normAr($("arInput").value); });
+  /* r26: 제목·지은이를 고치면 영어책 AR을 다시 찾아 본다 (직접 넣어 둔 AR은 건드리지 않는다) */
+  ["pvTitle", "pvAuthor"].forEach(id => {
+    const el = $(id);
+    if (el) el.addEventListener("change", () => {
+      if (!ui.draft) return;
+      ui.draft.title = ($("pvTitle").value || "").trim();
+      ui.draft.author = ($("pvAuthor").value || "").trim();
+      if (ui.draft.lang === "en" && !(ui.draft.ar > 0)) arAutoFillDraft();
+    });
+  });
   if ($("arSeg")) $("arSeg").addEventListener("click", e => {
     const b = e.target.closest("[data-arview]");
     if (!b) return;
@@ -11711,11 +11922,11 @@ function renderLibBody() {
         '<button class="sheet-act del" type="button" data-libact="lentDel">🗑️ 빌린 책에서 지우기</button>' +
       "</div>"
     : '<div class="sheet-acts">' +
-        '<button class="sheet-act primary" type="button" data-libact="openBp">🏛️ 서초구립반포도서관에서 보기</button>' +
+        '<button class="sheet-act primary" type="button" data-libact="openBp">🏛️ 서초구립도서관에서 보기</button>' +
         '<button class="sheet-act mini" type="button" data-libact="app">📱 서초라이브러리# 앱 열기</button>' +
+        (inWish ? "" : '<button class="sheet-act mini" type="button" data-libact="wish">📖 찜한 책에 담기</button>') +
         '<button class="sheet-act" type="button" data-libact="lend">📚 빌린 책에 담기</button>' +
         '<button class="sheet-act done" type="button" data-libact="read">✅ 다 읽었어요 (책장에 등록)</button>' +
-        (inWish ? "" : '<button class="sheet-act mini" type="button" data-libact="wish">📖 찜한 책에 담기</button>') +
       "</div>";
   body.innerHTML = html;
   const inp = $("libEditIn");
@@ -13191,8 +13402,9 @@ function bindShelfEvents() {
       renderRec();
       return;
     }
+    /* r26: 카드 안의 🏛 청구기호 · 🔖 찜 버튼을 누를 때는 상세를 열지 않고 그 동작만 한다 */
     const card = e.target.closest("[data-rcard]");
-    if (card) {
+    if (card && !e.target.closest("[data-rec]")) {
       const it = recPick(card.dataset.lang, card.dataset.rcard);
       if (it) openRecDetail(it, card.dataset.lang);
       return;
@@ -13573,6 +13785,8 @@ async function syncBooks(silent) {
     if (keepLocal.length) needsPush = true;
     store.records = fromServer.concat(keepLocal, brandNew.filter(b => !serverIds.has(b.id)), samples);
     applyArMap(); /* 시트에 ar 열이 없어도 기기에 적어 둔 AR은 유지 */
+    /* r26: 동기화로 들어온 영어책의 빈 AR도 내장 표로 채운다 (곧 saveStore→queueSync로 시트에 올라간다) */
+    setTimeout(() => { arBackfill({ quiet: true }); }, 60);
     /* 다른 기기가 예전 규칙으로 넣어 둔 역사·과학 책도 이 기기에서 장르를 다시 맞춘다 */
     if (refitGenres()) needsPush = true;
     /* 📚 찜한 책 · 빌린 책도 시트 응답으로 맞춘다 (구버전 스크립트면 건너뜀) */
@@ -13945,6 +14159,8 @@ updateSyncBadge();
 setTimeout(() => { restoreFromIdb().then(restored => { if (!restored && getSyncUrl()) syncBooks(true); }); }, 250);
 /* 표지·쪽수가 빈 책은 앱을 열 때 조용히 채워 둔다 */
 setTimeout(() => { backfillBooks(8); }, 1500);
+/* 영어책의 빈 AR·잘못 들어간 `1쪽`은 앱을 열 때 내장 표로 채운다 (r26) */
+setTimeout(() => { arBackfill({ quiet: true }); }, 1900);
 /* 찜한 책의 청구기호·대출 상태를 미리 받아 두면 목록에서 바로 보여요 (한 권씩 순서대로) */
 setTimeout(() => { ensureWishAvailability(1); }, 1200);
 
