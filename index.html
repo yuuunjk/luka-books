@@ -6601,20 +6601,21 @@ function renderAr() {
   document.querySelectorAll("#arSeg button").forEach(b => b.classList.toggle("on", b.dataset.arview === ui.arView));
   const recs = statRecords().filter(r => r.lang === "en");
 
-  /* 열(분기·연도) 만들기 */
+  /* 열(분기·연도) 만들기 — 날짜를 모르는 책은 어느 분기·해에도 넣을 수 없어 몇 권인지 알려 준다 */
   let cols = [], sy = 0, tag = "";
+  const undated = recs.filter(r => !dY(r.date)).length;
   if (ui.arView === "quarter") {
     const q = arQuarterCols();
     cols = q.cols; sy = q.sy; tag = "분기별";
-    text("arCap", sy + "학년도 · 3월~다음 해 2월 · 읽은 날 기준 · 영어책만");
+    text("arCap", sy + "학년도 · 3월~다음 해 2월 · 읽은 날 기준 · 영어책만" + (undated ? " · 날짜 모르는 " + undated + "권은 빼고 셈" : ""));
   } else {
     const years = Array.from(new Set(recs.map(r => String(r.date || "").slice(0, 4)).filter(y => /^\d{4}$/.test(y))))
       .sort().reverse().slice(0, 5);
     cols = years.map(y => ({ key: "y" + y, label: y + "년", sub: "", full: y + "년", test: r => String(r.date || "").slice(0, 4) === y }));
     tag = "연도별";
-    text("arCap", years.length
+    text("arCap", (years.length
       ? (years.length > 1 ? years[years.length - 1] + "년 ~ " + years[0] + "년" : years[0] + "년") + " · 읽은 날 기준 · 영어책만"
-      : "영어책을 담으면 여기에 쌓여요");
+      : "영어책을 담으면 여기에 쌓여요") + (undated ? " · 날짜 모르는 " + undated + "권은 빼고 셈" : ""));
   }
   /* 고른 칸이 이 표에 없으면(해가 바뀌는 등) 전체로 돌린다 */
   if (ui.arSel && !cols.some(c => c.key === ui.arSel)) ui.arSel = "";
