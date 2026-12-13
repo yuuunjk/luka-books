@@ -272,8 +272,15 @@
               고른 소장본에 표지가 없으면 같은 책 다른 소장본의 표지를 빌려 온다
             · 도서관 캐시(잠원·반포 소장본)와 엑셀 등록 쪽수 칸도 같은 파서로 읽는다
             (화면 버전은 v3.3.0 그대로)
-            (캐시 books-v3.3.0-r28 → books-v3.3.0-r29) */
-const VERSION = "books-v3.3.0-r29";
+            (캐시 books-v3.3.0-r28 → books-v3.3.0-r29)
+   v3.3.0 r30 — 🐞 AR 조회 실패 캐시 수정 — 서버가 찾지 못한 결과(found:false·BL 0)까지 30일 동안
+            기기에 저장해, Apps Script를 최신으로 올려도 다시 묻지 않고 「AR BookFind에도 찾지 못했어요」로 끝나던 문제.
+            이제 AR을 찾은 결과만 캐시하고, 예전에 쌓인 실패 캐시는 읽는 자리에서 버린다
+            · 📗 내장 AR 표에 `Harvey Slumfenburger's Christmas Present`(Burningham · AR 3.9 · 48쪽) 추가 —
+              이미 담해 둔 빌린 책·찜한 책·읽은 책도 앱을 열면 소급으로 AR 3.9 채움
+            (화면 버전은 v3.3.0 그대로)
+            (캐시 books-v3.3.0-r29 → books-v3.3.0-r30) */
+const VERSION = "books-v3.3.0-r30";
 const CORE = [
   "./",
   "./index.html",
