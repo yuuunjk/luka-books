@@ -4811,10 +4811,11 @@ function lookupAR(o) {
   return arSeriesMatch(o.title);
 }
 /* AR 넣을 자리(모달)에 자동으로 채우고, 못 찾으면 BookFind 안내를 보여 준다 */
+let arfindSeq = 0;   /* 서버 조회 응답이 늦게 와도 마지막 것만 반영하게 하는 번호 */
 function arAutoFillDraft() {
   const d = ui.draft;
-  const box = $("arMatch"), link = $("arFind");
-  if (link) link.href = "https://www.arbookfind.com/Search";
+  const box = $("arMatch");
+  arBookFindLink(d);
   if (!d || d.lang !== "en") { if (box) box.hidden = true; return; }
   const show = (msg, miss) => {
     if (!box) return;
@@ -4823,13 +4824,14 @@ function arAutoFillDraft() {
     box.innerHTML = msg;
   };
   if (!ARDB.map) {
-    if (ARDB.failed && Date.now() - ARDB.failed < 300000) { show("AR 내장 표를 불러오지 못했어요 · 아래 <b>AR BookFind에서 찾기</b>로 확인해 주세요", true); return; }
+    if (ARDB.failed && Date.now() - ARDB.failed < 300000) { arFindFromServer(d, show); return; }
     show("AR 내장 표를 불러오는 중이에요…", false);
     arLoad().then(() => { if (ui.draft) arAutoFillDraft(); });
     return;
   }
   const got = lookupAR({ isbn: d.isbn, title: d.title, author: d.author });
   if (got && got.ar > 0) {
+    arfindSeq++;   /* 늦게 도착한 서버 응답이 이 값을 덮어쓰지 않게 */
     if (!(d.ar > 0)) {
       d.ar = normAr(got.ar);
       if ($("arInput")) $("arInput").value = Number(d.ar).toFixed(1);
@@ -4837,7 +4839,51 @@ function arAutoFillDraft() {
     show("📗 내장 표에서 찾았어요 · <b>AR " + Number(got.ar).toFixed(1) + "</b>" + (got.how === "series" ? " (시리즈 기본값)" : "") + " · 다르면 직접 고쳐 주세요", false);
     return;
   }
-  show("내장 표에 없는 책이에요 · 아래 <b>AR BookFind에서 찾기</b>로 확인해 주세요", true);
+  /* 내장 표에 없다 → 서버(Apps Script)가 AR BookFind에서 찾아 본다 */
+  arFindFromServer(d, show);
+}
+/* 내장 표에 없는 책 — 서버에 부탁하고, 못 쓰면 예전처럼 링크 안내 */
+function arFindFromServer(d, show) {
+  if (!d || d.lang !== "en") return;
+  const key = arfindKey({ isbn: d.isbn, title: d.title, author: d.author });
+  const miss = function () { show("내장 표에 없는 책이에요 · 아래 <b>AR BookFind에서 찾기</b>로 확인해 주세요", true); };
+  if (!arfindReady()) { arfindSeq++; miss(); return; }
+  /* 제목을 고치다 보면 조회가 여러 번 나간다 — 마지막 한 번만 반영한다 */
+  const seq = ++arfindSeq;
+  const needAr = !(d.ar > 0);   /* 물어볼 때 AR이 비어 있었는지 */
+  const apply = function (data) {
+    if (seq !== arfindSeq || ui.draft !== d) return;
+    if (!data || data.error) {
+      show(data && data.error === "ar_unreachable"
+        ? "AR BookFind에 지금 물어보지 못했어요 · 아래 링크로 확인해 주세요"
+        : "내장 표에 없는 책이에요 · 아래 <b>AR BookFind에서 찾기</b>로 확인해 주세요", true);
+      return;
+    }
+    if (!data.found || !(data.bl > 0)) {
+      show("AR BookFind에도 찾지 못했어요 · 아래 링크로 직접 확인해 주세요", true);
+      return;
+    }
+    const filled = needAr || d._arSrv === true;   /* 서버가 채운 값이면 다시 불렀을 때도 그대로 안내 */
+    if (needAr) {
+      d.ar = normAr(data.bl);
+      d._arSrv = true;
+      if ($("arInput")) $("arInput").value = Number(d.ar).toFixed(1);
+    }
+    /* 제목이 다르면 어느 책을 찾았는지 같이 보여 준다 — 다르면 직접 고칠 수 있게 */
+    const who = (data.title && flatQ(data.title) !== flatQ(d.title))
+      ? " · 「" + data.title + "」" + (data.author ? " (" + data.author + ")" : "")
+      : "";
+    show("🔍 AR BookFind에서 찾았어요 · <b>AR " + Number(data.bl).toFixed(1) + "</b>" + who +
+      (filled ? " · 다르면 직접 고쳐 주세요" : " · AR을 직접 적어 두어서 그대로 뒀어요"), false);
+  };
+  const cached = arfindCached(key);
+  if (cached) { apply(cached); return; }
+  show("내장 표에 없는 책이에요 · <b>AR BookFind</b>에서 찾아보는 중…", false);
+  arfindAskOnce({ isbn: d.isbn, title: d.title, author: d.author }).then(data => {
+    if (!data) { if (seq === arfindSeq) miss(); return; }
+    if (!data.error) arfindSave(key, data);
+    apply(data);
+  }).catch(() => { if (seq === arfindSeq) miss(); });
 }
 /* 이미 담긴 영어책의 빈 AR(과 `1쪽`으로 잘못 들어간 쪽수)을 내장 표로 채운다 */
 const ARFILL_KEY = "luka.bookshelf.arfill.v1";
@@ -4880,6 +4926,74 @@ async function arBackfill(opts) {
     if (!opts.quiet) toast(filled + "권의 영어책 AR을 채웠어요 📗");
   }
   return { filled: filled };
+}
+
+/* =========================================================
+   🔍 AR BookFind 자동 조회 (v3.3.0 r28)
+   내장 표(data/ar-db.json)에 없는 영어책은 서버(Apps Script)가 arbookfind.com에서
+   AR 지수(ATOS BL)를 찾아 준다 — `action:"api", op:"arfind"`.
+   서버가 없거나(기기 연동 전) 옛 스크립트면 예전처럼 「AR BookFind에서 찾기」 링크만 보여 준다.
+   찾은 결과는 30일 동안 이 기기에도 저장해 다시 묻지 않는다.
+   ========================================================= */
+const ARFIND_KEY = "luka.bookshelf.arfind.v1";
+const ARFIND_TTL = 30 * 24 * 60 * 60 * 1000;
+function arfindReady() { return !!getSyncUrl() && !!getPasscode() && SERVER_KEYS.ar !== false; }
+function arfindKey(o) {
+  o = o || {};
+  const isbn = normIsbn(o.isbn || "").slice(0, 13);
+  if (isbn.length === 13 || isbn.length === 10) return "i:" + isbn;
+  return "t:" + flatQ(o.title).slice(0, 60) + "|" + flatQ(String(o.author || "").split(/[;,·/]/)[0]).slice(0, 20);
+}
+function arfindStore() {
+  try { const v = JSON.parse(localStorage.getItem(ARFIND_KEY) || "{}"); return v && typeof v === "object" ? v : {}; }
+  catch (e) { return {}; }
+}
+function arfindCached(key) {
+  const all = arfindStore(), hit = all[key];
+  if (!hit || !hit.at || Date.now() - hit.at > ARFIND_TTL) return null;
+  return hit.d || null;
+}
+function arfindSave(key, data) {
+  try {
+    const all = arfindStore();
+    all[key] = { at: Date.now(), d: data || { found: false } };
+    const keys = Object.keys(all);
+    /* 300개가 넘으면 오래된 것부터 버린다 (localStorage를 가득 채우지 않게) */
+    if (keys.length > 300) {
+      keys.sort((a, b) => (all[a].at || 0) - (all[b].at || 0)).slice(0, keys.length - 300).forEach(k => { delete all[k]; });
+    }
+    localStorage.setItem(ARFIND_KEY, JSON.stringify(all));
+  } catch (e) {}
+}
+/* 서버에 부탁 — 없으면 null, 못 부르면 { error } */
+async function arfindAsk(o) {
+  if (!arfindReady()) return null;
+  try {
+    const r = await serverApi_("arfind", { isbn: normIsbn(o.isbn || "").slice(0, 13), title: o.title || "", author: o.author || "" });
+    return (r && r.data) || { found: false };
+  } catch (e) {
+    const code = (e && e.code) || "";
+    /* 옛 스크립트(arfind 없음)면 더 부르지 않고, 링크 안내로 돌아간다 */
+    if (code === "unknown_action") { SERVER_KEYS.ar = false; }
+    return { error: code || "network" };
+  }
+}
+/* 같은 책을 두 번 묻지 않는다 — 화면을 다시 그리는 길이 겹쳐도 요청은 하나 */
+const arfindPending = {};
+function arfindAskOnce(o) {
+  const key = arfindKey(o);
+  if (arfindPending[key]) return arfindPending[key];
+  const p = arfindAsk(o).then(d => { delete arfindPending[key]; return d; },
+                                  e => { delete arfindPending[key]; throw e; });
+  arfindPending[key] = p;
+  return p;
+}
+/* AR BookFind 검색 링크 — 제목+지은이를 미리 넣어 준다 */
+function arBookFindLink(d) {
+  const link = $("arFind");
+  if (!link) return;
+  const q = [d && d.title, d && d.author].filter(Boolean).join(" ").trim();
+  link.href = "https://www.arbookfind.com/Search" + (q ? "?q=" + encodeURIComponent(q) : "");
 }
 
 function loadStore() {
@@ -7502,7 +7616,10 @@ function parseNl(d, isbn) {
     cover: COVER_PLACEHOLDER.test(cover) ? "" : cover,
     publisher: cleanKakaoText(String(d.PUBLISHER || "")).slice(0, 40),
     classNo: kdc,
-    lang: (kdc || isKo(title)) ? "ko" : "en",
+    /* v3.3.0 r28: KDC가 있다고 한국책이 아니다 — 국립중앙도서관 서지는 영어책에도 KDC를 주므로,
+       영어책 ISBN(9780…)으로 바코드를 찍으면 lang이 ko로 잡혀 AR 칸이 숨고 영어책이 한글책으로 쌓혔다.
+       말의 판정은 제목의 글자(한글 유무)로만 한다 (ISBN 앞자리는 mergeBook의 isKoreanIsbn이 이미 본다). */
+    lang: isKo(title) ? "ko" : "en",
     subjects: [String(d.SUBJECT || "")].filter(Boolean),
     published: String(d.PUBLISH_PREDATE || "").trim(),
     genre: genreFromKdc(kdc, title, total)
@@ -9080,7 +9197,7 @@ function settingsPayload() {
 loadSettings();
 
 /* v3.2.0: API 키는 브라우저에 저장하지 않는다. 서버(Apps Script)에 있는지만 기억한다. */
-const SERVER_KEYS = { d4l: null, kakao: null, gemini: null, nl: null };   /* null=모름 · true/false=서버 응답 */
+const SERVER_KEYS = { d4l: null, kakao: null, gemini: null, nl: null, ar: null };   /* null=모름 · true/false=서버 응답 (ar: AR BookFind 조회 지원 여부) */
 const KEY_UPLOAD = { d4l: "", kakao: "", nl: "" };                     /* 이번 설정 저장에서 새로 넣은 키 */
 const D4L = { err: "" }; /* 마지막 정보나루 오류 — 화면 안내에 쓴다 */
 function d4lNote(code) {
