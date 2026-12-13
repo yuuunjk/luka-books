@@ -12,7 +12,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=5" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
-<!-- v3.3.0 r31 — 📚 빌린 책을 어느 도서관에서 빌렸는지로 나눠 보기: 「전체 · 잠원 · 반포 · 상호대차 · 기타」 칩과 권수 (기타에는 도서관을 모르는 책도 함께) -->
+<!-- v3.3.0 r32 — 📐 책바구니 「빌린 책」·「찜한 책」 카드 높이와 목록 시작선을 맞춤 (안내줄 아래 칩 줄 · 두 카드 같은 높이 · 탭바 배지를 「빌림 n」으로) -->
+<!-- v3.3.0 r31 — 📚 빌린 책을 어느 도서관에서 빌렸는지로 나누어 보기: 「전체 · 잠원 · 반포 · 상호대차 · 기타」 칩과 권수 (기타에는 도서관을 모르는 책도 함께) -->
 <!-- v3.3.0 r20 — ✨ 추천도서를 지식·교양 6분야로: 이야기책·판타지·만화를 빼고 경제·정치사회·역사·과학·문화·윤리철학 책만 (한글 사서추천 1,976권 + 서초구 인기 65권을 제목·줄거리 낱말로 분류해 약 480권) · 분야 칩바 · 카드마다 분야 배지 · 연령대·검색은 그 분야 안에서 -->
 <!-- v3.3.0 r14 — 코르크 게시판 틈 마무리: 코르크 모서리를 네모로(10px → 0) 액자 안쪽 홈에 딱 맞추고, 밝은 이음새(1px·2px 크림 선)를 걷어내 나무 액자와 코르크 사이에 흰 틈이 보이지 않게 -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -1061,10 +1062,17 @@ html{overflow-x:hidden;overflow-x:clip}
 
 /* ---------- 찜·빌린 책 ---------- */
 .subtabs{display:none}
-.shelfgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin-top:0}
+/* v3.3.0 r32 — 빌린 책·찜한 책 카드 높이·목록 시작선을 정확히 맞춘다
+   · 두 카드를 같은 높이로(align-items:stretch) · .shelf는 세로 flex라 목록이 남는 높이를 흡수하고
+     페이지 넘김·발밑 안내(.shelf-pager·.sfoot)가 카드 아래에 나란히 붙는다
+   · 위 안내줄(.shelf-sub)은 20px, 칩 줄(도서관 5칩 / 언어 3칩)은 24px로 높이를 맞춰 #lentList와 #wishList가 같은 y에서 시작 */
+.shelfgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;margin-top:0}
 /* 태블릿 세로(~1024 미만)에서는 두 카드를 나란히 두지 않고 한 단으로 — 좁은 두 칸에 찌그러지지 않게 */
 @media(max-width:1023px){.shelfgrid{grid-template-columns:minmax(0,1fr)}}
-.shelf{padding:16px 16px 12px}
+.shelf{padding:16px 16px 12px;display:flex;flex-direction:column}
+.shelf .shelf-list{flex:1 1 auto}
+.shelf .shelf-subrow .shelf-sub{min-height:20px;display:flex;align-items:center}
+.shelf .wish-lang{min-height:24px}
 .shelf .shelf-title{font-size:16px;gap:6px}
 .shelf-count.sage{background:#EFF7F1;color:#4F8A6D}
 .shelf .shelf-sub{font-size:11px}
@@ -2269,7 +2277,8 @@ body{
 .wish-lang .wl.on{border-color:#F0C0AC;background:#FFEFE6;color:#C0553A}
 .wish-lang .wl.on b{color:#C0553A}
 /* v3.3.0 r31 — 📚 빌린 책 도서관 칩 (전체 · 잠원 · 반포 · 상호대차 · 기타) — 찜한 책 칩과 같은 모양·같은 색 */
-.lent-libs{display:flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0;flex-wrap:wrap}
+/* r32: 도서관 칩은 안내문 아래 한 줄로 (찜한 책 언어 칩과 같은 줄 배치) — 두 카드의 목록 시작선을 맞춤 */
+.lent-libs{display:flex;align-items:center;gap:4px;flex:1 1 100%;min-width:0;flex-wrap:wrap}
 .lent-libs .lf{border:1.5px solid #EBD9C2;background:#FFFDF9;color:#9B8474;font-family:inherit;font-size:11px;font-weight:850;padding:0 9px;height:24px;display:inline-flex;align-items:center;gap:4px;border-radius:999px;cursor:pointer;letter-spacing:-.02em;white-space:nowrap;line-height:1;transition:background .15s,border-color .15s,color .15s}
 .lent-libs .lf b{font-size:10.5px;font-weight:900;color:#B6A091}
 .lent-libs .lf:hover{background:#FFF6E9;border-color:#EAD2B2}
@@ -3335,7 +3344,7 @@ body.past-open{overflow:hidden}
 
   <nav class="tabbar" id="tabbar" role="tablist" aria-label="메뉴">
     <button type="button" class="tab on" data-pane="home" role="tab" aria-selected="true"><span class="tbi" aria-hidden="true">📚</span> 책장</button>
-    <button type="button" class="tab" data-pane="shelf" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">🧺</span> 책바구니 <span class="tbadge"><i class="tfull lent" id="badgeLent">빌린 0</i><i class="tfull" id="badgeWish">찜 0</i><i class="tmini" id="badgeMini">0·0</i></span></button>
+    <button type="button" class="tab" data-pane="shelf" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">🧺</span> 책바구니 <span class="tbadge"><i class="tfull lent" id="badgeLent">빌림 0</i><i class="tfull" id="badgeWish">찜 0</i><i class="tmini" id="badgeMini">0·0</i></span></button>
     <button type="button" class="tab" data-pane="rec" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">✨</span> 추천도서</button>
     <button type="button" class="tab" data-pane="lib" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">🔍</span> 도서관 검색</button>
     <button type="button" class="tab" data-pane="stats" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">📊</span> 보고서</button>
@@ -3446,6 +3455,7 @@ body.past-open{overflow:hidden}
             </div>
           </div>
           <div class="shelf-subrow">
+            <p class="shelf-sub">반납일을 넣어 두면 D-3·D-day·연체를 알려 줘요.</p>
             <div class="lent-libs" id="lentChips" role="group" aria-label="빌린 책 도서관">
               <button type="button" class="lf on" data-libf="all" aria-pressed="true">전체 <b id="lentLibNAll">0</b></button>
               <button type="button" class="lf" data-libf="wj" aria-pressed="false">잠원 <b id="lentLibNWj">0</b></button>
@@ -3453,7 +3463,6 @@ body.past-open{overflow:hidden}
               <button type="button" class="lf" data-libf="il" aria-pressed="false">상호대차 <b id="lentLibNIl">0</b></button>
               <button type="button" class="lf" data-libf="etc" aria-pressed="false">기타 <b id="lentLibNEtc">0</b></button>
             </div>
-            <p class="shelf-sub">반납일을 넣어 두면 D-3·D-day·연체를 알려 줘요.</p>
           </div>
           <ul class="shelf-list" id="lentList"></ul>
           <div class="pager shelf-pager" id="lentPager"></div>
@@ -11738,7 +11747,7 @@ function renderShelf() {
   renderRoom(); /* 📖 빌려온 책 선반도 함께 맞춘다 */
   const nw = store.wish.length, nl = store.lent.length;
   text("badgeWish", "찜 " + nw);
-  text("badgeLent", "빌린 " + nl);
+  text("badgeLent", "빌림 " + nl);
   text("badgeMini", nl + "·" + nw);
   text("bnBadge", nl + "·" + nw);
   text("subWishN", nw);
