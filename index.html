@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=5" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
+<!-- v3.3.0 r31 — 📚 빌린 책을 어느 도서관에서 빌렸는지로 나눠 보기: 「전체 · 잠원 · 반포 · 상호대차 · 기타」 칩과 권수 (기타에는 도서관을 모르는 책도 함께) -->
 <!-- v3.3.0 r20 — ✨ 추천도서를 지식·교양 6분야로: 이야기책·판타지·만화를 빼고 경제·정치사회·역사·과학·문화·윤리철학 책만 (한글 사서추천 1,976권 + 서초구 인기 65권을 제목·줄거리 낱말로 분류해 약 480권) · 분야 칩바 · 카드마다 분야 배지 · 연령대·검색은 그 분야 안에서 -->
 <!-- v3.3.0 r14 — 코르크 게시판 틈 마무리: 코르크 모서리를 네모로(10px → 0) 액자 안쪽 홈에 딱 맞추고, 밝은 이음새(1px·2px 크림 선)를 걷어내 나무 액자와 코르크 사이에 흰 틈이 보이지 않게 -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -2267,6 +2268,15 @@ body{
 .wish-lang .wl:hover{background:#FFF6E9;border-color:#EAD2B2}
 .wish-lang .wl.on{border-color:#F0C0AC;background:#FFEFE6;color:#C0553A}
 .wish-lang .wl.on b{color:#C0553A}
+/* v3.3.0 r31 — 📚 빌린 책 도서관 칩 (전체 · 잠원 · 반포 · 상호대차 · 기타) — 찜한 책 칩과 같은 모양·같은 색 */
+.lent-libs{display:flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0;flex-wrap:wrap}
+.lent-libs .lf{border:1.5px solid #EBD9C2;background:#FFFDF9;color:#9B8474;font-family:inherit;font-size:11px;font-weight:850;padding:0 9px;height:24px;display:inline-flex;align-items:center;gap:4px;border-radius:999px;cursor:pointer;letter-spacing:-.02em;white-space:nowrap;line-height:1;transition:background .15s,border-color .15s,color .15s}
+.lent-libs .lf b{font-size:10.5px;font-weight:900;color:#B6A091}
+.lent-libs .lf:hover{background:#FFF6E9;border-color:#EAD2B2}
+.lent-libs .lf.on{border-color:#F0C0AC;background:#FFEFE6;color:#C0553A}
+.lent-libs .lf.on b{color:#C0553A}
+.lent-libs .lf.zero{color:#C4B2A3;border-color:#F0E4D4;background:#FFFCF7}
+.lent-libs .lf.zero b{color:#CDBCAD}
 .wish-note{margin:7px 0 0;font-size:10.5px;font-weight:750;color:#A08872;line-height:1.5}
 .wish-note b{color:#4F8A6D;font-weight:850}
 
@@ -3436,6 +3446,13 @@ body.past-open{overflow:hidden}
             </div>
           </div>
           <div class="shelf-subrow">
+            <div class="lent-libs" id="lentChips" role="group" aria-label="빌린 책 도서관">
+              <button type="button" class="lf on" data-libf="all" aria-pressed="true">전체 <b id="lentLibNAll">0</b></button>
+              <button type="button" class="lf" data-libf="wj" aria-pressed="false">잠원 <b id="lentLibNWj">0</b></button>
+              <button type="button" class="lf" data-libf="bp" aria-pressed="false">반포 <b id="lentLibNBp">0</b></button>
+              <button type="button" class="lf" data-libf="il" aria-pressed="false">상호대차 <b id="lentLibNIl">0</b></button>
+              <button type="button" class="lf" data-libf="etc" aria-pressed="false">기타 <b id="lentLibNEtc">0</b></button>
+            </div>
             <p class="shelf-sub">반납일을 넣어 두면 D-3·D-day·연체를 알려 줘요.</p>
           </div>
           <ul class="shelf-list" id="lentList"></ul>
@@ -4565,6 +4582,16 @@ function normWish(w) {
     deleted: !!w.deleted
   };
 }
+/* v3.3.0 r31 — 빌린 책 도서관 값 정리: 잠원(wj)·반포(bp)·상호대차(il)는 그대로,
+   기타 도서관·모르는 값은 etc, 빈 값은 그대로 둔다 (담기 화면의 「기타」는 빈 값으로 저장한다) */
+function normLentLib(v) {
+  const s = String(v == null ? "" : v).trim().toLowerCase();
+  if (!s) return "";
+  if (s === "wj" || s === "be" || s === "잠원" || s === "잠원도서관") return "wj";
+  if (s === "bp" || s === "aa" || s === "반포" || s === "서초구립반포도서관") return "bp";
+  if (s === "il" || s === "상호대차") return "il";
+  return "etc";
+}
 function normLent(b) {
   if (!b || typeof b !== "object" || typeof b.title !== "string" || !b.title.trim()) return null;
   return {
@@ -4574,7 +4601,7 @@ function normLent(b) {
     isbn: normIsbn(b.isbn || "").slice(0, 13),
     cover: fixCover(b.cover),
     ar: normAr(b.ar),
-    lib: (b.lib === "wj" || b.lib === "bp" || b.lib === "il") ? b.lib : "",
+    lib: normLentLib(b.lib),
     due: parseSyncDate(b.due) || "",
     createdAt: Number(b.createdAt) || Date.now(),
     updatedAt: Number(b.updatedAt) || Number(b.createdAt) || Date.now(),
@@ -5138,6 +5165,7 @@ function savePageState() {
       rec: REC_VIEWS.indexOf(recView) >= 0 ? recView : "ko",
       cat: REC_CATS.some(c => c.k === REC.cat) ? REC.cat : "all",
       wish: ui.wishLoan === "avail" ? "avail" : "all",
+      lent: LENT_LIB_FILTERS.indexOf(ui.lentLib) >= 0 ? ui.lentLib : "all",
       wlang: ui.wishLang === "ko" || ui.wishLang === "en" ? ui.wishLang : "all",
       homeF: ["month", "none", "dup"].indexOf(ui.homeDateFilter) >= 0 ? ui.homeDateFilter : "all",
       homeM: /^\d{4}-\d{2}$/.test(ui.homeMonth || "") ? ui.homeMonth : "",
@@ -5157,6 +5185,7 @@ function restorePageState() {
   if (REC_VIEWS.indexOf(s.rec) >= 0) recView = s.rec;
   if (REC_CATS.some(c => c.k === s.cat)) REC.cat = s.cat;   /* ✨ 추천도서에서 보던 분야 */
   if (s.wish === "avail") ui.wishLoan = "avail";
+  if (s.lent && LENT_LIB_FILTERS.indexOf(s.lent) >= 0) ui.lentLib = s.lent;   /* 빌린 책 도서관 칩 */
   if (s.wlang === "ko" || s.wlang === "en") ui.wishLang = s.wlang;
   if (["month", "none", "dup"].indexOf(s.homeF) >= 0) ui.homeDateFilter = s.homeF;
   /* 📅 고른 달 — 「🌱 언젠가 읽음」은 날짜가 없어 달과 같이 볼 수 없다 */
@@ -10031,7 +10060,7 @@ const ui = {
   genre: "all",
   st: { done: false, reading: false },
   q: "", date: "",
-  homeQ: "", homeDateFilter: "all", homeMonth: "", wishLoan: "all", wishLang: "all", dateKind: "exact",
+  homeQ: "", homeDateFilter: "all", homeMonth: "", wishLoan: "all", wishLang: "all", lentLib: "all", dateKind: "exact",
   hideComic: true,
   expanded: false,
   page: 1,
@@ -11617,15 +11646,49 @@ function lentIsRead(b, readSet) {
   return readSet.keys.has(flatKey(b.title) + "\u0001" + flatKey(b.author));
 }
 
+/* v3.3.0 r31 — 📚 빌린 책 도서관 칩 (전체 · 잠원 · 반포 · 상호대차 · 기타)
+   기타에는 기타 도서관에서 빌린 책과 어느 도서관인지 모르는(빈 값) 책이 함께 들어간다. */
+const LENT_LIB_FILTERS = ["all", "wj", "bp", "il", "etc"];
+const LENT_LIB_LABEL = { wj: "잠원", bp: "반포", il: "상호대차", etc: "기타" };
+function lentLibBucket(v) {
+  const k = normLentLib(v);
+  if (k === "wj" || k === "bp" || k === "il") return k;
+  return "etc";
+}
+function lentLibName(v) {
+  const k = normLentLib(v);
+  if (k === "wj" || k === "bp" || k === "il") return LENT_LIB_LABEL[k] + "도서관";
+  return "기타";   /* 기타·모르는 값·도서관을 고르지 않은 책 모두 「기타」 */
+}
+
 function renderLent() {
   const el = $("lentList");
   if (!el) return;
   const pager = $("lentPager");
-  const list = store.lent.slice().sort(byDue);   /* 다 읽은 책도 아래로 밀지 않는다 — 반납 임박순 그대로 */
+  const all = store.lent.slice().sort(byDue);   /* 다 읽은 책도 아래로 밀지 않는다 — 반납 임박순 그대로 */
   const readSet = readBookSet();
-  text("lentCount", list.length + "권");
+  /* 칩 숫자 — 전체는 모든 책, 나머지는 그 도서관에서 빌린 책 */
+  const counts = { all: all.length, wj: 0, bp: 0, il: 0, etc: 0 };
+  all.forEach(b => { counts[lentLibBucket(b.lib)]++; });
+  text("lentLibNAll", counts.all + "");
+  text("lentLibNWj", counts.wj + "");
+  text("lentLibNBp", counts.bp + "");
+  text("lentLibNIl", counts.il + "");
+  text("lentLibNEtc", counts.etc + "");
+  const filter = LENT_LIB_FILTERS.indexOf(ui.lentLib) >= 0 ? ui.lentLib : "all";
+  const bar = $("lentChips");
+  if (bar) bar.querySelectorAll(".lf").forEach(btn => {
+    const on = btn.dataset.libf === filter;
+    btn.classList.toggle("on", on);
+    btn.classList.toggle("zero", !on && !counts[btn.dataset.libf]);   /* 권수 0인 칸은 흐리게 (고른 칸은 늘 또렷하게) */
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const list = filter === "all" ? all : all.filter(b => lentLibBucket(b.lib) === filter);
+  text("lentCount", (filter === "all" ? all.length : list.length) + "권");
   if (!list.length) {
-    el.innerHTML = '<li class="shelf-empty">빌린 책이 없어요.<br>빌린 책을 담아 두면 반납일을 알려 드려요.</li>';
+    el.innerHTML = all.length
+      ? '<li class="shelf-empty">' + esc(LENT_LIB_LABEL[filter] || "") + "에서 빌린 책이 없어요.<br>「전체」를 누르면 다 보여 드려요.</li>"
+      : '<li class="shelf-empty">빌린 책이 없어요.<br>빌린 책을 담아 두면 반납일을 알려 드려요.</li>';
     if (pager) pager.innerHTML = "";
     return;
   }
@@ -11641,7 +11704,7 @@ function renderLent() {
         '<div class="wl-title"><h4>' + esc(b.title) + "</h4></div>" +
         '<p class="wl-auth">' + esc(b.author || "지은이 미상") + "</p>" +
         '<div class="wc-chips">' +
-          (b.lib ? '<span class="wc"><b>' + LIB_INFO[b.lib].short + "</b>도서관</span>" : "") +
+          '<span class="wc"><b>' + esc(lentLibName(b.lib)) + "</b></span>" +
         "</div>" +
       "</div>" +
       '<div class="wl-side">' +
@@ -11716,7 +11779,7 @@ function openLentDetail(id) {
   $("ldBookAuthor").textContent = it.author || "지은이 미상";
   $("ldCover").innerHTML = (it.cover ? '<img src="' + esc(it.cover) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + '<span class="ph">📖</span>';
   const info = dueInfo(it.due);
-  const lib = LIB_INFO[it.lib] ? LIB_INFO[it.lib].short + "도서관" : "";
+  const lib = lentLibName(it.lib);
   const due = $("ldDue");
   if (info) {
     due.textContent = (lib ? lib + " · " : "") + dueText(it.due) + " 반납 · " + info.label;
@@ -12276,7 +12339,9 @@ function openLendForScan(found) {
 }
 function syncLendUI() {
   const editing = !!lendState.editId;
-  document.querySelectorAll("#lendLib button").forEach(b => b.classList.toggle("on", (b.dataset.lib || "") === lendState.lib));
+  /* v3.3.0 r31 — 「기타」 칸은 빈 값으로 저장되지만, 시트·폰에서 온 etc도 같은 칸으로 켠다 */
+  const picked = normLentLib(lendState.lib) === "etc" ? "" : normLentLib(lendState.lib);
+  document.querySelectorAll("#lendLib button").forEach(b => b.classList.toggle("on", (b.dataset.lib || "") === picked));
   $("lendDue").value = lendState.due || "";
   $("lendDateTxt").textContent = lendState.due ? "🗓️ " + lendState.due + " 반납" : "🗓️ 반납일 없음";
   const di = dueInfo(lendState.due);
@@ -12308,7 +12373,7 @@ function returnLentItem(it) {
 async function removeLentItem(id) {
   const b = store.lent.find(x => x.id === id);
   if (!b) return false;
-  const libName = LIB_INFO[b.lib] ? LIB_INFO[b.lib].short + "도서관" : "";
+  const libName = lentLibName(b.lib);
   const ok = await confirmDialog({
     icon: "🗑️",
     title: "빌린 책에서 지울까요?",
@@ -13490,6 +13555,17 @@ function bindShelfEvents() {
       if (act.dataset.lact === "edit") { openLend(it, it.lib, "", it.id); return; }
     }
     openLibModal(it);
+  });
+
+  $("lentChips").addEventListener("click", e => {
+    const b = e.target.closest(".lf");
+    if (!b) return;
+    const f = b.dataset.libf;
+    if (LENT_LIB_FILTERS.indexOf(f) < 0 || f === ui.lentLib) return;
+    ui.lentLib = f;
+    ui.lentPage = 1;   /* 도서관을 바꾸면 목록 첫 장부터 */
+    savePageState();   /* 아래로 당겨 새로고침해도 고른 도서관 그대로 */
+    renderLent();
   });
 
   $("libBody").addEventListener("click", e => {
