@@ -11571,6 +11571,8 @@ function removeWishItem(id, silent) {  const i = store.wish.findIndex(w => w.id 
   if (!silent) toast("'" + t + "'을(를) 찜한 책에서 뺐어요");
   return true;
 }
+/* r27 — 방금 빌린 책에 담으면서 찜한 책에서 같이 빠진 권수 (저장 안내문에 한 줄로 알린다) */
+let lentWishCleared = 0;
 function addLentItem(src, lib, due, fromWishId) {
   const title = String(src.title || "").trim().replace(/\s+/g, " ");
   if (!title) return null;
@@ -11588,9 +11590,20 @@ function addLentItem(src, lib, due, fromWishId) {
     });
     store.lent.unshift(it);
   }
-  if (fromWishId) removeWishItem(fromWishId, true);
+  /* r27 — 빌린 책으로 담으면 찜한 책에서 같은 책을 자동으로 뺀다.
+     찜에서 넘어온 경우(fromWishId)뿐 아니라 바코드·ISBN·검색·직접 입력 어느 길로 담아도
+     (ISBN이 같거나, 공백·구두점을 뺀 제목이 같으면 같은 책) */
+  const sameWish = w => (isbn && w.isbn && normIsbn(w.isbn) === isbn) || flatQ(w.title) === flatQ(title);
+  const gone = store.wish.filter(w => w.id === fromWishId || sameWish(w));
+  if (gone.length) {
+    gone.forEach(w => markGrave("wish", w)); /* 다른 기기·시트에서도 빼지도록 삭제 표식을 남긴다 */
+    const ids = new Set(gone.map(w => w.id));
+    store.wish = store.wish.filter(w => !ids.has(w.id));
+  }
+  lentWishCleared = gone.length;
   saveStore();
   renderShelf();
+  if (gone.length) queueSync(); /* 찜에서 빠진 책을 시트·다른 기기에도 올린다 */
   lookupLibrary(it).then(() => renderShelf()).catch(() => {});
   return it;
 }
@@ -12126,7 +12139,8 @@ function saveLend() {
   closeSheet("libOverlay");
   /* 바코드 화면에서 바로 빌린 책으로 담았으면 스캔 창도 닫는다 */
   if (lendState.fromScan) { lendState.fromScan = false; closeModal(); }
-  toast("빌린 책에 담았어요 📚" + (lendState.due ? " · " + dueText(lendState.due) + " 반납" : ""));
+  toast("빌린 책에 담았어요 📚" + (lendState.due ? " · " + dueText(lendState.due) + " 반납" : "")
+    + (lentWishCleared ? " · 찜한 책에서도 뺐어요" : ""));
 }
 
 /* ---------- 찜한 책 추가 팝업 ---------- */
