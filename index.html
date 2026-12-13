@@ -7265,10 +7265,85 @@ function cleanSeochoTitle(raw) {
   return cleanTitle(t);
 }
 
+/* v3.3.0 r29 — 쪽수 글자를 정밀하게 읽는다.
+   예전에는 첫 숫자만 집어서 `1 v.`(1권)·`1책`·`1v.`를 1쪽으로, `1 v. (unpaged)`도 1쪽으로 읽었다.
+   · `48 p.` · `159p.` · `48쪽` · `[48] p.` · `p. 152` · `1 v. : 48 p.` · `1책 (48쪽)` · `xi, 734 p.` → 쪽수 그대로
+   · `1 v.` · `1v.` · `1책` · `1 vol.` · `1冊` · `6 v` · `436 v`처럼 권수만 적힌 칸 → 0(모름)
+   · `1 v. (unpaged)` · `1책(쪽수 없음)` · `0p.` → 0
+   · 날짜(`2013.11.30p.`)·연도(`2002p.`)·부속물(`DVD 1매(189분)`)·서가 표기(`아동6p.`)는 쪽수가 아니다 */
+function ppPageSane(n) {
+  const x = Math.round(Number(n));
+  if (!isFinite(x) || x <= 0 || x >= 10000) return 0;
+  if (x >= 1900 && x <= 2035) return 0;            /* 2002p. · 2024 같은 연도는 쪽수가 아니다 */
+  return x;
+}
+function ppStripNoise(s) {
+  return s
+    .replace(/(\d+)\s*(?:v|vol|vols|volume|책|권|冊|册)\.?(?![a-z가-힣])/gi, " ")
+    .replace(/(?:v|vol|vols|volume)\.?\s*\d+(?![0-9])/gi, " ")
+    .replace(/\d+(?:\.\d+)?\s*(?:cm|mm|inch|인치)\b/gi, " ")
+    .replace(/\d+\s*(?:매|개|분|초)\b/g, " ")
+    .replace(/[\[\]\(\)]/g, " ")
+    .replace(/\s+/g, " ").trim();
+}
+function ppLeadPages(s, upto) {
+  /* 괄호 쪽수 앞에 적힌 본 쪽수 — `62, [1]p.` → 62 · `1 v. : [48] p.` → 0 */
+  const head = ppStripNoise(String(s || "").slice(0, upto));
+  const nums = (head.match(/\d{1,4}/g) || []).map(Number).filter(ppPageSane);
+  return nums.length ? Math.max.apply(null, nums) : 0;
+}
 function parsePagesText(v) {
-  const m = String(v || "").match(/(\d+)/);
-  const n = m ? Number(m[1]) : 0;
-  return n > 0 && n < 10000 ? n : 0;
+  let s = String(v == null ? "" : v)
+    .replace(/<[^>]*>/g, " ")
+    .replace(/[\u00a0\u2007\u2009\u202f]/g, " ")
+    .replace(/[\uFF10-\uFF19]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+    .replace(/(\d),(?=\d{3}(?!\d))/g, "$1")                             /* 1,234 → 1234 (`123, 121 p.`는 그대로) */
+    .replace(/\b(?:19|20)\d{2}(?:[.\-\/]\d{1,2}){1,2}(?=[\s\]\)]|$|[pP쪽면])/g, " ")   /* 날짜 */
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!s) return 0;
+  /* ① 쪽 표시(p. · pp. · page · 쪽 · 면)가 뒤에 붙은 숫자 */
+  const hits = [];
+  const re = /(\d{1,4})\s*(?:[\]\)]\s*)?(?:pp?\.?(?![0-9a-z가-힣])|pages?(?![a-z])|쪽|면)/gi;
+  let m;
+  while ((m = re.exec(s))) {
+    const num = Number(m[1]);
+    if (!ppPageSane(num)) continue;
+    const at = m.index;
+    const tail = s.slice(at + m[1].length);
+    const head = s.slice(0, at);
+    const bracketed = /^\s*[\]\)]/.test(tail) || /[\[\(]\s*$/.test(head);
+    const glued = /[가-힣A-Za-z]/.test(s.slice(Math.max(0, at - 1), at));   /* `아동6p.` 같은 서가 표기 */
+    hits.push({ num: num, at: at, bracketed: bracketed, glued: glued });
+  }
+  const ok = hits.filter(h => !h.glued);
+  const plain = ok.filter(h => !h.bracketed).map(h => h.num);
+  if (plain.length) return Math.max.apply(null, plain);
+  if (ok.length) {
+    const b = Math.max.apply(null, ok.map(h => h.num));
+    if (b <= 20) {                                  /* `62, [1]p.` · `166,[10] p.` — 앞의 본 쪽수가 진짜 */
+      const lead = ppLeadPages(s, ok[0].at);
+      if (lead > b) return lead;
+    }
+    return b;
+  }
+  /* ② `p. 152` · `p.368` 처럼 쪽 표시가 앞에 오는 꼴 */
+  const b2 = s.match(/(?:^|[^0-9a-z가-힣])(?:pp?|pages?)\s*\.?\s*[\[\(]?\s*(\d{1,4})(?![0-9])/i);
+  if (b2 && ppPageSane(b2[1])) return ppPageSane(b2[1]);
+  /* ③ 괄호만 있는 칸: `[48]` · `1 v. [48]` */
+  const brs = (s.match(/[\[\(]\s*(\d{1,4})\s*[\]\)]/g) || [])
+    .map(x => Number((x.match(/\d{1,4}/) || [0])[0])).filter(ppPageSane);
+  if (brs.length) return Math.max.apply(null, brs);
+  /* ④ 권수·날짜·부속물 표기를 걷어 내고 숫자가 하나만 남는 칸: `159` · `48쪽` */
+  const left = ppStripNoise(s);
+  const lone = [];
+  const re2 = /\d{1,4}/g;
+  while ((m = re2.exec(left))) {
+    if (/[가-힣A-Za-z]/.test(left.slice(Math.max(0, m.index - 1), m.index))) continue;
+    const n = ppPageSane(m[0]);
+    if (n) lone.push(n);
+  }
+  return (lone.length === 1) ? lone[0] : 0;
 }
 
 /* ---------- 🏷️ 장르 규칙 (v3.2.0 r14) ----------
@@ -7406,12 +7481,21 @@ async function seochoByIsbn(isbn) {
   /* 같은 책이 여러 관에 있으면 표지·쪽수가 있는 소장본을 먼저 고르고,
      그래도 같으면 반포(AA)·잠원(BE) 소장본을 쓴다 (아이와 가는 관의 청구기호·서가가 남게) */
   const nearLib = b => (b && (b.manageCode === "AA" || b.manageCode === "BE")) ? 1 : 0;
+  /* v3.3.0 r29 — 쪽수가 진짜로 있는 소장본을 가장 먼저 고른다.
+     예전에는 표지 → `>0` 순서라 `1 v.`(1쪽)를 쪽수 있는 책으로 착각해 1쪽을 골랐다
+     (예: Harvey Slumfenburger's Christmas Present — 반포 `1v.` · 양재 `[48] p.`). */
   exact.sort((a, b) =>
-    (seochoHasCover(b) ? 1 : 0) - (seochoHasCover(a) ? 1 : 0) ||
     (seochoPageCount(b) > 0 ? 1 : 0) - (seochoPageCount(a) > 0 ? 1 : 0) ||
+    (seochoHasCover(b) ? 1 : 0) - (seochoHasCover(a) ? 1 : 0) ||
     nearLib(b) - nearLib(a) ||
     seochoPageCount(b) - seochoPageCount(a));
-  return parseSeocho(exact[0], isbn);
+  const book = parseSeocho(exact[0], isbn);
+  /* 고른 소장본에 표지가 없으면 같은 책 다른 소장본의 표지를 빌려 온다 */
+  if (book && !book.cover) {
+    const withCover = exact.find(seochoHasCover);
+    if (withCover) { const c = httpsUrl(withCover.coverUrl); if (!COVER_PLACEHOLDER.test(c)) book.cover = c; }
+  }
+  return book;
 }
 
 /* ---------- 2) Google Books GData (표지 썸네일·쪽수·저자) ---------- */
@@ -8111,7 +8195,7 @@ function xlSheetToRows(aoa) {
     /* 표 머리가 한 번 더 나오는 줄은 건너뛴다 */
     if (XL_COLS.title.map(xlKey).indexOf(xlKey(title)) >= 0) continue;
     const author = String(cellOf(row, "author") == null ? "" : cellOf(row, "author")).replace(/\s+/g, " ").trim().slice(0, 70);
-    const pages = Math.max(0, Math.min(9999, Math.round(Number(String(cellOf(row, "pages")).replace(/[^0-9]/g, "")) || 0)));
+    const pages = parsePagesText(cellOf(row, "pages"));   /* v3.3.0 r29 — `48쪽`·`1 v.`·`[48] p.`도 제대로 */
     out.push({
       title: title.slice(0, 90),
       author: author,
@@ -11248,7 +11332,7 @@ async function lookupLibrary(item, force) {
       work: String(b.workingStatus || "").trim(),
       due: String(b.returnPlanDate || "").trim(),
       key: String(b.bookKey || "").trim(),
-      pages: Number(String(b.page || "").replace(/[^0-9]/g, "")) || 0,
+      pages: parsePagesText(b.page),   /* v3.3.0 r29 — `1 v.`(권수)를 1쪽으로 읽지 않는다 */
       title: stripTags(b.title),
       isbn: String(b.isbn || "").trim()
     };
