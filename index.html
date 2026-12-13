@@ -1066,6 +1066,16 @@ html{overflow-x:hidden;overflow-x:clip}
 .shelf .wc-chips .due{align-self:flex-start}
 .lside-dt{font-size:9.5px;color:#B29C8C;font-weight:700;white-space:nowrap;text-align:right}
 .wl-acts{display:flex;align-items:center;gap:3px;margin-top:2px}
+/* v3.3.0 r25 — 빌린 책 중 이미 읽은 책(반납만 남은 책) · 2안 그린 카드형
+   연한 세이지 카드 + 왼쪽 포인트 바 + 외곽선 라벨 `✓ 반납 예정 (다 읽음)` + 채운 세이지 `✓ 반납`
+   정렬은 건드리지 않는다 — 반납 임박순(D-day 오름차순) 그대로, 다 읽은 책도 제자리에 */
+.wl-tags{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+.rdlbl{display:inline-flex;align-items:center;font-size:10px;font-weight:850;letter-spacing:-.02em;line-height:1;padding:4px 8px;border-radius:999px;background:#FFFDF9;border:1px solid #6FA78A;color:#4E8266;white-space:nowrap}
+.shelf .wl.done-read{background:#F2F7ED;border-color:#DCEBDE;box-shadow:inset 4px 0 0 #8FB396;padding-left:11px}
+.shelf .wl.done-read:hover{background:#EBF3E8;border-color:#CDE3D2}
+.wl-btn.pri.solid{background:#6FA78A;border-color:#6FA78A;color:#fff;box-shadow:0 5px 12px rgba(79,138,109,.24)}
+.wl-btn.pri.solid:hover{background:#5F9C80;border-color:#5F9C80}
+.sheet-act.done.solid{background:#6FA78A;border-color:#6FA78A;color:#fff;box-shadow:0 8px 18px rgba(79,138,109,.22)}
 .sfoot{margin-top:9px;padding:9px 10px;border-radius:12px;background:#FFFCF6;border:1px dashed #EEDFCC;font-size:10.5px;color:#A08872;font-weight:700;text-align:center;line-height:1.5}
 .sfoot b{color:#6E4B2E;font-weight:850}
 
@@ -11144,11 +11154,39 @@ function byDue(a, b) {
   return (b.createdAt || 0) - (a.createdAt || 0);
 }
 
+/* v3.3.0 r25 — 빌린 책이 이미 읽은 책인지
+   읽은 책(records)과 같은 책이면 다 읽은 것으로 본다 — ① ISBN 일치 ② ISBN이 없거나 달라도
+   공백·괄호·구두점을 뺀 제목+지은이가 같으면 같은 책 (읽는 중인 기록은 빌린 책과 겹쳐도 다 읽음이 아니다) */
+function flatKey(s) {
+  return String(s == null ? "" : s).toLowerCase()
+    .replace(/\([^()]*\)|（[^（）]*）|\[[^\[\]]*\]|【[^【】]*】/g, "")
+    .replace(/[\s\u00a0]/g, "")
+    .replace(/[<>《》〈〉「」『』·・,，.．:：;；'"`´“”‘’~!?！？\/\\|_\-–—+=*&^%$#@]/g, "");
+}
+function readBookSet() {
+  const set = new Set();
+  const isbns = new Set();
+  store.records.forEach(r => {
+    if (!r || r.deleted || r.status === "reading") return;
+    set.add(flatKey(r.title) + "\u0001" + flatKey(r.author));
+    const isbn = normIsbn(r.isbn);
+    if (isbn) isbns.add(isbn);
+  });
+  return { keys: set, isbns: isbns };
+}
+function lentIsRead(b, readSet) {
+  if (!b) return false;
+  const isbn = normIsbn(b.isbn);
+  if (isbn && readSet.isbns.has(isbn)) return true;
+  return readSet.keys.has(flatKey(b.title) + "\u0001" + flatKey(b.author));
+}
+
 function renderLent() {
   const el = $("lentList");
   if (!el) return;
   const pager = $("lentPager");
-  const list = store.lent.slice().sort(byDue);
+  const list = store.lent.slice().sort(byDue);   /* 다 읽은 책도 아래로 밀지 않는다 — 반납 임박순 그대로 */
+  const readSet = readBookSet();
   text("lentCount", list.length + "권");
   if (!list.length) {
     el.innerHTML = '<li class="shelf-empty">빌린 책이 없어요.<br>빌린 책을 담아 두면 반납일을 알려 드려요.</li>';
@@ -11160,7 +11198,8 @@ function renderLent() {
   const shown = list.slice((ui.lentPage - 1) * SHELF_LIMIT, ui.lentPage * SHELF_LIMIT);
   el.innerHTML = shown.map(b => {
     const di = dueInfo(b.due);
-    return '<li class="wl" data-lid="' + esc(b.id) + '">' +
+    const done = lentIsRead(b, readSet);
+    return '<li class="wl' + (done ? " done-read" : "") + '" data-lid="' + esc(b.id) + '">' +
       coverBox(b) +
       '<div class="wl-main">' +
         '<div class="wl-title"><h4>' + esc(b.title) + "</h4></div>" +
@@ -11170,10 +11209,14 @@ function renderLent() {
         "</div>" +
       "</div>" +
       '<div class="wl-side">' +
-        (di ? '<span class="due ' + di.cls + '">' + di.label + '</span><span class="lside-dt">' + dueLong(b.due) + "</span>"
-            : '<span class="due none">반납일 미정</span>') +
+        '<div class="wl-tags">' +
+          (done ? '<span class="rdlbl">✓ 반납 예정 (다 읽음)</span>' : "") +
+          (di ? '<span class="due ' + di.cls + '">' + di.label + "</span>"
+              : '<span class="due none">반납일 미정</span>') +
+        "</div>" +
+        (di ? '<span class="lside-dt">' + dueLong(b.due) + "</span>" : "") +
         '<div class="wl-acts">' +
-          '<button class="wl-btn pri" type="button" data-lact="return">✓ 반납</button>' +
+          '<button class="wl-btn pri' + (done ? " solid" : "") + '" type="button" data-lact="return">✓ 반납</button>' +
           '<button class="wl-btn" type="button" data-lact="edit" title="책 이름·반납일 고치기">✏️ 고치기</button>' +
         "</div>" +
       "</div>" +
@@ -11245,6 +11288,15 @@ function openLentDetail(id) {
   } else {
     due.textContent = lib ? lib + " · 반납일 미정" : "반납일 미정";
     due.className = "ld-due";
+  }
+  /* v3.3.0 r25 — 이미 읽은 빌린 책은 「읽은 기록 남기기」 대신 반납만 (기록 중복 방지) */
+  const rd = $("ldRead");
+  if (rd) {
+    const done = lentIsRead(it, readBookSet());
+    rd.textContent = done ? "✓ 반납" : "📖 읽은 기록 남기기";
+    rd.classList.toggle("done", done);
+    rd.classList.toggle("solid", done);
+    rd.classList.toggle("primary", !done);
   }
   openSheet("lentDetailOverlay");
 }
@@ -11652,7 +11704,9 @@ function renderLibBody() {
   html += lentItem
     ? '<div class="sheet-acts">' +
         '<button class="sheet-act mini" type="button" data-libact="app">📱 서초라이브러리# 앱 열기</button>' +
-        '<button class="sheet-act done" type="button" data-libact="read">✅ 다 읽었어요 (책장에 넣기)</button>' +
+        (lentIsRead(lentItem, readBookSet())
+          ? '<button class="sheet-act done solid" type="button" data-libact="lentReturn">✓ 반납</button>'
+          : '<button class="sheet-act done" type="button" data-libact="read">✅ 다 읽었어요 (책장에 넣기)</button>') +
         '<button class="sheet-act" type="button" data-libact="lentEdit">✏️ 책 이름·반납일 고치기</button>' +
         '<button class="sheet-act del" type="button" data-libact="lentDel">🗑️ 빌린 책에서 지우기</button>' +
       "</div>"
@@ -11706,6 +11760,11 @@ function handleLibAct(act, el) {
   if (act === "openWj") { seochoOpen("wj"); return; }
   if (act === "app") { openSeochoApp(); return; }
   if (act === "read") { readFromLib(); return; }
+  if (act === "lentReturn") {
+    const b = store.lent.find(x => x.id === (libState.item && libState.item.id));
+    if (b) { closeSheet("libOverlay"); returnLentItem(b); }
+    return;
+  }
   if (act === "lend") { closeSheet("libOverlay"); openLend(libState.item, "", ""); return; }
   if (act === "wish") {
     addWishItem(libState.item, libState.item.note || "");
@@ -11785,6 +11844,17 @@ function syncLendUI() {
     : (lendState.fromScan ? "📷 바코드로 담은 책" : "📚 빌린 책에 담기");
   $("lendSave").textContent = editing ? "💾 고친 내용 저장" : "📚 빌린 책에 저장";
 }
+/* 📚 반납 — 빌린 목록에서만 빼고 읽은 책 기록은 건드리지 않는다 (카드·팝업 공통) */
+function returnLentItem(it) {
+  if (!it) return;
+  markGrave("lent", it); /* 시트·다른 기기에서도 반납 처리되도록 */
+  store.lent = store.lent.filter(b => b.id !== it.id);
+  saveStore();
+  renderShelf();
+  queueSync();
+  toast("'" + it.title + "' 반납 완료! 📚");
+}
+
 /* 📚 이미 담은 빌린 책 지우기 — 확인을 받은 뒤 시트·다른 기기에서도 지운다 (반납·읽은 기록으로 옮기지 않고 그냥 삭제) */
 async function removeLentItem(id) {
   const b = store.lent.find(x => x.id === id);
@@ -12925,7 +12995,11 @@ function bindShelfEvents() {
   $("wishClose").addEventListener("click", () => closeSheet("wishOverlay"));
   $("lendClose").addEventListener("click", () => closeSheet("lendOverlay"));
   if ($("ldClose")) $("ldClose").addEventListener("click", () => closeSheet("lentDetailOverlay"));
-  if ($("ldRead")) $("ldRead").addEventListener("click", lentToRecord);
+  if ($("ldRead")) $("ldRead").addEventListener("click", () => {
+    const it = store.lent.find(x => x.id === lentDetail.id);
+    if (it && lentIsRead(it, readBookSet())) { closeSheet("lentDetailOverlay"); returnLentItem(it); return; }
+    lentToRecord();
+  });
   if ($("ldEditBtn")) $("ldEditBtn").addEventListener("click", () => {
     const it = store.lent.find(x => x.id === lentDetail.id);
     if (!it) return;
@@ -12962,15 +13036,7 @@ function bindShelfEvents() {
     if (!it) return;
     const act = e.target.closest("[data-lact]");
     if (act) {
-      if (act.dataset.lact === "return") {
-        markGrave("lent", it); /* 시트·다른 기기에서도 반납 처리되도록 */
-        store.lent = store.lent.filter(b => b.id !== it.id);
-        saveStore();
-        renderShelf();
-        queueSync();
-        toast("'" + it.title + "' 반납 완료! 📚");
-        return;
-      }
+      if (act.dataset.lact === "return") { returnLentItem(it); return; }
       if (act.dataset.lact === "edit") { openLend(it, it.lib, "", it.id); return; }
     }
     openLibModal(it);
