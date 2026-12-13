@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=5" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
+<!-- v3.3.0 r33 — 📊 보고서 개편: 하위 탭 「한글책 / 영어책」·영어책은 분기별 기본(쪽수 토글 제거 · 권수만)·상단 요약 평균 AR / 확인된 AR / 총 권수 / 기간 : 분기별 · 표의 분기·연도를 누르면 상단 요약이 그 기간 기준으로 바뀜 · 🧭 서재 메뉴(5탭)를 헤더 안으로 올려 브랜드·메뉴·설정 한 줄 고정 헤더로 -->
 <!-- v3.3.0 r32 — 📐 책바구니 「빌린 책」·「찜한 책」 카드 높이와 목록 시작선을 맞춤 (안내줄 아래 칩 줄 · 두 카드 같은 높이 · 탭바 배지를 「빌림 n」으로) -->
 <!-- v3.3.0 r31 — 📚 빌린 책을 어느 도서관에서 빌렸는지로 나누어 보기: 「전체 · 잠원 · 반포 · 상호대차 · 기타」 칩과 권수 (기타에는 도서관을 모르는 책도 함께) -->
 <!-- v3.3.0 r20 — ✨ 추천도서를 지식·교양 6분야로: 이야기책·판타지·만화를 빼고 경제·정치사회·역사·과학·문화·윤리철학 책만 (한글 사서추천 1,976권 + 서초구 인기 65권을 제목·줄거리 낱말로 분류해 약 480권) · 분야 칩바 · 카드마다 분야 배지 · 연령대·검색은 그 분야 안에서 -->
@@ -82,7 +83,8 @@ body{
   font-family:"BusanDandiGothic","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   background:var(--bg);color:var(--ink);
   -webkit-font-smoothing:antialiased;letter-spacing:-.01em;word-break:keep-all;
-  overflow-x:hidden;min-height:100vh;
+  /* v3.3.0 r33 — overflow-x:hidden은 body를 스크롤 용기로 만들어 헤더 sticky가 먹지 않았다 → clip(스크롤 용기를 만들지 않음) */
+  overflow-x:clip;min-height:100vh;
 }
 [hidden]{display:none!important}
 button{font-family:inherit}
@@ -678,9 +680,24 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
 .artab tr.sum td{border-top:1.5px solid #EFE2D0;border-bottom:0}
 .artab tr.sum td:first-child{color:#493829}
 .artab tr.sum td b{font-size:13px}
+/* v3.3.0 r33 — 분기·연도 칸을 눌러 그 기간만 보기 (고른 칸은 아래로 당겨 새로고침해도 그대로) */
+.artab th.ar-th{padding:0;border-bottom:1.5px solid #EFE2D0}
+.ar-pick{display:block;width:100%;border:0;background:transparent;font-family:inherit;color:#A08A79;padding:7px 3px 8px;border-radius:10px 10px 0 0;cursor:pointer;line-height:1.2;letter-spacing:-.02em}
+.ar-pick b{display:block;font-size:10.5px;font-weight:850;font-variant-numeric:tabular-nums}
+.ar-pick i{display:block;font-style:normal;font-size:9px;font-weight:750;color:#C0AC9A;margin-top:1px;font-variant-numeric:tabular-nums}
+.ar-pick:hover{background:#FFF7EC}
+.ar-pick:focus-visible{outline:2px solid #E9674C;outline-offset:-2px}
+.ar-pick.on{background:#FFF7EE;color:#C24A2C;box-shadow:inset 0 -2.5px 0 #E06A45}
+.ar-pick.on i{color:#B4715B}
+.artab td.selcol{background:#FFFBF4}
+.artab tr.sum td.selcol{background:#FFF6EA}
+.ar-sum .ar-selpin{color:#C24A2C;font-weight:850}
+.ar-sum .ar-all{border:0;background:#FFF1E4;color:#C24A2C;font-family:inherit;font-size:10.5px;font-weight:850;padding:3px 9px;border-radius:999px;cursor:pointer;margin-left:3px;vertical-align:1px}
+.ar-sum .ar-all:hover{background:#FFE5D5}
+.akpi.akpi-period.on{background:#FFF4EA;border-color:#F1D4BE}
 @media(max-width:520px){
   .artab{font-size:11px}
-  .artab th:first-child,.artab td:first-child{width:92px;padding-left:6px}
+  .artab th:first-child,.artab td:first-child{width:82px;padding-left:6px}
   .artab th{padding:6px 2px}
   .artab td{padding:4px 1px}
   .artab .ar-pill{min-width:0;padding:4px 5px;border-radius:9px}
@@ -1003,12 +1020,17 @@ body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sa
    ========================================================= */
 
 /* ---------- 상단 탭 바 (761px~) ---------- */
-.topbar{position:sticky;top:0;z-index:50;margin:-18px -24px 12px;padding:16px 24px 9px}
+/* v3.3.0 r33 — 메뉴(#tabbar)를 헤더 안으로 올려 브랜드 · 메뉴 · 설정을 한 줄에 두고 헤더 전체를 sticky로 */
+.topbar{position:sticky;top:0;z-index:50;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;margin:-18px -24px 12px;padding:16px 24px 10px}
+.topbar>.brand{grid-column:1;min-width:0}
+.topbar>.tabbar{grid-column:2}
+.topbar>.top-actions{grid-column:3;justify-self:end}
 /* v3.1.0 r13: 100vw 배경이 스크롤바 폭(6px)만큼 가로로 삐져나와 가로 스크롤이 생기던 것을 막는다 */
 html{overflow-x:hidden;overflow-x:clip}
 .topbar::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;max-width:100vw;transform:translateX(-50%);background:rgba(255,248,238,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(241,224,205,.7);z-index:-1}
-.tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px;box-shadow:var(--shadow-sm);margin:0 0 16px;position:sticky;top:76px;z-index:44}
-@media(max-width:1024px){.tabbar{top:72px}}
+.tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px;box-shadow:var(--shadow-sm);margin:0;position:relative;min-width:0}
+/* v3.3.0 r33 — 메뉴가 헤더 안에 들어와 따로 sticky일 필요가 없다 (헤더 전체가 고정) */
+@media(max-width:1024px){.topbar{gap:10px}}
 .tabbar::after{content:"";position:absolute;left:12px;right:12px;bottom:-9px;height:8px;border-radius:0 0 14px 14px;background:linear-gradient(180deg,rgba(190,140,95,.10),rgba(190,140,95,0));pointer-events:none;opacity:0;transition:opacity .15s}
 .tab{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;font-family:inherit;font-size:14.5px;font-weight:850;color:#8A7462;padding:12px 8px;border-radius:15px;cursor:pointer;letter-spacing:-.02em;transition:.16s;white-space:nowrap}
 .tab:hover{background:#FBF3E8;color:var(--ink)}
@@ -1386,14 +1408,21 @@ html{overflow-x:hidden;overflow-x:clip}
   .topbar{margin:0 -18px 10px;padding:9px 18px 8px}
 }
 @media(max-width:1024px) and (min-width:761px){
-  .topbar{margin:-18px -18px 12px;padding:15px 18px 9px}
+  .topbar{margin:-18px -18px 12px;padding:15px 18px 10px;gap:10px}
+  .brand{gap:8px}
+  .brand-icon{width:36px;height:36px;border-radius:12px;font-size:17px}
+  .brand h1{font-size:16.5px}
+  .brand .brand-sub{font-size:10px;margin-top:1px}
+  .settings-pill{font-size:11.5px;padding:7px 10px;gap:4px}
   .hero .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-  .tab{font-size:13.5px;gap:6px;padding:11px 6px}
-  .tbadge i{font-size:9px;padding:2px 5px}
+  .tabbar{padding:5px;gap:5px;border-radius:14px}
+  .tab .tbi{display:none}
+  .tab{font-size:12px;gap:4px;padding:10px 4px;border-radius:9px;letter-spacing:-.03em}
+  .tbadge i{font-size:8.5px;padding:1px 4px}
   .statgrid{grid-template-columns:1fr}
   .recgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:900px){
+@media(max-width:1228px){
   .tbadge .tfull{display:none}
   .tbadge .tmini{display:inline-block}
 }
@@ -1555,7 +1584,7 @@ body{
 /* 상단 탭 — 나무 레일 위 종이 라벨 */
 .tabbar{
   background:linear-gradient(180deg,var(--wood-1),var(--wood-2) 62%,var(--wood-3));
-  border:0;border-radius:16px;padding:6px;gap:6px;position:sticky;top:76px;z-index:44;
+  border:0;border-radius:16px;padding:6px;gap:6px;position:relative;z-index:1;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(160,120,70,.13),0 8px 18px rgba(154,116,72,.10);
 }
 .tab{border-radius:11px;color:#8C6F51;font-size:13.5px;font-weight:600;padding:11px 8px}
@@ -2456,7 +2485,7 @@ body{
 .rep-sub{margin:4px 0 0;font-size:11.5px;font-weight:750;color:var(--ink-3)}
 .rep-sub b{color:#B0673F;font-weight:850}
 .rep-hr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.repbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:linear-gradient(180deg,#FBF1E4,#F7ECDD);border:1px solid #EFDFC9;border-radius:16px;padding:5px 6px;margin:0 0 10px;position:sticky;top:132px;z-index:30;box-shadow:0 4px 12px rgba(160,120,70,.08)}
+.repbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:linear-gradient(180deg,#FBF1E4,#F7ECDD);border:1px solid #EFDFC9;border-radius:16px;padding:5px 6px;margin:0 0 10px;position:sticky;top:88px;z-index:30;box-shadow:0 4px 12px rgba(160,120,70,.08)}
 .subtab{display:flex;align-items:center;gap:3px;flex-wrap:wrap;min-width:0}
 .subtab button{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;font-family:inherit;font-size:12.5px;font-weight:850;color:#9A7C5D;padding:8px 12px;border-radius:11px;cursor:pointer;white-space:nowrap;letter-spacing:-.02em}
 .subtab button:hover{color:#6E5338}
@@ -3334,6 +3363,15 @@ body.past-open{overflow:hidden}
         <p class="brand-sub"><span id="brandDate">오늘</span></p>
       </div>
     </div>
+
+    <nav class="tabbar" id="tabbar" role="tablist" aria-label="메뉴">
+      <button type="button" class="tab on" data-pane="home" role="tab" aria-selected="true"><span class="tbi" aria-hidden="true">📚</span> 책장</button>
+      <button type="button" class="tab" data-pane="shelf" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">🧺</span> 책바구니 <span class="tbadge"><i class="tfull lent" id="badgeLent">빌림 0</i><i class="tfull" id="badgeWish">찜 0</i><i class="tmini" id="badgeMini">0·0</i></span></button>
+      <button type="button" class="tab" data-pane="rec" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">✨</span> 추천도서</button>
+      <button type="button" class="tab" data-pane="lib" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">🔍</span> 도서관 검색</button>
+      <button type="button" class="tab" data-pane="stats" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">📊</span> 보고서</button>
+    </nav>
+
     <div class="top-actions">
       <button type="button" class="settings-pill" id="syncOpenBtn" title="설정 · 기기 연동 · AR 지수 · 정보나루 키">
         <span aria-hidden="true">⚙️</span> 설정 <i class="set-dot" id="syncDot" aria-hidden="true"></i>
@@ -3341,14 +3379,6 @@ body.past-open{overflow:hidden}
       </button>
     </div>
   </header>
-
-  <nav class="tabbar" id="tabbar" role="tablist" aria-label="메뉴">
-    <button type="button" class="tab on" data-pane="home" role="tab" aria-selected="true"><span class="tbi" aria-hidden="true">📚</span> 책장</button>
-    <button type="button" class="tab" data-pane="shelf" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">🧺</span> 책바구니 <span class="tbadge"><i class="tfull lent" id="badgeLent">빌림 0</i><i class="tfull" id="badgeWish">찜 0</i><i class="tmini" id="badgeMini">0·0</i></span></button>
-    <button type="button" class="tab" data-pane="rec" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">✨</span> 추천도서</button>
-    <button type="button" class="tab" data-pane="lib" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">🔍</span> 도서관 검색</button>
-    <button type="button" class="tab" data-pane="stats" role="tab" aria-selected="false"><span class="tbi" aria-hidden="true">📊</span> 보고서</button>
-  </nav>
 
   <main>
     <!-- ================= 🪴 루카의 서재 (원목 책장) ================= -->
@@ -3616,8 +3646,8 @@ body.past-open{overflow:hidden}
 
       <div class="repbar">
         <div class="subtab" id="repSubtabs" role="tablist" aria-label="보고서 세부 탭">
-          <button type="button" class="on" data-subtab="period" role="tab" aria-selected="true"><span class="stbi" aria-hidden="true">📅</span> 기간별 통계</button>
-          <button type="button" data-subtab="ar" role="tab" aria-selected="false"><span class="stbi" aria-hidden="true">📈</span> 영어책 AR</button>
+          <button type="button" class="on" data-subtab="period" role="tab" aria-selected="true"><span class="stbi" aria-hidden="true">📚</span> 한글책</button>
+          <button type="button" data-subtab="ar" role="tab" aria-selected="false"><span class="stbi" aria-hidden="true">📗</span> 영어책</button>
         </div>
         <div class="pb" id="repPb"></div>
       </div>
@@ -3735,7 +3765,7 @@ body.past-open{overflow:hidden}
                   <span class="wk-rule">ⓘ 목요일이 그 달에 있는 주로 세요</span>
                 </div>
                 <div id="mWeekDetail"></div>
-                <p class="wd-link">📈 영어책 AR은 위 세부 탭에서 <b>연간 기준</b>으로 · 📚 시리즈는 ✨ 추천도서 탭에서 이어 볼 수 있어요
+                <p class="wd-link">📈 영어책 AR은 위 <b>영어책</b> 탭에서 분기별로 · 📚 시리즈는 ✨ 추천도서 탭에서 이어 볼 수 있어요
                   <button type="button" data-goto="ar">AR →</button><button type="button" data-goto="series">시리즈 →</button></p>
               </section>
 
@@ -3758,15 +3788,11 @@ body.past-open{overflow:hidden}
       <div class="repview" id="repViewAr" hidden>
         <section class="card arcard" id="arCard" aria-label="영어책 AR 구간">
           <div class="ar-head">
-            <div class="sc-title"><span class="star" aria-hidden="true">📈</span> 영어책 AR 구간 <span class="wk-tag">연간</span></div>
+            <div class="sc-title"><span class="star" aria-hidden="true">📈</span> 영어책 AR 구간 <span class="wk-tag" id="arTag">분기별</span></div>
             <div class="ar-tools">
               <div class="ar-seg" id="arSeg" role="group" aria-label="AR 보기">
-                <button type="button" class="on" data-arview="year">연도별</button>
-                <button type="button" data-arview="quarter">분기별</button>
-              </div>
-              <div class="ar-seg" id="arUnit" role="group" aria-label="세는 단위">
-                <button type="button" class="on" data-arunit="books">권수</button>
-                <button type="button" data-arunit="pages">쪽수</button>
+                <button type="button" data-arview="year">연도별</button>
+                <button type="button" class="on" data-arview="quarter">분기별</button>
               </div>
             </div>
           </div>
@@ -5180,6 +5206,8 @@ function savePageState() {
       homeM: /^\d{4}-\d{2}$/.test(ui.homeMonth || "") ? ui.homeMonth : "",
       sub: ui.sub === "ar" ? "ar" : "period",
       period: ui.period === "month" ? "month" : "year",
+      arv: ui.arView === "year" ? "year" : "quarter",
+      ars: /^(q[1-4]|y\d{4})$/.test(ui.arSel || "") ? ui.arSel : "",
       y: Number(ui.pYear) || 0,
       m: Number(ui.pMonth) || 0,
       at: Date.now()
@@ -5201,6 +5229,9 @@ function restorePageState() {
   if (/^\d{4}-\d{2}$/.test(s.homeM || "") && ui.homeDateFilter !== "none") ui.homeMonth = s.homeM;
   if (s.sub === "ar") ui.sub = "ar";
   if (s.period === "month") ui.period = "month";
+  /* 📗 영어책 — 보던 보기(분기별·연도별)와 고른 분기·연도도 그대로 (r33) */
+  if (s.arv === "year" || s.arv === "quarter") ui.arView = s.arv;
+  if (s.ars === "" || /^(q[1-4]|y\d{4})$/.test(s.ars || "")) ui.arSel = s.ars || "";
   /* 연·월 — 해가 바뀌거나 달이 지나 앞선 달에 갇히지 않게 지금보다 뒤면 이번 달로 돌린다 */
   const now = new Date();
   let y = Number(s.y), m = Number(s.m);
@@ -6375,7 +6406,14 @@ function renderReportPb() {
   } else if (ui.sub === "period") {
     pb.innerHTML = '<span class="pb-now">' + ui.pYear + '년 연간</span>';
   } else if (ui.sub === "ar") {
-    pb.innerHTML = '<span class="pb-now">영어책만 · 읽은 날 기준</span>';
+    let now = ui.arView === "year" ? "영어책 · 연도별" : "영어책 · 분기별";
+    if (ui.arSel) {
+      if (ui.arView === "quarter") {
+        const c = arQuarterCols().cols.filter(x => x.key === ui.arSel)[0];
+        if (c) now = "영어책 · " + c.full;
+      } else if (/^y\d{4}$/.test(ui.arSel)) now = "영어책 · " + ui.arSel.slice(1) + "년";
+    }
+    pb.innerHTML = '<span class="pb-now">' + now + '</span>';
   }
 }
 /* =========================================================
@@ -6535,95 +6573,134 @@ function arRowList() {
   rows.push({ label: "0.1~0.9", test: ar => ar > 0 && ar < 1 });
   return rows;
 }
+/* v3.3.0 r33 — 분기 열: 학년도(3월 시작) 기준 1~4분기. 4분기는 12월~다음 해 2월 */
+function arQuarterCols() {
+  const today = new Date();
+  const m0 = today.getMonth() + 1;
+  const sy = m0 >= 3 ? today.getFullYear() : today.getFullYear() - 1;
+  const inQ = (r, from, to, wrap) => {
+    const d = parseD(r.date);
+    const y = d.getFullYear(), m = d.getMonth() + 1;
+    if (wrap) return (m >= 12 && y === sy) || (m <= 2 && y === sy + 1);
+    return m >= from && m <= to && y === sy;
+  };
+  return {
+    sy: sy,
+    cols: [
+      { key: "q1", label: "1분기", sub: "3~5월", full: sy + "년 1분기(3~5월)", test: r => inQ(r, 3, 5) },
+      { key: "q2", label: "2분기", sub: "6~8월", full: sy + "년 2분기(6~8월)", test: r => inQ(r, 6, 8) },
+      { key: "q3", label: "3분기", sub: "9~11월", full: sy + "년 3분기(9~11월)", test: r => inQ(r, 9, 11) },
+      { key: "q4", label: "4분기", sub: "12~2월", full: sy + "년 4분기(12~2월)", test: r => inQ(r, 0, 0, true) }
+    ]
+  };
+}
 function renderAr() {
   const tab = $("arTable");
   if (!tab) return;
+  if (ui.arView !== "year") ui.arView = "quarter";        /* r33: 영어책은 분기별이 기본 */
   document.querySelectorAll("#arSeg button").forEach(b => b.classList.toggle("on", b.dataset.arview === ui.arView));
-  document.querySelectorAll("#arUnit button").forEach(b => b.classList.toggle("on", b.dataset.arunit === ui.arUnit));
   const recs = statRecords().filter(r => r.lang === "en");
-  const byPages = ui.arUnit === "pages";
-  const valOf = r => byPages ? (Number(r.pages) || 0) : 1;
 
-  let cols = [];
+  /* 열(분기·연도) 만들기 */
+  let cols = [], sy = 0, tag = "";
   if (ui.arView === "quarter") {
-    const today = new Date();
-    const m0 = today.getMonth() + 1;
-    const sy = m0 >= 3 ? today.getFullYear() : today.getFullYear() - 1;
-    const inQ = (r, from, to, wrap) => {
-      const d = parseD(r.date);
-      const y = d.getFullYear(), m = d.getMonth() + 1;
-      if (wrap) return (m >= 12 && y === sy) || (m <= 2 && y === sy + 1);
-      return m >= from && m <= to && y === sy;
-    };
-    cols = [
-      { label: "3~5월", test: r => inQ(r, 3, 5) },
-      { label: "6~8월", test: r => inQ(r, 6, 8) },
-      { label: "9~11월", test: r => inQ(r, 9, 11) },
-      { label: "12~2월", test: r => inQ(r, 0, 0, true) }
-    ];
-    text("arCap", sy + "학년도 · 3월~다음 해 2월");
+    const q = arQuarterCols();
+    cols = q.cols; sy = q.sy; tag = "분기별";
+    text("arCap", sy + "학년도 · 3월~다음 해 2월 · 읽은 날 기준 · 영어책만");
   } else {
     const years = Array.from(new Set(recs.map(r => String(r.date || "").slice(0, 4)).filter(y => /^\d{4}$/.test(y))))
       .sort().reverse().slice(0, 5);
-    cols = years.map(y => ({ label: y + "년", test: r => String(r.date || "").slice(0, 4) === y }));
+    cols = years.map(y => ({ key: "y" + y, label: y + "년", sub: "", full: y + "년", test: r => String(r.date || "").slice(0, 4) === y }));
+    tag = "연도별";
     text("arCap", years.length
       ? (years.length > 1 ? years[years.length - 1] + "년 ~ " + years[0] + "년" : years[0] + "년") + " · 읽은 날 기준 · 영어책만"
       : "영어책을 담으면 여기에 쌓여요");
   }
+  /* 고른 칸이 이 표에 없으면(해가 바뀌는 등) 전체로 돌린다 */
+  if (ui.arSel && !cols.some(c => c.key === ui.arSel)) ui.arSel = "";
+  const sel = cols.filter(c => c.key === ui.arSel)[0] || null;
+  const selKey = sel ? sel.key : "";
 
-  /* 칸별 합계 */
-  const totals = cols.map(c => recs.filter(c.test).reduce((a, r) => a + valOf(r), 0));
-  const cell = (n, total) => {
-    if (!n) return '<td class="dash">—</td>';
+  /* 칸별 합계 — r33부터 권수로만 센다 (쪽수 토글 없음) */
+  const totals = cols.map(c => recs.filter(c.test).length);
+  const cell = (n, key, total) => {
+    const on = selKey && key === selKey;
+    if (!n) return '<td class="dash' + (on ? ' selcol' : '') + '">—</td>';
     const pct = total > 0 ? Math.round(n / total * 100) : 0;
-    return '<td class="fill"><span class="ar-pill"><b>' + fmt(n) + '</b><i>' + pct + '%</i></span></td>';
+    return '<td class="fill' + (on ? ' selcol' : '') + '"><span class="ar-pill"><b>' + fmt(n) + '</b><i>' + pct + '%</i></span></td>';
   };
 
   let body = "";
   arRowList().forEach(row => {
-    const cells = cols.map((c, ci) => {
-      const n = recs.filter(r => c.test(r) && row.test(Number(r.ar) || 0)).reduce((a, r) => a + valOf(r), 0);
-      return cell(n, totals[ci]);
-    }).join("");
+    const cells = cols.map((c, ci) => cell(recs.filter(r => c.test(r) && row.test(Number(r.ar) || 0)).length, c.key, totals[ci])).join("");
     body += '<tr><td>' + row.label + '</td>' + cells + '</tr>';
   });
-  body += '<tr><td>AR 없음</td>' + cols.map((c, ci) => cell(recs.filter(r => c.test(r) && !(r.ar > 0)).reduce((a, r) => a + valOf(r), 0), totals[ci])).join("") + '</tr>';
-  body += '<tr class="sum"><td>총계</td>' + totals.map(t => '<td><b>' + fmt(t) + '</b><i>100%</i></td>').join("") + '</tr>';
-  tab.innerHTML = '<thead><tr><th>AR 구간</th>' + cols.map(c => '<th>' + c.label + '</th>').join("") + '</tr></thead><tbody>' + body + '</tbody>';
-  /* 칸 수에 따라 폭을 나눈다 — 3칸 이상은 카드 폭을 균등 분배, 1칸은 구간 이름 칸이 남는 폭을 채운다 */
-  const arWrapW = (tab.parentElement && tab.parentElement.clientWidth) || 0;
-  const phone = document.documentElement.clientWidth <= 520;
-  const arLabW = phone ? 92 : 126, arMinCol = phone ? 72 : 108, arMaxCol = 420;
-  if (cols.length === 1) {
-    tab.classList.add("ar-one");
+  body += '<tr><td>AR 없음</td>' + cols.map((c, ci) => cell(recs.filter(r => c.test(r) && !(Number(r.ar) > 0)).length, c.key, totals[ci])).join("") + '</tr>';
+  body += '<tr class="sum"><td>총계</td>' + cols.map((c, ci) => '<td' + (selKey && c.key === selKey ? ' class="selcol"' : '') + '><b>' + fmt(totals[ci]) + '</b><i>100%</i></td>').join("") + '</tr>';
+
+  if (!cols.length || !recs.length) {
+    tab.classList.remove("ar-one");
     tab.style.width = "100%";
     tab.style.maxWidth = "100%";
-    tab.style.minWidth = Math.max(280, arLabW + arMinCol) + "px";
+    tab.style.minWidth = "0";
+    tab.innerHTML = '<tbody><tr><td class="dash" style="text-align:center;padding:22px 6px">영어책을 담으면 여기에 쌓여요</td></tr></tbody>';
   } else {
-    tab.classList.remove("ar-one");
-    const arColW = arWrapW ? Math.min(arMaxCol, Math.max(arMinCol, (arWrapW - arLabW) / cols.length)) : 0;
-    tab.style.width = arColW ? Math.min(arWrapW, arLabW + cols.length * arColW) + "px" : "100%";
-    tab.style.maxWidth = "100%";
-    tab.style.minWidth = Math.max(280, arLabW + cols.length * arMinCol) + "px";
+    const head = '<thead><tr><th>AR 구간</th>' + cols.map(c => {
+      const on = selKey === c.key;
+      return '<th class="ar-th' + (on ? " on" : "") + '">' +
+        '<button type="button" class="ar-pick' + (on ? " on" : "") + '" data-arpick="' + c.key + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + c.full + '만 보기">' +
+        '<b>' + c.label + '</b>' + (c.sub ? '<i>' + c.sub + '</i>' : '') + '</button></th>';
+    }).join("") + '</tr></thead>';
+    tab.innerHTML = head + '<tbody>' + body + '</tbody>';
+    /* 칸 수에 따라 폭을 나눈다 — 3칸 이상은 카드 폭을 균등 분배, 1칸은 구간 이름 칸이 남는 폭을 채운다 */
+    const arWrapW = (tab.parentElement && tab.parentElement.clientWidth) || 0;
+    const phone = document.documentElement.clientWidth <= 520;
+    const arLabW = phone ? 82 : 126, arMinCol = phone ? 60 : 108, arMaxCol = 420;
+    if (cols.length === 1) {
+      tab.classList.add("ar-one");
+      tab.style.width = "100%";
+      tab.style.maxWidth = "100%";
+      tab.style.minWidth = Math.max(280, arLabW + arMinCol) + "px";
+    } else {
+      tab.classList.remove("ar-one");
+      const arColW = arWrapW ? Math.min(arMaxCol, Math.max(arMinCol, (arWrapW - arLabW) / cols.length)) : 0;
+      tab.style.width = arColW ? Math.min(arWrapW, arLabW + cols.length * arColW) + "px" : "100%";
+      tab.style.maxWidth = "100%";
+      tab.style.minWidth = Math.max(280, arLabW + cols.length * arMinCol) + "px";
+    }
   }
 
-  const withAr = recs.filter(r => r.ar > 0);
-  const avg = withAr.length ? withAr.reduce((a, r) => a + r.ar, 0) / withAr.length : 0;
-  const sum = $("arSum");
-  if (sum) sum.innerHTML = withAr.length
-    ? '평균 AR <b>' + avg.toFixed(1) + '</b> · AR 확인 <b>' + withAr.length + '권</b> / 영어책 ' + recs.length + '권'
-    : '평균 AR <b>—</b> · AR 확인 <b>0권</b> / 영어책 ' + recs.length + '권';
+  /* 상단 요약 — 고른 분기·연도가 있으면 그 기간 책만으로 계산 (기본은 전체 분기 합산) */
+  const scope = sel ? recs.filter(sel.test) : recs.filter(r => cols.some(c => c.test(r)));
+  const withAr = scope.filter(r => Number(r.ar) > 0);
+  const avg = withAr.length ? withAr.reduce((a, r) => a + Number(r.ar), 0) / withAr.length : 0;
+  const period = sel ? sel.label : tag;
+  const wholeLabel = sel ? sel.full : (ui.arView === "quarter" ? sy + "학년도 전체" : "연도별 전체");
+  text("arTag", sel ? sel.label : tag);
   const kp = $("arKpis");
   if (kp) {
-    const period = ui.arView === "quarter" ? "분기별" : "연도별";
     kp.innerHTML =
       '<div class="akpi"><span>평균 AR</span><b>' + (withAr.length ? avg.toFixed(1) : "—") + '</b></div>' +
-      '<div class="akpi"><span>AR 확인</span><b>' + withAr.length + '<small>권</small></b></div>' +
-      '<div class="akpi"><span>영어책</span><b>' + recs.length + '<small>권</small></b></div>' +
-      '<div class="akpi"><span>기간</span><b>' + period + '</b></div>';
+      '<div class="akpi"><span>확인된 AR</span><b>' + fmt(withAr.length) + '<small>권</small></b></div>' +
+      '<div class="akpi"><span>총 권수</span><b>' + fmt(scope.length) + '<small>권</small></b></div>' +
+      '<div class="akpi akpi-period' + (sel ? " on" : "") + '"><span>기간 :</span><b id="akpiPeriod" title="' + wholeLabel + '">' + period + '</b></div>';
+  }
+  const sum = $("arSum");
+  if (sum) {
+    if (sel) {
+      sum.innerHTML = '<span class="ar-selpin">📌 ' + sel.full + '</span> · 위 요약도 이 ' + (ui.arView === "quarter" ? "분기" : "해") + ' 기준이에요' +
+        ' <button type="button" class="ar-all" data-arsel-all>전체 보기</button>';
+    } else if (ui.arView === "quarter") {
+      const has = cols.length && recs.length;
+      sum.innerHTML = (sy ? sy + "학년도 " : "") + (has ? '4개 분기 합산 · <b>분기 이름</b>을 누르면 그 분기만 보여요' : '영어책을 담으면 분기마다 AR을 볼 수 있어요');
+    } else {
+      const has = cols.length && recs.length;
+      sum.innerHTML = has ? '연도 전체 합산 · <b>연도</b>를 누르면 그 해만 보여요' : '영어책을 담으면 해마다 AR을 볼 수 있어요';
+    }
   }
   renderArTrend();
   renderChapter();
+  renderReportPb();
 }
 
 function renderCalcBar() {
@@ -10073,8 +10150,8 @@ const ui = {
   hideComic: true,
   expanded: false,
   page: 1,
-  arView: "year",
-  arUnit: "books",
+  arView: "quarter",   /* r33: 영어책은 분기별이 기본 */
+  arSel: "",            /* r33: 누른 분기(q1~q4)·연도(y2026)만 보기. 빈 값이면 전체 */
   arTrend: "month",
   mode: "recent",
   month: "",
@@ -11092,14 +11169,24 @@ function bindEvents() {
   if ($("arSeg")) $("arSeg").addEventListener("click", e => {
     const b = e.target.closest("[data-arview]");
     if (!b) return;
-    ui.arView = b.dataset.arview === "quarter" ? "quarter" : "year";
+    ui.arView = b.dataset.arview === "year" ? "year" : "quarter";
+    ui.arSel = "";            /* 보기를 바꾸면 고른 칸은 풀고 전체부터 */
     renderAr();
+    savePageState();
   });
-  if ($("arUnit")) $("arUnit").addEventListener("click", e => {
-    const b = e.target.closest("[data-arunit]");
+  /* r33 — 표의 분기·연도 칸을 누르면 그 기간만, 다시 누르면 전체 */
+  if ($("arTable")) $("arTable").addEventListener("click", e => {
+    const b = e.target.closest("[data-arpick]");
     if (!b) return;
-    ui.arUnit = b.dataset.arunit === "pages" ? "pages" : "books";
+    ui.arSel = (ui.arSel === b.dataset.arpick) ? "" : b.dataset.arpick;
     renderAr();
+    savePageState();
+  });
+  if ($("arSum")) $("arSum").addEventListener("click", e => {
+    if (!e.target.closest("[data-arsel-all]")) return;
+    ui.arSel = "";
+    renderAr();
+    savePageState();
   });
   if ($("arTrendSeg")) $("arTrendSeg").addEventListener("click", e => {
     const b = e.target.closest("[data-artrend]");
