@@ -5188,14 +5188,17 @@ const PANES = ["home", "shelf", "rec", "lib", "stats"];
 /* =========================================================
    🔄 새로고침해도 보던 화면 그대로 (2026-12-08)
    폰에서 아래로 당겨 새로고침하면 페이지가 다시 열려 늘 책장으로 돌아간다.
-   보던 탭·서브탭·필터를 localStorage 'luka.bookshelf.page.v1'에 적어 두고 다시 열 때 그 자리로.
-   (탭만은 예전부터 'luka.bookshelf.pane.v1'에 남겨 두고 있었다 — 그 키는 그대로 둔다.)
+   보던 탭·서브탭·필터를 sessionStorage 'luka.bookshelf.page.v1'에 적어 두고 다시 열 때 그 자리로.
+   (탭만은 예전부터 'luka.bookshelf.pane.v1'에 남겨 두고 있었다 — 그 키도 sessionStorage 로 옮겼다.)
+   2026-12-18 — localStorage → sessionStorage (사용자: "모든 앱은 종료했다가 새로 열면 가장 기본적인
+   홈화면을 열도록 해"). 같은 창에서 새로고침하면 보던 자리 그대로, 앱을 끝까지 닫았다 새로 열면 늘 📚 책장부터.
+   책 기록·찜·빌린 책·설정은 그대로 localStorage 다.
    ========================================================= */
 const PAGE_KEY = "luka.bookshelf.page.v1";
 const REC_VIEWS = ["ko", "en", "lib", "series"];
 function savePageState() {
   try {
-    localStorage.setItem(PAGE_KEY, JSON.stringify({
+    sessionStorage.setItem(PAGE_KEY, JSON.stringify({
       pane: PANES.indexOf(ui.pane) >= 0 ? ui.pane : "home",
       rec: REC_VIEWS.indexOf(recView) >= 0 ? recView : "ko",
       cat: REC_CATS.some(c => c.k === REC.cat) ? REC.cat : "all",
@@ -5216,7 +5219,7 @@ function savePageState() {
 }
 function restorePageState() {
   let s = null;
-  try { s = JSON.parse(localStorage.getItem(PAGE_KEY) || "null"); } catch (e) { s = null; }
+  try { s = JSON.parse(sessionStorage.getItem(PAGE_KEY) || "null"); } catch (e) { s = null; }
   if (!s || typeof s !== "object") return;
   /* 추천도서 서브탭 — lib(도서관 검색)·series(시리즈)는 예전에 저장되지 않던 값이었다 */
   if (REC_VIEWS.indexOf(s.rec) >= 0) recView = s.rec;
@@ -5253,7 +5256,7 @@ function switchPane(name, opts) {
     b.classList.toggle("on", on);
     if (b.getAttribute("role") === "tab") b.setAttribute("aria-selected", on ? "true" : "false");
   });
-  try { localStorage.setItem(PANE_KEY, name); } catch (e) {}
+  try { sessionStorage.setItem(PANE_KEY, name); } catch (e) {}
   if (name === "rec") { if (recView === "lib") recView = "ko"; showRecView(recView); }
   if (name === "lib") { showLibPane(); }
   if (name === "stats") { try { renderReport(); } catch (e) { console.warn(e); } }
@@ -14563,7 +14566,7 @@ updateSyncBadge();
   try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
   const fromHash = (location.hash || "").replace("#", "");
   let saved = "";
-  try { saved = localStorage.getItem(PANE_KEY) || ""; } catch (e) {}
+  try { saved = sessionStorage.getItem(PANE_KEY) || ""; } catch (e) {}
   const start = PANES.indexOf(fromHash) >= 0 ? fromHash : (PANES.indexOf(saved) >= 0 ? saved : "home");
   switchPane(start, { scroll: false, hash: false });
   if (!fromHash) window.scrollTo(0, 0);
