@@ -10189,6 +10189,12 @@ const SHELF_LIMIT = 10;
 function overlayOpen() {
   $("overlay").hidden = false;
   document.body.style.overflow = "hidden";
+  const reset = () => {
+    $("overlay").scrollTop = 0;
+    $("sheet").scrollTop = 0;
+  };
+  reset();
+  requestAnimationFrame(reset);
 }
 function closeModal() {
   stopCamera();
@@ -11860,6 +11866,12 @@ function openSheet(id) {
   if (!el) return;
   el.hidden = false;
   document.body.style.overflow = "hidden";
+  const reset = () => {
+    el.scrollTop = 0;
+    el.querySelectorAll(".sheet, .modal, .set-body, .past-body").forEach(s => { s.scrollTop = 0; });
+  };
+  reset();
+  requestAnimationFrame(reset);
 }
 function closeSheet(id) {
   const el = $(id);
