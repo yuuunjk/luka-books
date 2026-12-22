@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=5" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
+<!-- v3.3.0 r36 — 🔄 15초 자동 동기화 + 화면 복귀 즉시 동기화: 보고 있는 동안 15초마다, 앱으로 돌아올 때마다 시트와 조용히 맞춤 (화면 버전은 v3.3.0 그대로) -->
 <!-- v3.3.0 r33 — 📊 보고서 개편: 하위 탭 「한글책 / 영어책」·영어책은 분기별 기본(쪽수 토글 제거 · 권수만)·상단 요약 평균 AR / 확인된 AR / 총 권수 / 기간 : 분기별 · 표의 분기·연도를 누르면 상단 요약이 그 기간 기준으로 바뀜 · 🧭 서재 메뉴(5탭)를 헤더 안으로 올려 브랜드·메뉴·설정 한 줄 고정 헤더로 -->
 <!-- v3.3.0 r32 — 📐 책바구니 「빌린 책」·「찜한 책」 카드 높이와 목록 시작선을 맞춤 (안내줄 아래 칩 줄 · 두 카드 같은 높이 · 탭바 배지를 「빌림 n」으로) -->
 <!-- v3.3.0 r31 — 📚 빌린 책을 어느 도서관에서 빌렸는지로 나누어 보기: 「전체 · 잠원 · 반포 · 상호대차 · 기타」 칩과 권수 (기타에는 도서관을 모르는 책도 함께) -->
@@ -14288,10 +14289,10 @@ function editingOrScanning() {
 
 function autoSyncNow() {
   if (document.hidden) return;
-  if (!getSyncUrl()) return;
+  if (!getSyncUrl() || !hasPasscode()) return;   /* r36 — 암호가 없을 때 15초마다 암호 창이 뜨지 않게 */
   if (syncBusy || syncTimer) return;
   if (editingOrScanning()) return;
-  syncBooks(true);
+  syncBooks(true);   /* bfRunning(표지 채우는 중)이면 syncBooks 안에서 bfSyncPending 만 세우고 건너뛴다 */
 }
 
 function bindAutoSync() {
@@ -14300,10 +14301,11 @@ function bindAutoSync() {
     clearTimeout(debounce);
     debounce = setTimeout(() => { debounce = null; autoSyncNow(); }, 400);
   };
+  /* r36 — 앱으로 돌아오면 바로(400ms 디바운스) 맞춘다 */
   document.addEventListener("visibilitychange", () => { if (!document.hidden) ping(); });
   window.addEventListener("pageshow", e => { if (e.persisted) ping(); });
-  /* 다른 기기에서 설정·책을 바꿔도 5분 안에 따라오게 */
-  setInterval(() => { if (!document.hidden) autoSyncNow(); }, 5 * 60 * 1000);
+  /* r36 — 다른 기기에서 바꾼 책을 15초마다 따라오게 (전에는 5분 · 화면을 보고 있을 때만 · 편집·바코드·표지 찾기 중이면 건너뜀) */
+  setInterval(() => { if (!document.hidden) autoSyncNow(); }, 15 * 1000);
 }
 const _origSaveStore = saveStore;
 saveStore = function() {
