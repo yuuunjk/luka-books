@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=5" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
+<!-- v3.3.0 r39 — 📚 상단 헤더 「반납 임박 N권」 배지: 빌린 책 반납일이 3일 안(오늘·연체 포함)인 책이 1권 이상일 때만 조용히 표시 · 0권이면 숨김 · 누르면 빌린 책 목록 첫 장으로 (화면 버전은 v3.3.0 그대로) -->
 <!-- v3.3.0 r37 — 📖 빌린 책 「📖 읽음」을 한 번 누르면 오늘 날짜 완독 기록에 바로 담고, 빌린 책 목록에는 그대로 남아 ✓ 반납을 따로 누를 수 있게 (화면 버전은 v3.3.0 그대로) -->
 <!-- v3.3.0 r33 — 📊 보고서 개편: 하위 탭 「한글책 / 영어책」·영어책은 분기별 기본(쪽수 토글 제거 · 권수만)·상단 요약 평균 AR / 확인된 AR / 총 권수 / 기간 : 분기별 · 표의 분기·연도를 누르면 상단 요약이 그 기간 기준으로 바뀜 · 🧭 서재 메뉴(5탭)를 헤더 안으로 올려 브랜드·메뉴·설정 한 줄 고정 헤더로 -->
 <!-- v3.3.0 r32 — 📐 책바구니 「빌린 책」·「찜한 책」 카드 높이와 목록 시작선을 맞춤 (안내줄 아래 칩 줄 · 두 카드 같은 높이 · 탭바 배지를 「빌림 n」으로) -->
@@ -119,6 +120,15 @@ button{font-family:inherit}
 .settings-pill .set-dot{width:7px;height:7px;border-radius:50%;background:#D8C8B7;display:inline-block}
 .settings-pill.on .set-dot{background:#37A06B;box-shadow:0 0 0 3px rgba(55,160,107,.14)}
 .settings-pill.err .set-dot{background:#E4694E;box-shadow:0 0 0 3px rgba(228,105,78,.14)}
+/* v3.3.0 r39 — 상단 헤더 반납 임박 N권 배지 (D-3 이내·연체 포함 · 0권이면 숨김) */
+.top-actions .due-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid #EBD9BE;background:#FBF3E3;color:#7A6149;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.02em;padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;flex:0 0 auto;box-shadow:0 1px 2px rgba(150,110,65,.06)}
+.due-chip .dc-ico{font-size:13px;line-height:1}
+.due-chip b{font-weight:800;color:#A85A3B}
+.due-chip .dc-over{font-size:10.5px;font-weight:800;color:#B24530;background:#FBE4DD;border-radius:999px;padding:1px 6px;margin-left:1px}
+.due-chip:hover{background:#F7EAD2}
+.due-chip:active{transform:translateY(1px)}
+.due-chip:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.due-chip.over{border-color:#EFCDBF;background:#FCEFE8}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .sync-pill.on{background:#ECFDF3;border-color:#B7E4C7;color:#1D6F42}
 .sync-pill.err{background:#FFF1F0;border-color:#F5B7B1;color:#B03A2E}
@@ -1335,6 +1345,8 @@ html{overflow-x:hidden;overflow-x:clip}
   .brand .brand-sub{font-size:10px;margin-top:1px}
   .sync-pill{font-size:11px;padding:7px 10px;gap:5px}
   .settings-pill{font-size:11.5px;padding:7px 11px;gap:5px}
+  .top-actions .due-chip{font-size:10.5px;padding:7px 9px;gap:4px}
+  .due-chip .dc-ico{font-size:11.5px}
 
   .hero{padding:15px 15px 13px;border-radius:22px;gap:12px}
   .hero .tiles{grid-template-columns:1fr 1fr;gap:7px}
@@ -1419,6 +1431,8 @@ html{overflow-x:hidden;overflow-x:clip}
   .brand h1{font-size:16.5px}
   .brand .brand-sub{font-size:10px;margin-top:1px}
   .settings-pill{font-size:11.5px;padding:7px 10px;gap:4px}
+  .top-actions .due-chip{font-size:11px;padding:7px 9px;gap:4px}
+  .due-chip .dc-over{font-size:10px;padding:1px 5px}
   .hero .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
   .tabbar{padding:5px;gap:5px;border-radius:14px}
   .tab .tbi{display:none}
@@ -2219,13 +2233,7 @@ body{
 .hm-gleg i{width:6px;height:6px;border-radius:50%;display:inline-block}
 .hm-mnone{font-size:11px;font-weight:600;color:#A98D77;padding:2px 0 1px}
 
-/* ---------- v3.0.0-r5: 홈 반납 임박 배너 · 읽은 책 검색 · 찜 대출가능 · 시리즈 ---------- */
-.due-banner{display:flex;align-items:center;gap:9px;width:100%;margin:0 0 12px;padding:9px 13px;border:1px solid #F3CDB8;border-radius:14px;background:linear-gradient(180deg,#FFF6EE,#FFEFE3);color:#A4502F;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.02em;cursor:pointer;box-shadow:0 4px 12px rgba(196,120,80,.10);text-align:left}
-.due-banner.over{border-color:#F0B7AB;background:linear-gradient(180deg,#FFF0EC,#FFE6E0);color:#B03A2E}
-.due-banner .db-ico{font-size:14px;flex:0 0 auto}
-.due-banner .db-txt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.due-banner .db-go{flex:0 0 auto;font-size:11px;font-weight:850;color:#C25F45;background:#fff;border:1px solid #F3D7C7;border-radius:999px;padding:4px 9px;white-space:nowrap}
-.due-banner.over .db-go{color:#B03A2E;border-color:#F0C4B9}
+/* ---------- v3.0.0-r5: 읽은 책 검색 · 찜 대출가능 · 시리즈 ---------- */
 
 .home-books{margin-top:16px;padding:15px 16px 12px}
 .hb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
@@ -3143,7 +3151,7 @@ body.past-open{overflow:hidden}
   body:has(#pane-home:not([hidden])) .pane:not(#pane-home){flex:0 0 auto}
   body:has(#pane-home:not([hidden])) #pane-home{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
   #pane-home>.hm-room{flex:1 1 auto;min-height:0}
-  #pane-home>.btm-sum,#pane-home>.due-banner,#pane-home>.sample-bar{flex:0 0 auto}
+  #pane-home>.btm-sum,#pane-home>.sample-bar{flex:0 0 auto}
   .hm-case{min-height:0}
   .hm-head{flex:0 0 auto}
   #shelfProgress{flex:0 0 auto}
@@ -3387,6 +3395,10 @@ body.past-open{overflow:hidden}
     </nav>
 
     <div class="top-actions">
+      <!-- v3.3.0 r39 — 반납 임박 N권 배지 (D-3 이내·연체 포함 · 0권이면 숨김 · 누르면 빌린 책 목록) -->
+      <button type="button" class="due-chip" id="dueChip" hidden>
+        <span class="dc-ico" aria-hidden="true">📚</span><span class="dc-txt">반납 임박 <b class="num" id="dueChipN">0</b>권</span><span class="dc-over" id="dueChipOver" hidden></span>
+      </button>
       <button type="button" class="settings-pill" id="syncOpenBtn" title="설정 · 기기 연동 · AR 지수 · 정보나루 키">
         <span aria-hidden="true">⚙️</span> 설정 <i class="set-dot" id="syncDot" aria-hidden="true"></i>
         <span id="syncBtnTxt" class="sr-only">설정</span>
@@ -3397,11 +3409,6 @@ body.past-open{overflow:hidden}
   <main>
     <!-- ================= 🪴 루카의 서재 (원목 책장) ================= -->
     <section class="pane" id="pane-home" role="tabpanel" aria-label="책장">
-      <button type="button" class="due-banner" id="dueBanner" hidden>
-        <span class="db-ico" aria-hidden="true">⏰</span>
-        <span class="db-txt" id="dueBannerTxt"></span>
-        <span class="db-go">🧺 책바구니 <span aria-hidden="true">→</span></span>
-      </button>
       <div class="hm-room">
         <div class="hm-top">
         <section class="hm-case" aria-label="내 책장">
@@ -6820,27 +6827,44 @@ function renderSampleBar() {
 }
 
 
-/* ---------- 홈: 반납 임박 한 줄 배너 (연체·오늘·내일만) ---------- */
-function renderDueBanner() {
-  const el = $("dueBanner"), tx = $("dueBannerTxt");
-  if (!el || !tx) return;
-  const g = { over: 0, today: 0, tomorrow: 0 };
-  store.lent.filter(b => !b.deleted).forEach(b => {
-    const i = dueInfo(b.due);
-    if (!i) return;
-    if (i.days < 0) g.over++;
-    else if (i.days === 0) g.today++;
-    else if (i.days === 1) g.tomorrow++;
-  });
-  const total = g.over + g.today + g.tomorrow;
-  if (!total) { el.hidden = true; return; }
+/* ---------- v3.3.0 r39 — 상단 헤더 「📚 반납 임박 N권」 배지 (D-3 이내 · 연체 포함 · 0권이면 숨김) ---------- */
+const DUE_CHIP_DAYS = 3;
+function dueSoonList() {
+  return store.lent.filter(b => !b.deleted)
+    .map(b => ({ b: b, d: dueInfo(b.due) }))
+    .filter(x => x.d && x.d.days <= DUE_CHIP_DAYS)
+    .sort((a, b) => a.d.days - b.d.days);
+}
+function renderDueChip() {
+  const el = $("dueChip"), n = $("dueChipN"), over = $("dueChipOver");
+  if (!el || !n) return;
+  const dues = dueSoonList();
+  if (!dues.length) { el.hidden = true; return; }
+  const overN = dues.filter(x => x.d.days < 0).length;
+  const todN = dues.filter(x => x.d.days === 0).length;
+  const soonN = dues.length - overN - todN;
+  n.textContent = String(dues.length);
+  if (over) { over.hidden = !overN; over.textContent = overN ? "연체 " + overN + "권" : ""; }
+  el.classList.toggle("over", overN > 0);
   const parts = [];
-  if (g.over) parts.push("연체 " + g.over + "권");
-  if (g.today) parts.push("오늘 " + g.today + "권");
-  if (g.tomorrow) parts.push("내일 " + g.tomorrow + "권");
-  tx.textContent = "반납 임박 · " + parts.join(" · ");
-  el.classList.toggle("over", g.over > 0);
+  if (overN) parts.push("연체 " + overN + "권");
+  if (todN) parts.push("오늘 " + todN + "권");
+  if (soonN) parts.push("3일 안 " + soonN + "권");
+  const tip = "반납 임박 " + dues.length + "권" + (parts.length ? " (" + parts.join(" · ") + ")" : "");
+  el.title = tip;
+  el.setAttribute("aria-label", tip + " · 빌린 책 보기");
   el.hidden = false;
+}
+/* 배지 누르면 빌린 책 목록 첫 장으로 — 반납 임박 책이 맨 위에 오도록 도서관 칩은 「전체」로 */
+function openDueLentList() {
+  ui.lentLib = "all";
+  ui.lentPage = 1;
+  savePageState();
+  switchPane("shelf");
+  const t = document.querySelector('#shelfTabs [data-sub="lent"]');
+  if (t) t.click();
+  renderLent();
+  window.scrollTo(0, 0);
 }
 
 /* ---------- 홈: 읽은 책 목록 + 빠른 검색 ---------- */
@@ -7373,7 +7397,7 @@ function renderSeries() {
 
 function renderAll() {
   renderHeader();
-  renderDueBanner();
+  renderDueChip();
   renderRoom();
   renderTiles();
   renderPaws();
@@ -12002,6 +12026,7 @@ function dueLong(due) {
 function renderShelf() {
   renderWish();
   renderLent();
+  renderDueChip(); /* 반납·지우기·읽음처럼 빌린 책만 바뀌는 자리에서도 배지 갱신 */
   renderRail(); /* 서재 레일의 책바구니도 찜·빌린 책과 같이 맞춘다 */
   renderRoom(); /* 📖 빌려온 책 선반도 함께 맞춘다 */
   const nw = store.wish.length, nl = store.lent.length;
@@ -13796,12 +13821,8 @@ function bindShelfEvents() {
       if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start", behavior: "smooth" });
     });
   });
-  /* 홈: 반납 임박 배너 → 책바구니 */
-  if ($("dueBanner")) $("dueBanner").addEventListener("click", () => {
-    switchPane("shelf");
-    const t = document.querySelector('#shelfTabs [data-sub="lent"]');
-    if (t) t.click();
-  });
+  /* 상단: 반납 임박 N권 배지 → 빌린 책 목록 */
+  if ($("dueChip")) $("dueChip").addEventListener("click", openDueLentList);
   /* 홈: 지난 책 서고 전체 · 🗓️ 월만 알아요 · 🌱 언젠가 읽음 · 🔍 중복만 보기 필터 */
   if ($("hbFilter")) $("hbFilter").addEventListener("click", e => {
     const b = e.target.closest("[data-hbq]");
