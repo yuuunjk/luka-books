@@ -3348,7 +3348,7 @@ body.past-open{overflow:hidden}
    📊 연말 독서 결산 포스터 (v3.4.0 r40)
    보고서 헤더의 「📊 연말 결산 포스터」로 여는 A4 한 장 결산 포스터.
    시안 A 인포그래픽 · B 상장·뱃지 · C 연감 매거진 세 가지.
-   (포켓몬볼 같은 캐릭터 모티프 없이 책·별·리본·메달·도장만 쓴다)
+   (캐릭터 공 모티프 없이 책·별·리본·메달·도장만 쓴다)
    ========================================================= */
 .poster-open-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid #F0D2C0;background:linear-gradient(180deg,#FFF6EF,#FFEBDD);color:#B7543A;font-family:inherit;font-size:11.5px;font-weight:850;padding:6px 12px;border-radius:999px;cursor:pointer;letter-spacing:-.02em;white-space:nowrap;box-shadow:0 2px 6px rgba(200,120,90,.12)}
 .poster-open-btn:hover{background:#FFE4D3}
@@ -15253,7 +15253,7 @@ function bindSyncUI() {
    - 실제 독서 기록(store.records · 통계와 같은 기준 statRecords)으로
      A4 한 장 결산 포스터를 시안 A/B/C 세 가지로 만듭니다.
    - 시안 A 인포그래픽 · B 상장·뱃지 · C 연감 매거진
-     (캐릭터·몬스터볼 모티프 없음 — 책·별·리본·메달·도장만)
+     (캐릭터 공 모티프 없음 — 책·별·리본·메달·도장만)
    - 인쇄/PDF(@page A4 margin 0 · 정확히 1장) · PNG 저장(modern-screenshot 지연 로드)
    ========================================================= */
 const POSTER_KEY = "luka.bookshelf.poster.v1";
@@ -15322,7 +15322,7 @@ function psRosettePath(cx, cy, R, r, n) {
   }
   return d + " Z";
 }
-/* 메달·리본 뱃지 (몬스터볼 아님 — 금빛 물결 메달 + 책/지구본/별 + 리본 두 갈래) */
+/* 메달·리본 뱃지 — 금빛 물결 메달 + 책/지구본/별 + 리본 두 갈래 */
 function psRosette(inner, iconColor, iconKind, ribbon, size, ring) {
   size = size || 86;
   const d = psRosettePath(50, 44, 42, 37.5, 14);
