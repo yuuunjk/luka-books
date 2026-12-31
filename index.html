@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=5" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
+<!-- v3.4.0 r40 — 📊 연말 독서 결산 포스터: 보고서 헤더 「🖼️ 연말 결산 포스터」 → 실제 독서 기록으로 A4 한 장 결산 포스터(시안 A 인포그래픽 · B 상장·뱃지 · C 연감 매거진) · 연도·아이 이름·올해의 책 3칸·응원 한마디 편집 · 🖨️ A4 인쇄·PDF(@page A4 margin 0 · 1장) · 🖼️ PNG 저장 · 🔤 글꼴을 「마포한아름체」(fonts/MapoHanareum.woff2)로 통일 -->
 <!-- v3.3.0 r39 — 📚 상단 헤더 「반납 임박 N권」 배지: 빌린 책 반납일이 3일 안(오늘·연체 포함)인 책이 1권 이상일 때만 조용히 표시 · 0권이면 숨김 · 누르면 빌린 책 목록 첫 장으로 (화면 버전은 v3.3.0 그대로) -->
 <!-- v3.3.0 r37 — 📖 빌린 책 「📖 읽음」을 한 번 누르면 오늘 날짜 완독 기록에 바로 담고, 빌린 책 목록에는 그대로 남아 ✓ 반납을 따로 누를 수 있게 (화면 버전은 v3.3.0 그대로) -->
 <!-- v3.3.0 r33 — 📊 보고서 개편: 하위 탭 「한글책 / 영어책」·영어책은 분기별 기본(쪽수 토글 제거 · 권수만)·상단 요약 평균 AR / 확인된 AR / 총 권수 / 기간 : 분기별 · 표의 분기·연도를 누르면 상단 요약이 그 기간 기준으로 바뀜 · 🧭 서재 메뉴(5탭)를 헤더 안으로 올려 브랜드·메뉴·설정 한 줄 고정 헤더로 -->
@@ -21,43 +22,16 @@
 <!-- v3.3.0 r14 — 코르크 게시판 틈 마무리: 코르크 모서리를 네모로(10px → 0) 액자 안쪽 홈에 딱 맞추고, 밝은 이음새(1px·2px 크림 선)를 걷어내 나무 액자와 코르크 사이에 흰 틈이 보이지 않게 -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
+/* v3.4.0 r40 — 🔤 글꼴을 「마포한아름체」(서울 마포구 공개 서체 · MapoHanareum / 영문 이름 MapoPeacefull)로 통일
+   눈누 공식 배포 파일(projectnoonnu/noonfonts_2001 MapoPeacefullA.woff)을 woff2로 묶어 저장소에 함께 둔다
+   (fonts/MapoHanareum.woff2 — CDN이 느리거나 끊겨도, 인쇄·PDF에서도 같은 글씨). 한 벌(Regular)이라
+   굵기 위계는 글자 크기·색과 브라우저 합성 굵기로 낸다. 예전 부산단디고딕·강원교육모두체·Pretendard는 걷어냈다. */
 @font-face {
-    font-family: 'BusanDandiGothic';
-    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/부산단디고딕L.woff2') format('woff2');
-    font-weight: 300;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'BusanDandiGothic';
-    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/부산단디고딕M.woff2') format('woff2');
-    font-weight: 500;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'BusanDandiGothic';
-    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l/l/부산단디고딕B.woff2') format('woff2');
-    font-weight: 700;
-    font-display: swap;
-}
-/* v3.3.0 r13 — 코르크 게시판 손글씨체 (강원교육모두체 · Light 400 + Bold 700 두 벌)
-   모두체는 한글 11,172자 전부와 – — → × 를 그리고, 가운뎃점(·)만 빈 글리프라
-   그 기호는 .cork-sym(부산단디고딕)이 맡는다. 두 벌이 있어 굵기로 위계를 만든다. */
-@font-face {
-    font-family: 'GangwonEducationModuche';
-    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEdu_OTFLightA.woff') format('woff');
+    font-family: 'MapoHanareum';
+    src: url('fonts/MapoHanareum.woff2') format('woff2');
     font-weight: 400;
+    font-style: normal;
     font-display: swap;
-}
-@font-face {
-    font-family: 'GangwonEducationModuche';
-    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEdu_OTFBoldA.woff') format('woff');
-    font-weight: 700;
-    font-display: swap;
-}
-@font-face{
-  font-family:"BusanDandiGothic","Pretendard";
-  src:url("assets/PretendardVariable.woff2") format("woff2-variations");
-  font-weight:100 900;font-style:normal;font-display:swap;
 }
 :root{
   --bg:#FDF8EF;
@@ -80,9 +54,9 @@
   --r:24px;
 }
 *{box-sizing:border-box}
-html,body{font-family:'BusanDandiGothic',sans-serif;margin:0;padding:0}
+html,body{font-family:'MapoHanareum',sans-serif;margin:0;padding:0}
 body{
-  font-family:"BusanDandiGothic","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-family:"MapoHanareum",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   background:var(--bg);color:var(--ink);
   -webkit-font-smoothing:antialiased;letter-spacing:-.01em;word-break:keep-all;
   /* v3.3.0 r33 — overflow-x:hidden은 body를 스크롤 용기로 만들어 헤더 sticky가 먹지 않았다 → clip(스크롤 용기를 만들지 않음) */
@@ -588,7 +562,7 @@ button{font-family:inherit}
 
 /* placeholder tone */
 input::placeholder,textarea::placeholder{color:#e5e5e5 !important;opacity:1 !important;}
-body,button,input,select,textarea{font-family:'BusanDandiGothic','Pretendard',sans-serif !important;}
+body,button,input,select,textarea{font-family:'MapoHanareum',sans-serif !important;}
 
 /* v2.2.1: 최근 읽은 책 2안 (날짜별 묶음 + 핵심 칩 1줄 + 2줄 깔끔 카드) */
 #gFilters, #filters .fchip[data-s="done"]{display:none !important;}
@@ -1240,7 +1214,7 @@ html{overflow-x:hidden;overflow-x:clip}
 .aucard .au-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:9px;margin-top:3px}
 .au-row{display:flex;flex-direction:column;gap:6px;min-width:0;border:1.5px solid #F1E3D1;background:#FFFCF6;border-radius:14px;padding:9px 11px 10px}
 .au-top{display:flex;align-items:center;gap:7px;min-width:0}
-.au-rk{width:22px;height:22px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;font-family:'Pretendard',sans-serif;font-size:10.5px;font-weight:800;background:#F3E7D7;color:#8A6A52}
+.au-rk{width:22px;height:22px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;font-family:'MapoHanareum',sans-serif;font-size:10.5px;font-weight:800;background:#F3E7D7;color:#8A6A52}
 .au-row:nth-child(1) .au-rk{background:linear-gradient(180deg,#FFE9AE,#F7CF74);color:#8A5E14}
 .au-row:nth-child(2) .au-rk{background:#E4EFE2;color:#5C7F5F}
 .au-row:nth-child(3) .au-rk{background:#FBE3D6;color:#A7613F}
@@ -1301,7 +1275,7 @@ html{overflow-x:hidden;overflow-x:clip}
 .wk-sum .wk-row + .wk-row{border-top:1px solid rgba(160,130,100,.10)}
 .wk-sum .wk-k{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .wk-sum .wk-v{margin-left:auto;text-align:right;white-space:nowrap;color:#5D4A3B;font-variant-numeric:tabular-nums}
-.wk-sum .wk-v b{font-family:'Pretendard',sans-serif;font-weight:850;font-size:13px;letter-spacing:-.02em;color:#3E2F24}
+.wk-sum .wk-v b{font-family:'MapoHanareum',sans-serif;font-weight:850;font-size:13px;letter-spacing:-.02em;color:#3E2F24}
 .wk-sum .wk-row.best .wk-v{color:#B4653F}
 .wk-sum .wk-row.best .wk-v b{color:#B4653F;font-size:12.5px}
 #recentCard{margin-top:16px}
@@ -1586,7 +1560,7 @@ body{
     var(--wall);
 }
 .bg-blob{display:none}
-.num{font-family:'Pretendard','BusanDandiGothic',sans-serif;font-feature-settings:"tnum" 1;letter-spacing:-.02em}
+.num{font-family:'MapoHanareum',sans-serif;font-feature-settings:"tnum" 1;letter-spacing:-.02em}
 .topbar::before{background:rgba(253,248,239,.94);border-bottom:1px solid rgba(237,220,195,.75)}
 .brand-icon{
   display:block;width:46px;height:46px;border-radius:15px;padding:9px 11px 8px;font-size:0;
@@ -1637,7 +1611,7 @@ body{
 .hm-head h2{display:flex;align-items:center;gap:7px;margin:0;font-size:15px;font-weight:800;letter-spacing:-.035em}
 .hm-head h2 .lbl{display:inline-flex;align-items:center;gap:7px}
 .hm-head .em{font-size:15px}
-.hm-head .cnt{font-family:'Pretendard',sans-serif;font-size:10.5px;font-weight:600;color:#8B6D4C;background:#F8ECD8;border:1px solid #EFDDC0;border-radius:999px;padding:3px 8px;letter-spacing:0}
+.hm-head .cnt{font-family:'MapoHanareum',sans-serif;font-size:10.5px;font-weight:600;color:#8B6D4C;background:#F8ECD8;border:1px solid #EFDDC0;border-radius:999px;padding:3px 8px;letter-spacing:0}
 .hm-stats{display:flex;align-items:center;gap:0}
 .hm-stat{display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:0 12px;position:relative}
 .hm-stat+.hm-stat::before{content:"";position:absolute;left:0;top:5px;bottom:5px;border-left:1px dashed var(--line-2)}
@@ -1854,7 +1828,7 @@ body{
 .hm-add .hm-cta #btnExcelImport{order:3}
 .hm-ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
 .hm-ch h3{display:flex;align-items:center;gap:7px;margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.035em}
-.hm-ch .sub{font-family:'Pretendard',sans-serif;font-size:10px;font-weight:600;color:var(--ink-3);letter-spacing:0;white-space:nowrap}
+.hm-ch .sub{font-family:'MapoHanareum',sans-serif;font-size:10px;font-weight:600;color:var(--ink-3);letter-spacing:0;white-space:nowrap}
 
 /* ───────────── 오른쪽 레일: 나무 액자 코르크 게시판 (2차 시안) ─────────────
    ① 왼쪽 책장(.hm-frame)과 같은 밝고 따뜻한 원목 톤의 액자 + 샌드 베이지 코르크 판.
@@ -2103,10 +2077,10 @@ body{
    (1,234권 보유 중까지 한 줄에 들어가게 글씨 칸을 8px 벌렸다: column-gap 10→8 · 좌우 여백 11/12→10) */
 .hm-card.hm-pinboard .hm-shelfbtn .hsb-txt{grid-area:1 / 2 / 2 / 3;align-self:end;white-space:nowrap;overflow:visible;
   font-size:18.5px;line-height:1.15;letter-spacing:0;font-weight:700;color:#33241A;
-  font-family:'GangwonEducationModuche', 'BusanDandiGothic', sans-serif}
+  font-family:'MapoHanareum', sans-serif}
 .hm-card.hm-pinboard .hm-shelfbtn .hsb-n{grid-area:2 / 2 / 3 / 3;align-self:start;white-space:nowrap;
   background:none;border:0;padding:0;font-size:15px;line-height:1.2;letter-spacing:0;font-weight:400;color:#6B4A2A;
-  font-family:'GangwonEducationModuche', 'BusanDandiGothic', sans-serif}
+  font-family:'MapoHanareum', sans-serif}
 .hm-card.hm-pinboard .hm-shelfbtn .hsb-n b{font-weight:700;color:#5B3D20}
 @media (max-width:440px){
   .hm-card.hm-pinboard .hm-shelfbtn{grid-template-columns:48px minmax(0,1fr);column-gap:8px;padding:12px 10px 12px 10px}
@@ -2127,12 +2101,13 @@ body{
    색 위계는 r12 그대로 — 제목·숫자는 진한 잉크(#2E2118·#33241A), 보조·날짜·권수는 #3F2F1F,
    요일 라벨은 #57402F, 진행 쪽수는 초록(#3E6038).
    가운뎃점(·)만 빈 글리프라 그 기호는 .cork-sym으로 부산단디고딕을 쓴다(– — → × 는 모두체가 그린다). ===== */
-.hm-card.hm-pinboard .hm-cork{font-synthesis:none}
-.hm-card.hm-pinboard .hm-cork .cork-sym{font-family:'BusanDandiGothic', sans-serif !important;font-weight:400 !important;letter-spacing:0;line-height:1;padding:0 .06em}
+/* v3.4.0 r40 — 마포한아름체는 한 벌(Regular)이라, 굵게 표시한 제목·숫자(700)가 합성 굵기로 또렷하게 보이도록 font-synthesis:weight */
+.hm-card.hm-pinboard .hm-cork{font-synthesis:weight}
+.hm-card.hm-pinboard .hm-cork .cork-sym{font-family:'MapoHanareum', sans-serif !important;font-weight:400 !important;letter-spacing:0;line-height:1;padding:0 .06em}
 .hm-card.hm-pinboard .hm-cork,
 .hm-card.hm-pinboard .hm-cork *{font-weight:400 !important}
 .hm-card.hm-pinboard .hm-cork,
-.hm-card.hm-pinboard .hm-cork *:not(.cork-sym){font-family:'GangwonEducationModuche', 'BusanDandiGothic', sans-serif !important}
+.hm-card.hm-pinboard .hm-cork *:not(.cork-sym){font-family:'MapoHanareum', sans-serif !important}
 .hm-card.hm-pinboard .hm-cork .hm-ch h3,
 .hm-card.hm-pinboard .hm-cork .hm-wd .n,
 .hm-card.hm-pinboard .hm-cork .hm-wsum .l b,
@@ -2162,9 +2137,9 @@ body{
 .hm-card.hm-pinboard .hm-cork .hm-mnone{font-size:14.5px;font-weight:400;color:#6B5240}
 /* 읽는 중 메모 — 위 규칙보다 먼저 오는 #contSlot ID 규칙을 이기도록 같은 ID로 잡는다 */
 /* v3.3.0 r17: 읽는 중 메모도 같은 한 단계 — 책 제목 12.5→14 · 지은이 11.5→13 · 진행 12→13.5 (값 12.5→14) */
-.hm-card.hm-pinboard #contSlot .ttl{font-size:14px;line-height:1.3;letter-spacing:0;font-weight:700;color:#33241A;font-family:'GangwonEducationModuche', 'BusanDandiGothic', sans-serif}
-.hm-card.hm-pinboard #contSlot .by{font-size:13px;font-weight:400;letter-spacing:0;color:#57402F;font-family:'GangwonEducationModuche', 'BusanDandiGothic', sans-serif}
-.hm-card.hm-pinboard #contSlot .pl{font-size:13.5px;line-height:1.45;font-weight:400;letter-spacing:-.02em;color:#4A3724;font-family:'GangwonEducationModuche', 'BusanDandiGothic', sans-serif}
+.hm-card.hm-pinboard #contSlot .ttl{font-size:14px;line-height:1.3;letter-spacing:0;font-weight:700;color:#33241A;font-family:'MapoHanareum', sans-serif}
+.hm-card.hm-pinboard #contSlot .by{font-size:13px;font-weight:400;letter-spacing:0;color:#57402F;font-family:'MapoHanareum', sans-serif}
+.hm-card.hm-pinboard #contSlot .pl{font-size:13.5px;line-height:1.45;font-weight:400;letter-spacing:-.02em;color:#4A3724;font-family:'MapoHanareum', sans-serif}
 .hm-card.hm-pinboard #contSlot .pl b{font-size:14px;font-weight:700;color:#3E6038}
 .hm-wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .hm-wd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0 4px;border-radius:9px;
@@ -2217,7 +2192,7 @@ body{
 .hm-brow .bt{min-width:0}
 .hm-brow .bt b{display:block;font-size:12px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hm-brow .bt small{display:block;font-size:9.5px;font-weight:600;color:var(--ink-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hm-dday{font-family:'Pretendard',sans-serif;font-size:10px;font-weight:700;padding:3px 7px;border-radius:8px;letter-spacing:0;background:var(--butter-soft);color:#9A7A34;border:1px solid #F0E2B8}
+.hm-dday{font-family:'MapoHanareum',sans-serif;font-size:10px;font-weight:700;padding:3px 7px;border-radius:8px;letter-spacing:0;background:var(--butter-soft);color:#9A7A34;border:1px solid #F0E2B8}
 .hm-dday.hot{background:var(--coral-soft);color:var(--coral-deep);border-color:#F1CFC1}
 .hm-bfoot{display:flex;align-items:center;justify-content:space-between;margin-top:7px;padding-top:9px;border-top:1px dashed var(--line);gap:8px}
 .hm-bfoot .wish{font-size:10.5px;color:var(--ink-3);font-weight:600}
@@ -2454,11 +2429,11 @@ body{
 .hm-sw{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;font-family:inherit;font-size:12.5px;font-weight:700;color:#9A7C5D;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;letter-spacing:-.02em;transition:background .15s,color .15s,box-shadow .15s}
 .hm-sw:hover{color:#6E5338}
 .hm-sw.on{background:linear-gradient(180deg,#FFFDF8,#FFF6E7);color:var(--ink);font-weight:800;box-shadow:0 3px 8px rgba(150,110,65,.16),inset 0 1px 0 #fff}
-.hm-book .badge{position:absolute;z-index:6;left:-7px;top:-7px;font-family:'Pretendard',sans-serif;font-size:9.5px;font-weight:800;letter-spacing:0;padding:3px 7px;border-radius:8px;background:var(--butter-soft);color:#8A6A2E;border:1px solid #EFDDAE;box-shadow:0 3px 6px rgba(120,84,44,.18);white-space:nowrap}
+.hm-book .badge{position:absolute;z-index:6;left:-7px;top:-7px;font-family:'MapoHanareum',sans-serif;font-size:9.5px;font-weight:800;letter-spacing:0;padding:3px 7px;border-radius:8px;background:var(--butter-soft);color:#8A6A2E;border:1px solid #EFDDAE;box-shadow:0 3px 6px rgba(120,84,44,.18);white-space:nowrap}
 .hm-book .badge.hot{background:var(--coral-soft);color:var(--coral-deep);border-color:#F1CFC1}
 .hm-book .badge.over{background:#FBE0DC;color:#B4402C;border-color:#F2C3BB}
 .ld-main{min-width:0}
-.ld-due{display:inline-flex;margin-top:5px;font-family:'Pretendard',sans-serif;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--butter-soft);color:#9A7A34;border:1px solid #F0E2B8}
+.ld-due{display:inline-flex;margin-top:5px;font-family:'MapoHanareum',sans-serif;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--butter-soft);color:#9A7A34;border:1px solid #F0E2B8}
 .ld-due.hot{background:var(--coral-soft);color:var(--coral-deep);border-color:#F1CFC1}
 .ld-due.over{background:#FBE0DC;color:#B4402C;border-color:#F2C3BB}
 @media(max-width:760px){
@@ -2672,7 +2647,7 @@ body{
 .hm-btn.xlsx{background:linear-gradient(180deg,#FFF9EC,#FFF0D9);border:1.5px solid #EFCBA6;color:#A85A3B;box-shadow:0 6px 14px rgba(200,140,90,.14)}
 .hm-inbox{padding:12px 14px 11px;background:linear-gradient(180deg,#FFF9E9,#FFF3D8);border:1.5px dashed #E7CFA1}
 .hm-inbox .ib-head{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:850;color:#7A5A2E}
-.hm-inbox .ib-n{margin-left:auto;font-family:'Pretendard',sans-serif;font-size:10px;font-weight:800;color:#A8792E;background:#FFF5D2;border:1px solid #EFDDAE;border-radius:999px;padding:2px 7px}
+.hm-inbox .ib-n{margin-left:auto;font-family:'MapoHanareum',sans-serif;font-size:10px;font-weight:800;color:#A8792E;background:#FFF5D2;border:1px solid #EFDDAE;border-radius:999px;padding:2px 7px}
 .hm-inbox .ib-sub{margin:5px 0 0;font-size:10.5px;font-weight:700;color:#9A7C5D;line-height:1.45}
 .hm-inbox ul{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}
 .hm-inbox li{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:750;color:#5D4A3B;min-width:0}
@@ -2692,7 +2667,7 @@ body{
 .xl-tt{min-width:0}
 .xl-tt h2{margin:0;font-size:18px;font-weight:900;letter-spacing:-.03em;line-height:1.3}
 .xl-tt p{margin:3px 0 0;font-size:12.5px;font-weight:750;color:#A28D7E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.xl-fmt{margin-left:auto;flex:0 0 auto;font-family:'Pretendard',sans-serif;font-size:12px;font-weight:800;letter-spacing:.02em;color:#8A6330;background:#FFF6E2;border:1px solid #EFD9B2;border-radius:999px;padding:6px 11px;white-space:nowrap}
+.xl-fmt{margin-left:auto;flex:0 0 auto;font-family:'MapoHanareum',sans-serif;font-size:12px;font-weight:800;letter-spacing:.02em;color:#8A6330;background:#FFF6E2;border:1px solid #EFD9B2;border-radius:999px;padding:6px 11px;white-space:nowrap}
 .xl-cols{display:grid;grid-template-columns:322px minmax(0,1.2fr) minmax(0,.8fr);align-content:start;align-items:start;gap:15px;padding:15px 18px 17px;overflow:auto;min-height:0;flex:1 1 auto}
 .xl-side{padding:13px 13px 12px;display:flex;flex-direction:column;gap:10px;align-self:start}
 .xl-drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:21px 14px 18px;border-radius:16px;border:1.6px dashed #E4CBA6;background:linear-gradient(160deg,#FFFCF4,#FBF1DE);transition:border-color .16s,background .16s}
@@ -2703,16 +2678,16 @@ body{
 .xl-drop small{font-size:12.5px;font-weight:750;color:#9C8676;line-height:1.6;text-wrap:pretty}
 .xl-drop small b{font-size:12.5px;color:#8A6A4B;font-weight:850}
 .xl-pick{margin-top:7px;border:0;border-radius:11px;background:linear-gradient(165deg,#F3A184,#E27454);color:#FFF9F2;font-family:inherit;font-size:14px;font-weight:850;letter-spacing:-.02em;padding:10px 18px;cursor:pointer;box-shadow:0 7px 14px rgba(190,100,70,.22),inset 0 1px 0 rgba(255,255,255,.3)}
-.xl-file{margin:3px 0 0;font-family:'Pretendard',sans-serif;font-size:12px;font-weight:750;color:#8A6A4B;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xl-file{margin:3px 0 0;font-family:'MapoHanareum',sans-serif;font-size:12px;font-weight:750;color:#8A6A4B;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xl-prog{padding:9px 12px 10px;border-radius:12px;background:#FFF9EC;border:1px solid #F3E3C6}
 .xl-prog[hidden]{display:none}
 .xl-prog-t{margin:0 0 7px;font-size:12.5px;font-weight:750;color:#8A6A4B;line-height:1.4}
-.xl-prog-t b{font-family:'Pretendard',sans-serif;font-weight:850;color:#B4653F}
+.xl-prog-t b{font-family:'MapoHanareum',sans-serif;font-weight:850;color:#B4653F}
 .xl-bar{height:7px;border-radius:4px;background:#F1E3CB;overflow:hidden}
 .xl-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#F3B48F,#E4815E);transition:width .25s}
 .xl-sum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:750;color:#8D7866;padding:0 2px;line-height:1.45}
 .xl-sum[hidden]{display:none}
-.xl-sum b{font-family:'Pretendard',sans-serif;font-weight:850;color:#6E5338}
+.xl-sum b{font-family:'MapoHanareum',sans-serif;font-weight:850;color:#6E5338}
 .xl-sum .d b{color:#C25F45}
 .xl-sum .m b{color:#B4703F}
 .xl-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;border-radius:12px;background:#FFFDF7;border:1px solid #F2E2C9}
@@ -2722,7 +2697,7 @@ body{
 .xl-ck input,.xl-chk .chk input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
 .xl-ck i,.xl-chk .chk i{position:absolute;inset:0;pointer-events:none;border-radius:6px;border:1.6px solid #DFC9AC;background:#FFFDF8;display:grid;place-items:center;font-size:12px;font-style:normal;color:transparent;transition:.12s}
 .xl-ck input:checked+i,.xl-chk .chk input:checked+i{background:linear-gradient(180deg,#7FBF9C,#5FA983);border-color:#5A9E7B;color:#fff}
-.xl-sel{font-family:'Pretendard',sans-serif;font-size:12px;font-weight:850;color:#B08447;background:#FDF1DE;border:1px solid #F0DDBF;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.xl-sel{font-family:'MapoHanareum',sans-serif;font-size:12px;font-weight:850;color:#B08447;background:#FDF1DE;border:1px solid #F0DDBF;border-radius:999px;padding:4px 9px;white-space:nowrap}
 .xl-chips{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .xl-chip{display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:12.5px;font-weight:850;color:#8B6A4B;background:#FFFCF4;border:1.4px solid #EBD6B8;border-radius:9px;padding:6px 10px;white-space:nowrap;cursor:pointer}
 .xl-chip:hover{background:#FFF6E8}
@@ -2745,7 +2720,7 @@ body{
 .xl-main{display:flex;flex-direction:column;gap:9px;min-width:0}
 .xl-mhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 .xl-mhead h2{margin:0;font-size:17.5px;font-weight:900;letter-spacing:-.03em;display:flex;align-items:baseline;gap:6px;line-height:1.3}
-.xl-n{font-family:'Pretendard',sans-serif;font-size:14px;font-weight:800;color:var(--coral-deep)}
+.xl-n{font-family:'MapoHanareum',sans-serif;font-size:14px;font-weight:800;color:var(--coral-deep)}
 .xl-clear{border:1px solid #EFDCC3;background:#fff;color:#8A6A4E;font-family:inherit;font-size:12.5px;font-weight:850;padding:6px 10px;border-radius:999px;cursor:pointer}
 .xl-clear[hidden]{display:none}
 .xl-macts{display:flex;align-items:center;gap:6px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end}
@@ -2786,7 +2761,7 @@ body{
 .xl-tt{min-width:0;display:flex;flex-direction:column;gap:2px}
 .xl-t1{display:flex;align-items:center;gap:5px;min-width:0}
 .xl-t1 b{font-size:14.5px;font-weight:850;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;line-height:1.38}
-.xl-badge{flex:0 0 auto;font-family:'Pretendard',sans-serif;font-style:normal;font-size:11.5px;font-weight:850;letter-spacing:0;color:#B4653F;background:#FFF1E6;border:1px solid #F3D2BE;border-radius:5px;padding:2px 6px;white-space:nowrap;line-height:1.35}
+.xl-badge{flex:0 0 auto;font-family:'MapoHanareum',sans-serif;font-style:normal;font-size:11.5px;font-weight:850;letter-spacing:0;color:#B4653F;background:#FFF1E6;border:1px solid #F3D2BE;border-radius:5px;padding:2px 6px;white-space:nowrap;line-height:1.35}
 .xl-badge.miss{font-family:inherit;color:#A9502C;background:#FFEEDF;border-color:#EFC3A4;cursor:pointer}
 .xl-row.miss{background:#FFFAF0}
 .xl-row.miss .xl-cv{box-shadow:0 3px 7px rgba(140,100,60,.18),inset 0 0 0 1px rgba(90,60,30,.08),0 0 0 2px rgba(239,195,164,.45)}
@@ -2812,20 +2787,20 @@ body{
 .xl-ehint{flex:1 1 100%;font-size:11.5px;font-weight:750;color:#A28D7E;min-width:0;line-height:1.5;text-wrap:pretty}
 .xl-row.dup .xl-t1 b{color:#96786A}
 .xl-tt small{font-size:12px;font-weight:750;color:#A28D7E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
-.xl-pg{font-family:'Pretendard',sans-serif;font-weight:850;color:#8A7358}
+.xl-pg{font-family:'MapoHanareum',sans-serif;font-weight:850;color:#8A7358}
 .xl-right{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .xl-pgin{display:inline-flex;align-items:center;gap:4px;border:1.2px solid #EBD9C2;border-radius:8px;background:#FFFDF9;padding:3px 8px}
-.xl-pgin input{width:50px;border:0;outline:0;background:transparent;font-family:'Pretendard',sans-serif;font-size:13.5px;font-weight:800;color:#6E5338;text-align:right;padding:2px 0}
+.xl-pgin input{width:50px;border:0;outline:0;background:transparent;font-family:'MapoHanareum',sans-serif;font-size:13.5px;font-weight:800;color:#6E5338;text-align:right;padding:2px 0}
 .xl-pgin input::-webkit-outer-spin-button,.xl-pgin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.xl-pgin i{font-family:'Pretendard',sans-serif;font-style:normal;font-size:11px;font-weight:800;color:#A28D7E}
+.xl-pgin i{font-family:'MapoHanareum',sans-serif;font-style:normal;font-size:11px;font-weight:800;color:#A28D7E}
 .xl-pgin input:placeholder-shown+i{display:none}
-.xl-dpill{display:inline-flex;align-items:center;gap:3px;font-family:'Pretendard',sans-serif;font-size:12px;font-weight:800;background:#EAF4EC;color:#3F7F5F;border:1px solid #CDE7D6;border-radius:8px;padding:6px 9px;white-space:nowrap;cursor:pointer;line-height:1.35}
+.xl-dpill{display:inline-flex;align-items:center;gap:3px;font-family:'MapoHanareum',sans-serif;font-size:12px;font-weight:800;background:#EAF4EC;color:#3F7F5F;border:1px solid #CDE7D6;border-radius:8px;padding:6px 9px;white-space:nowrap;cursor:pointer;line-height:1.35}
 .xl-dpill.none{background:#FFF9EC;color:#A8835F;border-color:#EFDCC3;border-style:dashed}
 .xl-dedit{grid-column:1 / -1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:3px 0 2px 33px}
 .xl-dedit input{font-family:inherit;font-size:13px;font-weight:750;padding:6px 8px;border:1px solid #E7D2B2;border-radius:8px;background:#fff;color:#6E5338}
 .xl-dbtn{border:1.2px solid #EBD6B8;background:#FFFCF4;color:#8B6A4B;font-family:inherit;font-size:12.5px;font-weight:850;padding:6px 9px;border-radius:8px;cursor:pointer;white-space:nowrap}
 .xl-dbtn.ghost{border-color:#EADFD0;background:#fff;color:#A28D7E}
-.xl-st{font-family:'Pretendard',sans-serif;font-size:11.5px;font-weight:800;white-space:nowrap}
+.xl-st{font-family:'MapoHanareum',sans-serif;font-size:11.5px;font-weight:800;white-space:nowrap}
 .xl-st.look{color:#B08447}
 .xl-st.miss{border:1px solid #EBD6B8;background:#FFFCF4;color:#B4653F;font-family:inherit;font-size:11.5px;font-weight:850;padding:3px 7px;border-radius:6px;cursor:pointer}
 
@@ -2934,7 +2909,7 @@ body{
 /* ---- ② 책장: 읽는 중 장편 진행바 ---- */
 .hm-progress{display:flex;flex-direction:column;gap:6px;margin:-1px 3px 9px}
 .hp-head{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:850;color:#A0836A;letter-spacing:-.02em}
-.hp-head b{font-size:9.5px;font-weight:850;color:#8B6A4C;background:#F8ECD8;border:1px solid #EFDDC0;border-radius:999px;padding:1px 6px;letter-spacing:0;font-family:'Pretendard',sans-serif}
+.hp-head b{font-size:9.5px;font-weight:850;color:#8B6A4C;background:#F8ECD8;border:1px solid #EFDDC0;border-radius:999px;padding:1px 6px;letter-spacing:0;font-family:'MapoHanareum',sans-serif}
 .hp-row{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;border:1px solid #F1DFC6;background:linear-gradient(180deg,#FFFDF8,#FFF8EC);border-radius:13px;padding:6px 8px;font-family:inherit;text-align:left;cursor:pointer;box-shadow:0 2px 7px rgba(160,120,70,.07);transition:.15s}
 .hp-row:hover{border-color:#EBC9A9;background:#FFFBF2}
 .hp-cv{width:26px;height:34px;border-radius:6px;overflow:hidden;position:relative;background:linear-gradient(160deg,#FFE9C9,#FFD9C6);box-shadow:0 2px 5px rgba(160,110,70,.18);display:block;flex:0 0 auto}
@@ -2947,7 +2922,7 @@ body{
 .hp-top span{font-size:9.5px;font-weight:850;color:#A28D7E;white-space:nowrap;font-variant-numeric:tabular-nums;flex:0 0 auto}
 .hp-track{display:block;height:6px;border-radius:999px;background:#F3E6D3;overflow:hidden;margin-top:5px;box-shadow:inset 0 1px 2px rgba(150,110,65,.10)}
 .hp-track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#F8C79E,#EC8B63)}
-.hp-pct{min-width:36px;text-align:center;font-family:'Pretendard',sans-serif;font-size:11px;font-weight:800;color:#C2542F;background:#FFF1E8;border:1px solid #F6D9C7;border-radius:999px;padding:3px 6px;font-variant-numeric:tabular-nums;letter-spacing:0}
+.hp-pct{min-width:36px;text-align:center;font-family:'MapoHanareum',sans-serif;font-size:11px;font-weight:800;color:#C2542F;background:#FFF1E8;border:1px solid #F6D9C7;border-radius:999px;padding:3px 6px;font-variant-numeric:tabular-nums;letter-spacing:0}
 
 /* ---- ③ 영어책 AR 막대 · 범례 ---- */
 .s2-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#F6EBDD;margin:9px 0 0}
@@ -2965,7 +2940,7 @@ body{
 .at-chart{position:relative;margin-top:4px;padding-top:18px}
 .at-plot{position:relative;display:flex;align-items:flex-end;gap:6px;height:126px;padding-right:56px}
 .at-col{flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;position:relative}
-.at-col .at-v{position:absolute;left:0;right:0;text-align:center;font-family:'Pretendard',sans-serif;font-size:9.5px;font-weight:800;color:#A98D77;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1}
+.at-col .at-v{position:absolute;left:0;right:0;text-align:center;font-family:'MapoHanareum',sans-serif;font-size:9.5px;font-weight:800;color:#A98D77;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1}
 .at-col .at-v.cb{color:#4F8A6D}
 .at-col .at-b{width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#EBDCC8,#DCC7AB);box-shadow:inset 0 1px 0 rgba(255,255,255,.6);min-height:2px}
 .at-col .at-b.pre{background:linear-gradient(180deg,#F6C8A2,#E58C64)}
@@ -2974,7 +2949,7 @@ body{
 .at-line{position:absolute;left:0;right:56px;border-top:1.5px dashed #C3ADD6;pointer-events:none;z-index:2}
 .at-line span{position:absolute;left:100%;bottom:-9px;margin-left:5px;font-size:8.5px;font-weight:850;color:#8E86AE;background:#FBF7FE;border:1px solid #E3D8EF;border-radius:999px;padding:1px 6px;letter-spacing:-.01em;line-height:1.5;white-space:nowrap}
 .at-xaxis{display:flex;gap:6px;margin-top:5px;padding-right:56px}
-.at-xaxis>span{flex:1 1 0;min-width:0;text-align:center;font-family:'Pretendard',sans-serif;font-size:9px;font-weight:700;color:#B29C8C;letter-spacing:0;line-height:1.3;white-space:nowrap}
+.at-xaxis>span{flex:1 1 0;min-width:0;text-align:center;font-family:'MapoHanareum',sans-serif;font-size:9px;font-weight:700;color:#B29C8C;letter-spacing:0;line-height:1.3;white-space:nowrap}
 .at-xaxis>span i{display:block;font-style:normal;font-size:8px;font-weight:700;color:#C9B7A6;letter-spacing:0}
 .at-xaxis>span.cur{color:#C2542F}
 .cb-top{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:2px}
@@ -3071,12 +3046,12 @@ body{
 .hm-shelfbtn:focus-visible{outline:2px solid #D9986E;outline-offset:2px}
 .hm-shelfbtn .hsb-txt{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:800;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hm-shelfbtn .hsb-n{
-  flex:0 0 auto;font-family:'Pretendard',sans-serif;font-size:11.5px;font-weight:800;color:#A07C48;
+  flex:0 0 auto;font-family:'MapoHanareum',sans-serif;font-size:11.5px;font-weight:800;color:#A07C48;
   background:#FBF0DA;border:1px solid #EBD4AE;border-radius:999px;padding:3px 8px;letter-spacing:0;font-variant-numeric:tabular-nums;
 }
 /* 엑셀로 등록 — 입력 대기 중인 책이 있을 때만 작은 숫자 배지 */
 #btnExcelImport{position:relative;overflow:visible}
-.hm-badge{position:absolute;top:-6px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:linear-gradient(160deg,#EF8A6E,#D9583D);color:#fff;font-family:'Pretendard',sans-serif;font-size:10px;font-weight:800;line-height:18px;text-align:center;letter-spacing:0;box-shadow:0 3px 7px rgba(217,88,61,.32),inset 0 1px 0 rgba(255,255,255,.32)}
+.hm-badge{position:absolute;top:-6px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:linear-gradient(160deg,#EF8A6E,#D9583D);color:#fff;font-family:'MapoHanareum',sans-serif;font-size:10px;font-weight:800;line-height:18px;text-align:center;letter-spacing:0;box-shadow:0 3px 7px rgba(217,88,61,.32),inset 0 1px 0 rgba(255,255,255,.32)}
 .hm-badge[hidden]{display:none}
 
 /* 📦 지난 책 서고 팝업 */
@@ -3118,7 +3093,7 @@ body.past-open{overflow:hidden}
 .mf-row input{width:17px;height:17px;accent-color:#D9684C;margin:0;cursor:pointer}
 .mf-row .t{min-width:0;font-size:13px;font-weight:800;color:#3F3025;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mf-row .a{display:block;font-size:10.5px;font-weight:600;color:#9A8066;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
-.mf-row .d{font-family:'Pretendard',sans-serif;font-size:11px;font-weight:700;color:#B4653F;background:#FBEDDA;border:1px solid #F0DDC0;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.mf-row .d{font-family:'MapoHanareum',sans-serif;font-size:11px;font-weight:700;color:#B4653F;background:#FBEDDA;border:1px solid #F0DDC0;border-radius:999px;padding:3px 8px;white-space:nowrap}
 .mf-foot{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding-top:12px;margin-top:10px;border-top:1px dashed #F1E0CD}
 .mf-all{border:1px solid #EFDDC2;background:#FFFDF7;color:#7B6450;font-family:inherit;font-size:11.5px;font-weight:800;padding:8px 12px;border-radius:999px;cursor:pointer}
 .mf-all:hover{background:#FFF6E6}
@@ -3368,6 +3343,382 @@ body.past-open{overflow:hidden}
   .hb-list .hb-mhead{margin:11px 0 2px;padding:0 2px 5px}
   .hb-mhead .hb-ml{font-size:12px}
 }
+
+/* =========================================================
+   📊 연말 독서 결산 포스터 (v3.4.0 r40)
+   보고서 헤더의 「📊 연말 결산 포스터」로 여는 A4 한 장 결산 포스터.
+   시안 A 인포그래픽 · B 상장·뱃지 · C 연감 매거진 세 가지.
+   (포켓몬볼 같은 캐릭터 모티프 없이 책·별·리본·메달·도장만 쓴다)
+   ========================================================= */
+.poster-open-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid #F0D2C0;background:linear-gradient(180deg,#FFF6EF,#FFEBDD);color:#B7543A;font-family:inherit;font-size:11.5px;font-weight:850;padding:6px 12px;border-radius:999px;cursor:pointer;letter-spacing:-.02em;white-space:nowrap;box-shadow:0 2px 6px rgba(200,120,90,.12)}
+.poster-open-btn:hover{background:#FFE4D3}
+.poster-open-btn .pob-ico{font-size:12.5px;line-height:1}
+#posterOverlay{position:fixed;inset:0;z-index:80;background:rgba(52,36,26,.48);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;animation:fade .16s ease}
+#posterOverlay[hidden]{display:none !important}
+.poster-modal{width:min(1320px,100%);height:min(96vh,1020px);display:flex;flex-direction:column;background:#FBF4E8;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(40,25,15,.4);border:1px solid #EFDFC9}
+.poster-bar{flex:0 0 auto;display:flex;align-items:center;flex-wrap:wrap;padding:9px 13px;background:#FFFDF8;border-bottom:1px solid #EFDFC9}
+.poster-bar h2{margin:0;font-size:15.5px;font-weight:850;display:flex;align-items:center;color:#3B2E27;letter-spacing:-.03em}
+.poster-bar h2 .ico{margin-right:6px;font-size:15px}
+.poster-bar .pb-vtag{font-size:10px;font-weight:800;color:#A28D7E;margin-left:8px;letter-spacing:0}
+.poster-bar-sp{flex:1 1 auto}
+.poster-btn{border:1px solid #EBD9C2;background:#FFFDF8;color:#5D4634;font-family:inherit;font-size:12.5px;font-weight:800;padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;margin-left:6px;letter-spacing:-.02em}
+.poster-btn:hover{background:#FFF3E2}
+.poster-btn.primary{background:linear-gradient(160deg,#F29074,#E0684C);border-color:#E0684C;color:#fff;box-shadow:0 6px 14px rgba(224,103,76,.26)}
+.poster-btn:disabled{opacity:.5;cursor:default}
+.poster-x{width:32px;height:32px;border-radius:999px;border:1px solid #EBD9C2;background:#fff;color:#8A6A52;font-size:14px;cursor:pointer;margin-left:8px;flex:0 0 auto;line-height:1}
+.poster-body{flex:1 1 auto;display:flex;min-height:0}
+.poster-side{flex:0 0 292px;width:292px;overflow-y:auto;background:#FFFDF8;border-right:1px solid #EFDFC9;padding:12px 14px 18px;text-align:left}
+.poster-field{margin-bottom:11px}
+.poster-field>label,.poster-field>.plab{display:block;font-size:11px;font-weight:800;color:#9B8370;letter-spacing:.02em;margin-bottom:5px}
+.poster-field input[type=text],.poster-field select{width:100%;border:1.5px solid #ECDCC6;border-radius:11px;background:#fff;padding:8px 10px;font-family:inherit;font-size:13px;font-weight:700;color:#46382D;outline:none}
+.poster-field input[type=text]:focus,.poster-field select:focus{border-color:#E69A7E;box-shadow:0 0 0 3px rgba(230,154,126,.18)}
+.poster-var{display:flex;background:#FBF0E2;border-radius:999px;padding:3px}
+.poster-var button{flex:1 1 0;border:0;background:transparent;font-family:inherit;font-size:11.5px;font-weight:850;color:#A08A79;padding:8px 2px;border-radius:999px;cursor:pointer;white-space:nowrap;letter-spacing:-.02em}
+.poster-var button.on{background:#fff;color:var(--coral-deep);box-shadow:0 3px 9px rgba(200,140,100,.2)}
+.poster-var-note{font-size:10px;line-height:1.45;color:#A4907D;margin:5px 2px 0}
+.poster-hint{font-size:10.5px;line-height:1.5;color:#A4907D;margin:4px 0 0}
+.poster-picks3 select{margin-bottom:6px}
+.poster-reset{border:0;background:transparent;color:#B08A6C;font-family:inherit;font-size:11px;font-weight:800;padding:4px 0;cursor:pointer;text-decoration:underline}
+.poster-stage{flex:1 1 auto;min-width:0;overflow:auto;padding:18px;background:#EFE6D8;display:flex;align-items:flex-start;justify-content:center}
+.poster-scale{position:relative;flex:0 0 auto;margin:0 auto}
+#posterSheet{position:absolute;left:0;top:0;transform-origin:top left;box-shadow:0 12px 34px rgba(90,62,40,.22);border-radius:2px;background:#fff}
+.poster-empty-note{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;font-size:11px;font-weight:800;color:#A04A33;background:#FFF1EA;border:1px solid #F4CFC1;border-radius:999px;padding:4px 12px;white-space:nowrap}
+@media (max-width:860px){
+  #posterOverlay{padding:0}
+  .poster-modal{width:100%;height:100vh;height:100dvh;border-radius:0}
+  .poster-body{flex-direction:column}
+  .poster-side{flex:0 0 auto;width:100%;max-height:36vh;border-right:0;border-bottom:1px solid #EFDFC9;padding:10px 12px 12px}
+  .poster-stage{padding:12px;align-items:flex-start}
+  .poster-bar{padding:8px 10px}
+  .poster-bar h2{font-size:13.5px}
+  .poster-bar .pb-vtag{display:none}
+  .poster-btn{font-size:11.5px;padding:7px 10px}
+}
+
+/* ---------- 포스터 종이 (A4 · 794 × 1123px) ---------- */
+.poster-sheet{width:794px;height:1123px;position:relative;overflow:hidden;background:#fff;color:#46382D;font-family:'MapoHanareum',sans-serif;line-height:1.35;letter-spacing:-.01em;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.poster-sheet *{box-sizing:border-box}
+.poster-sheet b,.poster-sheet strong{font-weight:700}
+.ps{width:100%;height:100%;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.ps .nw{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ===== 시안 A · 깔끔 인포그래픽형 ===== */
+.psA{background:#FFFEFC;padding:40px 34px 20px}
+.psA .pa-blob{position:absolute;border-radius:50%;pointer-events:none}
+.psA .pa-b1{width:200px;height:200px;left:-76px;top:-84px;background:#E4F3EC}
+.psA .pa-b2{width:236px;height:236px;right:-100px;top:150px;background:#FCEDE7}
+.psA .pa-b3{width:170px;height:170px;left:-80px;bottom:118px;background:#E8F1F9}
+.psA .pa-badge{position:absolute;top:26px;right:30px;font-size:9.5px;font-weight:700;color:#6C8E7F;background:#F2F8F4;border:1px solid #D3E8DC;border-radius:999px;padding:4px 10px;letter-spacing:.02em;z-index:2;white-space:nowrap}
+.psA .pa-top{text-align:center;position:relative;z-index:2}
+.psA .pa-emblem{display:inline-flex;align-items:center}
+.psA .pa-emblem i{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;margin:0 3px;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(120,90,60,.15)}
+.psA .pa-emblem i.c1{background:#BFE3D1}
+.psA .pa-emblem i.c2{background:#F8D7C9}
+.psA .pa-emblem i.c3{background:#CFE2F3}
+.psA .pa-title{font-size:41px;font-weight:700;letter-spacing:-.035em;line-height:1.18;margin-top:7px;color:#44372D;white-space:nowrap}
+.psA .pa-title span{color:#3B8E72}
+.psA .pa-sub{font-size:15.5px;font-weight:400;color:#8E8073;margin-top:7px;letter-spacing:.01em;white-space:nowrap}
+.psA .pa-orn{display:flex;align-items:center;justify-content:center;margin-top:9px}
+.psA .pa-orn i{display:block;width:64px;height:1.5px;background:#E7DAC9}
+.psA .pa-orn b{display:block;width:5px;height:5px;border-radius:50%;background:#8FCBB2;margin:0 8px}
+.psA .pa-stats{display:flex;margin-top:13px;position:relative;z-index:2}
+.psA .pa-stat{flex:1 1 0;min-width:0;border-radius:17px;padding:11px 4px 10px;text-align:center;border:1.5px solid #F0E4D4;background:#fff;margin-right:10px}
+.psA .pa-stat:last-child{margin-right:0}
+.psA .pa-stat.mint{background:#EAF6EF;border-color:#CFE7DA}
+.psA .pa-stat.peach{background:#FDEEE7;border-color:#F7D9CB}
+.psA .pa-stat.sky{background:#EAF2FA;border-color:#D2E3F3}
+.psA .pa-stat.butter{background:#FEF6E2;border-color:#F1E3BC}
+.psA .pa-sic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;margin:0 auto}
+.psA .pa-sic.mint{background:#D5ECE0;color:#3B8E72}
+.psA .pa-sic.peach{background:#FADDD1;color:#D5644A}
+.psA .pa-sic.sky{background:#D6E7F6;color:#3D7FB1}
+.psA .pa-sic.butter{background:#F9EBC4;color:#BE8B2F}
+.psA .pa-slab{font-size:12px;font-weight:700;color:#7C6A59;margin-top:4px;white-space:nowrap}
+.psA .pa-sval{font-size:33px;font-weight:700;line-height:1.16;margin-top:0;letter-spacing:-.03em;white-space:nowrap}
+.psA .pa-sval small{font-size:14px;font-weight:700;margin-left:2px;letter-spacing:0}
+.psA .pa-sval .sm{font-size:18px;margin-left:4px}
+.psA .pa-stat.mint .pa-sval{color:#2F8A6B}
+.psA .pa-stat.peach .pa-sval{color:#D35F44}
+.psA .pa-stat.sky .pa-sval{color:#3D7FB1}
+.psA .pa-stat.butter .pa-sval{color:#BE8B2F}
+.psA .pa-ssub{font-size:10.5px;font-weight:400;color:#9C8B7A;margin-top:2px;white-space:nowrap}
+.psA .pa-ratio{display:flex;align-items:center;border:1.5px solid #F0E4D4;border-radius:17px;padding:10px 16px;margin-top:11px;background:#fff;position:relative;z-index:2;flex:0 0 auto}
+.psA .pa-rl{flex:0 0 174px;padding-right:10px;min-width:0}
+.psA .pa-rt{font-size:14px;font-weight:700;color:#4C3D31;display:flex;align-items:center;white-space:nowrap}
+.psA .pa-rt i{display:inline-block;width:10px;height:10px;border-radius:3px;background:#8FCBB2;margin-right:6px;flex:0 0 auto}
+.psA .pa-rs{font-size:10.5px;color:#9C8B7A;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psA .pa-rr{flex:1 1 auto;min-width:0}
+.psA .pa-bar{display:flex;height:28px;border-radius:8px;overflow:hidden}
+.psA .pa-bar .ko{background:#A6DCC4;color:#256B52;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden}
+.psA .pa-bar .en{background:#F6B7A5;color:#8E3E2B;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden}
+.psA .pa-rpct{display:flex;justify-content:space-between;font-size:10.5px;color:#6F5E4F;margin-top:4px;font-weight:700;white-space:nowrap}
+.psA .pa-chart{flex:1 1 auto;min-height:0;border:1.5px solid #F0E4D4;border-radius:17px;padding:12px 16px 6px;margin-top:11px;display:flex;flex-direction:column;background:#fff;position:relative;z-index:2}
+.psA .pa-chead{flex:0 0 auto;display:flex;align-items:center}
+.psA .pa-ct{font-size:14px;font-weight:700;color:#4C3D31;white-space:nowrap}
+.psA .pa-ct i{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:2px;background:#8FCBB2;box-shadow:4px 0 0 #F3B29D, 8px 0 0 #F2D98E;vertical-align:-1px}
+.psA .pa-ct span{font-size:10.5px;color:#A79885;font-weight:400;margin-left:14px}
+.psA .pa-cnote{margin-left:auto;font-size:11px;font-weight:700;color:#C8684F;white-space:nowrap}
+.psA .pa-plot{flex:1 1 auto;min-height:0;display:flex;align-items:flex-end;padding:4px 2px 0}
+.psA .pa-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.psA .pa-best{font-size:7.5px;font-weight:700;color:#fff;background:#E8856C;border-radius:999px;padding:1px 5px;letter-spacing:.03em;margin-bottom:1px;line-height:1.4;white-space:nowrap}
+.psA .pa-bval{font-size:10.5px;font-weight:700;color:#6C5B4C;margin-bottom:3px;line-height:1.2}
+.psA .pa-col.best .pa-bval{color:#D5644A;font-size:12px}
+.psA .pa-bar2{width:58%;max-width:32px;border-radius:6px 6px 2px 2px;background:#9DD8BE}
+.psA .pa-col.c0 .pa-bar2{background:#9DD8BE}
+.psA .pa-col.c1 .pa-bar2{background:#9EC6E5}
+.psA .pa-col.c2 .pa-bar2{background:#F3B29D}
+.psA .pa-col.c3 .pa-bar2{background:#F2D98E}
+.psA .pa-col.best .pa-bar2{background:#E8856C;box-shadow:0 0 0 2px #F6CDBE}
+.psA .pa-col.zero .pa-bar2{background:#EDE5DA}
+.psA .pa-m{font-size:10.5px;font-weight:700;color:#8C7B6B;height:17px;line-height:17px;margin-top:3px;white-space:nowrap}
+.psA .pa-col.best .pa-m{color:#C2553B}
+.psA .pa-picks{margin-top:12px;flex:0 0 auto;position:relative;z-index:2}
+.psA .pa-sec{display:flex;align-items:center;margin-bottom:6px;height:20px}
+.psA .pa-sec b{font-size:14px;font-weight:700;color:#4C3D31;white-space:nowrap}
+.psA .pa-sec b i{color:#E7B24B;margin-right:5px;font-style:normal}
+.psA .pa-sec span{margin-left:auto;font-size:10px;color:#A79885;white-space:nowrap}
+.psA .pa-pcards{display:flex}
+.psA .pa-pc{flex:1 1 0;min-width:0;border:1.5px solid #F0E4D4;border-radius:15px;background:#fff;padding:9px 10px;display:flex;align-items:center;margin-right:10px;height:84px}
+.psA .pa-pc:last-child{margin-right:0}
+.psA .pa-pico{flex:0 0 42px;width:42px;height:42px;border-radius:50%;position:relative;display:grid;place-items:center;margin-right:9px}
+.psA .pa-pico .n{position:absolute;left:-4px;top:-4px;width:16px;height:16px;border-radius:50%;background:#4C3D31;color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;line-height:1}
+.psA .pa-pico.mint{background:#E4F3EC;color:#3B8E72}
+.psA .pa-pico.sky{background:#E6F0FA;color:#3D7FB1}
+.psA .pa-pico.peach{background:#FCEDE7;color:#D5644A}
+.psA .pa-pico.none{background:#F1EAE0;color:#B4A594}
+.psA .pa-pinfo{flex:1 1 auto;min-width:0}
+.psA .pa-ptag{display:inline-block;font-size:9px;font-weight:700;border-radius:999px;padding:2px 7px;line-height:1.25;white-space:nowrap}
+.psA .pa-ptag.mint{background:#E4F3EC;color:#2F8A6B}
+.psA .pa-ptag.sky{background:#E6F0FA;color:#3D7FB1}
+.psA .pa-ptag.peach{background:#FCEDE7;color:#C25B42}
+.psA .pa-ptag.none{background:#F1EAE0;color:#A19282}
+.psA .pa-pttl{display:block;font-size:15.5px;font-weight:700;color:#3F3228;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;line-height:1.25}
+.psA .pa-pttl.long{font-size:12px;letter-spacing:-.03em}
+.psA .pa-psub{display:block;font-size:10px;color:#9C8B7A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.psA .pa-cheer{flex:0 0 auto;display:flex;align-items:center;border-radius:17px;background:#FDF4E3;border:1.5px solid #F1E0BF;padding:10px 16px;margin-top:11px;min-height:72px;position:relative;z-index:2}
+.psA .pa-cico{flex:0 0 42px;width:42px;height:42px;border-radius:50%;background:#F8E4B4;color:#D49C33;display:grid;place-items:center;margin-right:12px}
+.psA .pa-cmid{flex:1 1 auto;min-width:0}
+.psA .pa-cttl{font-size:20px;font-weight:700;color:#47382C;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.psA .pa-csub{font-size:11px;color:#94826E;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psA .pa-cnote{flex:0 0 190px;width:190px;text-align:right;padding-left:10px;min-width:0}
+.psA .pa-cnl{font-size:10px;font-weight:700;color:#C9855F;white-space:nowrap}
+.psA .pa-cnt{font-size:11px;color:#6F5B49;margin-top:3px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.psA .pa-foot{flex:0 0 auto;text-align:center;font-size:8.5px;color:#B7A897;letter-spacing:.1em;margin-top:7px;white-space:nowrap}
+
+/* ===== 시안 B · 상장·뱃지형 ===== */
+.psB{background:#FBF6EC;padding:16px}
+.psB .pb-frame{position:relative;flex:1 1 auto;min-height:0;border:2.5px solid #E2C482;border-radius:20px;padding:24px 28px 16px;display:flex;flex-direction:column;background:linear-gradient(180deg,#FFFEFB 0%,#FEFBF4 100%)}
+.psB .pb-frame:before{content:"";position:absolute;left:5px;right:5px;top:5px;bottom:5px;border:1px solid #EFDCAF;border-radius:15px;pointer-events:none}
+.psB .pb-corner{position:absolute;width:26px;height:26px;color:#DDBB72}
+.psB .pb-corner.tl{left:12px;top:12px}
+.psB .pb-corner.tr{right:12px;top:12px;transform:scaleX(-1)}
+.psB .pb-corner.bl{left:12px;bottom:12px;transform:scaleY(-1)}
+.psB .pb-corner.br{right:12px;bottom:12px;transform:scale(-1,-1)}
+.psB .pb-top{display:flex;align-items:center;flex:0 0 auto;height:22px;position:relative;z-index:1}
+.psB .pb-pill{font-size:9px;font-weight:700;color:#A08552;background:#FDF8EC;border:1px solid #EBD9B5;border-radius:999px;padding:3px 10px;letter-spacing:.02em;white-space:nowrap}
+.psB .pb-cert{flex:1 1 auto;text-align:center;letter-spacing:.24em;font-size:9.5px;color:#B29B6C;white-space:nowrap}
+.psB .pb-no{font-size:10px;color:#B29B6C;letter-spacing:.04em;white-space:nowrap}
+.psB .pb-emblem{text-align:center;margin-top:4px;height:92px;flex:0 0 auto;position:relative;z-index:1}
+.psB .pb-title{font-size:37px;font-weight:700;text-align:center;letter-spacing:-.03em;line-height:1.15;white-space:nowrap;margin-top:0;color:#44372D;flex:0 0 auto;position:relative;z-index:1}
+.psB .pb-title span{color:#C49A4E}
+.psB .pb-sub{text-align:center;font-size:15px;color:#A58454;margin-top:4px;letter-spacing:.02em;white-space:nowrap;flex:0 0 auto}
+.psB .pb-line{text-align:center;font-size:11px;color:#9A8A76;margin-top:4px;white-space:nowrap;flex:0 0 auto}
+.psB .pb-badges{display:flex;margin-top:11px;flex:0 0 auto}
+.psB .pb-bc{flex:1 1 0;min-width:0;border:1.5px solid #E9DDD0;border-radius:16px;background:#fff;padding:6px 8px 8px;text-align:center;margin-right:10px}
+.psB .pb-bc:last-child{margin-right:0}
+.psB .pb-bc.mint{border-color:#CDE7DB}
+.psB .pb-bc.sky{border-color:#CFE2F3}
+.psB .pb-bc.peach{border-color:#F5D6C8}
+.psB .pb-bem{height:78px;line-height:0}
+.psB .pb-bt{font-size:21px;font-weight:700;letter-spacing:-.03em;line-height:1.2;white-space:nowrap;margin-top:-3px}
+.psB .pb-bc.mint .pb-bt{color:#2F8A6B}
+.psB .pb-bc.sky .pb-bt{color:#3D7FB1}
+.psB .pb-bc.peach .pb-bt{color:#D35F44}
+.psB .pb-bs{font-size:10.5px;color:#8C7C6B;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psB .pb-be{font-size:8px;letter-spacing:.13em;color:#B7A995;margin-top:2px;white-space:nowrap}
+.psB .pb-kpi{display:flex;border:1.5px solid #EDE1D0;border-radius:16px;background:#fff;margin-top:10px;padding:8px 4px;flex:0 0 auto}
+.psB .pb-k{flex:1 1 0;min-width:0;text-align:center;border-right:1px solid #EFE4D4;padding:0 4px}
+.psB .pb-k:last-child{border-right:0}
+.psB .pb-kl{font-size:10.5px;color:#9C8B7A;white-space:nowrap}
+.psB .pb-kv{font-size:23px;font-weight:700;line-height:1.25;white-space:nowrap;letter-spacing:-.03em;color:#44372D}
+.psB .pb-kv small{font-size:11px;font-weight:700;margin-left:1px}
+.psB .pb-kv .kd{font-size:15px;margin-left:5px;color:#9B8B7B}
+.psB .pb-k.mint .pb-kv{color:#2F8A6B}
+.psB .pb-k.peach .pb-kv{color:#D35F44}
+.psB .pb-k.sky .pb-kv{color:#3D7FB1}
+.psB .pb-k.butter .pb-kv{color:#BE8B2F}
+.psB .pb-mid{display:flex;margin-top:10px;flex:1 1 auto;min-height:0}
+.psB .pb-ratio{flex:0 0 238px;width:238px;border:1.5px solid #EDE1D0;border-radius:16px;background:#fff;padding:14px 14px;display:flex;flex-direction:column;justify-content:center;margin-right:10px}
+.psB .pb-rh{display:flex;align-items:center}
+.psB .pb-rt{font-size:12.5px;font-weight:700;color:#4C3D31;white-space:nowrap}
+.psB .pb-rt i{display:inline-block;width:9px;height:9px;border-radius:3px;background:#8FCBB2;margin-right:5px}
+.psB .pb-rn{margin-left:auto;font-size:9.5px;color:#B08A5C;white-space:nowrap}
+.psB .pb-rbig{font-size:29px;font-weight:700;letter-spacing:-.03em;margin-top:12px;white-space:nowrap;line-height:1.15}
+.psB .pb-rbig .ko{color:#2F8A6B}
+.psB .pb-rbig .en{color:#D35F44}
+.psB .pb-rbig small{font-size:12px;font-weight:700;color:#6C5B4C;margin-left:1px}
+.psB .pb-rbig .cl{margin:0 5px;color:#B8A998;font-size:18px}
+.psB .pb-rbar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:12px}
+.psB .pb-rbar .ko{background:#A6DCC4}
+.psB .pb-rbar .en{background:#F6B7A5}
+.psB .pb-rpct{display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#6F5E4F;margin-top:5px;white-space:nowrap}
+.psB .pb-rcap{font-size:10px;color:#A79885;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psB .pb-chart{flex:1 1 auto;min-width:0;border:1.5px solid #EDE1D0;border-radius:16px;background:#fff;padding:10px 13px 6px;display:flex;flex-direction:column}
+.psB .pb-th{display:flex;align-items:center}
+.psB .pb-tt{font-size:12.5px;font-weight:700;color:#4C3D31;white-space:nowrap}
+.psB .pb-tt i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px;background:#8FCBB2;box-shadow:3.5px 0 0 #F3B29D,7px 0 0 #F2D98E;vertical-align:-1px}
+.psB .pb-tt span{font-size:9.5px;color:#A79885;font-weight:400;margin-left:12px}
+.psB .pb-tn{margin-left:auto;font-size:9.5px;font-weight:700;color:#C8684F;white-space:nowrap}
+.psB .pb-plot{flex:1 1 auto;min-height:0;display:flex;align-items:flex-end;padding:2px 0 0}
+.psB .pb-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.psB .pb-bv{font-size:8.5px;font-weight:700;color:#6C5B4C;margin-bottom:2px;line-height:1.2}
+.psB .pb-col.best .pb-bv{color:#D5644A;font-size:9.5px}
+.psB .pb-b{width:60%;max-width:15px;border-radius:4px 4px 1px 1px;background:#9DD8BE}
+.psB .pb-col.c1 .pb-b{background:#9EC6E5}
+.psB .pb-col.c2 .pb-b{background:#F3B29D}
+.psB .pb-col.c3 .pb-b{background:#F2D98E}
+.psB .pb-col.best .pb-b{background:#E8856C}
+.psB .pb-col.zero .pb-b{background:#EDE5DA}
+.psB .pb-bm{font-size:8px;font-weight:700;color:#8C7B6B;height:13px;line-height:13px;margin-top:2px;white-space:nowrap}
+.psB .pb-col.best .pb-bm{color:#C2553B}
+.psB .pb-honor{margin-top:10px;flex:0 0 auto}
+.psB .pb-hh{display:flex;align-items:center;height:19px;margin-bottom:5px}
+.psB .pb-hh b{font-size:12.5px;font-weight:700;color:#4C3D31;white-space:nowrap}
+.psB .pb-hh b i{color:#E7B24B;margin-right:4px;font-style:normal}
+.psB .pb-hh span{margin-left:auto;font-size:9px;color:#A79885;white-space:nowrap}
+.psB .pb-pc{flex:1 1 0;min-width:0;border:1.5px solid #EDE1D0;border-radius:14px;background:#fff;padding:7px 9px;display:flex;align-items:center;margin-right:9px;height:62px}
+.psB .pb-pc:last-child{margin-right:0}
+.psB .pb-pico{flex:0 0 34px;width:34px;height:34px;border-radius:50%;position:relative;display:grid;place-items:center;margin-right:8px}
+.psB .pb-pico .n{position:absolute;left:-4px;top:-4px;width:14px;height:14px;border-radius:50%;background:#4C3D31;color:#fff;font-size:8px;font-weight:700;display:grid;place-items:center;line-height:1}
+.psB .pb-pico.mint{background:#E4F3EC;color:#3B8E72}
+.psB .pb-pico.sky{background:#E6F0FA;color:#3D7FB1}
+.psB .pb-pico.peach{background:#FCEDE7;color:#D5644A}
+.psB .pb-pico.none{background:#F1EAE0;color:#B4A594}
+.psB .pb-pinfo{flex:1 1 auto;min-width:0}
+.psB .pb-ptag{display:inline-block;font-size:8px;font-weight:700;border-radius:999px;padding:1px 6px;line-height:1.3;white-space:nowrap}
+.psB .pb-ptag.mint{background:#E4F3EC;color:#2F8A6B}
+.psB .pb-ptag.sky{background:#E6F0FA;color:#3D7FB1}
+.psB .pb-ptag.peach{background:#FCEDE7;color:#C25B42}
+.psB .pb-ptag.none{background:#F1EAE0;color:#A19282}
+.psB .pb-pttl{display:block;font-size:13.5px;font-weight:700;color:#3F3228;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;line-height:1.25}
+.psB .pb-pttl.long{font-size:11px;letter-spacing:-.03em}
+.psB .pb-psub{display:block;font-size:9px;color:#9C8B7A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.psB .pb-bottom{flex:0 0 auto;text-align:center;margin-top:9px}
+.psB .pb-cheer{font-size:21px;font-weight:700;color:#4A3A2B;letter-spacing:-.03em;white-space:nowrap;line-height:1.3}
+.psB .pb-cheer i{color:#E0B45A;font-style:normal;margin:0 6px;font-size:15px;vertical-align:2px}
+.psB .pb-sign{display:flex;align-items:center;margin-top:6px;padding:0 20px}
+.psB .pb-cnl{font-size:10px;font-weight:700;color:#C9855F;white-space:nowrap;flex:0 0 auto;margin-right:8px}
+.psB .pb-sline{flex:1 1 auto;min-width:0;border-bottom:1.5px dotted #D9C8AE;text-align:left;font-size:11px;color:#6F5B49;padding:0 2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psB .pb-stamp{flex:0 0 38px;width:38px;height:38px;margin-left:10px;line-height:0}
+.psB .pb-foot{flex:0 0 auto;font-size:8px;color:#B7A897;letter-spacing:.1em;text-align:center;margin-top:5px;white-space:nowrap}
+
+/* ===== 시안 C · 미니멀 매거진·연감형 ===== */
+.psC{background:#FEFDFB;padding:42px 46px 24px}
+.psC .pc-top{display:flex;align-items:center;height:22px;flex:0 0 auto}
+.psC .pc-topl{font-size:9.5px;letter-spacing:.22em;color:#9C8B7A;white-space:nowrap}
+.psC .pc-topr{margin-left:auto;font-size:9px;font-weight:700;color:#A08C77;border:1px solid #E4D5C0;border-radius:999px;padding:3px 10px;letter-spacing:.02em;white-space:nowrap}
+.psC .pc-rule{height:1px;background:#E9DFD0;flex:0 0 auto;margin-top:10px}
+.psC .pc-kicker{margin-top:17px;font-size:11px;color:#B08A5C;letter-spacing:.02em;white-space:nowrap;flex:0 0 auto}
+.psC .pc-kicker i{color:#E0B45A;font-style:normal;margin-right:4px}
+.psC .pc-head{display:flex;align-items:flex-start;margin-top:2px;flex:0 0 auto}
+.psC .pc-hl{flex:1 1 auto;min-width:0;padding-top:2px}
+.psC .pc-h1{font-size:46px;font-weight:700;color:#3E3128;letter-spacing:-.045em;line-height:1.14;white-space:nowrap}
+.psC .pc-h2{font-size:54px;font-weight:700;color:#3C9377;letter-spacing:-.045em;line-height:1.18;white-space:nowrap;position:relative;display:inline-block;z-index:0}
+.psC .pc-h2:after{content:"";position:absolute;left:2px;right:2px;bottom:4px;height:13px;background:#D6EFE2;z-index:-1;border-radius:4px}
+.psC .pc-ill{flex:0 0 156px;width:156px;height:138px;margin-left:8px;line-height:0;padding-top:2px}
+.psC .pc-sent{font-size:15.5px;color:#6F5E4E;margin-top:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto}
+.psC .pc-sent b{color:#3E3128;font-weight:700}
+.psC .pc-kpi{display:flex;padding:16px 0 14px;flex:0 0 auto}
+.psC .pc-k{flex:1 1 0;min-width:0;border-left:1px solid #E9DFD0;padding-left:14px}
+.psC .pc-k:first-child{border-left:0;padding-left:0}
+.psC .pc-kl{font-size:11px;color:#9C8B7A;white-space:nowrap}
+.psC .pc-kv{font-size:30px;font-weight:700;line-height:1.25;white-space:nowrap;letter-spacing:-.03em;color:#3E3128}
+.psC .pc-kv small{font-size:11px;font-weight:700;margin-left:1px}
+.psC .pc-kv .kd{font-size:14px;margin-left:4px;color:#9B8B7B}
+.psC .pc-k.mint .pc-kv small{color:#2F8A6B}
+.psC .pc-k.peach .pc-kv small{color:#D35F44}
+.psC .pc-k.sky .pc-kv .mo{color:#3D7FB1}
+.psC .pc-k.sky .pc-kv small{color:#3D7FB1}
+.psC .pc-k.butter .pc-kv small{color:#BE8B2F}
+.psC .pc-ks{font-size:10.5px;color:#A79885;margin-top:2px;white-space:nowrap}
+.psC .pc-main{display:flex;margin-top:10px;flex:1 1 auto;min-height:0}
+.psC .pc-left{flex:0 0 268px;width:268px;padding-right:22px;display:flex;flex-direction:column}
+.psC .pc-right{flex:1 1 auto;min-width:0;padding-left:22px;border-left:1px solid #EFE7DA;display:flex;flex-direction:column}
+.psC .pc-sh{display:flex;align-items:baseline;height:19px}
+.psC .pc-sh b{font-size:12.5px;font-weight:700;color:#4C3D31;letter-spacing:.02em;white-space:nowrap}
+.psC .pc-sh b .no{color:#8FCBB2;margin-right:7px;letter-spacing:.02em}
+.psC .pc-sh span{margin-left:auto;font-size:8.5px;color:#A79885;white-space:nowrap}
+.psC .pc-tl{margin-top:12px;position:relative;padding-left:15px;flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between}
+.psC .pc-tl:before{content:"";position:absolute;left:4px;top:5px;bottom:8px;width:1.5px;background:#E9DFD0}
+.psC .pc-ti{position:relative;padding-bottom:12px}
+.psC .pc-ti:last-child{padding-bottom:2px}
+.psC .pc-ti .dot{position:absolute;left:-15px;top:3px;width:11px;height:11px;border-radius:50%;background:#8FCBB2;border:2px solid #FEFDFB;box-shadow:0 0 0 1px #DCEFE6}
+.psC .pc-ti.c1 .dot{background:#8FC0E3;box-shadow:0 0 0 1px #D9E9F5}
+.psC .pc-ti.c2 .dot{background:#F2C66E;box-shadow:0 0 0 1px #F3E4C1}
+.psC .pc-ti.c3 .dot{background:#EE927B;box-shadow:0 0 0 1px #F6D5CA}
+.psC .pc-td{font-size:10px;color:#A08E7B;white-space:nowrap;line-height:1.3}
+.psC .pc-tt{font-size:16.5px;font-weight:700;color:#3E3128;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.psC .pc-ts{font-size:10.5px;color:#A08E7B;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.psC .pc-mchart{margin-top:10px}
+.psC .pc-plot{display:flex;align-items:flex-end;height:192px;margin-top:4px}
+.psC .pc-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.psC .pc-bv{font-size:9px;font-weight:700;color:#8C7B6B;margin-bottom:3px;line-height:1.2}
+.psC .pc-col.best .pc-bv{color:#D5644A;font-size:10px}
+.psC .pc-b{width:56%;max-width:13px;border-radius:3px 3px 1px 1px;background:#A6DCC4}
+.psC .pc-col.best .pc-b{background:#E8856C}
+.psC .pc-col.zero .pc-b{background:#EDE5DA}
+.psC .pc-bm{font-size:8.5px;font-weight:700;color:#8C7B6B;height:14px;line-height:14px;margin-top:3px;white-space:nowrap}
+.psC .pc-col.best .pc-bm{color:#C2553B}
+.psC .pc-s3{margin-top:auto;padding-top:18px}
+.psC .pc-sbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:9px}
+.psC .pc-sbar .ko{background:#A6DCC4}
+.psC .pc-sbar .en{background:#F6B7A5}
+.psC .pc-sleg{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:#6F5E4F;margin-top:6px;white-space:nowrap}
+.psC .pc-sleg i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.psC .pc-sleg .ko i{background:#8FCBB2}
+.psC .pc-sleg .en i{background:#F3A38F}
+.psC .pc-picks{margin-top:12px;flex:0 0 auto}
+.psC .pc-pc{flex:1 1 0;min-width:0;border-top:2.5px solid #A6DCC4;padding-top:8px;margin-right:20px}
+.psC .pc-pc:last-child{margin-right:0}
+.psC .pc-pc.sky{border-top-color:#9EC6E5}
+.psC .pc-pc.peach{border-top-color:#F3B29D}
+.psC .pc-pc.none{border-top-color:#E5DACB}
+.psC .pc-pn{display:flex;align-items:center}
+.psC .pc-pn b{font-size:9.5px;color:#A08E7B;letter-spacing:.06em;font-weight:700}
+.psC .pc-pn span{margin-left:auto;font-size:8px;font-weight:700;border-radius:999px;padding:1px 7px;line-height:1.4;white-space:nowrap}
+.psC .pc-pn span.mint{background:#E4F3EC;color:#2F8A6B}
+.psC .pc-pn span.sky{background:#E6F0FA;color:#3D7FB1}
+.psC .pc-pn span.peach{background:#FCEDE7;color:#C25B42}
+.psC .pc-pn span.none{background:#F1EAE0;color:#A19282}
+.psC .pc-pt{font-size:19px;font-weight:700;color:#3E3128;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.psC .pc-pt.long{font-size:14px;letter-spacing:-.03em}
+.psC .pc-ps{font-size:10.5px;color:#A08E7B;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psC .pc-bottom{display:flex;align-items:center;margin-top:12px;flex:0 0 auto}
+.psC .pc-cheer{flex:1 1 auto;min-width:0;padding-right:12px}
+.psC .pc-cttl{font-size:25px;font-weight:700;color:#3E3128;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.psC .pc-cttl i{color:#E0B45A;font-style:normal;margin-right:6px;font-size:16px;vertical-align:2px}
+.psC .pc-csub{font-size:11.5px;color:#94826E;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psC .pc-sign{flex:0 0 236px;width:236px;text-align:right;min-width:0}
+.psC .pc-cnl{font-size:10.5px;font-weight:700;color:#C9855F;white-space:nowrap}
+.psC .pc-cnt{font-size:12px;color:#6F5B49;margin-top:3px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.psC .pc-foot{flex:0 0 auto;text-align:center;font-size:8.5px;color:#B7A897;letter-spacing:.1em;margin-top:12px;white-space:nowrap}
+
+/* ---------- 인쇄 · PDF (A4 정확히 1장) ---------- */
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{background:#fff !important;margin:0 !important;padding:0 !important;overflow:visible !important;height:auto !important}
+  body.poster-open > *:not(#posterOverlay){display:none !important}
+  body.poster-open{overflow:hidden !important}
+  #posterOverlay{position:static !important;display:block !important;inset:auto !important;padding:0 !important;background:#fff !important;backdrop-filter:none !important;animation:none !important}
+  .poster-modal{width:auto !important;height:auto !important;max-height:none !important;display:block !important;background:#fff !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;overflow:visible !important}
+  .poster-bar,.poster-side{display:none !important}
+  .poster-body{display:block !important}
+  .poster-stage{display:block !important;padding:0 !important;overflow:visible !important;background:#fff !important}
+  .poster-scale{width:auto !important;height:auto !important;margin:0 !important}
+  #posterSheet{position:static !important;transform:none !important;box-shadow:none !important;border-radius:0 !important;width:210mm !important;height:297mm !important;margin:0 !important}
+}
+
 </style>
 </head>
 <body>
@@ -3657,6 +4008,7 @@ body.past-open{overflow:hidden}
           <p class="rep-sub" id="repSub">연간 · <b>올해 전체</b>를 먼저 보고, 궁금한 달은 눌러서 들어가요</p>
         </div>
         <div class="rep-hr">
+          <button type="button" class="poster-open-btn" id="btnPosterOpen" title="연말 독서 결산 포스터 — 실제 기록으로 만드는 A4 한 장 (인쇄·PDF)"><span class="pob-ico" aria-hidden="true">🖼️</span> 연말 결산 포스터</button>
           <span class="cb-note" id="comicNote"></span>
           <div class="cseg" id="comicSeg" role="group" aria-label="통계 계산 기준">
             <button type="button" data-comic="in" aria-pressed="false">💬 만화 포함</button>
@@ -3858,7 +4210,7 @@ body.past-open{overflow:hidden}
     </section>
   </main>
 
-  <div class="footer"><span class="vn" id="appVer">루카의 서재 v3.3.0</span></div>
+  <div class="footer"><span class="vn" id="appVer">루카의 서재 v3.4.0</span></div>
 </div>
 
 <nav class="bottomnav" id="bottomnav" role="tablist" aria-label="메뉴">
@@ -4201,6 +4553,60 @@ body.past-open{overflow:hidden}
   </div>
 </div>
 
+<!-- ============ 📊 연말 독서 결산 포스터 (v3.4.0 r40) ============ -->
+<div id="posterOverlay" hidden>
+  <div class="poster-modal" role="dialog" aria-modal="true" aria-labelledby="posterTitle">
+    <div class="poster-bar">
+      <h2 id="posterTitle"><span class="ico" aria-hidden="true">📊</span> 연말 결산 포스터 <span class="pb-vtag">A4 한 장 · 인쇄·PDF</span></h2>
+      <span class="poster-bar-sp"></span>
+      <button type="button" class="poster-btn primary" id="posterPrint">🖨️ A4 인쇄 · PDF 저장</button>
+      <button type="button" class="poster-btn" id="posterPng">🖼️ PNG 저장</button>
+      <button type="button" class="poster-x" id="posterClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="poster-body">
+      <aside class="poster-side" aria-label="포스터 설정">
+        <div class="poster-field">
+          <span class="plab">결산 연도</span>
+          <select id="posterYear" aria-label="결산 연도"></select>
+        </div>
+        <div class="poster-field">
+          <span class="plab">시안 고르기</span>
+          <div class="poster-var" id="posterVariants" role="group" aria-label="포스터 시안">
+            <button type="button" data-pvariant="A" class="on" aria-pressed="true">A 인포그래픽</button>
+            <button type="button" data-pvariant="B" aria-pressed="false">B 상장·뱃지</button>
+            <button type="button" data-pvariant="C" aria-pressed="false">C 연감 매거진</button>
+          </div>
+        </div>
+        <div class="poster-field">
+          <label for="posterName">아이 이름</label>
+          <input type="text" id="posterName" maxlength="12" placeholder="루카" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="poster-field poster-picks3">
+          <span class="plab">올해의 책 · 좋아한 시리즈</span>
+          <select id="posterPick1" aria-label="최고의 책"></select>
+          <select id="posterPick2" aria-label="영어책 1위"></select>
+          <select id="posterPick3" aria-label="좋아한 시리즈"></select>
+          <p class="poster-hint">비워 두면 기록으로 자동 추천해요. 직접 골라 바꿀 수 있어요.</p>
+        </div>
+        <div class="poster-field">
+          <label for="posterCheer">내년 응원 한마디</label>
+          <input type="text" id="posterCheer" maxlength="40" placeholder="2027년에도 재미있는 책 여행 떠나자!" autocomplete="off">
+        </div>
+        <div class="poster-field">
+          <label for="posterNote">엄마·아빠 한마디</label>
+          <input type="text" id="posterNote" maxlength="52" placeholder="" autocomplete="off">
+        </div>
+        <p class="poster-hint" id="posterSideNote">기록으로 만든 포스터예요.</p>
+        <button type="button" class="poster-reset" id="posterReset">↺ 이 해의 고른 책·문구를 자동 추천·기본값으로 되돌리기</button>
+        <p class="poster-hint">🖨️ 인쇄 창에서 「PDF로 저장」을 고르면 A4 한 장 PDF가 돼요. 여백은 「없음」으로 두세요.</p>
+      </aside>
+      <div class="poster-stage" id="posterStage">
+        <div class="poster-scale" id="posterScale"><div class="poster-sheet" id="posterSheet" aria-live="polite"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ============ 📦 지난 책 서고 팝업 ============ -->
 <div class="past-bg" id="pastOverlay" hidden>
   <section class="card home-books wide past-sheet" id="homeBooksCard" role="dialog" aria-modal="true" aria-labelledby="pastTitle" aria-label="지난 책 서고">
@@ -4494,7 +4900,7 @@ const GENRE_MAP = Object.fromEntries(GENRES.map(g => [g.k, g]));
 const DAY_SHORT = ["일","월","화","수","목","금","토"];
 const DAY_LONG = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
 const STORE_KEY = "luka_bookshelf_v1";
-const VERSION = "3.3.0";   /* 화면·동기화 프로토콜 버전 (v3.3.0 r6: 1안 — 태블릿 가로 책장 두 선반 확장 + 책장 아래 한 줄 요약 바(곧 반납할 빌린 책 · 올해 목표 게이지) · 오른쪽 레일 게시판(포스트잇) 카드 = 이번 주 · 이번 달 · 📦 지난 책 서고 · 🎯 올해 목표는 아이가 고르는 팝업 · ⚙️ 설정 4탭(기본·목표 / 시트·동기화 / 책 검색·API / 백업·관리) — 5탭 — 책장·책바구니·추천도서·도서관 검색·보고서 · 시리즈 ✓ 이미 읽음 · 쪽수 구간별 목록) */
+const VERSION = "3.4.0";   /* 화면·동기화 프로토콜 버전 (v3.3.0 r6: 1안 — 태블릿 가로 책장 두 선반 확장 + 책장 아래 한 줄 요약 바(곧 반납할 빌린 책 · 올해 목표 게이지) · 오른쪽 레일 게시판(포스트잇) 카드 = 이번 주 · 이번 달 · 📦 지난 책 서고 · 🎯 올해 목표는 아이가 고르는 팝업 · ⚙️ 설정 4탭(기본·목표 / 시트·동기화 / 책 검색·API / 백업·관리) — 5탭 — 책장·책바구니·추천도서·도서관 검색·보고서 · 시리즈 ✓ 이미 읽음 · 쪽수 구간별 목록) */
 
 const $ = id => document.getElementById(id);
 const pad2 = n => String(n).padStart(2, "0");
@@ -14840,6 +15246,666 @@ function bindSyncUI() {
     location.replace(location.pathname + "?v=" + Date.now());
   });
 }
+
+/* =========================================================
+   📊 연말 독서 결산 포스터 (v3.4.0 r40)
+   - 보고서 헤더의 「📊 연말 결산 포스터」 버튼으로 열림
+   - 실제 독서 기록(store.records · 통계와 같은 기준 statRecords)으로
+     A4 한 장 결산 포스터를 시안 A/B/C 세 가지로 만듭니다.
+   - 시안 A 인포그래픽 · B 상장·뱃지 · C 연감 매거진
+     (캐릭터·몬스터볼 모티프 없음 — 책·별·리본·메달·도장만)
+   - 인쇄/PDF(@page A4 margin 0 · 정확히 1장) · PNG 저장(modern-screenshot 지연 로드)
+   ========================================================= */
+const POSTER_KEY = "luka.bookshelf.poster.v1";
+const posterCfg = { name: "루카", variant: "A", year: "", years: {} };
+try {
+  const _pv = JSON.parse(localStorage.getItem(POSTER_KEY) || "{}");
+  if (_pv && typeof _pv === "object") {
+    if (typeof _pv.name === "string") posterCfg.name = _pv.name;
+    if (["A", "B", "C"].indexOf(_pv.variant) >= 0) posterCfg.variant = _pv.variant;
+    if (_pv.year) posterCfg.year = String(_pv.year);
+    if (_pv.years && typeof _pv.years === "object") posterCfg.years = _pv.years;
+  }
+} catch (e) {}
+function posterSaveCfg() { try { localStorage.setItem(POSTER_KEY, JSON.stringify(posterCfg)); } catch (e) {} }
+function posterOv(year) { if (!posterCfg.years[year]) posterCfg.years[year] = {}; return posterCfg.years[year]; }
+function posterSetField(k, v) {
+  const Y = Number(posterCfg.year);
+  if (!Y) return;
+  const o = posterOv(Y);
+  if (v) o[k] = v; else delete o[k];
+  posterSaveCfg();
+}
+
+/* ---------- 글자·조사 ---------- */
+function posterName() { const n = String(posterCfg.name == null ? "" : posterCfg.name).trim(); return n || "루카"; }
+function posterPoss(name) {
+  const n = String(name == null ? posterName() : name).trim() || "루카";
+  const c = n.charCodeAt(n.length - 1);
+  if (c >= 0xAC00 && c <= 0xD7A3) {
+    const hasBatchim = (c - 0xAC00) % 28 !== 0;
+    return n + (hasBatchim ? "이의" : "의");
+  }
+  return n + "의";
+}
+
+/* ---------- 아이콘 (인라인 SVG · 인쇄·이미지에서도 또렷) ---------- */
+function psSvgBody(kind, c) {
+  c = c || "currentColor";
+  switch (kind) {
+    case "book": return '<path d="M12 6.3C10.1 4.9 7.5 4.3 4 4.5v13.1c3.5-.2 6.1.4 8 1.8 1.9-1.4 4.5-2 8-1.8V4.5c-3.5-.2-6.1.4-8 1.8Z" fill="' + c + '"/><path d="M12 6.5v12.6" stroke="rgba(255,255,255,.55)" stroke-width="1.1"/>';
+    case "note": return '<rect x="5" y="3.6" width="14" height="16.8" rx="2.6" fill="' + c + '"/><path d="M8.4 8.1h7.2M8.4 11.5h7.2M8.4 14.9h4.6" stroke="rgba(255,255,255,.7)" stroke-width="1.4" stroke-linecap="round"/>';
+    case "star": return '<path d="M12 3.2l2.65 5.5 6 .85-4.35 4.2 1.05 5.97L12 16.9l-5.35 2.82 1.05-5.97L3.35 9.55l6-.85L12 3.2Z" fill="' + c + '"/>';
+    case "heart": return '<path d="M12 20.2c-1.6-1.1-7.8-5.4-7.8-10.3A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.8 2.6c0 4.9-6.2 9.2-7.8 10.3Z" fill="' + c + '"/>';
+    case "globe": return '<circle cx="12" cy="12" r="8.2" stroke="' + c + '" stroke-width="1.7"/><ellipse cx="12" cy="12" rx="3.6" ry="8.2" stroke="' + c + '" stroke-width="1.4"/><path d="M3.8 12h16.4M5 8.1h14M5 15.9h14" stroke="' + c + '" stroke-width="1.3"/>';
+    case "bookmark": return '<path d="M7 4.3h10v15.6l-5-3.5-5 3.5V4.3Z" fill="' + c + '"/>';
+    case "spark": return '<path d="M12 2.8l2 6.1 6.1 2-6.1 2-2 6.1-2-6.1-6.1-2 6.1-2 2-6.1Z" fill="' + c + '"/>';
+    case "chart": return '<rect x="4" y="11" width="4" height="9" rx="1.4" fill="' + c + '"/><rect x="10" y="6" width="4" height="14" rx="1.4" fill="' + c + '"/><rect x="16" y="9" width="4" height="11" rx="1.4" fill="' + c + '"/>';
+    default: return "";
+  }
+}
+function psSvg(kind, size, c) {
+  size = size || 20;
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="display:block">' + psSvgBody(kind, c) + '</svg>';
+}
+function psRosettePath(cx, cy, R, r, n) {
+  let d = "";
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const a1 = ((i + 0.5) / n) * Math.PI * 2 - Math.PI / 2;
+    const a2 = ((i + 1) / n) * Math.PI * 2 - Math.PI / 2;
+    const x0 = cx + Math.cos(a0) * r, y0 = cy + Math.sin(a0) * r;
+    const xc = cx + Math.cos(a1) * R, yc = cy + Math.sin(a1) * R;
+    const x2 = cx + Math.cos(a2) * r, y2 = cy + Math.sin(a2) * r;
+    if (i === 0) d += "M" + x0.toFixed(1) + " " + y0.toFixed(1);
+    d += " Q" + xc.toFixed(1) + " " + yc.toFixed(1) + " " + x2.toFixed(1) + " " + y2.toFixed(1);
+  }
+  return d + " Z";
+}
+/* 메달·리본 뱃지 (몬스터볼 아님 — 금빛 물결 메달 + 책/지구본/별 + 리본 두 갈래) */
+function psRosette(inner, iconColor, iconKind, ribbon, size, ring) {
+  size = size || 86;
+  const d = psRosettePath(50, 44, 42, 37.5, 14);
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + Math.round(size * 1.12) + '" viewBox="0 0 100 112" fill="none" aria-hidden="true" style="display:block;margin:0 auto">' +
+    '<path d="M37 66 L28 108 L41 100 L47 110 L55 70 Z" fill="' + ribbon + '"/>' +
+    '<path d="M63 66 L72 108 L59 100 L53 110 L45 70 Z" fill="' + ribbon + '" opacity="0.78"/>' +
+    '<path d="M' + '50 70 L58 66 L42 66 Z" fill="none"/>' +
+    '<path d="' + d + '" fill="#FBF0D6" stroke="' + (ring || "#E3C27F") + '" stroke-width="2.2"/>' +
+    '<circle cx="50" cy="44" r="29" fill="' + inner + '"/>' +
+    '<circle cx="50" cy="44" r="29" stroke="#fff" stroke-width="2.6"/>' +
+    '<g transform="translate(36,30) scale(1.1667)">' + psSvgBody(iconKind, iconColor) + '</g>' +
+  '</svg>';
+}
+function psStamp(size) {
+  size = size || 38;
+  const d = psRosettePath(24, 24, 21, 18.6, 12);
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" viewBox="0 0 48 48" fill="none" aria-hidden="true" style="display:block">' +
+    '<path d="' + d + '" fill="#FBF0D6" stroke="#E3C27F" stroke-width="1.8"/>' +
+    '<circle cx="24" cy="24" r="14" fill="#FFF8E7" stroke="#E9CF9A" stroke-width="1.2"/>' +
+    '<g transform="translate(15,15) scale(0.75)">' + psSvgBody("star", "#D9A848") + '</g>' +
+  '</svg>';
+}
+function psIllo() {
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="146" height="128" viewBox="0 0 146 128" fill="none" aria-hidden="true" style="display:block">' +
+    '<circle cx="86" cy="62" r="50" fill="#FDF1E8"/>' +
+    '<circle cx="20" cy="30" r="3.2" fill="#F8E2C4"/><circle cx="132" cy="18" r="2.6" fill="#CFE7DA"/><circle cx="24" cy="92" r="2.6" fill="#F6D5CA"/>' +
+    '<rect x="46" y="99" width="78" height="15" rx="5" fill="#B9D3E8"/>' +
+    '<rect x="52" y="87" width="66" height="15" rx="5" fill="#A6DCC4"/>' +
+    '<rect x="60" y="75" width="50" height="15" rx="5" fill="#F6B7A5"/>' +
+    '<path d="M85 34 C76 28 64 27 52 29 v34 c12-2 24-1 33 5 9-6 21-7 33-5 V29 c-12-2-24-1-33 5Z" fill="#fff" stroke="#D8C7B2" stroke-width="2"/>' +
+    '<path d="M85 34 v34" stroke="#D8C7B2" stroke-width="1.6"/>' +
+    '<path d="M58 37c8-1 15 0 21 3M58 44c8-1 15 0 21 3M58 51c8-1 15 0 21 3M91 40c6-3 13-4 21-3M91 47c6-3 13-4 21-3M91 54c6-3 13-4 21-3" stroke="#E6D8C8" stroke-width="1.6" stroke-linecap="round"/>' +
+    '<path d="M30 20l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4L30 20Z" fill="#F2C66E"/>' +
+    '<path d="M126 64l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6 1.6-4Z" fill="#A6DCC4"/>' +
+  '</svg>';
+}
+
+/* ---------- 해·기록 집계 ---------- */
+function posterYears() {
+  const ys = {};
+  statRecords().forEach(r => { const y = dY(r.date); if (/^\d{4}$/.test(y)) ys[Number(y)] = 1; });
+  const cur = new Date().getFullYear();
+  if (!Object.keys(ys).length) ys[cur] = 1;
+  return Object.keys(ys).map(Number).sort((a, b) => b - a);
+}
+function posterModel(year) {
+  const Y = Number(year) || new Date().getFullYear();
+  const now = new Date();
+  const rows = statRecords().filter(r => dY(r.date) === String(Y));
+  const total = rows.length;
+  const pages = sumPages(rows);
+  const hasPages = pages > 0;
+  const curY = now.getFullYear();
+  const isLeap = (Y % 4 === 0 && Y % 100 !== 0) || (Y % 400 === 0);
+  const days = Y === curY
+    ? Math.max(1, Math.round((new Date(Y, now.getMonth(), now.getDate()) - new Date(Y, 0, 1)) / 86400000) + 1)
+    : (isLeap ? 366 : 365);
+  const months = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  rows.forEach(r => { const mm = Number(String(r.date || "").slice(5, 7)); if (mm >= 1 && mm <= 12) months[mm - 1]++; });
+  let bestM = 0, bestN = 0;
+  months.forEach((n, i) => { if (n > 0 && n >= bestN) { bestN = n; bestM = i + 1; } });
+  const dates = [...new Set(rows.filter(r => isExactDate(r.date)).map(r => r.date))].sort();
+  let longest = 0, run = 0, prev = null;
+  dates.forEach(d => {
+    if (prev && (parseD(d) - parseD(prev)) === 86400000) run++; else run = 1;
+    if (run > longest) longest = run;
+    prev = d;
+  });
+  const koRows = rows.filter(r => r.lang !== "en");
+  const enRows = rows.filter(r => r.lang === "en");
+  const cum = []; let acc = 0; months.forEach(n => { acc += n; cum.push(acc); });
+  return { Y: Y, rows: rows, total: total, pages: pages, hasPages: hasPages, days: days, months: months, bestM: bestM, bestN: bestN, longest: longest, koRows: koRows, enRows: enRows, ko: koRows.length, en: enRows.length, monthsRead: months.filter(n => n > 0).length, cum: cum };
+}
+function posterAvg(v, m, unit) {
+  if (!(v > 0)) return "";
+  const a = v / m.days;
+  return "하루 평균 " + (a >= 10 ? Math.round(a) : a.toFixed(1)) + unit;
+}
+function posterPct(part, total) { return total > 0 ? (part / total * 100) : 0; }
+function posterRatioNote(m) {
+  if (!m.total) return "아직 읽은 책이 없어요";
+  if (m.ko >= m.en * 2.2 && m.ko > 0) return "한글책을 듬뿍 읽었어요";
+  if (m.en >= m.ko * 2.2 && m.en > 0) return "영어책을 듬뿍 읽었어요";
+  return "거의 반반! 고르게 읽었어요";
+}
+function posterRatioCap(m) {
+  if (!m.total) return "책을 담으면 여기에 비율이 쌓여요";
+  if (m.ko >= m.en * 2.2 && m.ko > 0) return "한글책 위주로 차곡차곡 읽었어요";
+  if (m.en >= m.ko * 2.2 && m.en > 0) return "영어책을 씩씩하게 읽었어요";
+  return "한글책과 영어책을 고르게 읽었어요";
+}
+function posterMonthNote(m, style) {
+  if (!m.bestM) return "아직 이 해의 기록이 없어요";
+  if (style === "A") return m.bestN >= 5 ? "가장 많이 읽은 " + m.bestM + "월은 무려 " + m.bestN + "권!" : "가장 많이 읽은 달은 " + m.bestM + "월 · " + m.bestN + "권";
+  if (style === "B") return "가장 많이 읽은 달은 " + m.bestM + "월 · " + m.bestN + "권";
+  return m.Y + " · 1월~12월";
+}
+
+/* ---------- 자동 추천 (올해의 책 3칸) ---------- */
+function posterGroups(rows) {
+  const map = new Map();
+  rows.forEach(r => {
+    const k = flatQ(r.title); if (!k) return;
+    if (!map.has(k)) map.set(k, { key: k, title: String(r.title || "").trim(), author: r.author || "", items: [] });
+    const g = map.get(k);
+    g.items.push(r);
+    if (String(r.title || "").trim().length > g.title.length) g.title = String(r.title || "").trim();
+  });
+  return [...map.values()].map(g => {
+    const pages = Math.max(0, ...g.items.map(x => Number(x.pages) || 0));
+    const last = g.items.map(x => x.date || "").sort().pop() || "";
+    const ar = Math.max(0, ...g.items.map(x => Number(x.ar) || 0));
+    const hasEn = g.items.some(x => x.lang === "en");
+    return { key: g.key, title: g.title, author: g.author, n: g.items.length, pages: pages, last: last, ar: ar, hasEn: hasEn };
+  }).sort((a, b) => b.n - a.n || b.pages - a.pages || String(b.last).localeCompare(String(a.last)) || a.title.localeCompare(b.title));
+}
+function posterSeriesGroups(rows) {
+  const map = new Map();
+  rows.forEach(r => {
+    const s = seriesKeyOf(r.title); if (!s) return;
+    if (!s.bracket && flatQ(seriesLeadless(r.title)).indexOf(s.key.slice(2)) !== 0) return;
+    if (!map.has(s.key)) map.set(s.key, { key: s.key, name: s.name, items: [] });
+    const g = map.get(s.key);
+    if (s.name.split(" ").length > g.name.split(" ").length) g.name = s.name;
+    g.items.push(r);
+  });
+  return [...map.values()].filter(g => g.items.length >= 2)
+    .map(g => ({ key: g.key, name: g.name, count: g.items.length, pages: sumPages(g.items) }))
+    .sort((a, b) => b.count - a.count || b.pages - a.pages || a.name.localeCompare(b.name));
+}
+function posterTopGenre(rows) {
+  const cnt = {};
+  rows.forEach(r => { const k = r.genre || "etc"; cnt[k] = (cnt[k] || 0) + 1; });
+  const top = Object.keys(cnt).map(k => ({ k: k, n: cnt[k] })).sort((a, b) => b.n - a.n)[0];
+  if (!top) return null;
+  const name = (typeof GENRE_SHORT !== "undefined" && GENRE_SHORT[top.k]) || (GENRE_MAP[top.k] && GENRE_MAP[top.k].n) || "기타";
+  return { key: top.k, name: name, count: top.n };
+}
+function posterPicks(m) {
+  const Y = m.Y;
+  const ov = (posterCfg.years && posterCfg.years[Y]) || {};
+  const allGroups = posterGroups(m.rows);
+  const enGroups = posterGroups(m.enRows);
+  const series = posterSeriesGroups(m.rows);
+  const none = (tag, tone) => ({ tone: tone || "none", icon: "book", tag: tag, title: "아직 없어요", sub: "책을 담으면 여기에 빛나요" });
+
+  /* 1 — 최고의 책: 재독(같은 책을 여러 번) > 두께(쪽수) > 최근 순 */
+  let g1 = ov.p1 ? allGroups.find(g => g.key === ov.p1) : null;
+  if (!g1) g1 = allGroups[0] || null;
+  const p1 = g1 ? { tone: "mint", icon: "book", tag: "최고의 책", title: "《" + g1.title + "》", sub: g1.n >= 2 ? "몇 번을 다시 읽어도 즐거웠어요" : "올해 가장 마음에 남은 책" } : none("최고의 책", "mint");
+
+  /* 2 — 영어책 1위: AR 높은 책 > 두께 > 최근 순. 영어책이 없으면 가장 긴 책 → 두 번째 책 */
+  let g2 = null, tag2 = "", sub2 = "";
+  if (ov.p2) {
+    g2 = allGroups.find(g => g.key === ov.p2) || null;
+    if (g2) { if (g2.hasEn) { tag2 = "영어책 1위"; sub2 = "영어책을 가장 즐겁게 읽었어요"; } else { tag2 = "베스트 2"; sub2 = "함께 빛난 올해의 책"; } }
+  }
+  if (!g2 && !ov.p2) {
+    if (enGroups.length) {
+      g2 = enGroups.slice().sort((a, b) => b.ar - a.ar || b.pages - a.pages || b.n - a.n || String(b.last).localeCompare(String(a.last)))[0];
+      tag2 = "영어책 1위"; sub2 = "영어책을 가장 즐겁게 읽었어요";
+    } else {
+      const cand = allGroups.filter(g => !g1 || g.key !== g1.key).sort((a, b) => b.pages - a.pages || b.n - a.n)[0];
+      if (cand && cand.pages > 0) { g2 = cand; tag2 = "가장 긴 책"; sub2 = "올해 가장 두꺼운 책이에요"; }
+      else if (cand) { g2 = cand; tag2 = "베스트 2"; sub2 = "함께 빛난 올해의 책"; }
+    }
+  }
+  const p2 = g2 ? { tone: "sky", icon: (g2.hasEn ? "globe" : "book"), tag: tag2 || "영어책 1위", title: "《" + g2.title + "》", sub: sub2 || "올해 함께 빛난 책" } : none("영어책 1위", "sky");
+
+  /* 3 — 좋아한 시리즈: 올해 같은 시리즈를 가장 많이 읽은 묶음 → 없으면 자주 읽은 장르 */
+  let s3 = null;
+  if (ov.p3) s3 = series.find(s => s.key === ov.p3) || null;
+  if (!s3 && !ov.p3) s3 = series[0] || null;
+  let p3;
+  if (s3) p3 = { tone: "peach", icon: "bookmark", tag: "좋아한 시리즈", title: s3.name, sub: "시리즈를 쭉쭉 이어 읽었어요" };
+  else {
+    const g = posterTopGenre(m.rows);
+    if (g && m.total) p3 = { tone: "peach", icon: "bookmark", tag: "자주 읽은 장르", title: g.name, sub: g.count + "권을 읽었어요" };
+    else p3 = none("좋아한 시리즈", "peach");
+  }
+  return { p1: p1, p2: p2, p3: p3, allGroups: allGroups, series: series };
+}
+
+/* ---------- 응원 한마디 ---------- */
+function posterCheer(m) {
+  const ov = (posterCfg.years && posterCfg.years[m.Y]) || {};
+  const nm = posterName();
+  const headline = String(ov.cheer == null ? "" : ov.cheer).trim() || ((m.Y + 1) + "년에도 재미있는 책 여행 떠나자!");
+  const note = String(ov.note == null ? "" : ov.note).trim() || ("우리 " + nm + ", " + (m.Y + 1) + "년에도 책과 함께 즐겁게! ♥");
+  return { headline: headline, note: note, subA: posterPoss(nm) + " " + (m.Y + 1) + "년 독서를 응원해요", subC: posterPoss(nm) + " 다음 이야기도 기대할게" };
+}
+function posterCheerDefaults(m) {
+  const nm = posterName();
+  return {
+    cheer: (m.Y + 1) + "년에도 재미있는 책 여행 떠나자!",
+    note: "우리 " + nm + ", " + (m.Y + 1) + "년에도 책과 함께 즐겁게! ♥"
+  };
+}
+
+/* ---------- 월별 막대 ---------- */
+function psBars(m, maxH, cls, valueCls, monthCls, showBest) {
+  const cols = ["c0", "c1", "c2", "c3", "c0", "c1", "c2", "c3", "c0", "c1", "c2", "c0"];
+  let html = "";
+  for (let i = 0; i < 12; i++) {
+    const n = m.months[i];
+    const isBest = m.bestM === (i + 1) && m.bestN > 0;
+    const h = n > 0 ? Math.max(8, Math.round(n / (m.bestN || 1) * maxH)) : 5;
+    html += '<div class="' + cls + ' ' + cols[i] + (isBest ? " best" : "") + (n ? "" : " zero") + '">' +
+      (isBest && showBest ? '<span class="' + (cls === "pa-col" ? "pa-best" : "pb-best") + '">BEST</span>' : "") +
+      '<span class="' + valueCls + '">' + n + '</span>' +
+      '<span class="' + (cls === "pa-col" ? "pa-bar2" : (cls === "pb-col" ? "pb-b" : "pc-b")) + '" style="height:' + h + 'px"></span>' +
+      '<span class="' + monthCls + '">' + (i + 1) + '월</span>' +
+    '</div>';
+  }
+  return html;
+}
+
+/* ---------- 시안 A · 깔끔 인포그래픽형 ---------- */
+function psHtmlA(m, pk, ch) {
+  const Y = m.Y, total = m.total, has = m.hasPages;
+  const koPct = posterPct(m.ko, total), enPct = posterPct(m.en, total);
+  const koW = total ? (m.ko / total * 100) : 0, enW = total ? (100 - koW) : 0;
+  const sub1 = total ? posterAvg(total, m, "권") : "책을 담으면 채워져요";
+  const sub2 = has ? posterAvg(m.pages, m, "쪽") : (total ? "쪽수 기록이 없어요" : "쪽수 기록이 없어요");
+  const s2 = m.longest ? (m.longest > 1 ? "하루도 빠짐없이!" : "첫걸음을 뗐어요!") : (total ? "이어진 날이 아직 없어요" : "아직 연속 기록이 없어요");
+
+  const card = (p, i) => '<div class="pa-pc">' +
+      '<div class="pa-pico ' + p.tone + '"><span class="n">' + (i + 1) + '</span>' + psSvg(p.icon, 21) + '</div>' +
+      '<div class="pa-pinfo"><span class="pa-ptag ' + p.tone + '">' + esc(p.tag) + '</span>' +
+        '<span class="pa-pttl' + (p.title.length > 16 ? " long" : "") + '">' + esc(p.title) + '</span><span class="pa-psub">' + esc(p.sub) + '</span></div>' +
+    '</div>';
+
+  return '<div class="ps psA">' +
+    '<span class="pa-blob pa-b1"></span><span class="pa-blob pa-b2"></span><span class="pa-blob pa-b3"></span>' +
+    '<span class="pa-badge">' + Y + '년 독서 결산</span>' +
+    '<div class="pa-top">' +
+      '<div class="pa-emblem"><i class="c1">' + psSvg("book", 13, "#2F8A6B") + '</i><i class="c2">' + psSvg("star", 13, "#C25B42") + '</i><i class="c3">' + psSvg("heart", 13, "#3D7FB1") + '</i></div>' +
+      '<div class="pa-title">' + Y + '년 ' + esc(posterPoss(posterName())) + ' <span>독서 발자국</span></div>' +
+      '<div class="pa-sub">한 해 동안 만난 이야기들</div>' +
+      '<div class="pa-orn"><i></i><b></b><i></i></div>' +
+    '</div>' +
+    '<div class="pa-stats">' +
+      '<div class="pa-stat mint"><div class="pa-sic mint">' + psSvg("book", 16) + '</div><div class="pa-slab">총 읽은 권수</div><div class="pa-sval">' + fmt(total) + '<small>권</small></div><div class="pa-ssub">' + sub1 + '</div></div>' +
+      '<div class="pa-stat peach"><div class="pa-sic peach">' + psSvg("note", 16) + '</div><div class="pa-slab">총 읽은 쪽수</div><div class="pa-sval">' + (has ? fmt(m.pages) + '<small>쪽</small>' : "—") + '</div><div class="pa-ssub">' + sub2 + '</div></div>' +
+      '<div class="pa-stat sky"><div class="pa-sic sky">' + psSvg("spark", 16) + '</div><div class="pa-slab">가장 많이 읽은 달</div><div class="pa-sval">' + (m.bestM ? m.bestM + '월<small class="sm">' + m.bestN + '권</small>' : "—") + '</div><div class="pa-ssub">' + (m.bestM ? "올해의 최고 기록!" : "아직 기록이 없어요") + '</div></div>' +
+      '<div class="pa-stat butter"><div class="pa-sic butter">' + psSvg("star", 16) + '</div><div class="pa-slab">연속 독서 기록</div><div class="pa-sval">' + (m.longest ? m.longest + '<small>일</small>' : "—") + '</div><div class="pa-ssub">' + s2 + '</div></div>' +
+    '</div>' +
+    '<div class="pa-ratio">' +
+      '<div class="pa-rl"><div class="pa-rt"><i></i>한글책 · 영어책</div><div class="pa-rs">' + esc(posterRatioNote(m)) + '</div></div>' +
+      '<div class="pa-rr"><div class="pa-bar">' +
+        (m.ko > 0 ? '<div class="ko" style="width:' + koW.toFixed(2) + '%">' + (koPct >= 14 ? "한글책 " + fmt(m.ko) + "권" : "") + '</div>' : "") +
+        (m.en > 0 ? '<div class="en" style="width:' + enW.toFixed(2) + '%">' + (enPct >= 14 ? "영어책 " + fmt(m.en) + "권" : "") + '</div>' : "") +
+        (total === 0 ? '<div class="ko" style="width:100%;background:#F1EAE0"></div>' : "") +
+      '</div><div class="pa-rpct"><span>한글책 ' + (total ? koPct.toFixed(1) : "0.0") + '%</span><span>영어책 ' + (total ? enPct.toFixed(1) : "0.0") + '%</span></div></div>' +
+    '</div>' +
+    '<div class="pa-chart">' +
+      '<div class="pa-chead"><div class="pa-ct"><i></i>월별 독서량<span>' + Y + '</span></div><div class="pa-cnote">' + esc(posterMonthNote(m, "A")) + '</div></div>' +
+      '<div class="pa-plot">' + psBars(m, 330, "pa-col", "pa-bval", "pa-m", true) + '</div>' +
+    '</div>' +
+    '<div class="pa-picks">' +
+      '<div class="pa-sec"><b><i>★</i>올해의 최고 책 · 좋아한 시리즈</b><span>자동 추천</span></div>' +
+      '<div class="pa-pcards">' + card(pk.p1, 0) + card(pk.p2, 1) + card(pk.p3, 2) + '</div>' +
+    '</div>' +
+    '<div class="pa-cheer">' +
+      '<div class="pa-cico">' + psSvg("star", 22) + '</div>' +
+      '<div class="pa-cmid"><div class="pa-cttl">' + esc(ch.headline) + '</div><div class="pa-csub">' + esc(ch.subA) + '</div></div>' +
+      '<div class="pa-cnote"><div class="pa-cnl">♥ 엄마·아빠 한마디</div><div class="pa-cnt">' + esc(ch.note) + '</div></div>' +
+    '</div>' +
+    '<div class="pa-foot">실제 독서 기록으로 만든 결산 · 마포한아름체</div>' +
+  '</div>';
+}
+
+/* ---------- 시안 B · 상장·뱃지형 ---------- */
+function posterBadges(m) {
+  if (!m.total) {
+    return [
+      { tone: "mint", color: "#2F8A6B", inner: "#D5ECE0", ribbon: "#A6DCC4", icon: "book", title: "첫 책을 기다려요", sub: "책을 담으면 뱃지가 태어나요", en: "YOUR FIRST BADGE" },
+      { tone: "sky", color: "#3D7FB1", inner: "#D6E7F6", ribbon: "#9EC6E5", icon: "globe", title: "영어책에 도전!", sub: "첫 영어책을 기다려요", en: "FIRST ENGLISH BOOK" },
+      { tone: "peach", color: "#D35F44", inner: "#FADDD1", ribbon: "#F3B29D", icon: "star", title: "연속 독서!", sub: "매일 한 권씩 이어 가요", en: "READING STREAK" }
+    ];
+  }
+  const ms = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1500, 2000];
+  let M = 0; ms.forEach(v => { if (m.total >= v) M = v; });
+  const t1 = (M || m.total) + "권";
+  const b1 = { tone: "mint", color: "#2F8A6B", inner: "#D5ECE0", ribbon: "#A6DCC4", icon: "book", title: t1 + " 돌파!", sub: "총 " + fmt(m.total) + "권의 책을 읽었어요", en: (M || m.total) + " BOOKS CLUB" };
+  const b2 = m.en > 0
+    ? { tone: "sky", color: "#3D7FB1", inner: "#D6E7F6", ribbon: "#9EC6E5", icon: "globe", title: "영어책 " + fmt(m.en) + "권!", sub: "영어책만 " + fmt(m.en) + "권 읽었어요", en: fmt(m.en).replace(/,/g, "") + " ENGLISH BOOKS" }
+    : { tone: "sky", color: "#3D7FB1", inner: "#D6E7F6", ribbon: "#9EC6E5", icon: "book", title: "한글책 " + fmt(m.ko) + "권!", sub: "한글책만 " + fmt(m.ko) + "권 읽었어요", en: fmt(m.ko).replace(/,/g, "") + " KOREAN BOOKS" };
+  const b3 = m.longest > 0
+    ? { tone: "peach", color: "#D35F44", inner: "#FADDD1", ribbon: "#F3B29D", icon: "star", title: m.longest + "일 연속!", sub: m.longest + "일 동안 하루도 빠짐없이", en: m.longest + "-DAY READING STREAK" }
+    : (m.monthsRead > 0
+      ? { tone: "peach", color: "#D35F44", inner: "#FADDD1", ribbon: "#F3B29D", icon: "star", title: m.monthsRead + "개월 독서!", sub: m.monthsRead + "개월 동안 책을 만났어요", en: m.monthsRead + " READING MONTHS" }
+      : { tone: "peach", color: "#D35F44", inner: "#FADDD1", ribbon: "#F3B29D", icon: "star", title: "독서 기록!", sub: "책을 한 권 담아 볼까요", en: "READING STARTS HERE" });
+  return [b1, b2, b3];
+}
+function psHtmlB(m, pk, ch) {
+  const Y = m.Y, total = m.total, has = m.hasPages;
+  const koPct = posterPct(m.ko, total), enPct = posterPct(m.en, total);
+  const koW = total ? (m.ko / total * 100) : 0, enW = total ? (100 - koW) : 0;
+  const corners = '<span class="pb-corner tl">' + psCornerSvg() + '</span><span class="pb-corner tr">' + psCornerSvg() + '</span><span class="pb-corner bl">' + psCornerSvg() + '</span><span class="pb-corner br">' + psCornerSvg() + '</span>';
+  const badges = posterBadges(m).map(b => '<div class="pb-bc ' + b.tone + '"><div class="pb-bem">' + psRosette(b.inner, b.color, b.icon, b.ribbon, 80) + '</div>' +
+      '<div class="pb-bt">' + esc(b.title) + '</div><div class="pb-bs">' + esc(b.sub) + '</div><div class="pb-be">' + esc(b.en) + '</div></div>').join("");
+  const card = (p, i) => '<div class="pb-pc">' +
+      '<div class="pb-pico ' + p.tone + '"><span class="n">' + (i + 1) + '</span>' + psSvg(p.icon, 17) + '</div>' +
+      '<div class="pb-pinfo"><span class="pb-ptag ' + p.tone + '">' + esc(p.tag) + '</span>' +
+        '<span class="pb-pttl' + (p.title.length > 20 ? " long" : "") + '">' + esc(p.title) + '</span><span class="pb-psub">' + esc(p.sub) + '</span></div></div>';
+  const rn = !total ? "—" : (m.ko >= m.en * 2.2 && m.ko > 0 ? "한글책이 듬뿍" : (m.en >= m.ko * 2.2 && m.en > 0 ? "영어책이 듬뿍" : "거의 반반!"));
+  return '<div class="ps psB"><div class="pb-frame">' + corners +
+    '<div class="pb-top"><span class="pb-pill">' + Y + '년 독서 결산</span><span class="pb-cert">CERTIFICATE OF READING</span><span class="pb-no">No. ' + Y + '-' + total + '</span></div>' +
+    '<div class="pb-emblem">' + psRosette("#FFF8E7", "#C49A4E", "book", "#E3C27F", 86, "#D9B466") + '</div>' +
+    '<div class="pb-title">' + Y + '년 ' + esc(posterPoss(posterName())) + ' <span>독서 발자국</span></div>' +
+    '<div class="pb-sub">한 해 동안 만난 이야기들 · 독서 상장</div>' +
+    '<div class="pb-line">아래와 같이 ' + Y + '년 한 해 동안 책과 함께 멋지게 자라났기에 이 상장을 드립니다.</div>' +
+    '<div class="pb-badges">' + badges + '</div>' +
+    '<div class="pb-kpi">' +
+      '<div class="pb-k mint"><div class="pb-kl">총 읽은 권수</div><div class="pb-kv">' + fmt(total) + '<small>권</small></div></div>' +
+      '<div class="pb-k peach"><div class="pb-kl">총 읽은 쪽수</div><div class="pb-kv">' + (has ? fmt(m.pages) + '<small>쪽</small>' : "—") + '</div></div>' +
+      '<div class="pb-k sky"><div class="pb-kl">가장 많이 읽은 달</div><div class="pb-kv">' + (m.bestM ? m.bestM + '월<span class="kd">· ' + m.bestN + '권</span>' : "—") + '</div></div>' +
+      '<div class="pb-k butter"><div class="pb-kl">연속 독서 기록</div><div class="pb-kv">' + (m.longest ? m.longest + '<small>일</small>' : "—") + '</div></div>' +
+    '</div>' +
+    '<div class="pb-mid">' +
+      '<div class="pb-ratio">' +
+        '<div class="pb-rh"><div class="pb-rt"><i></i>한글책 · 영어책</div><div class="pb-rn">' + rn + '</div></div>' +
+        '<div class="pb-rbig"><span class="ko">' + fmt(m.ko) + '<small>권</small></span><span class="cl">:</span><span class="en">' + fmt(m.en) + '<small>권</small></span></div>' +
+        '<div class="pb-rbar">' + (total ? '<div class="ko" style="width:' + koW.toFixed(2) + '%"></div><div class="en" style="width:' + enW.toFixed(2) + '%"></div>' : '<div class="ko" style="width:100%;background:#F1EAE0"></div>') + '</div>' +
+        '<div class="pb-rpct"><span>한글책 ' + (total ? koPct.toFixed(1) : "0.0") + '%</span><span>영어책 ' + (total ? enPct.toFixed(1) : "0.0") + '%</span></div>' +
+        '<div class="pb-rcap">' + esc(posterRatioCap(m)) + '</div>' +
+      '</div>' +
+      '<div class="pb-chart">' +
+        '<div class="pb-th"><div class="pb-tt"><i></i>월별 독서량<span>' + Y + '</span></div><div class="pb-tn">' + esc(posterMonthNote(m, "B")) + '</div></div>' +
+        '<div class="pb-plot">' + psBars(m, 290, "pb-col", "pb-bv", "pb-bm", false) + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="pb-honor">' +
+      '<div class="pb-hh"><b><i>★</i>올해의 명예의 전당</b><span>자동 추천</span></div>' +
+      '<div class="pb-pcards" style="display:flex">' + card(pk.p1, 0) + card(pk.p2, 1) + card(pk.p3, 2) + '</div>' +
+    '</div>' +
+    '<div class="pb-bottom">' +
+      '<div class="pb-cheer"><i>★</i>' + esc(ch.headline) + '<i>★</i></div>' +
+      '<div class="pb-sign"><span class="pb-cnl">♥ 엄마·아빠 한마디</span><span class="pb-sline">' + esc(ch.note) + '</span><span class="pb-stamp">' + psStamp(38) + '</span></div>' +
+    '</div>' +
+    '<div class="pb-foot">실제 독서 기록으로 만든 결산 · 마포한아름체</div>' +
+  '</div></div>';
+}
+function psCornerSvg() {
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M3 22 C3 10 10 3 22 3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M3 14 C3 8 8 3 14 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".6"/></svg>';
+}
+
+/* ---------- 시안 C · 미니멀 매거진·연감형 ---------- */
+function posterTimeline(m) {
+  if (!m.total) {
+    return [{ tone: "", month: 0, cnt: 0, title: "첫 기록을 기다리고 있어요", sub: "책을 한 권 담으면 여기에 발자국이 쌓여요" }];
+  }
+  const out = [];
+  let firstMonth = 0;
+  for (let i = 0; i < 12; i++) { if (m.months[i]) { firstMonth = i + 1; break; } }
+  const exact = m.rows.filter(r => isExactDate(r.date)).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const firstRec = exact[0] || m.rows.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
+  out.push({ tone: "", month: firstMonth, cnt: m.months[firstMonth - 1], title: "새해 첫 책, 《" + firstRec.title + "》", sub: "한 해 독서의 첫 발자국을 떼었어요" });
+
+  let list = [];
+  if (m.total >= 100) { for (let v = 100; v < m.total; v += 100) list.push(v); }
+  else list = [10, 25, 50, 75].filter(v => v < m.total);
+  const chosen = list.slice(-3);
+  const tones = ["c1", "c2", "c3"];
+  chosen.forEach((v, idx) => {
+    const mi = m.cum.findIndex(c => c >= v);
+    if (mi < 0) return;
+    const month = mi + 1;
+    const isBest = month === m.bestM && m.bestN > 0;
+    const title = v + "권 돌파!" + (isBest ? " & 최다 기록" : "");
+    const sub = isBest ? ("한 달에 " + m.bestN + "권, 올해의 베스트 달") : (month + "월에 누적 " + fmt(m.cum[mi]) + "권을 넘었어요");
+    out.push({ tone: tones[Math.min(idx, 2)], month: month, cnt: m.months[month - 1], title: title, sub: sub });
+  });
+  let lastMonth = 12; while (lastMonth > 1 && !m.months[lastMonth - 1]) lastMonth--;
+  out.push({ tone: "", month: lastMonth, cnt: m.months[lastMonth - 1], title: fmt(m.total) + "권, 한 해 완주!", sub: fmt(m.total) + "권을 넘고 " + m.Y + "년을 멋지게 마무리" });
+  return out.slice(0, 5);
+}
+function psHtmlC(m, pk, ch) {
+  const Y = m.Y, total = m.total, has = m.hasPages;
+  const koPct = posterPct(m.ko, total), enPct = posterPct(m.en, total);
+  const koW = total ? (m.ko / total * 100) : 0, enW = total ? (100 - koW) : 0;
+  const tl = posterTimeline(m).map(nd => '<div class="pc-ti ' + nd.tone + '"><span class="dot"></span>' +
+      '<div class="pc-td">' + (nd.month ? nd.month + '월 · ' + nd.cnt + '권' : '기록 없음') + '</div>' +
+      '<div class="pc-tt">' + esc(nd.title) + '</div><div class="pc-ts">' + esc(nd.sub) + '</div></div>').join("");
+  const sent = total
+    ? '한 해 동안 <b>' + fmt(total) + '권</b>의 책' + (has ? ', <b>' + fmt(m.pages) + '쪽</b>의 이야기를 만났어요.' : ' 이야기를 만났어요.')
+    : '아직 이 해의 독서 기록이 없어요. 책을 담으면 여기에 한 해가 쌓여요.';
+  const card = (p, i) => '<div class="pc-pc ' + p.tone + '"><div class="pc-pn"><b>0' + (i + 1) + '</b><span class="' + p.tone + '">' + esc(p.tag) + '</span></div>' +
+      '<div class="pc-pt' + (p.title.length > 22 ? " long" : "") + '">' + esc(p.title) + '</div><div class="pc-ps">' + esc(p.sub) + '</div></div>';
+  return '<div class="ps psC">' +
+    '<div class="pc-top"><span class="pc-topl">READING YEARBOOK · ' + Y + '</span><span class="pc-topr">' + Y + '년 독서 결산</span></div>' +
+    '<div class="pc-rule"></div>' +
+    '<div class="pc-kicker"><i>★</i>한 해 동안 만난 이야기들</div>' +
+    '<div class="pc-head"><div class="pc-hl"><div class="pc-h1">' + Y + '년 ' + esc(posterPoss(posterName())) + '</div><div class="pc-h2">독서 발자국</div></div><div class="pc-ill">' + psIllo() + '</div></div>' +
+    '<div class="pc-sent">' + sent + '</div>' +
+    '<div class="pc-rule"></div>' +
+    '<div class="pc-kpi">' +
+      '<div class="pc-k mint"><div class="pc-kl">총 읽은 권수</div><div class="pc-kv">' + fmt(total) + '<small>권</small></div><div class="pc-ks">' + (total ? posterAvg(total, m, "권") : "책을 담으면 채워져요") + '</div></div>' +
+      '<div class="pc-k peach"><div class="pc-kl">총 읽은 쪽수</div><div class="pc-kv">' + (has ? fmt(m.pages) + '<small>쪽</small>' : "—") + '</div><div class="pc-ks">' + (has ? posterAvg(m.pages, m, "쪽") : "쪽수 기록이 없어요") + '</div></div>' +
+      '<div class="pc-k sky"><div class="pc-kl">가장 많이 읽은 달</div><div class="pc-kv">' + (m.bestM ? '<span class="mo">' + m.bestM + '월</span><small>· ' + m.bestN + '권</small>' : "—") + '</div><div class="pc-ks">' + (m.bestM ? "올해의 최고 기록!" : "아직 기록이 없어요") + '</div></div>' +
+      '<div class="pc-k butter"><div class="pc-kl">연속 독서 기록</div><div class="pc-kv">' + (m.longest ? m.longest + '<small>일</small>' : "—") + '</div><div class="pc-ks">' + (m.longest ? (m.longest > 1 ? "하루도 빠짐없이" : "첫걸음을 뗐어요") : "아직 연속 기록이 없어요") + '</div></div>' +
+    '</div>' +
+    '<div class="pc-rule"></div>' +
+    '<div class="pc-main">' +
+      '<div class="pc-left"><div class="pc-sh"><b><span class="no">01</span>올해의 독서 여정</b></div><div class="pc-tl">' + tl + '</div></div>' +
+      '<div class="pc-right">' +
+        '<div class="pc-sh"><b><span class="no">02</span>월별 독서량</b><span>' + Y + ' · 1월~12월</span></div>' +
+        '<div class="pc-plot">' + psBars(m, 146, "pc-col", "pc-bv", "pc-bm", false) + '</div>' +
+        '<div class="pc-s3"><div class="pc-sh"><b><span class="no">03</span>한글책 · 영어책</b></div>' +
+          '<div class="pc-sbar">' + (total ? '<div class="ko" style="width:' + koW.toFixed(2) + '%"></div><div class="en" style="width:' + enW.toFixed(2) + '%"></div>' : '<div class="ko" style="width:100%;background:#F1EAE0"></div>') + '</div>' +
+          '<div class="pc-sleg"><span class="ko"><i></i>한글책 ' + fmt(m.ko) + '권 · ' + (total ? koPct.toFixed(1) : "0.0") + '%</span><span class="en"><i></i>영어책 ' + fmt(m.en) + '권 · ' + (total ? enPct.toFixed(1) : "0.0") + '%</span></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="pc-rule" style="margin-top:11px"></div>' +
+    '<div class="pc-picks"><div class="pc-sh" style="margin-bottom:6px"><b><span class="no">04</span>올해의 책</b><span>자동 추천</span></div>' +
+      '<div class="pc-pcards" style="display:flex">' + card(pk.p1, 0) + card(pk.p2, 1) + card(pk.p3, 2) + '</div></div>' +
+    '<div class="pc-rule" style="margin-top:10px"></div>' +
+    '<div class="pc-bottom">' +
+      '<div class="pc-cheer"><div class="pc-cttl"><i>★</i>' + esc(ch.headline) + '</div><div class="pc-csub">' + esc(ch.subC) + '</div></div>' +
+      '<div class="pc-sign"><div class="pc-cnl">♥ 엄마·아빠 한마디</div><div class="pc-cnt">' + esc(ch.note) + '</div></div>' +
+    '</div>' +
+    '<div class="pc-foot">실제 독서 기록으로 만든 결산 · 마포한아름체</div>' +
+  '</div>';
+}
+
+/* ---------- 그리기 · 조작 ---------- */
+function posterRender() {
+  const sheet = $("posterSheet"); if (!sheet) return;
+  const years = posterYears();
+  let Y = Number(posterCfg.year); if (years.indexOf(Y) < 0) { Y = years[0]; posterCfg.year = String(Y); }
+  const m = posterModel(Y);
+  const pk = posterPicks(m);
+  const ch = posterCheer(m);
+  const v = posterCfg.variant;
+  sheet.innerHTML = v === "B" ? psHtmlB(m, pk, ch) : (v === "C" ? psHtmlC(m, pk, ch) : psHtmlA(m, pk, ch));
+  sheet.setAttribute("data-variant", v);
+  sheet.setAttribute("data-year", String(Y));
+  const note = $("posterSideNote");
+  if (note) note.textContent = m.total ? (Y + "년 기록 " + fmt(m.total) + "권으로 만든 포스터예요.") : (Y + "년에는 아직 기록이 없어요. 책을 담으면 포스터가 채워져요.");
+  posterFit();
+}
+function posterFit() {
+  const stage = $("posterStage"), sheet = $("posterSheet"), wrap = $("posterScale");
+  if (!stage || !sheet || !wrap || !stage.clientWidth) return;
+  const cs = getComputedStyle(stage);
+  const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+  const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+  const availW = Math.max(180, stage.clientWidth - padX);
+  const availH = Math.max(180, stage.clientHeight - padY);
+  let k = Math.min(availW / 794, availH / 1123);
+  if (window.innerWidth <= 860) k = availW / 794;   /* 좁은 화면은 너비에 맞추고 세로로 스크롤 */
+  if (!isFinite(k) || k <= 0) k = 0.5;
+  k = Math.min(k, 1.6);
+  sheet.style.transform = "scale(" + k.toFixed(4) + ")";
+  wrap.style.width = Math.round(794 * k) + "px";
+  wrap.style.height = Math.round(1123 * k) + "px";
+  wrap.dataset.k = String(k);
+}
+function posterFillSelect(sel, opts, val) {
+  if (!sel) return;
+  sel.innerHTML = opts.map(o => '<option value="' + esc(o.v) + '">' + esc(o.l) + '</option>').join("");
+  sel.value = opts.some(o => String(o.v) === String(val)) ? String(val) : (opts[0] ? opts[0].v : "");
+  sel.disabled = opts.length <= 1;
+}
+function posterSyncControls() {
+  const years = posterYears();
+  const ys = $("posterYear");
+  if (ys) { ys.innerHTML = years.map(y => '<option value="' + y + '">' + y + '년</option>').join(""); ys.value = String(Number(posterCfg.year) || years[0]); }
+  document.querySelectorAll("#posterVariants [data-pvariant]").forEach(b => {
+    const on = b.getAttribute("data-pvariant") === posterCfg.variant;
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const nm = $("posterName"); if (nm && document.activeElement !== nm) nm.value = posterCfg.name || "";
+  const Y = Number(posterCfg.year) || years[0];
+  const m = posterModel(Y);
+  const ov = (posterCfg.years && posterCfg.years[Y]) || {};
+  const groups = posterGroups(m.rows);
+  const series = posterSeriesGroups(m.rows);
+  const bookOpts = (lab) => [{ v: "", l: lab }].concat(groups.map(g => ({ v: g.key, l: g.title + (g.n > 1 ? " (" + g.n + "회)" : "") })));
+  posterFillSelect($("posterPick1"), bookOpts("자동 추천 — 최고의 책"), ov.p1 || "");
+  posterFillSelect($("posterPick2"), bookOpts(m.en ? "자동 추천 — 영어책 1위" : "자동 추천 — 베스트 책"), ov.p2 || "");
+  posterFillSelect($("posterPick3"), [{ v: "", l: "자동 추천 — 좋아한 시리즈" }].concat(series.map(s => ({ v: s.key, l: s.name + " (" + s.count + "권)" }))), ov.p3 || "");
+  const def = posterCheerDefaults(m);
+  const ci = $("posterCheer"), ni = $("posterNote");
+  if (ci && document.activeElement !== ci) { ci.value = ov.cheer || ""; ci.placeholder = def.cheer; }
+  if (ni && document.activeElement !== ni) { ni.value = ov.note || ""; ni.placeholder = def.note; }
+}
+function openPoster() {
+  const ov = $("posterOverlay"); if (!ov) return;
+  const years = posterYears();
+  if (!posterCfg.year || years.indexOf(Number(posterCfg.year)) < 0) posterCfg.year = String(years[0]);
+  posterSyncControls();
+  posterRender();
+  ov.hidden = false;
+  document.body.classList.add("poster-open");
+  document.body.style.overflow = "hidden";
+  requestAnimationFrame(() => { posterFit(); });
+  setTimeout(() => { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { posterFit(); } catch (e) {} }); }, 60);
+}
+function closePoster() {
+  const ov = $("posterOverlay"); if (!ov || ov.hidden) return;
+  ov.hidden = true;
+  document.body.classList.remove("poster-open");
+  document.body.style.overflow = "";
+}
+
+/* PNG 저장 — modern-screenshot을 누를 때만 CDN에서 불러온다(인터넷이 없으면 인쇄·PDF로)
+   브라우저가 포스터를 SVG로 그대로 다시 그려서(글꼴·그림 모두 실제 화면 그대로) PNG로 만든다. */
+function psLoadScriptOnce(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = src; s.async = true;
+    s.onload = () => res(true); s.onerror = () => rej(new Error("load"));
+    document.head.appendChild(s);
+  });
+}
+let psPngBusy = false;
+async function posterSavePng() {
+  if (psPngBusy) return;
+  const btn = $("posterPng"), sheet = $("posterSheet");
+  if (!btn || !sheet) return;
+  const old = btn.textContent;
+  psPngBusy = true; btn.disabled = true; btn.textContent = "⏳ 이미지 만드는 중…";
+  let clone = null;
+  try {
+    if (!window.modernScreenshot) {
+      try { await psLoadScriptOnce("https://cdn.jsdelivr.net/npm/modern-screenshot@4.6.0/dist/index.js"); } catch (e) {}
+    }
+    const ms = window.modernScreenshot;
+    if (!ms || typeof ms.domToPng !== "function") throw new Error("no modernScreenshot");
+    if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+    clone = sheet.cloneNode(true);
+    clone.removeAttribute("id");
+    clone.style.cssText = "position:fixed;left:0;top:0;width:794px;height:1123px;transform:none;box-shadow:none;border-radius:0;z-index:2147483000;overflow:hidden;background:#fff;pointer-events:none";
+    document.body.appendChild(clone);
+    const dataUrl = await ms.domToPng(clone, { scale: 3, backgroundColor: "#ffffff", width: 794, height: 1123, quality: 1, style: { margin: "0", boxShadow: "none", borderRadius: "0" } });
+    if (!dataUrl || dataUrl.indexOf("data:image/png") !== 0) throw new Error("no png");
+    const Y = Number(posterCfg.year) || posterYears()[0];
+    const a = document.createElement("a");
+    a.href = dataUrl; a.download = posterName() + "_" + Y + "_독서결산_" + posterCfg.variant + ".png";
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("🖼️ PNG 이미지로 저장했어요");
+  } catch (e) {
+    toast("PNG 저장은 인터넷이 연결될 때 돼요 · 인쇄·PDF 저장을 써 주세요");
+  } finally {
+    if (clone && clone.parentNode) clone.parentNode.removeChild(clone);
+    psPngBusy = false; btn.disabled = false; btn.textContent = old;
+  }
+}
+
+/* ---------- 이벤트 ---------- */
+(function bindPosterUI() {
+  const openBtn = $("btnPosterOpen");
+  if (openBtn) openBtn.addEventListener("click", openPoster);
+  const ov = $("posterOverlay"); if (!ov) return;
+  const closeBtn = $("posterClose"); if (closeBtn) closeBtn.addEventListener("click", closePoster);
+  ov.addEventListener("click", e => { if (e.target === ov) closePoster(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !ov.hidden) closePoster(); });
+  const printBtn = $("posterPrint"); if (printBtn) printBtn.addEventListener("click", () => { window.print(); });
+  const pngBtn = $("posterPng"); if (pngBtn) pngBtn.addEventListener("click", posterSavePng);
+  const ys = $("posterYear");
+  if (ys) ys.addEventListener("change", () => { posterCfg.year = ys.value; posterSaveCfg(); posterSyncControls(); posterRender(); });
+  const vars = $("posterVariants");
+  if (vars) vars.addEventListener("click", e => {
+    const b = e.target.closest("[data-pvariant]"); if (!b) return;
+    posterCfg.variant = b.getAttribute("data-pvariant"); posterSaveCfg();
+    posterSyncControls(); posterRender();
+  });
+  const nm = $("posterName");
+  if (nm) nm.addEventListener("input", () => { posterCfg.name = nm.value; posterSaveCfg(); posterRender(); });
+  [["posterPick1", "p1"], ["posterPick2", "p2"], ["posterPick3", "p3"]].forEach(pair => {
+    const el = $(pair[0]); if (el) el.addEventListener("change", () => { posterSetField(pair[1], el.value); posterRender(); });
+  });
+  const ci = $("posterCheer"); if (ci) ci.addEventListener("input", () => { posterSetField("cheer", ci.value); posterRender(); });
+  const ni = $("posterNote"); if (ni) ni.addEventListener("input", () => { posterSetField("note", ni.value); posterRender(); });
+  const rst = $("posterReset"); if (rst) rst.addEventListener("click", () => {
+    const Y = Number(posterCfg.year); delete posterCfg.years[Y]; posterSaveCfg(); posterSyncControls(); posterRender(); toast("↺ 자동 추천과 기본 문구로 되돌렸어요");
+  });
+  window.addEventListener("resize", () => { if (!ov.hidden) posterFit(); });
+  window.addEventListener("orientationchange", () => { setTimeout(() => { if (!ov.hidden) posterFit(); }, 250); });
+})();
 
 loadStore();
 /* 앱을 열 때 한 번: 예전에 그림책·동화로 잘못 들어간 역사·과학 책을 다시 매긴다 */
