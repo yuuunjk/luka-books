@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=5" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
+<!-- v3.4.0 r43 — 📖 찜한 책 필터를 한 줄 칩 그룹으로 단순화: 전체 · 한글 · 영어 · 잠원 · 반포 · 타도서관 (+권수) — 3줄 필터를 하나로 합쳐 하나만 골라 보고, 도서관 칩은 대출가능한 책만 청구기호와 함께 (캐시 books-v3.4.0-r42 → books-v3.4.0-r43) -->
 <!-- v3.4.0 r41 — 📊 연말 독서 결산 포스터 다듬기: 응원 한마디(본인·엄마아빠) 입력 칸과 시안 A/B/C의 응원 영역을 걷어내고 그 자리를 여백·차트 높이로 채워 A4 한 장을 더 알차게 · 올해의 책 3칸(최고의 책 · 영어책 1위 · 좋아한 시리즈)을 누르면 제목·지은이·시리즈명·초성으로 실시간 검색하는 고르기 팝업(표지+제목+지은이·시리즈·쪽수)에서 탭 한 번으로 고르기 (캐시 books-v3.4.0-r41) -->
 <!-- v3.4.0 r40 — 📊 연말 독서 결산 포스터: 보고서 헤더 「📊 연말 결산 포스터」 → 실제 독서 기록으로 A4 한 장 결산 포스터(시안 A 인포그래픽 · B 상장·뱃지 · C 연감 매거진) · 연도·아이 이름·올해의 책 3칸 · 🖨️ A4 인쇄·PDF(@page A4 margin 0 · 1장) · 🖼️ PNG 저장 · 🔤 글꼴을 「마포한아름체」(fonts/MapoHanareum.woff2)로 통일 -->
 <!-- v3.3.0 r39 — 📚 상단 헤더 「반납 임박 N권」 배지: 빌린 책 반납일이 3일 안(오늘·연체 포함)인 책이 1권 이상일 때만 조용히 표시 · 0권이면 숨김 · 누르면 빌린 책 목록 첫 장으로 (화면 버전은 v3.3.0 그대로) -->
@@ -1073,14 +1074,13 @@ html{overflow-x:hidden;overflow-x:clip}
 /* v3.3.0 r32 — 빌린 책·찜한 책 카드 높이·목록 시작선을 정확히 맞춘다
    · 두 카드를 같은 높이로(align-items:stretch) · .shelf는 세로 flex라 목록이 남는 높이를 흡수하고
      페이지 넘김·발밑 안내(.shelf-pager·.sfoot)가 카드 아래에 나란히 붙는다
-   · 위 안내줄(.shelf-sub)은 20px, 칩 줄(도서관 5칩 / 언어 3칩)은 24px로 높이를 맞춰 #lentList와 #wishList가 같은 y에서 시작 */
+   · 위 안내줄(.shelf-sub)은 20px, 칩 줄(빌린 책 도서관 5칩 / 찜한 책 한 줄 6칩)은 24px로 높이를 맞춰 #lentList와 #wishList가 같은 y에서 시작 */
 .shelfgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;margin-top:0}
 /* 태블릿 세로(~1024 미만)에서는 두 카드를 나란히 두지 않고 한 단으로 — 좁은 두 칸에 찌그러지지 않게 */
 @media(max-width:1023px){.shelfgrid{grid-template-columns:minmax(0,1fr)}}
 .shelf{padding:16px 16px 12px;display:flex;flex-direction:column}
 .shelf .shelf-list{flex:1 1 auto}
 .shelf .shelf-subrow .shelf-sub{min-height:20px;display:flex;align-items:center}
-.shelf .wish-lang{min-height:24px}
 .shelf .shelf-title{font-size:16px;gap:6px}
 .shelf-count.sage{background:#EFF7F1;color:#4F8A6D}
 .shelf .shelf-sub{font-size:11px}
@@ -2290,21 +2290,17 @@ body{
 
 .shelf-subrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px;min-height:22px;flex-wrap:wrap}
 .shelf-subrow .shelf-sub{margin:0}
-.wish-filter{display:flex;gap:4px;flex:0 0 auto}
-.wish-filter .wf{border:1.5px solid #EBD9C2;background:#FFFDF9;color:#9B8474;font-family:inherit;font-size:10.5px;font-weight:850;padding:0 8px;height:20px;display:inline-flex;align-items:center;border-radius:999px;cursor:pointer;letter-spacing:-.02em;white-space:nowrap;line-height:1}
-.wish-filter .wf.on{border-color:#BFDCC8;background:#EFF7F1;color:#4F8A6D}
-/* v3.3.0 r1: 📖 찜한 책을 한글책·영어책으로 나눠 보기 (언어 칩은 한 줄 아래) */
-/* v3.4.0 r42: 찜한 책 도서관 칩(전체·잠원·반포·기타)을 같은 줄에 나란히 둔다 — 카드 높이는 그대로(두 카드 목록 시작선 유지) */
-.wish-chips-row{display:flex;align-items:center;gap:4px 10px;flex:1 1 100%;min-width:0;flex-wrap:wrap;min-height:24px}
-.wish-lang{display:flex;align-items:center;gap:4px;flex:1 1 100%;min-width:0;flex-wrap:wrap}
-.wish-chips-row .wish-lang{flex:0 1 auto;min-height:24px}
-.wish-chips-row .wish-libs{flex:0 1 auto;min-height:24px}
-.wish-chips-row .wish-lang .wl{height:24px}
-.wish-lang .wl{border:1.5px solid #EBD9C2;background:#FFFDF9;color:#9B8474;font-family:inherit;font-size:10.5px;font-weight:850;padding:0 8px;height:20px;display:inline-flex;align-items:center;gap:3px;border-radius:999px;cursor:pointer;letter-spacing:-.02em;white-space:nowrap;line-height:1;transition:background .15s,border-color .15s,color .15s}
-.wish-lang .wl b{font-size:10px;font-weight:900;color:#B6A091}
-.wish-lang .wl:hover{background:#FFF6E9;border-color:#EAD2B2}
-.wish-lang .wl.on{border-color:#F0C0AC;background:#FFEFE6;color:#C0553A}
-.wish-lang .wl.on b{color:#C0553A}
+/* v3.4.0 r43 — 📖 찜한 책 필터를 한 줄 칩 그룹으로 정리: 전체 · 한글 · 영어 · 잠원 · 반포 · 타도서관 (+권수 · 하나만 고른다)
+   빌린 책 카드의 도서관 칩(.lent-libs)과 같은 모양·같은 높이(24px)·같은 줄 배치라 두 카드의 목록 시작선이 그대로 맞는다 */
+.wish-filter{display:flex;align-items:center;gap:4px;flex:1 1 100%;min-width:0;flex-wrap:wrap;min-height:24px}
+.wish-filter .wf{border:1.5px solid #EBD9C2;background:#FFFDF9;color:#9B8474;font-family:inherit;font-size:11px;font-weight:850;padding:0 9px;height:24px;display:inline-flex;align-items:center;gap:4px;border-radius:999px;cursor:pointer;letter-spacing:-.02em;white-space:nowrap;line-height:1;transition:background .15s,border-color .15s,color .15s}
+.wish-filter .wf b{font-size:10.5px;font-weight:900;color:#B6A091}
+.wish-filter .wf:hover{background:#FFF6E9;border-color:#EAD2B2}
+.wish-filter .wf.on{border-color:#F0C0AC;background:#FFEFE6;color:#C0553A}
+.wish-filter .wf.on b{color:#C0553A}
+.wish-filter .wf.zero{color:#C4B2A3;border-color:#F0E4D4;background:#FFFCF7}
+.wish-filter .wf.zero b{color:#CDBCAD}
+@media(max-width:479px){.wish-filter{gap:3px}.wish-filter .wf{padding:0 7px;font-size:10.5px;gap:3px}.wish-filter .wf b{font-size:10px}}
 /* v3.3.0 r31 — 📚 빌린 책 도서관 칩 (전체 · 잠원 · 반포 · 상호대차 · 기타) — 찜한 책 칩과 같은 모양·같은 색 */
 /* r32: 도서관 칩은 안내문 아래 한 줄로 (찜한 책 언어 칩과 같은 줄 배치) — 두 카드의 목록 시작선을 맞춤 */
 .lent-libs{display:flex;align-items:center;gap:4px;flex:1 1 100%;min-width:0;flex-wrap:wrap}
@@ -3924,23 +3920,14 @@ body.past-open{overflow:hidden}
           </div>
           <div class="shelf-subrow">
             <p class="shelf-sub">책을 누르면 잠원·반포도서관 청구기호를 바로 확인할 수 있어요.</p>
+            <!-- v3.4.0 r43 — 찜한 책 필터 한 줄: 전체 · 한글 · 영어 · 잠원 · 반포 · 타도서관 (+권수 · 하나만 고른다) -->
             <div class="wish-filter" id="wishFilter" role="group" aria-label="찜한 책 보기">
-              <button type="button" class="wf on" data-wf="all">전체</button>
-              <button type="button" class="wf" data-wf="avail">🟢 대출가능만</button>
-            </div>
-            <div class="wish-chips-row">
-              <div class="wish-lang" id="wishLang" role="group" aria-label="찜한 책 언어">
-                <button type="button" class="wl on" data-wl="all" aria-pressed="true">전체 <b id="wishLangAll">0</b></button>
-                <button type="button" class="wl" data-wl="ko" aria-pressed="false">한글책 <b id="wishLangKo">0</b></button>
-                <button type="button" class="wl" data-wl="en" aria-pressed="false">영어책 <b id="wishLangEn">0</b></button>
-              </div>
-              <!-- v3.4.0 r42 — 찜한 책 도서관 칩: 지금 그 도서관에서 빌릴 수 있는(대출가능) 찜한 책만 -->
-              <div class="lent-libs wish-libs" id="wishLibs" role="group" aria-label="찜한 책 대출가능 도서관">
-                <button type="button" class="lf on" data-wlibf="all" aria-pressed="true">전체 <b id="wishLibNAll">0</b></button>
-                <button type="button" class="lf" data-wlibf="wj" aria-pressed="false">잠원 <b id="wishLibNWj">0</b></button>
-                <button type="button" class="lf" data-wlibf="bp" aria-pressed="false">반포 <b id="wishLibNBp">0</b></button>
-                <button type="button" class="lf" data-wlibf="etc" aria-pressed="false">기타 <b id="wishLibNEtc">0</b></button>
-              </div>
+              <button type="button" class="wf on" data-wf="all" aria-pressed="true">전체 <b>0</b></button>
+              <button type="button" class="wf" data-wf="ko" aria-pressed="false">한글 <b>0</b></button>
+              <button type="button" class="wf" data-wf="en" aria-pressed="false">영어 <b>0</b></button>
+              <button type="button" class="wf" data-wf="wj" aria-pressed="false">잠원 <b>0</b></button>
+              <button type="button" class="wf" data-wf="bp" aria-pressed="false">반포 <b>0</b></button>
+              <button type="button" class="wf" data-wf="others" aria-pressed="false">타도서관 <b>0</b></button>
             </div>
           </div>
           <ul class="shelf-list" id="wishList"></ul>
@@ -5783,10 +5770,8 @@ function savePageState() {
       pane: PANES.indexOf(ui.pane) >= 0 ? ui.pane : "home",
       rec: REC_VIEWS.indexOf(recView) >= 0 ? recView : "ko",
       cat: REC_CATS.some(c => c.k === REC.cat) ? REC.cat : "all",
-      wish: ui.wishLoan === "avail" ? "avail" : "all",
+      wview: WISH_VIEWS.indexOf(ui.wishView) >= 0 ? ui.wishView : "all",
       lent: LENT_LIB_FILTERS.indexOf(ui.lentLib) >= 0 ? ui.lentLib : "all",
-      wlang: ui.wishLang === "ko" || ui.wishLang === "en" ? ui.wishLang : "all",
-      wlib: WISH_LIB_FILTERS.indexOf(ui.wishLib) >= 0 ? ui.wishLib : "all",
       homeF: ["month", "none", "dup"].indexOf(ui.homeDateFilter) >= 0 ? ui.homeDateFilter : "all",
       homeM: /^\d{4}-\d{2}$/.test(ui.homeMonth || "") ? ui.homeMonth : "",
       sub: ui.sub === "ar" ? "ar" : "period",
@@ -5806,10 +5791,8 @@ function restorePageState() {
   /* 추천도서 서브탭 — lib(도서관 검색)·series(시리즈)는 예전에 저장되지 않던 값이었다 */
   if (REC_VIEWS.indexOf(s.rec) >= 0) recView = s.rec;
   if (REC_CATS.some(c => c.k === s.cat)) REC.cat = s.cat;   /* ✨ 추천도서에서 보던 분야 */
-  if (s.wish === "avail") ui.wishLoan = "avail";
   if (s.lent && LENT_LIB_FILTERS.indexOf(s.lent) >= 0) ui.lentLib = s.lent;   /* 빌린 책 도서관 칩 */
-  if (s.wlang === "ko" || s.wlang === "en") ui.wishLang = s.wlang;
-  if (s.wlib && WISH_LIB_FILTERS.indexOf(s.wlib) >= 0) ui.wishLib = s.wlib;   /* 찜한 책 도서관 칩 */
+  if (s.wview && WISH_VIEWS.indexOf(s.wview) >= 0) ui.wishView = s.wview;   /* 찜한 책 한 줄 칩(전체·한글·영어·잠원·반포·타도서관) */
   if (["month", "none", "dup"].indexOf(s.homeF) >= 0) ui.homeDateFilter = s.homeF;
   /* 📅 고른 달 — 「🌱 언젠가 읽음」은 날짜가 없어 달과 같이 볼 수 없다 */
   if (/^\d{4}-\d{2}$/.test(s.homeM || "") && ui.homeDateFilter !== "none") ui.homeMonth = s.homeM;
@@ -10796,7 +10779,7 @@ const ui = {
   genre: "all",
   st: { done: false, reading: false },
   q: "", date: "",
-  homeQ: "", homeDateFilter: "all", homeMonth: "", wishLoan: "all", wishLang: "all", wishLib: "all", lentLib: "all", dateKind: "exact",
+  homeQ: "", homeDateFilter: "all", homeMonth: "", wishView: "all", lentLib: "all", dateKind: "exact",
   hideComic: true,
   expanded: false,
   page: 1,
@@ -12292,15 +12275,7 @@ function libChipsHtml(it) {
   return chips + hint;
 }
 
-/* ---------- 찜한 책 대출가능 여부 ---------- */
-function wishAvail(it) {
-  const hit = getLibCached(libKey(it));
-  if (!hit) return null; /* 아직 도서관에 물어보지 않은 책 */
-  const d = hit.data || {};
-  const loans = ["wj", "bp"].map(k => (d[k] && String(d[k].loan || "").trim())).filter(Boolean);
-  if (!loans.length) return false;
-  return loans.some(l => /대출가능/.test(l));
-}
+/* ---------- 찜한 책 대출가능 확인 ---------- */
 let wishJob = null;
 const wishTried = new Set();
 let wishBudget = 10; /* 앱을 한 번 열 때 조용히 미리 확인해 볼 책 수 — 도서관 서버에 무리하지 않게 한 권씩 */
@@ -12353,11 +12328,12 @@ function wishLangOf(w) {
   if (!w) return "en";
   return bookLangGuess(w.title, w.isbn, w.lang);
 }
-/* v3.4.0 r42 — 찜한 책 도서관 칩 (전체 · 잠원 · 반포 · 기타)
-   지금 그 도서관에서 빌릴 수 있는(대출가능) 찜한 책만 모아 본다.
-   잠원·반포는 도서관 조회 결과(d.wj·d.bp)의 대출 상태를, 기타는 다른 서초 도서관(d.others)의 대출가능을 본다. */
-const WISH_LIB_FILTERS = ["all", "wj", "bp", "etc"];
-const WISH_LIB_LABEL = { wj: "잠원", bp: "반포", etc: "기타" };
+/* v3.4.0 r43 — 📖 찜한 책 필터 한 줄 (전체 · 한글 · 영어 · 잠원 · 반포 · 타도서관 + 권수)
+   하나만 골라 본다. 잠원·반포는 그 도서관의 대출가능(d.wj·d.bp), 타도서관은 잠원·반포 밖 다른 도서관(d.others)의 대출가능.
+   권수는 언제나 찜한 책 전체에서 센다 — 칩을 골라도 다른 칩의 숫자는 그대로 보인다. */
+const WISH_VIEWS = ["all", "ko", "en", "wj", "bp", "others"];
+const WISH_LIB_VIEWS = ["wj", "bp", "others"];
+const WISH_VIEW_LABEL = { ko: "한글", en: "영어", wj: "잠원", bp: "반포", others: "타도서관" };
 function wishLibAvail(it, f) {
   if (f === "all") return true;
   const hit = getLibCached(libKey(it));
@@ -12366,68 +12342,46 @@ function wishLibAvail(it, f) {
   if (f === "wj" || f === "bp") return !!(d[f] && /대출가능/.test(String(d[f].loan || "")));
   return Array.isArray(d.others) && d.others.some(o => /대출가능/.test(String(o.loan || "")));
 }
+function wishViewHit(it, f) {
+  if (f === "all") return true;
+  if (f === "ko") return wishLangOf(it) === "ko";
+  if (f === "en") return wishLangOf(it) === "en";
+  return wishLibAvail(it, f);
+}
 function renderWish() {
   const el = $("wishList");
   if (!el) return;
   const pager = $("wishPager");
   const all = store.wish.slice().sort((a, b) => b.createdAt - a.createdAt);
-  const fav = ui.wishLoan === "avail";
-  const lf = WISH_LIB_FILTERS.indexOf(ui.wishLib) >= 0 ? ui.wishLib : "all";
-  document.querySelectorAll("#wishFilter .wf").forEach(b => b.classList.toggle("on", (b.dataset.wf === "avail") === fav));
+  const wf = WISH_VIEWS.indexOf(ui.wishView) >= 0 ? ui.wishView : "all";
+  const isLib = WISH_LIB_VIEWS.indexOf(wf) >= 0;
   const note = $("wishNote");
-  /* ① 🟢 대출가능만 — 도서관 칩을 고르면 그 도서관의 대출가능이 곧 기준이 된다(두 기준이 서로 비지 않게) */
-  let base = all;
-  let unknown = 0;
-  if (lf === "all") {
-    if (fav) {
-      base = all.filter(it => wishAvail(it) === true);
-      unknown = all.filter(it => wishAvail(it) === null).length;
-      if (unknown) ensureWishAvailability();
-    } else if (wishBudget > 0 && ensureWishAvailability(1)) {
-      /* 목록만 봐도 청구기호·대출 상태가 보이게 — 최신 찜부터 한 권씩 천천히 채운다 */
-      wishBudget--;
-    }
-  } else {
-    unknown = all.filter(it => !getLibCached(libKey(it))).length;
-    if (unknown) ensureWishAvailability();
+  /* 아직 도서관에 안 물어본 책 — 도서관 칩이면 결과가 나올 때까지 확인하고,
+     전체·한글·영어면 목록만 봐도 청구기호·대출 상태가 보이게 최신 찜부터 한 권씩 천천히 채운다 */
+  const unknown = all.filter(it => !getLibCached(libKey(it))).length;
+  if (unknown) {
+    if (isLib) ensureWishAvailability();
+    else if (wishBudget > 0 && ensureWishAvailability(1)) wishBudget--;
   }
-  /* ② 📖 한글책 · 영어책 — 개수는 지금 범위 안에서 센다 */
-  const wl = ui.wishLang === "ko" || ui.wishLang === "en" ? ui.wishLang : "all";
-  const langScope = base;
-  const koN = langScope.filter(it => wishLangOf(it) === "ko").length;
-  text("wishLangAll", fmt(langScope.length));
-  text("wishLangKo", fmt(koN));
-  text("wishLangEn", fmt(langScope.length - koN));
-  document.querySelectorAll("#wishLang [data-wl]").forEach(b => {
-    const on = b.dataset.wl === wl;
-    b.classList.toggle("on", on);
-    b.setAttribute("aria-pressed", on ? "true" : "false");
-  });
-  let list = wl === "all" ? langScope : langScope.filter(it => wishLangOf(it) === wl);
-  /* ③ 도서관 칩 — 권수는 지금 보고 있는 언어 범위 안에서 센다 */
-  const libCounts = { all: list.length, wj: 0, bp: 0, etc: 0 };
-  list.forEach(it => { ["wj", "bp", "etc"].forEach(k => { if (wishLibAvail(it, k)) libCounts[k]++; }); });
-  if (lf !== "all") list = list.filter(it => wishLibAvail(it, lf));
-  text("wishLibNAll", fmt(libCounts.all));
-  text("wishLibNWj", fmt(libCounts.wj));
-  text("wishLibNBp", fmt(libCounts.bp));
-  text("wishLibNEtc", fmt(libCounts.etc));
-  const libBar = $("wishLibs");
-  if (libBar) libBar.querySelectorAll(".lf").forEach(btn => {
-    const on = btn.dataset.wlibf === lf;
+  /* 권수 — 찜한 책 전체에서 센다 */
+  const koN = all.filter(it => wishLangOf(it) === "ko").length;
+  const counts = { all: all.length, ko: koN, en: all.length - koN, wj: 0, bp: 0, others: 0 };
+  all.forEach(it => WISH_LIB_VIEWS.forEach(k => { if (wishLibAvail(it, k)) counts[k]++; }));
+  document.querySelectorAll("#wishFilter .wf").forEach(btn => {
+    const k = btn.dataset.wf;
+    const on = k === wf;
     btn.classList.toggle("on", on);
-    btn.classList.toggle("zero", !on && !libCounts[btn.dataset.wlibf]);
+    btn.classList.toggle("zero", !on && !counts[k]);
     btn.setAttribute("aria-pressed", on ? "true" : "false");
+    const b = btn.querySelector("b");
+    if (b) b.textContent = fmt(counts[k] || 0);
   });
-  text("wishCount", (fav || lf !== "all")
-    ? list.length + "/" + all.length + "권"
-    : (wl === "all" ? all.length + "권" : list.length + "/" + langScope.length + "권"));
+  const list = all.filter(it => wishViewHit(it, wf));
+  text("wishCount", wf === "all" ? all.length + "권" : list.length + "/" + all.length + "권");
   if (note) {
-    note.hidden = !(fav || lf !== "all");
-    if (fav || lf !== "all") {
-      const head = lf === "all"
-        ? '🟢 대출가능 <b>' + list.length + '권</b>'
-        : '🟢 ' + WISH_LIB_LABEL[lf] + ' 대출가능 <b>' + list.length + '권</b>';
+    note.hidden = !isLib;
+    if (isLib) {
+      const head = '🟢 ' + WISH_VIEW_LABEL[wf] + ' 대출가능 <b>' + list.length + '권</b>';
       note.innerHTML = unknown
         ? head + ' · 도서관에 확인 중 <b>' + unknown + '권</b>'
         : head + ' / 찜한 책 ' + all.length + '권';
@@ -12439,20 +12393,14 @@ function renderWish() {
     return;
   }
   if (!list.length) {
-    const langName = wl === "ko" ? "한글책" : "영어책";
     let msg;
-    if (lf !== "all") {
-      const who = WISH_LIB_LABEL[lf];
-      if (wl !== "all") msg = who + "에서 지금 빌릴 수 있는 " + langName + "은 없어요.<br>「전체」로 보면 찜한 " + langName + "이 그대로 있어요.";
-      else msg = unknown ? who + " 대출가능을 확인 중이에요…<br>잠시 뒤 결과가 나와요."
-                         : who + "에서 지금 빌릴 수 있는 찜한 책이 없어요.<br>「전체」를 누르면 찜한 책이 그대로 있어요.";
+    if (isLib) {
+      const who = WISH_VIEW_LABEL[wf];
+      msg = unknown ? who + " 대출가능을 확인 중이에요…<br>잠시 뒤 결과가 나와요."
+                    : who + "에서 지금 빌릴 수 있는 찜한 책이 없어요.<br>「전체」를 누르면 찜한 책이 그대로 있어요.";
     } else {
-      msg = wl !== "all"
-        ? (fav ? '대출 가능한 ' + langName + '은 없어요.<br>전체로 보면 찜한 ' + langName + '이 그대로 있어요.'
-               : '찜한 ' + langName + '이 없어요.<br>다른 쪽을 골라 보세요.')
-        : (fav
-          ? (unknown ? '도서관에 확인 중이에요…<br>잠시 뒤 결과가 나와요.' : '지금은 두 도서관 모두 대출 중이에요.<br>전체로 보면 찜한 책이 그대로 있어요.')
-          : '찜한 책이 없어요.');
+      const langName = wf === "ko" ? "한글책" : "영어책";
+      msg = '찜한 ' + langName + '이 없어요.<br>다른 칩을 눌러 보세요.';
     }
     el.innerHTML = '<li class="shelf-empty">' + msg + '</li>';
     if (pager) pager.innerHTML = "";
@@ -14368,31 +14316,13 @@ function pagerHtml(page, pages) {
 /* ---------- 이벤트 ---------- */
 function bindShelfEvents() {
   $("btnWishAdd").addEventListener("click", () => openWishModal("wish"));
-  /* 찜한 책: 전체 / 대출가능만 */
+  /* 찜한 책: 한 줄 칩 그룹 (전체 / 한글 / 영어 / 잠원 / 반포 / 타도서관) — 하나만 고른다 */
   if ($("wishFilter")) $("wishFilter").addEventListener("click", e => {
     const b = e.target.closest(".wf");
     if (!b) return;
-    ui.wishLoan = b.dataset.wf === "avail" ? "avail" : "all";
-    ui.wishPage = 1;
-    renderWish();
-    savePageState();
-  });
-  /* 찜한 책: 전체 / 한글책 / 영어책 */
-  if ($("wishLang")) $("wishLang").addEventListener("click", e => {
-    const b = e.target.closest("[data-wl]");
-    if (!b) return;
-    ui.wishLang = b.dataset.wl === "ko" || b.dataset.wl === "en" ? b.dataset.wl : "all";
-    ui.wishPage = 1;
-    renderWish();
-    savePageState();
-  });
-  /* 찜한 책: 지금 대출가능한 도서관 (전체 / 잠원 / 반포 / 기타) */
-  if ($("wishLibs")) $("wishLibs").addEventListener("click", e => {
-    const b = e.target.closest(".lf");
-    if (!b) return;
-    const f = b.dataset.wlibf;
-    if (WISH_LIB_FILTERS.indexOf(f) < 0) return;
-    ui.wishLib = f;
+    const f = b.dataset.wf;
+    if (WISH_VIEWS.indexOf(f) < 0) return;
+    ui.wishView = f;
     ui.wishPage = 1;
     renderWish();
     savePageState();
