@@ -1685,10 +1685,16 @@ body{
 .hm-sp:hover{transform:rotate(var(--rot,0deg)) translateY(-3px)}
 .hm-sp .band{flex:0 0 auto;width:62%;height:2.5px;border-radius:2px;background:rgba(255,255,255,.66);box-shadow:0 1px 1px rgba(120,84,44,.05)}
 .hm-sp .band.b2{height:2px;width:56%;background:rgba(255,255,255,.5)}
-/* v3.4.1 r27: 숫자·영문도 눕지 않고 세로로 똑바로 (text-orientation:upright) — 지은이는 책등에서 뺌 */
-.hm-sp .t{writing-mode:vertical-rl;text-orientation:upright;font-size:10.5px;font-weight:700;line-height:1.04;color:var(--tc,#6B5344);letter-spacing:.03em;margin:4px 0;max-height:calc(var(--h) * var(--s,1) - 32px);word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v3.4.1 r27: 숫자·영문도 눕지 않고 세로로 똑바로 (한 글자씩 쌓기) — 지은이는 책등에서 뺌 */
+/* v3.4.0 r42: 책등 제목이 글자 중간에서 잘리던 문제 —
+   마포한아름체의 세로쓰기(vmtx)는 글자 칸이 1.23em으로 벌고 글자 잉크가 칸 아래로 쏠려,
+   책등 높이에 맞춘 상자 끝에서 마지막 글자·말줄임표가 반토막 났다.
+   → 세로쓰기 대신 한 글자씩 <i> 블록으로 쌓아(가운데 정렬) 줄 높이를 1.05em으로 고정했다.
+   말줄임은 fitSpineTitles()가 실제 책등 높이로 줄 수를 세어 온전한 글자만 남기고 마지막 줄에 '…'를 둔다. */
+.hm-sp .t{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;margin:3px 0;font-size:10.5px;font-weight:700;line-height:1.05;color:var(--tc,#6B5344);text-align:center}
+.hm-sp .t i{display:block;flex:0 0 auto;height:1.05em;line-height:1.05em;font-style:normal;white-space:pre}
 /* 제목이 길면 책등 글자를 조금 줄여 한 줄에 더 보이게 */
-.hm-sp.tight .t{font-size:9.5px;max-height:calc(var(--h) * var(--s,1) - 28px)}
+.hm-sp.tight .t{font-size:9.5px}
 .hm-sp:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
 
 .hm-flat{position:relative;flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;margin-left:auto;margin-right:2px}
@@ -2288,7 +2294,12 @@ body{
 .wish-filter .wf{border:1.5px solid #EBD9C2;background:#FFFDF9;color:#9B8474;font-family:inherit;font-size:10.5px;font-weight:850;padding:0 8px;height:20px;display:inline-flex;align-items:center;border-radius:999px;cursor:pointer;letter-spacing:-.02em;white-space:nowrap;line-height:1}
 .wish-filter .wf.on{border-color:#BFDCC8;background:#EFF7F1;color:#4F8A6D}
 /* v3.3.0 r1: 📖 찜한 책을 한글책·영어책으로 나눠 보기 (언어 칩은 한 줄 아래) */
+/* v3.4.0 r42: 찜한 책 도서관 칩(전체·잠원·반포·기타)을 같은 줄에 나란히 둔다 — 카드 높이는 그대로(두 카드 목록 시작선 유지) */
+.wish-chips-row{display:flex;align-items:center;gap:4px 10px;flex:1 1 100%;min-width:0;flex-wrap:wrap;min-height:24px}
 .wish-lang{display:flex;align-items:center;gap:4px;flex:1 1 100%;min-width:0;flex-wrap:wrap}
+.wish-chips-row .wish-lang{flex:0 1 auto;min-height:24px}
+.wish-chips-row .wish-libs{flex:0 1 auto;min-height:24px}
+.wish-chips-row .wish-lang .wl{height:24px}
 .wish-lang .wl{border:1.5px solid #EBD9C2;background:#FFFDF9;color:#9B8474;font-family:inherit;font-size:10.5px;font-weight:850;padding:0 8px;height:20px;display:inline-flex;align-items:center;gap:3px;border-radius:999px;cursor:pointer;letter-spacing:-.02em;white-space:nowrap;line-height:1;transition:background .15s,border-color .15s,color .15s}
 .wish-lang .wl b{font-size:10px;font-weight:900;color:#B6A091}
 .wish-lang .wl:hover{background:#FFF6E9;border-color:#EAD2B2}
@@ -3917,10 +3928,19 @@ body.past-open{overflow:hidden}
               <button type="button" class="wf on" data-wf="all">전체</button>
               <button type="button" class="wf" data-wf="avail">🟢 대출가능만</button>
             </div>
-            <div class="wish-lang" id="wishLang" role="group" aria-label="찜한 책 언어">
-              <button type="button" class="wl on" data-wl="all" aria-pressed="true">전체 <b id="wishLangAll">0</b></button>
-              <button type="button" class="wl" data-wl="ko" aria-pressed="false">한글책 <b id="wishLangKo">0</b></button>
-              <button type="button" class="wl" data-wl="en" aria-pressed="false">영어책 <b id="wishLangEn">0</b></button>
+            <div class="wish-chips-row">
+              <div class="wish-lang" id="wishLang" role="group" aria-label="찜한 책 언어">
+                <button type="button" class="wl on" data-wl="all" aria-pressed="true">전체 <b id="wishLangAll">0</b></button>
+                <button type="button" class="wl" data-wl="ko" aria-pressed="false">한글책 <b id="wishLangKo">0</b></button>
+                <button type="button" class="wl" data-wl="en" aria-pressed="false">영어책 <b id="wishLangEn">0</b></button>
+              </div>
+              <!-- v3.4.0 r42 — 찜한 책 도서관 칩: 지금 그 도서관에서 빌릴 수 있는(대출가능) 찜한 책만 -->
+              <div class="lent-libs wish-libs" id="wishLibs" role="group" aria-label="찜한 책 대출가능 도서관">
+                <button type="button" class="lf on" data-wlibf="all" aria-pressed="true">전체 <b id="wishLibNAll">0</b></button>
+                <button type="button" class="lf" data-wlibf="wj" aria-pressed="false">잠원 <b id="wishLibNWj">0</b></button>
+                <button type="button" class="lf" data-wlibf="bp" aria-pressed="false">반포 <b id="wishLibNBp">0</b></button>
+                <button type="button" class="lf" data-wlibf="etc" aria-pressed="false">기타 <b id="wishLibNEtc">0</b></button>
+              </div>
             </div>
           </div>
           <ul class="shelf-list" id="wishList"></ul>
@@ -5766,6 +5786,7 @@ function savePageState() {
       wish: ui.wishLoan === "avail" ? "avail" : "all",
       lent: LENT_LIB_FILTERS.indexOf(ui.lentLib) >= 0 ? ui.lentLib : "all",
       wlang: ui.wishLang === "ko" || ui.wishLang === "en" ? ui.wishLang : "all",
+      wlib: WISH_LIB_FILTERS.indexOf(ui.wishLib) >= 0 ? ui.wishLib : "all",
       homeF: ["month", "none", "dup"].indexOf(ui.homeDateFilter) >= 0 ? ui.homeDateFilter : "all",
       homeM: /^\d{4}-\d{2}$/.test(ui.homeMonth || "") ? ui.homeMonth : "",
       sub: ui.sub === "ar" ? "ar" : "period",
@@ -5788,6 +5809,7 @@ function restorePageState() {
   if (s.wish === "avail") ui.wishLoan = "avail";
   if (s.lent && LENT_LIB_FILTERS.indexOf(s.lent) >= 0) ui.lentLib = s.lent;   /* 빌린 책 도서관 칩 */
   if (s.wlang === "ko" || s.wlang === "en") ui.wishLang = s.wlang;
+  if (s.wlib && WISH_LIB_FILTERS.indexOf(s.wlib) >= 0) ui.wishLib = s.wlib;   /* 찜한 책 도서관 칩 */
   if (["month", "none", "dup"].indexOf(s.homeF) >= 0) ui.homeDateFilter = s.homeF;
   /* 📅 고른 달 — 「🌱 언젠가 읽음」은 날짜가 없어 달과 같이 볼 수 없다 */
   if (/^\d{4}-\d{2}$/.test(s.homeM || "") && ui.homeDateFilter !== "none") ui.homeMonth = s.homeM;
@@ -5958,9 +5980,9 @@ function spineBookHtml(r, i, lent, size, colorKey) {
   const tip = lent ? (dueInfo(r.due) ? dueText(r.due) + " 반납" : "반납일 미정") : (r.title || "");
   const label = spineTitle(r.title);
   const long = label.length > 7;
-  return '<button type="button" class="hm-sp' + (long ? " tight" : "") + '"' + link + ' style="--w:' + p.w + 'px;--h:' + p.h + 'px;--lift:' + bookLift(p.rot || 0).toFixed(6) + ';--c1:' + t[0] + ';--c2:' + t[1] + ';--tc:' + t[2] + '"' +
+  return '<button type="button" class="hm-sp' + (long ? " tight" : "") + '"' + link + ' data-label="' + esc(label) + '" style="--w:' + p.w + 'px;--h:' + p.h + 'px;--lift:' + bookLift(p.rot || 0).toFixed(6) + ';--c1:' + t[0] + ';--c2:' + t[1] + ';--tc:' + t[2] + '"' +
     ' aria-label="' + esc(r.title) + '" title="' + esc(tip) + '">' +
-    '<span class="band" aria-hidden="true"></span><span class="t">' + esc(label) + '</span>' +
+    '<span class="band" aria-hidden="true"></span><span class="t">' + spineStackHtml(Array.from(label)) + '</span>' +
     '<span class="band b2" aria-hidden="true"></span></button>';
 }
 
@@ -6276,6 +6298,7 @@ function fitBookShelf() {
     const sT = needHeightScale(top, allTop), sL = needHeightScale(bottom, allLow);
     if (sT < 1) top.style.setProperty("--s", sT.toFixed(3));
     if (bottom && sL < 1) bottom.style.setProperty("--s", sL.toFixed(3));
+    fitSpineTitles(top); if (bottom) fitSpineTitles(bottom);
     return fitShelfDecor();
   }
   const sTop = Math.min(needScale(top), needHeightScale(top, allTop));
@@ -6283,7 +6306,7 @@ function fitBookShelf() {
   if (!(sTop >= 1)) top.style.setProperty("--s", sTop.toFixed(3));
   if (bottom && !(sLow >= 1)) bottom.style.setProperty("--s", sLow.toFixed(3));
   fitShelfDecor(); /* 장식이 벽에 걸치면 먼저 숨긴다 — 넘침 계산에서도 빠진다 */
-  if (ui.shelfMode !== "lent") return;
+  if (ui.shelfMode !== "lent") { fitSpineTitles(top); if (bottom) fitSpineTitles(bottom); return; }
   /* 빌려온 책 선반: 책 기울기·화분·북엔드까지 실제 폭에 넣고 한 권도 잘리지 않게 한 번 더 줄인다
      (r22 — 위칸·아래칸을 따로 줄인다) */
   [[top, sTop], [bottom, sLow]].forEach(([tier, base]) => {
@@ -6297,6 +6320,50 @@ function fitBookShelf() {
     }
   });
   fitShelfDecor(); /* 책을 줄여 자리가 생겼으면 장식을 다시 보여 준다 */
+  fitSpineTitles(top); if (bottom) fitSpineTitles(bottom);
+}
+
+/* v3.4.0 r42 — 책등 제목을 한 글자씩 <i> 블록으로 쌓기 (숫자·영문도 눕지 않고 똑바로) */
+function spineStackHtml(chars) {
+  return chars.map(c => '<i>' + (c === " " ? "&nbsp;" : esc(c)) + '</i>').join("");
+}
+/* v3.4.0 r42 — 책등 제목 맞춤: 책등 높이에 온전한 글자가 몇 줄 들어가는지 실제로 재서
+   글자 크기를 10.5px → (안 들어가면) 9.5px 순으로 내리고, 그래도 넘치면 글자 단위로 줄여
+   마지막 줄에 '…'를 넣는다. 상자 높이는 항상 줄 수 × 줄 높이와 딱 맞아 반토막 나는 글자가 없다. */
+function fitSpineTitles(row) {
+  if (!row) return;
+  row.querySelectorAll(".hm-sp").forEach(el => {
+    const t = el.querySelector(".t");
+    if (!t) return;
+    const full = el.dataset.label != null ? el.dataset.label : t.textContent;
+    el.dataset.label = full;
+    const chars = Array.from(full);
+    if (!chars.length) return;
+    let bandH = 0;
+    el.querySelectorAll(".band").forEach(b => { bandH += b.getBoundingClientRect().height; });
+    const ecs = getComputedStyle(el), tcs = getComputedStyle(t);
+    const avail = el.getBoundingClientRect().height - (parseFloat(ecs.paddingTop) || 0) - (parseFloat(ecs.paddingBottom) || 0) -
+      bandH - (parseFloat(tcs.marginTop) || 0) - (parseFloat(tcs.marginBottom) || 0);
+    if (!(avail > 0)) return;
+    const linesFor = () => {
+      const cs = getComputedStyle(t);
+      const lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 1.05);
+      return Math.max(1, Math.floor((avail + 0.01) / lh));
+    };
+    el.classList.remove("tight");
+    let cap = linesFor();
+    if (chars.length <= cap) { t.innerHTML = spineStackHtml(chars); return; }
+    el.classList.add("tight");
+    cap = linesFor();
+    if (chars.length <= cap) { t.innerHTML = spineStackHtml(chars); return; }
+    /* 가장 작은 글자로도 넘치면 — 들어가는 줄 수만큼 온전한 글자만 남기고 마지막 줄에 '…' */
+    if (cap >= 2) {
+      let head = chars.slice(0, cap - 1).join("").replace(/\s+$/, "");
+      t.innerHTML = spineStackHtml(Array.from((head || chars[0]) + "…"));
+    } else {
+      t.innerHTML = spineStackHtml(["…"]);
+    }
+  });
 }
 
 /* v3.4.1 r25 — 선반 소품(화분·납작이 책더미)이 오른쪽 벽에 반쯤 걸쳐 잘려 보이지 않게.
@@ -9205,6 +9272,7 @@ function openExcelImport(mode) {
   const ov = $("excelOverlay");
   if (!ov) return;
   ov.hidden = false;
+  ov.scrollTop = 0;   /* v3.4.0 r42 — 다시 열을 때도 맨 위부터 */
   XL.open = true;
   document.body.style.overflow = "hidden";
   $("excelTitle").textContent = "📊 엑셀로 책 등록";
@@ -10728,7 +10796,7 @@ const ui = {
   genre: "all",
   st: { done: false, reading: false },
   q: "", date: "",
-  homeQ: "", homeDateFilter: "all", homeMonth: "", wishLoan: "all", wishLang: "all", lentLib: "all", dateKind: "exact",
+  homeQ: "", homeDateFilter: "all", homeMonth: "", wishLoan: "all", wishLang: "all", wishLib: "all", lentLib: "all", dateKind: "exact",
   hideComic: true,
   expanded: false,
   page: 1,
@@ -10764,6 +10832,11 @@ const SHELF_LIMIT = 10;
 /* =========================================================
    모달 · 스캔
    ========================================================= */
+/* v3.4.0 r42 — 책 담기 화면은 늘 맨 위(바코드·카메라)부터 — 포커스가 화면을 아래로 끌지 않게 */
+function focusNoScroll(el) {
+  if (!el) return;
+  try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} }
+}
 function overlayOpen() {
   $("overlay").hidden = false;
   document.body.style.overflow = "hidden";
@@ -10773,6 +10846,7 @@ function overlayOpen() {
   };
   reset();
   requestAnimationFrame(reset);
+  setTimeout(reset, 80);   /* 폰트·카메라 자리가 잡힌 뒤에도 다시 맨 위 */
 }
 function closeModal() {
   stopCamera();
@@ -11702,9 +11776,9 @@ function clearSamples() {
    ========================================================= */
 function bindEvents() {
   $("btnScan").addEventListener("click", () => openScan(true));
-  $("btnManual").addEventListener("click", () => { openScan(false); $("isbnInput").focus(); });
+  $("btnManual").addEventListener("click", () => { openScan(false); focusNoScroll($("isbnInput")); $("sheet").scrollTop = 0; });
   $("btnClose").addEventListener("click", closeModal);
-  $("btnAgain").addEventListener("click", () => { ui.editing = null; openScan(false); $("isbnInput").focus(); });
+  $("btnAgain").addEventListener("click", () => { ui.editing = null; openScan(false); focusNoScroll($("isbnInput")); $("sheet").scrollTop = 0; });
   $("overlay").addEventListener("click", e => { if (e.target === $("overlay")) closeModal(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("overlay").hidden) closeModal(); });
 
@@ -12279,27 +12353,47 @@ function wishLangOf(w) {
   if (!w) return "en";
   return bookLangGuess(w.title, w.isbn, w.lang);
 }
+/* v3.4.0 r42 — 찜한 책 도서관 칩 (전체 · 잠원 · 반포 · 기타)
+   지금 그 도서관에서 빌릴 수 있는(대출가능) 찜한 책만 모아 본다.
+   잠원·반포는 도서관 조회 결과(d.wj·d.bp)의 대출 상태를, 기타는 다른 서초 도서관(d.others)의 대출가능을 본다. */
+const WISH_LIB_FILTERS = ["all", "wj", "bp", "etc"];
+const WISH_LIB_LABEL = { wj: "잠원", bp: "반포", etc: "기타" };
+function wishLibAvail(it, f) {
+  if (f === "all") return true;
+  const hit = getLibCached(libKey(it));
+  if (!hit) return false;
+  const d = hit.data || {};
+  if (f === "wj" || f === "bp") return !!(d[f] && /대출가능/.test(String(d[f].loan || "")));
+  return Array.isArray(d.others) && d.others.some(o => /대출가능/.test(String(o.loan || "")));
+}
 function renderWish() {
   const el = $("wishList");
   if (!el) return;
   const pager = $("wishPager");
   const all = store.wish.slice().sort((a, b) => b.createdAt - a.createdAt);
   const fav = ui.wishLoan === "avail";
+  const lf = WISH_LIB_FILTERS.indexOf(ui.wishLib) >= 0 ? ui.wishLib : "all";
   document.querySelectorAll("#wishFilter .wf").forEach(b => b.classList.toggle("on", (b.dataset.wf === "avail") === fav));
   const note = $("wishNote");
-  let list = all;
+  /* ① 🟢 대출가능만 — 도서관 칩을 고르면 그 도서관의 대출가능이 곧 기준이 된다(두 기준이 서로 비지 않게) */
+  let base = all;
   let unknown = 0;
-  if (fav) {
-    list = all.filter(it => wishAvail(it) === true);
-    unknown = all.filter(it => wishAvail(it) === null).length;
+  if (lf === "all") {
+    if (fav) {
+      base = all.filter(it => wishAvail(it) === true);
+      unknown = all.filter(it => wishAvail(it) === null).length;
+      if (unknown) ensureWishAvailability();
+    } else if (wishBudget > 0 && ensureWishAvailability(1)) {
+      /* 목록만 봐도 청구기호·대출 상태가 보이게 — 최신 찜부터 한 권씩 천천히 채운다 */
+      wishBudget--;
+    }
+  } else {
+    unknown = all.filter(it => !getLibCached(libKey(it))).length;
     if (unknown) ensureWishAvailability();
-  } else if (wishBudget > 0 && ensureWishAvailability(1)) {
-    /* 목록만 봐도 청구기호·대출 상태가 보이게 — 최신 찜부터 한 권씩 천천히 채운다 */
-    wishBudget--;
   }
-  /* 📖 한글책 · 영어책 — 개수는 지금 「대출가능만」 범위 안에서 센다 */
+  /* ② 📖 한글책 · 영어책 — 개수는 지금 범위 안에서 센다 */
   const wl = ui.wishLang === "ko" || ui.wishLang === "en" ? ui.wishLang : "all";
-  const langScope = list;
+  const langScope = base;
   const koN = langScope.filter(it => wishLangOf(it) === "ko").length;
   text("wishLangAll", fmt(langScope.length));
   text("wishLangKo", fmt(koN));
@@ -12309,16 +12403,34 @@ function renderWish() {
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
   });
-  if (wl !== "all") list = list.filter(it => wishLangOf(it) === wl);
-  text("wishCount", wl === "all"
-    ? (fav ? list.length + "/" + all.length + "권" : all.length + "권")
-    : list.length + "/" + langScope.length + "권");
+  let list = wl === "all" ? langScope : langScope.filter(it => wishLangOf(it) === wl);
+  /* ③ 도서관 칩 — 권수는 지금 보고 있는 언어 범위 안에서 센다 */
+  const libCounts = { all: list.length, wj: 0, bp: 0, etc: 0 };
+  list.forEach(it => { ["wj", "bp", "etc"].forEach(k => { if (wishLibAvail(it, k)) libCounts[k]++; }); });
+  if (lf !== "all") list = list.filter(it => wishLibAvail(it, lf));
+  text("wishLibNAll", fmt(libCounts.all));
+  text("wishLibNWj", fmt(libCounts.wj));
+  text("wishLibNBp", fmt(libCounts.bp));
+  text("wishLibNEtc", fmt(libCounts.etc));
+  const libBar = $("wishLibs");
+  if (libBar) libBar.querySelectorAll(".lf").forEach(btn => {
+    const on = btn.dataset.wlibf === lf;
+    btn.classList.toggle("on", on);
+    btn.classList.toggle("zero", !on && !libCounts[btn.dataset.wlibf]);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  text("wishCount", (fav || lf !== "all")
+    ? list.length + "/" + all.length + "권"
+    : (wl === "all" ? all.length + "권" : list.length + "/" + langScope.length + "권"));
   if (note) {
-    note.hidden = !fav;
-    if (fav) {
+    note.hidden = !(fav || lf !== "all");
+    if (fav || lf !== "all") {
+      const head = lf === "all"
+        ? '🟢 대출가능 <b>' + list.length + '권</b>'
+        : '🟢 ' + WISH_LIB_LABEL[lf] + ' 대출가능 <b>' + list.length + '권</b>';
       note.innerHTML = unknown
-        ? '🟢 대출가능 <b>' + list.length + '권</b> · 도서관에 확인 중 <b>' + unknown + '권</b>'
-        : '🟢 대출가능 <b>' + list.length + '권</b> / 찜한 책 ' + all.length + '권';
+        ? head + ' · 도서관에 확인 중 <b>' + unknown + '권</b>'
+        : head + ' / 찜한 책 ' + all.length + '권';
     }
   }
   if (!all.length) {
@@ -12328,12 +12440,21 @@ function renderWish() {
   }
   if (!list.length) {
     const langName = wl === "ko" ? "한글책" : "영어책";
-    el.innerHTML = '<li class="shelf-empty">' + (wl !== "all"
-      ? (fav ? '대출 가능한 ' + langName + '은 없어요.<br>전체로 보면 찜한 ' + langName + '이 그대로 있어요.'
-             : '찜한 ' + langName + '이 없어요.<br>다른 쪽을 골라 보세요.')
-      : (fav
-        ? (unknown ? '도서관에 확인 중이에요…<br>잠시 뒤 결과가 나와요.' : '지금은 두 도서관 모두 대출 중이에요.<br>전체로 보면 찜한 책이 그대로 있어요.')
-        : '찜한 책이 없어요.')) + '</li>';
+    let msg;
+    if (lf !== "all") {
+      const who = WISH_LIB_LABEL[lf];
+      if (wl !== "all") msg = who + "에서 지금 빌릴 수 있는 " + langName + "은 없어요.<br>「전체」로 보면 찜한 " + langName + "이 그대로 있어요.";
+      else msg = unknown ? who + " 대출가능을 확인 중이에요…<br>잠시 뒤 결과가 나와요."
+                         : who + "에서 지금 빌릴 수 있는 찜한 책이 없어요.<br>「전체」를 누르면 찜한 책이 그대로 있어요.";
+    } else {
+      msg = wl !== "all"
+        ? (fav ? '대출 가능한 ' + langName + '은 없어요.<br>전체로 보면 찜한 ' + langName + '이 그대로 있어요.'
+               : '찜한 ' + langName + '이 없어요.<br>다른 쪽을 골라 보세요.')
+        : (fav
+          ? (unknown ? '도서관에 확인 중이에요…<br>잠시 뒤 결과가 나와요.' : '지금은 두 도서관 모두 대출 중이에요.<br>전체로 보면 찜한 책이 그대로 있어요.')
+          : '찜한 책이 없어요.');
+    }
+    el.innerHTML = '<li class="shelf-empty">' + msg + '</li>';
     if (pager) pager.innerHTML = "";
     return;
   }
@@ -12516,6 +12637,7 @@ function openSheet(id) {
   };
   reset();
   requestAnimationFrame(reset);
+  setTimeout(reset, 80);   /* 열린 뒤 내용이 자리를 잡아도 맨 위 그대로 (v3.4.0 r42) */
 }
 function closeSheet(id) {
   const el = $(id);
@@ -13145,7 +13267,7 @@ function openLend(src, lib, fromWishId, editId) {
   if ($("lendAuthorIn")) $("lendAuthorIn").value = lendState.editId ? lendState.author : "";
   syncLendUI();
   openSheet("lendOverlay");
-  if (lendState.editId) setTimeout(() => { const el = $("lendTitleIn"); if (el) { try { el.focus(); el.select(); } catch (e) {} } }, 260);
+  if (lendState.editId) setTimeout(() => { const el = $("lendTitleIn"); if (el) { focusNoScroll(el); try { el.select(); } catch (e) {} } }, 260);
 }
 /* 📷 바코드로 찾은 책을 빌린 책으로 바로 담는다 — 반납일은 오늘+14일 기본 */
 function openLendForScan(found) {
@@ -13297,7 +13419,7 @@ function openWishModal(mode, tab) {
   /* 바깥 4경로에서 바로 들어온 탭은 입력칸에 손이 바로 가도록 */
   if (wishState.tab === "isbn" || wishState.tab === "search") {
     const inp = wishState.tab === "isbn" ? $("wishIsbnQuery") : $("wishQuery");
-    if (inp) setTimeout(() => { try { inp.focus(); } catch (e) {} }, 260);
+    if (inp) setTimeout(() => { focusNoScroll(inp); document.querySelectorAll("#wishOverlay .sheet").forEach(s => { s.scrollTop = 0; }); }, 260);
   }
 }
 function syncWishUI() {
@@ -14264,6 +14386,17 @@ function bindShelfEvents() {
     renderWish();
     savePageState();
   });
+  /* 찜한 책: 지금 대출가능한 도서관 (전체 / 잠원 / 반포 / 기타) */
+  if ($("wishLibs")) $("wishLibs").addEventListener("click", e => {
+    const b = e.target.closest(".lf");
+    if (!b) return;
+    const f = b.dataset.wlibf;
+    if (WISH_LIB_FILTERS.indexOf(f) < 0) return;
+    ui.wishLib = f;
+    ui.wishPage = 1;
+    renderWish();
+    savePageState();
+  });
   /* 책바구니 10권 페이지 */
   ["lentPager", "wishPager"].forEach(id => {
     const el = $(id);
@@ -14473,6 +14606,7 @@ function bindShelfEvents() {
     wishState.tab = b.dataset.wtab;
     if (wishState.tab === "direct") { wishDirectSel(); }
     syncWishUI();
+    document.querySelectorAll("#wishOverlay .sheet").forEach(s => { s.scrollTop = 0; });   /* 탭을 바꾸면 맨 위부터 */
   });
   if ($("wishScanBtn")) $("wishScanBtn").addEventListener("click", () => {
     closeSheet("wishOverlay");
@@ -14679,7 +14813,7 @@ function bindShelfEvents() {
     const act = e.target.closest("[data-act]");
     if (act) {
       if (act.dataset.act === "scan") openScan(true);
-      else if (act.dataset.act === "manual") { openScan(false); $("isbnInput").focus(); }
+      else if (act.dataset.act === "manual") { openScan(false); focusNoScroll($("isbnInput")); $("sheet").scrollTop = 0; }
       return;
     }
     const go = e.target.closest("[data-go]");
