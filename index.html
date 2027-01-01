@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=5" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
+<!-- v3.4.0 r44 — 📚 빌린 책 필터를 「전체 · 읽음 · 반납 임박」 세 칩으로: 도서관 칩(잠원·반포·상호대차·기타)을 걷어내고 읽음(다 읽음)·반납 임박(D-3 이내·오늘·연체 포함)으로 나눠 본다 (+권수) · 찜한 책 칩과 같은 모양·같은 높이 (화면 버전 v3.4.0 유지 · 캐시 books-v3.4.0-r43 → books-v3.4.0-r44) -->
 <!-- v3.4.0 r43 — 📖 찜한 책 필터를 한 줄 칩 그룹으로 단순화: 전체 · 한글 · 영어 · 잠원 · 반포 · 타도서관 (+권수) — 3줄 필터를 하나로 합쳐 하나만 골라 보고, 도서관 칩은 대출가능한 책만 청구기호와 함께 (캐시 books-v3.4.0-r42 → books-v3.4.0-r43) -->
 <!-- v3.4.0 r41 — 📊 연말 독서 결산 포스터 다듬기: 응원 한마디(본인·엄마아빠) 입력 칸과 시안 A/B/C의 응원 영역을 걷어내고 그 자리를 여백·차트 높이로 채워 A4 한 장을 더 알차게 · 올해의 책 3칸(최고의 책 · 영어책 1위 · 좋아한 시리즈)을 누르면 제목·지은이·시리즈명·초성으로 실시간 검색하는 고르기 팝업(표지+제목+지은이·시리즈·쪽수)에서 탭 한 번으로 고르기 (캐시 books-v3.4.0-r41) -->
 <!-- v3.4.0 r40 — 📊 연말 독서 결산 포스터: 보고서 헤더 「📊 연말 결산 포스터」 → 실제 독서 기록으로 A4 한 장 결산 포스터(시안 A 인포그래픽 · B 상장·뱃지 · C 연감 매거진) · 연도·아이 이름·올해의 책 3칸 · 🖨️ A4 인쇄·PDF(@page A4 margin 0 · 1장) · 🖼️ PNG 저장 · 🔤 글꼴을 「마포한아름체」(fonts/MapoHanareum.woff2)로 통일 -->
@@ -2291,7 +2292,7 @@ body{
 .shelf-subrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px;min-height:22px;flex-wrap:wrap}
 .shelf-subrow .shelf-sub{margin:0}
 /* v3.4.0 r43 — 📖 찜한 책 필터를 한 줄 칩 그룹으로 정리: 전체 · 한글 · 영어 · 잠원 · 반포 · 타도서관 (+권수 · 하나만 고른다)
-   빌린 책 카드의 도서관 칩(.lent-libs)과 같은 모양·같은 높이(24px)·같은 줄 배치라 두 카드의 목록 시작선이 그대로 맞는다 */
+   빌린 책 카드의 칩(.lent-libs)과 같은 모양·같은 높이(24px)·같은 줄 배치라 두 카드의 목록 시작선이 그대로 맞는다 */
 .wish-filter{display:flex;align-items:center;gap:4px;flex:1 1 100%;min-width:0;flex-wrap:wrap;min-height:24px}
 .wish-filter .wf{border:1.5px solid #EBD9C2;background:#FFFDF9;color:#9B8474;font-family:inherit;font-size:11px;font-weight:850;padding:0 9px;height:24px;display:inline-flex;align-items:center;gap:4px;border-radius:999px;cursor:pointer;letter-spacing:-.02em;white-space:nowrap;line-height:1;transition:background .15s,border-color .15s,color .15s}
 .wish-filter .wf b{font-size:10.5px;font-weight:900;color:#B6A091}
@@ -2301,8 +2302,8 @@ body{
 .wish-filter .wf.zero{color:#C4B2A3;border-color:#F0E4D4;background:#FFFCF7}
 .wish-filter .wf.zero b{color:#CDBCAD}
 @media(max-width:479px){.wish-filter{gap:3px}.wish-filter .wf{padding:0 7px;font-size:10.5px;gap:3px}.wish-filter .wf b{font-size:10px}}
-/* v3.3.0 r31 — 📚 빌린 책 도서관 칩 (전체 · 잠원 · 반포 · 상호대차 · 기타) — 찜한 책 칩과 같은 모양·같은 색 */
-/* r32: 도서관 칩은 안내문 아래 한 줄로 (찜한 책 언어 칩과 같은 줄 배치) — 두 카드의 목록 시작선을 맞춤 */
+/* v3.4.0 r44 — 📚 빌린 책 칩 (전체 · 읽음 · 반납 임박 + 권수) — 찜한 책 칩(.wish-filter)과 같은 모양·같은 색·같은 높이(24px)
+   안내문 아래 한 줄로 놓여 두 카드의 목록 시작선이 그대로 맞는다 (r31 도서관 칩의 자리·모양 그대로) */
 .lent-libs{display:flex;align-items:center;gap:4px;flex:1 1 100%;min-width:0;flex-wrap:wrap}
 .lent-libs .lf{border:1.5px solid #EBD9C2;background:#FFFDF9;color:#9B8474;font-family:inherit;font-size:11px;font-weight:850;padding:0 9px;height:24px;display:inline-flex;align-items:center;gap:4px;border-radius:999px;cursor:pointer;letter-spacing:-.02em;white-space:nowrap;line-height:1;transition:background .15s,border-color .15s,color .15s}
 .lent-libs .lf b{font-size:10.5px;font-weight:900;color:#B6A091}
@@ -2311,6 +2312,7 @@ body{
 .lent-libs .lf.on b{color:#C0553A}
 .lent-libs .lf.zero{color:#C4B2A3;border-color:#F0E4D4;background:#FFFCF7}
 .lent-libs .lf.zero b{color:#CDBCAD}
+@media(max-width:479px){.lent-libs{gap:3px}.lent-libs .lf{padding:0 7px;font-size:10.5px;gap:3px}.lent-libs .lf b{font-size:10px}}
 .wish-note{margin:7px 0 0;font-size:10.5px;font-weight:750;color:#A08872;line-height:1.5}
 .wish-note b{color:#4F8A6D;font-weight:850}
 
@@ -3900,12 +3902,11 @@ body.past-open{overflow:hidden}
           </div>
           <div class="shelf-subrow">
             <p class="shelf-sub">반납일을 넣어 두면 D-3·D-day·연체를 알려 줘요.</p>
-            <div class="lent-libs" id="lentChips" role="group" aria-label="빌린 책 도서관">
-              <button type="button" class="lf on" data-libf="all" aria-pressed="true">전체 <b id="lentLibNAll">0</b></button>
-              <button type="button" class="lf" data-libf="wj" aria-pressed="false">잠원 <b id="lentLibNWj">0</b></button>
-              <button type="button" class="lf" data-libf="bp" aria-pressed="false">반포 <b id="lentLibNBp">0</b></button>
-              <button type="button" class="lf" data-libf="il" aria-pressed="false">상호대차 <b id="lentLibNIl">0</b></button>
-              <button type="button" class="lf" data-libf="etc" aria-pressed="false">기타 <b id="lentLibNEtc">0</b></button>
+            <!-- v3.4.0 r44 — 빌린 책 필터: 전체 · 읽음(다 읽음) · 반납 임박(D-3 이내·오늘·연체 포함) (+권수 · 하나만 고른다) -->
+            <div class="lent-libs" id="lentChips" role="group" aria-label="빌린 책 보기">
+              <button type="button" class="lf on" data-lentf="all" aria-pressed="true">전체 <b>0</b></button>
+              <button type="button" class="lf" data-lentf="read" aria-pressed="false">읽음 <b>0</b></button>
+              <button type="button" class="lf" data-lentf="due" aria-pressed="false">반납 임박 <b>0</b></button>
             </div>
           </div>
           <ul class="shelf-list" id="lentList"></ul>
@@ -5771,7 +5772,7 @@ function savePageState() {
       rec: REC_VIEWS.indexOf(recView) >= 0 ? recView : "ko",
       cat: REC_CATS.some(c => c.k === REC.cat) ? REC.cat : "all",
       wview: WISH_VIEWS.indexOf(ui.wishView) >= 0 ? ui.wishView : "all",
-      lent: LENT_LIB_FILTERS.indexOf(ui.lentLib) >= 0 ? ui.lentLib : "all",
+      lent: LENT_VIEWS.indexOf(ui.lentView) >= 0 ? ui.lentView : "all",
       homeF: ["month", "none", "dup"].indexOf(ui.homeDateFilter) >= 0 ? ui.homeDateFilter : "all",
       homeM: /^\d{4}-\d{2}$/.test(ui.homeMonth || "") ? ui.homeMonth : "",
       sub: ui.sub === "ar" ? "ar" : "period",
@@ -5791,7 +5792,7 @@ function restorePageState() {
   /* 추천도서 서브탭 — lib(도서관 검색)·series(시리즈)는 예전에 저장되지 않던 값이었다 */
   if (REC_VIEWS.indexOf(s.rec) >= 0) recView = s.rec;
   if (REC_CATS.some(c => c.k === s.cat)) REC.cat = s.cat;   /* ✨ 추천도서에서 보던 분야 */
-  if (s.lent && LENT_LIB_FILTERS.indexOf(s.lent) >= 0) ui.lentLib = s.lent;   /* 빌린 책 도서관 칩 */
+  if (s.lent && LENT_VIEWS.indexOf(s.lent) >= 0) ui.lentView = s.lent;   /* 빌린 책 칩(전체·읽음·반납 임박) — 예전 도서관 칩 값은 「전체」로 */
   if (s.wview && WISH_VIEWS.indexOf(s.wview) >= 0) ui.wishView = s.wview;   /* 찜한 책 한 줄 칩(전체·한글·영어·잠원·반포·타도서관) */
   if (["month", "none", "dup"].indexOf(s.homeF) >= 0) ui.homeDateFilter = s.homeF;
   /* 📅 고른 달 — 「🌱 언젠가 읽음」은 날짜가 없어 달과 같이 볼 수 없다 */
@@ -7362,9 +7363,9 @@ function renderDueChip() {
   el.setAttribute("aria-label", tip + " · 빌린 책 보기");
   el.hidden = false;
 }
-/* 배지 누르면 빌린 책 목록 첫 장으로 — 반납 임박 책이 맨 위에 오도록 도서관 칩은 「전체」로 */
+/* 배지 누르면 빌린 책 목록 첫 장으로 — 「반납 임박」 칩을 골라 D-3 이내(오늘·연체 포함)인 책만 */
 function openDueLentList() {
-  ui.lentLib = "all";
+  ui.lentView = "due";
   ui.lentPage = 1;
   savePageState();
   switchPane("shelf");
@@ -10779,7 +10780,7 @@ const ui = {
   genre: "all",
   st: { done: false, reading: false },
   q: "", date: "",
-  homeQ: "", homeDateFilter: "all", homeMonth: "", wishView: "all", lentLib: "all", dateKind: "exact",
+  homeQ: "", homeDateFilter: "all", homeMonth: "", wishView: "all", lentView: "all", dateKind: "exact",
   hideComic: true,
   expanded: false,
   page: 1,
@@ -12463,14 +12464,16 @@ function lentIsRead(b, readSet) {
   return readSet.keys.has(flatKey(b.title) + "\u0001" + flatKey(b.author));
 }
 
-/* v3.3.0 r31 — 📚 빌린 책 도서관 칩 (전체 · 잠원 · 반포 · 상호대차 · 기타)
-   기타에는 기타 도서관에서 빌린 책과 어느 도서관인지 모르는(빈 값) 책이 함께 들어간다. */
-const LENT_LIB_FILTERS = ["all", "wj", "bp", "il", "etc"];
+/* v3.4.0 r44 — 📚 빌린 책 칩 (전체 · 읽음 · 반납 임박 + 권수)
+   - 전체: 빌린 책 모두
+   - 읽음: 다 읽은 빌린 책 (lentIsRead — 카드의 「✓ 반납 예정 (다 읽음)」과 같은 판정)
+   - 반납 임박: 상단 헤더 「반납 임박 N권」 배지(dueSoonList)와 같은 기준 — 반납일이 D-3 이내(오늘·연체 포함)
+   권수는 언제나 빌린 책 전체에서 센다 — 칩을 골라도 다른 칩의 숫자는 그대로 보인다. */
+const LENT_VIEWS = ["all", "read", "due"];
 const LENT_LIB_LABEL = { wj: "잠원", bp: "반포", il: "상호대차", etc: "기타" };
-function lentLibBucket(v) {
-  const k = normLentLib(v);
-  if (k === "wj" || k === "bp" || k === "il") return k;
-  return "etc";
+function lentDueSoon(b) {
+  const di = dueInfo(b && b.due);
+  return !!(di && di.days <= DUE_CHIP_DAYS);   /* D-3·D-2·D-1·D-day·연체 모두 */
 }
 function lentLibName(v) {
   const k = normLentLib(v);
@@ -12484,28 +12487,34 @@ function renderLent() {
   const pager = $("lentPager");
   const all = store.lent.slice().sort(byDue);   /* 다 읽은 책도 아래로 밀지 않는다 — 반납 임박순 그대로 */
   const readSet = readBookSet();
-  /* 칩 숫자 — 전체는 모든 책, 나머지는 그 도서관에서 빌린 책 */
-  const counts = { all: all.length, wj: 0, bp: 0, il: 0, etc: 0 };
-  all.forEach(b => { counts[lentLibBucket(b.lib)]++; });
-  text("lentLibNAll", counts.all + "");
-  text("lentLibNWj", counts.wj + "");
-  text("lentLibNBp", counts.bp + "");
-  text("lentLibNIl", counts.il + "");
-  text("lentLibNEtc", counts.etc + "");
-  const filter = LENT_LIB_FILTERS.indexOf(ui.lentLib) >= 0 ? ui.lentLib : "all";
+  /* 칩 숫자 — 전체는 모든 빌린 책, 읽음은 다 읽은 책, 반납 임박은 D-3 이내(오늘·연체 포함)인 책 */
+  const counts = { all: all.length, read: 0, due: 0 };
+  all.forEach(b => {
+    if (lentIsRead(b, readSet)) counts.read++;
+    if (lentDueSoon(b)) counts.due++;
+  });
+  const filter = LENT_VIEWS.indexOf(ui.lentView) >= 0 ? ui.lentView : "all";
   const bar = $("lentChips");
   if (bar) bar.querySelectorAll(".lf").forEach(btn => {
-    const on = btn.dataset.libf === filter;
+    const k = btn.dataset.lentf;
+    const on = k === filter;
     btn.classList.toggle("on", on);
-    btn.classList.toggle("zero", !on && !counts[btn.dataset.libf]);   /* 권수 0인 칸은 흐리게 (고른 칸은 늘 또렷하게) */
+    btn.classList.toggle("zero", !on && !counts[k]);   /* 권수 0인 칸은 흐리게 (고른 칸은 늘 또렷하게) */
     btn.setAttribute("aria-pressed", on ? "true" : "false");
+    const n = btn.querySelector("b");
+    if (n) n.textContent = fmt(counts[k] || 0);
   });
-  const list = filter === "all" ? all : all.filter(b => lentLibBucket(b.lib) === filter);
+  const list = filter === "all" ? all
+    : filter === "read" ? all.filter(b => lentIsRead(b, readSet))
+    : all.filter(b => lentDueSoon(b));
   text("lentCount", (filter === "all" ? all.length : list.length) + "권");
   if (!list.length) {
-    el.innerHTML = all.length
-      ? '<li class="shelf-empty">' + esc(LENT_LIB_LABEL[filter] || "") + "에서 빌린 책이 없어요.<br>「전체」를 누르면 다 보여 드려요.</li>"
-      : '<li class="shelf-empty">빌린 책이 없어요.<br>빌린 책을 담아 두면 반납일을 알려 드려요.</li>';
+    let msg;
+    if (!all.length) msg = '빌린 책이 없어요.<br>빌린 책을 담아 두면 반납일을 알려 드려요.';
+    else if (filter === "read") msg = '아직 다 읽은 빌린 책이 없어요.<br>빌린 책의 「📖 읽음」을 누르면 여기에서 볼 수 있어요.';
+    else if (filter === "due") msg = '반납 임박(D-3 이내)인 빌린 책이 없어요.<br>「전체」를 누르면 빌린 책을 다 보여 드려요.';
+    else msg = '빌린 책이 없어요.<br>빌린 책을 담아 두면 반납일을 알려 드려요.';
+    el.innerHTML = '<li class="shelf-empty">' + msg + '</li>';
     if (pager) pager.innerHTML = "";
     return;
   }
@@ -14469,11 +14478,11 @@ function bindShelfEvents() {
   $("lentChips").addEventListener("click", e => {
     const b = e.target.closest(".lf");
     if (!b) return;
-    const f = b.dataset.libf;
-    if (LENT_LIB_FILTERS.indexOf(f) < 0 || f === ui.lentLib) return;
-    ui.lentLib = f;
-    ui.lentPage = 1;   /* 도서관을 바꾸면 목록 첫 장부터 */
-    savePageState();   /* 아래로 당겨 새로고침해도 고른 도서관 그대로 */
+    const f = b.dataset.lentf;
+    if (LENT_VIEWS.indexOf(f) < 0 || f === ui.lentView) return;
+    ui.lentView = f;
+    ui.lentPage = 1;   /* 칩을 바꾸면 목록 첫 장부터 */
+    savePageState();   /* 아래로 당겨 새로고침해도 고른 칩 그대로 */
     renderLent();
   });
 
